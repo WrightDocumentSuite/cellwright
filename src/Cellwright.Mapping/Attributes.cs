@@ -13,6 +13,9 @@ public sealed class ExcelRowAttribute : Attribute
     /// columns by name when reading. Defaults to <see langword="true"/>.
     /// </summary>
     public bool HasHeader { get; set; } = true;
+
+    /// <summary>Reject ambiguous mapped headers and fractional numbers in integer columns on import.</summary>
+    public bool Strict { get; set; }
 }
 
 /// <summary>

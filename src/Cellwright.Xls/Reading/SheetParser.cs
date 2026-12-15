@@ -223,6 +223,21 @@ internal sealed class SheetParser(
                     _pageSetup.OnWsBool(body);
                     break;
 
+                case BiffRecordType.CalcIter:
+                    if (body.Length >= 2)
+                        globals.IterationEnabled = BinaryPrimitives.ReadUInt16LittleEndian(body) != 0;
+                    break;
+
+                case BiffRecordType.CalcCount:
+                    if (body.Length >= 2)
+                        globals.IterationCount = BinaryPrimitives.ReadInt16LittleEndian(body);
+                    break;
+
+                case BiffRecordType.CalcDelta:
+                    if (body.Length >= 8)
+                        globals.IterationDelta = BinaryPrimitives.ReadDoubleLittleEndian(body);
+                    break;
+
                 case BiffRecordType.Setup:
                     _pageSetup.OnSetup(body);
                     break;

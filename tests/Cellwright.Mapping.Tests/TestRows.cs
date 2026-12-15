@@ -3,6 +3,18 @@ using Cellwright.Mapping;
 namespace Cellwright.Mapping.Tests;
 
 [ExcelRow]
+public partial record Booking(DateTimeOffset? Start, DateTimeOffset? End);
+
+[ExcelRow]
+public partial record Identifiers(long Id, long? Parent);
+
+[ExcelRow(Strict = true)]
+public partial record StrictQuantity(int? Qty);
+
+[ExcelRow]
+public partial record Quantity(int? Qty);
+
+[ExcelRow]
 public partial record Order(
     [ExcelColumn("Order ID")] int Id,
     string Customer,

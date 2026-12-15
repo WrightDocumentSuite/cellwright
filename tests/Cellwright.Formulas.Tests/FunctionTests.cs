@@ -438,11 +438,15 @@ public sealed class FunctionTests
         sheet.Cell("B3").SetFormula("TEXT(7,\"0,00 \"\"kg\"\"\")");
         book.Calculate(new CalculateOptions { FormatCulture = culture });
 
-        Assert.Equal("1\u00A0234,50", sheet["B1"].GetText());
+        // Excel groups with a plain space in TEXT even where the locale's separator is the
+        // non-breaking one: the workbook this was first seen in caches ordinary spaces.
+        Assert.Equal("1 234,50", sheet["B1"].GetText());
         Assert.Equal("25,0%", sheet["B2"].GetText());
 
-        // The space before the quoted literal is not between digit placeholders — it stays.
-        Assert.Equal("7,00 kg", sheet["B3"].GetText());
+        // A group separator straight after the digits divides by a thousand, and a space is no
+        // exception: Excel shows seven as 0,01kg here. Only a space before the locale's
+        // currency sign is spared.
+        Assert.Equal("0,01kg", sheet["B3"].GetText());
     }
 
     [Theory]

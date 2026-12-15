@@ -8,6 +8,96 @@ is not frozen yet.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
+### Changed
+
+- PDF export now requires Inkwright 0.2.0. Upgrade the Word and Excel PDF adapters together when an application uses both.
+- A circular reference no longer writes 0 into its cells. With iteration off, a cell in a cycle
+  and every formula that depends on one keep their previous values, as in Excel;
+  `CalculationSummary.SkippedCells` counts them and one `CircularDependents` warning reports the
+  formulas stalled behind the cycle. The `CircularReference` warning text changed accordingly.
+- `TEXT` under a `FormatCulture` follows Excel's reading of a localized format. A group
+  separator after a digit placeholder scales by a thousand even when it is a space, so
+  `"0,00 %"` and `"0,00 \"kg\""` under a space-grouping locale no longer print the unscaled
+  number; a non-breaking group separator is printed as a plain space; `"0.00"` under a
+  comma-decimal locale is `#VALUE!`. See [styles.md](docs/styles.md#localized-formats-in-text).
+- Saving to `.xls` writes `#SPILL!`, `#CALC!` and the other errors newer than the format as
+  `#VALUE!`, as Excel does, instead of `#N/A`.
+
+### Fixed
+
+- Defined names use offsets from A1 for relative references. `SUBTOTAL` accounts for rows hidden by imported filters.
+- Date functions distinguish serials 0 and 60 in the 1900 calendar. `TEXT` preserves format precision, scientific exponents and fraction spacing.
+- Excel refused to open a workbook that had been loaded and saved if Excel itself had written
+  it: `mc:AlternateContent` and `xr:revisionPtr` in `workbook.xml` came back after `calcPr`.
+  Unknown workbook markup now returns to the position it was read from.
+- Excel refused to open a workbook holding `#SPILL!` or `#CALC!` — any blocked spill or empty
+  `FILTER`. These errors are now written the way Excel writes them, as `#VALUE!` with an
+  `_error` rich value, by both the model and the streaming writer, and are read back as
+  themselves.
+- Text spilled by a dynamic array showed `#VALUE!` in Excel until the workbook was recalculated;
+  it is now written inline instead of through the shared string table.
+- A dynamic formula with a single result, such as `SUM(A1:A3*2)` or `SEQUENCE(1)`, is saved as a
+  dynamic array. It used to be written plain, which Excel opens with `@` and evaluates
+  differently. A workbook that arrived with its own metadata part now gets new spills recorded
+  in it instead of being downgraded to legacy array formulas.
+- A range with named or computed corners — `SUM(First:Last)`, `SUM(S!A1:S!B5)`,
+  `A1:INDEX(B:B,n)` — kept its old result after an edit inside it until a forced
+  recalculation. Such formulas are now recalculated on every pass.
+- `INDEX` over a range returns a reference, so `A1:INDEX(A:A,n)` and dynamic named ranges built
+  on it work, as do `SUMIF`, `ROW`, `CELL` and `OFFSET` on its result. A zero or omitted index
+  returns the whole row or column instead of `#VALUE!`; a single index into a rectangle, a
+  negative index and an index past the used rows of a whole column answer as Excel does.
+- `ROWS(A:A)` and `COLUMNS(1:1)` return the size of the grid instead of the used range.
+- A dynamic array formula read from a file spills a range it gets from a function —
+  `INDEX(t,0,2)`, `OFFSET(A1,0,0,3)` — as it already did a range written out.
+- `XMATCH` was written without its `_xlfn.` prefix and showed `#NAME?` in Excel.
+- `VLOOKUP`, `HLOOKUP`, `MATCH`, `XLOOKUP` and `XMATCH` return the error of an error key.
+  `ERROR.TYPE` numbers `#SPILL!`, `#CONNECT!`, `#BLOCKED!`, `#UNKNOWN!`, `#FIELD!` and `#CALC!`.
+- Number formats in `TEXT` and in rendered cells: the sign of conditional sections, a negative
+  value that rounds to zero, trailing `#` after the decimal point, literal and scaling commas,
+  `@` in a numeric section and grouped fractions follow Excel. See
+  [styles.md](docs/styles.md#number-formats).
+- The `.xls` writer put the calculation settings in the global substream, where Excel does not
+  read them. They are now written in each sheet.
+- Aligned the SDK pin (10.0.404) with the linker dependency in all five package projects
+  so that `dotnet restore Cellwright.slnx --locked-mode` works from a clean checkout.
+- The Windows package check uses a shorter NuGet cache path and includes the PDF
+  dependency `System.Security.Cryptography.Pkcs` in the native consumer build.
+- Deleting rows or columns keeps earlier cells in the saved range. Rules whose last target
+  was deleted disappear. Sparse range queries include the last allocated page.
+- Editing a shared formula keeps neighbouring formulas and manual replacements intact.
+  Saving to a file path stages the result before replacing the destination.
+- Table IDs stay unique across preserved and regenerated tables. Table edits refresh formula
+  dependencies, and changing a text header retargets references to that column.
+- Sheet copies get independent local names, table references and protected ranges. Removing
+  a sheet breaks direct cell references even when another sheet later takes its name.
+- Dynamic arrays recover after an obstruction is removed. Recalculation honours date-system
+  and format-culture changes, and `TRUE()` and `FALSE()` work in expressions.
+- Rebuilding a transitional package with `PreserveUnknownParts = false` retains modelled
+  tables, comments, pictures and charts.
+- Generated row schemas accept multiple nullable `DateTimeOffset` columns and preserve
+  `long` values longer than 15 digits by writing them as text.
+
+### Added
+
+- Iterative calculation. `Workbook.Iteration` (`Enabled`, `MaxIterations`, `MaxChange`) is read
+  from and written to xlsx and `.xls` and read from `.xlsb`. With it on, circular references
+  are iterated in Excel's order and to Excel's stopping rule; `CalculationSummary.Iterations`
+  and `IterationConverged` report the outcome, and `IterationDidNotConverge` warns when the
+  rounds run out. See [formulas.md](docs/formulas.md#circular-references-and-iteration).
+- Rich values. `Cell.RichValue` exposes linked data types with their fields, errors with
+  detail, in-cell images, formatted numbers and nested arrays as a read-only `RichValue`;
+  `FIELDVALUE` and the dot notation (`_FV`) read fields in formulas. The rich data of a loaded
+  workbook survives a save. See [rich-data.md](docs/rich-data.md).
+- `ExcelError.Connect`, `Blocked`, `Unknown` and `Field`.
+- `ARRAYTOTEXT` and `VALUETOTEXT`.
+- `TEXT` reads Russian date letters (`ДД.ММ.ГГГГ`, `чч:мм:сс`, `Основной`) under a Russian
+  `FormatCulture`.
+- `[ExcelRow(Strict = true)]` rejects ambiguous header matches and fractional integer inputs.
+  `CsvOptions.QuoteText` preserves text that looks like a number, date or boolean on reimport.
+
 ## [0.1.5] - 2026-11-09
 
 ### Added
@@ -273,7 +363,8 @@ silence. The main ones as of this release:
 
 The full lists are in [docs/](docs/).
 
-[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.1.5...v0.2.0
 [0.1.5]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/WrightDocumentSuite/cellwright/releases/tag/v0.1.4
 [0.1.3]: https://github.com/WrightDocumentSuite/cellwright/releases/tag/v0.1.3

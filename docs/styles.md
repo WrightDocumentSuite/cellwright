@@ -93,6 +93,89 @@ sheet.Column("D").SetStyle(CellStyle.Default.NumberFormat("0.00%"));
 `0.00%`, `#,##0.00`, `m/d/yy h:mm`) are written with a builtin id; others get custom ids (164+).
 On read, date-like formats automatically turn serial numbers into `DateTime`/`TimeSpan`.
 
+The formatted cell and the formula `TEXT(value, mask)` share the numeric, fraction and
+time renderers. For `TEXT`, `General` has an eleven-character budget excluding the sign.
+It can switch to scientific notation or round the displayed value. Concatenation has
+a wider budget, so `A1&""` can preserve more digits. The underlying value stays intact.
+
+- Conditions such as `[<10]0" small";[>20]0" large";0` select the first matching
+  section. With one condition the fallback is General. With two conditions, include
+  a third section if the intervals leave a gap, or TEXT returns `#VALUE!` there.
+- In scientific formats, the number of mantissa positions before the decimal point
+  determines the exponent step. For example, `##0.0E+00` displays 0.5 as `500.0E-03`.
+  The case of the exponent marker and literal punctuation are preserved.
+- In `# ?/?` the denominator can be at most 9. In `# ??/16` it stays at 16.
+  Question marks reserve spaces for missing digits. Literal separators between the
+  whole number and fraction disappear when either part is omitted, with spaces
+  retained for alignment. Compare formatted strings without trimming them.
+- An elapsed unit such as `[h]` accumulates across days. Use `[h]:mm:ss.000` for
+  signed durations with milliseconds. The value is rounded once at display precision,
+  so a carry from seconds also increments minutes and hours.
+
+The rules below were read off Excel on a grid of 587 format-and-value pairs. They are the ones
+that are easy to get wrong from the documentation alone.
+
+- **A section that only negative numbers can reach prints the magnitude.** The sign is whatever
+  that section writes itself — parentheses, a literal minus, nothing. That is the second section
+  of `0;(0)`, and also a section under `[<0]`, `[<=-1]` or `[=-5]`. A conditional section that
+  positive numbers can reach as well keeps the minus: `[<5]0;0` prints −3 as `-3`. The
+  catch-all after a conditional first section drops the sign, except after `[=n]` and after
+  `[>n]` or `[>=n]` with a positive `n`.
+- **A negative value that rounds to zero** has no minus in `TEXT`: `TEXT(-0.001,"0.00")` is
+  `0.00`. A formatted cell keeps it, as the grid in Excel does.
+- **Trailing `#` after the decimal point** shows a digit only while a nonzero digit remains at
+  or after it; `0` always shows; `?` leaves a space. So `0.##0` prints 0.5 as `0.50` — the
+  middle `#` is filled because the closing `0` has to be.
+- **A comma is a separator only where it touches a digit placeholder.** Between placeholders it
+  groups thousands; a run of commas closing the digits before the point, or closing the format,
+  divides by a thousand each. A comma among the decimals that is followed by more digits does
+  nothing. Anywhere else it is a literal, and several in a row print once.
+- **`@` in a number's section** means "as General": `TEXT(5,"@")` is `5`. Mixed with digit
+  placeholders it is not a format — `TEXT` answers `#VALUE!`. `@@` repeats text.
+- `_x` reserves the width of `x`; in `TEXT` that is one space.
+- A fraction whose numerator is grouped (`#,?/?`) is `#VALUE!` in `TEXT`. Grouping the whole
+  part, `#,##0 ?/?`, works.
+
+### Localized formats in TEXT
+
+Excel stores the second argument of `TEXT` exactly as typed, so a workbook written under a
+Russian regional format carries `TEXT(A1,"# ##0,00")` and `TEXT(A1,"ДД.ММ.ГГГГ")`. Cell formats
+are not affected: the file always holds them in the invariant vocabulary.
+
+Name the locale the format was written in and `TEXT` reads it as that Excel would:
+
+```csharp
+book.Calculate(new CalculateOptions { FormatCulture = CultureInfo.GetCultureInfo("ru-RU") });
+```
+
+The translation was measured against Excel under six separator settings:
+
+- The decimal separator of the locale is the decimal point of the format.
+- The group separator is a separator only directly after a digit placeholder. Between two it
+  groups; at the end of the digits it divides by a thousand — **also when it is a space**.
+  `TEXT(0.5,"0,00 %")` under a space-grouping locale is therefore not 50,00 % but a thousandth
+  of it, exactly as in Excel. The one exception is a space before the locale's own currency
+  sign: `0,00 ₽` keeps both the space and the number.
+- A point that is neither separator, followed by a digit placeholder, is not a format:
+  `TEXT(1,"0.00")` under a comma-decimal locale is `#VALUE!`. A comma that is neither separator
+  is a literal.
+- The result uses the locale's separators, with two corrections. A non-breaking space as the
+  group separator comes out as a plain space — which is why caches written by a Swedish or
+  Russian Excel hold `349 578 723 238,40` with ordinary spaces. And `/` in a date format stays
+  `/` whatever the locale's date separator is.
+
+Russian date letters are read under a Russian culture: `Д` day, `М` month, `Г` year, `Ч` hour,
+`С` second, and `Основной` for General. A lowercase `м` is minutes wherever it stands; a
+capital `М` is a month unless hours or seconds are next to it. Month and day names are Excel's
+(`Март`, `мар`, `Ср`, `среда`), not the runtime's, so results do not change with the platform
+or its ICU version.
+
+Two things are deliberately not Excel's behaviour. Excel under a Russian format rejects the
+English letters and the word `General`; here both vocabularies work, because a workbook
+assembled in code usually uses the English ones whatever locale it is calculated under. And
+only Russian letters are translated: other languages have their own letters and their own
+contextual rules, and none of them has been measured.
+
 ## Named cell styles
 
 Masters in `cellStyleXfs` and the name table `cellStyles` (“Normal”, “Heading 1”, currency presets)

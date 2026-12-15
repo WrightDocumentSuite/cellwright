@@ -23,10 +23,10 @@ public sealed class DocumentedFunctionCountTests
     }
 
     [Theory]
-    [InlineData("README.md", @"`Cellwright\.Formulas`\): (\d+) functions")]
+    [InlineData("README.md", @"`Cellwright\.Formulas`\) with (\d+) registered names")]
     [InlineData("README.nuget.md", @"Calculation engine: (\d+) functions")]
     [InlineData("src/Cellwright.Formulas/Cellwright.Formulas.csproj", @"(\d+) worksheet functions")]
-    [InlineData("docs/formulas.md", @"## Supported functions \((\d+)\)")]
+    [InlineData("docs/formulas.md", @"## Registered functions \((\d+)\)")]
     public void TheDocumentedCountMatchesTheRegistry(string relativePath, string pattern)
     {
         string text = File.ReadAllText(Path.Combine(RepositoryRoot(), relativePath));

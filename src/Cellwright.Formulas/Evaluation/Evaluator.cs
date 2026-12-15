@@ -14,20 +14,29 @@ internal sealed class Evaluator
     private int _top;
 
     /// <summary>
+    /// Whether the last evaluation applied an operator to a whole range or array where a
+    /// formula from before dynamic arrays would have picked one cell. Such a formula only
+    /// means the same thing in Excel when it is stored as a dynamic array.
+    /// </summary>
+    public bool BroadcastOutsideArrayContext { get; private set; }
+
+    /// <summary>
     /// Evaluates the program in the context's current cell, optionally as a formula copied by
     /// the supplied row and column offsets.
     /// </summary>
     public FormulaValue Evaluate(
-        FormulaProgram program, EvalContext context, int rowDelta = 0, int columnDelta = 0)
+        FormulaProgram program, EvalContext context, int rowDelta = 0, int columnDelta = 0,
+        bool implicitIntersection = false)
     {
         _top = 0;
+        BroadcastOutsideArrayContext = false;
         EnsureCapacity(program.MaxStackDepth + 8);
         if (_locals.Length < program.LocalNames.Length)
             _locals = new FormulaValue[program.LocalNames.Length];
 
         Instruction[] instructions = program.Instructions;
         for (int ip = 0; ip < instructions.Length; ip++)
-            Step(program, ref ip, context, rowDelta, columnDelta);
+            Step(program, ref ip, context, rowDelta, columnDelta, implicitIntersection);
 
         return _top == 1 ? _stack[0] : FormulaValue.Error(ExcelError.Value);
     }
@@ -60,7 +69,8 @@ internal sealed class Evaluator
         ref int ip,
         EvalContext context,
         int rowDelta,
-        int columnDelta)
+        int columnDelta,
+        bool implicitIntersection = false)
     {
         Instruction instruction = program.Instructions[ip];
         switch (instruction.Code)
@@ -110,15 +120,33 @@ internal sealed class Evaluator
                 Call(program, instruction, context);
                 break;
             case OpCode.Negate or OpCode.Plus or OpCode.Percent:
-                _stack[_top - 1] = Operators.Unary(instruction.Code, _stack[_top - 1], context);
+                if (!instruction.ArrayContext && !implicitIntersection && IsWhole(_stack[_top - 1]))
+                    BroadcastOutsideArrayContext = true;
+                _stack[_top - 1] = Operators.Unary(instruction.Code, _stack[_top - 1], context,
+                    implicitIntersection && !instruction.ArrayContext);
                 break;
             default:
                 FormulaValue right = Pop();
                 FormulaValue left = Pop();
-                Push(Operators.Binary(instruction.Code, left, right, context));
+                if (!instruction.ArrayContext && !implicitIntersection &&
+                    instruction.Code is not (OpCode.Range or OpCode.Union) && (IsWhole(left) || IsWhole(right)))
+                {
+                    BroadcastOutsideArrayContext = true;
+                }
+
+                Push(Operators.Binary(instruction.Code, left, right, context,
+                    implicitIntersection && !instruction.ArrayContext));
                 break;
         }
     }
+
+    /// <summary>Whether a value is a range or an array rather than one cell.</summary>
+    private static bool IsWhole(in FormulaValue value) => value.Kind switch
+    {
+        FormulaValueKind.Array => true,
+        FormulaValueKind.Reference => !value.AsReference.IsSingleCell,
+        _ => false,
+    };
 
     private void PushLambda(FormulaProgram program, int lambdaIndex, ref int ip)
     {
@@ -180,10 +208,11 @@ internal sealed class Evaluator
         }
         else
         {
-            FormulaValue named = NameResolver.Resolve(program.FunctionNames[instruction.Operand], context);
+            string name = program.FunctionNames[instruction.Operand];
+            FormulaValue named = NameResolver.Resolve(name, context);
             result = named.IsLambda
                 ? context.InvokeLambda(named.AsLambda, args)
-                : FormulaValue.Error(ExcelError.Name);
+                : FormulaValue.Error(CellRef.TryParse(name, null, out _) ? ExcelError.Reference : ExcelError.Name);
         }
 
         _top -= argCount;

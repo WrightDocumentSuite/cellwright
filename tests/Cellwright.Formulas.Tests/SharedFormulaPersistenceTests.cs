@@ -63,6 +63,56 @@ public sealed class SharedFormulaPersistenceTests
         return await LoadAsync(stream);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OverwritingAMemberSurvivesCalculationAndSave(bool calculateFirst)
+    {
+        using MemoryStream package = await PackageWithRowsAsync(SharedColumn);
+        Workbook book = await LoadAsync(package);
+        book.Sheets[0]["B2"] = 999;
+        if (calculateFirst)
+            book.Calculate();
+
+        Workbook saved = await SaveAndReloadAsync(book);
+        saved.Calculate();
+        Worksheet sheet = saved.Sheets[0];
+        Assert.Null(sheet.Cell("B2").Formula);
+        Assert.Equal(999, sheet["B2"].GetNumber());
+        Assert.Equal("A3*2", sheet.Cell("B3").Formula);
+    }
+
+    [Fact]
+    public async Task ClearingAMemberAndChangingItsMasterDoNotRecreateTheMember()
+    {
+        using MemoryStream package = await PackageWithRowsAsync(SharedColumn);
+        Workbook book = await LoadAsync(package);
+        book.Sheets[0].Cell("B1").SetFormula("42");
+        book.Sheets[0].Cell("B2").Clear();
+        book.Calculate();
+        Assert.True(book.Sheets[0]["B2"].IsBlank);
+        Assert.Equal(42, book.Sheets[0]["B1"].GetNumber());
+        Assert.Equal(6, book.Sheets[0]["B3"].GetNumber());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ShiftingBeforeFirstCalculationKeepsMemberFormulas(bool rows)
+    {
+        using MemoryStream package = await PackageWithRowsAsync(SharedColumn);
+        Workbook book = await LoadAsync(package);
+        if (rows)
+            book.Sheets[0].InsertRows(1);
+        else
+            book.Sheets[0].InsertColumns(1);
+
+        Workbook saved = await SaveAndReloadAsync(book);
+        saved.Sheets[0][rows ? "A3" : "B2"] = 50;
+        saved.Calculate();
+        Assert.Equal(100, saved.Sheets[0][rows ? "B3" : "C2"].GetNumber());
+    }
+
     [Fact]
     public async Task SavingWithoutCalculatingKeepsTheFormulasOfMembers()
     {

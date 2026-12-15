@@ -75,6 +75,20 @@ internal sealed class XlsGlobals
     /// <summary>Date system the workbook counts from.</summary>
     public ExcelDateSystem DateSystem { get; set; }
 
+    /// <summary>
+    /// Whether circular references are iterated. A workbook has one such setting, but BIFF
+    /// repeats it in every sheet's substream, and when the sheets disagree Excel goes by the
+    /// last one — measured with files patched to disagree, whichever sheet was active. So each
+    /// sheet read overwrites what the one before it said. The binary .xlsb states it once.
+    /// </summary>
+    public bool IterationEnabled { get; set; }
+
+    /// <summary>Most rounds of iteration one recalculation may take.</summary>
+    public int IterationCount { get; set; } = IterationSettings.DefaultMaxIterations;
+
+    /// <summary>The change below which iteration stops.</summary>
+    public double IterationDelta { get; set; } = IterationSettings.DefaultMaxChange;
+
     /// <summary>Encoding of the byte strings of BIFF2-5.</summary>
     public Encoding Encoding { get; set; } = Encoding.Latin1;
 

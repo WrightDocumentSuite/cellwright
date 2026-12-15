@@ -39,6 +39,7 @@ public readonly struct SheetRow
             if (Properties.Hidden == value)
                 return;
             Update(Properties with { Hidden = value });
+            _sheet.ImportedHiddenRows?.Remove(Number);
             _sheet.RaiseVisibilityChanged();
         }
     }

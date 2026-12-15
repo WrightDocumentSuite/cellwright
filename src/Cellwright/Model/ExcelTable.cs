@@ -108,7 +108,8 @@ public sealed class TableCollection : IReadOnlyList<ExcelTable>
     {
         foreach (ExcelTable table in _tables)
         {
-            if (string.Equals(table.Name, name, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(table.Name, name, StringComparison.OrdinalIgnoreCase) ||
+                (table.DisplayName is { } display && string.Equals(display, name, StringComparison.OrdinalIgnoreCase)))
                 return table;
         }
 
@@ -122,8 +123,6 @@ public sealed class TableCollection : IReadOnlyList<ExcelTable>
     public ExcelTable Add(string name, RangeRef range, bool hasHeaderRow = true)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        if (Find(name) is not null)
-            throw new ArgumentException($"A table named '{name}' already exists on sheet '{_sheet.Name}'.", nameof(name));
 
         return Add(new ExcelTable
         {
@@ -142,6 +141,15 @@ public sealed class TableCollection : IReadOnlyList<ExcelTable>
     public ExcelTable Add(ExcelTable table)
     {
         ArgumentNullException.ThrowIfNull(table);
+        ArgumentException.ThrowIfNullOrWhiteSpace(table.Name);
+        if (table.DisplayName is not null)
+            ArgumentException.ThrowIfNullOrWhiteSpace(table.DisplayName);
+        if (table.Owner is not null || _sheet.Workbook.LocateTable(table.Name) is not null ||
+            (table.DisplayName is { } display && _sheet.Workbook.LocateTable(display) is not null))
+        {
+            throw new ArgumentException($"The table name or display name of '{table.Name}' is already in use.", nameof(table));
+        }
+
         if (table.Columns.Count != table.Range.ColumnCount)
         {
             throw new ArgumentException(
@@ -151,7 +159,7 @@ public sealed class TableCollection : IReadOnlyList<ExcelTable>
 
         table.Owner = this;
         _tables.Add(table);
-        IsModified = true;
+        MarkModified();
         return table;
     }
 
@@ -163,7 +171,7 @@ public sealed class TableCollection : IReadOnlyList<ExcelTable>
 
         _tables.Remove(table);
         table.Owner = null;
-        IsModified = true;
+        MarkModified();
         return true;
     }
 
@@ -174,8 +182,51 @@ public sealed class TableCollection : IReadOnlyList<ExcelTable>
         _tables.Add(table);
     }
 
+    internal void RenameHeader(CellRef cell, string header)
+    {
+        if (_tables.Count == 0 || string.IsNullOrWhiteSpace(header))
+            return;
+        foreach (ExcelTable table in _tables)
+        {
+            if (!table.HasHeaderRow || cell.Row != table.Range.Start.Row || !table.Range.Contains(cell))
+                continue;
+            int index = cell.Column - table.Range.Start.Column;
+            string original = table.Columns[index];
+            if (header == original)
+                return;
+            for (int i = 0; i < table.Columns.Count; i++)
+            {
+                if (i != index && string.Equals(header, table.Columns[i], StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException($"Table '{table.Name}' already has a column named '{header}'.", nameof(header));
+            }
+
+            string from = FormulaText.EscapeColumn(original);
+            string to = FormulaText.EscapeColumn(header);
+            foreach (Worksheet sheet in _sheet.Workbook.Sheets)
+                sheet.RewriteFormulas(formula => FormulaText.RenameColumn(formula, table, from, to));
+            foreach (DefinedName name in _sheet.Workbook.Names)
+                name.RefersTo = FormulaText.RenameColumn(name.RefersTo, table, from, to)!;
+            foreach ((int row, int column, string? formula) in _sheet.Formulas.EnumerateOccupied(table.Range))
+            {
+                string? local = FormulaText.RenameColumn(formula, null, from, to);
+                if (local != formula)
+                    _sheet.Formulas.Set(row, column, local);
+            }
+            string[] columns = [.. table.Columns];
+            columns[index] = header;
+            table.Reshape(table.Range, columns);
+            MarkModified();
+            return;
+        }
+    }
+
     /// <summary>Marks the collection as owned by the model, e.g. after a structural edit moved a table.</summary>
-    internal void MarkModified() => IsModified = true;
+    internal void MarkModified()
+    {
+        IsModified = true;
+        // Structured references bind both to the table and to its current rectangle.
+        _sheet.Workbook.NotifyStructureChanged();
+    }
 
     /// <inheritdoc/>
     public IEnumerator<ExcelTable> GetEnumerator() => _tables.GetEnumerator();

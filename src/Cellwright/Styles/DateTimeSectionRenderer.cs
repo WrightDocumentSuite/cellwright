@@ -13,13 +13,39 @@ internal static class DateTimeSectionRenderer
         string section, double serial, in FormatPlan plan, CultureInfo culture, ExcelDateSystem dateSystem)
     {
         var builder = new StringBuilder();
-        TimeSpan elapsed = TimeSpan.FromDays(Math.Abs(serial));
+        if (serial < 0 && plan.IsElapsed)
+            builder.Append(culture.NumberFormat.NegativeSign);
+
+        // Round once at the displayed precision. A carry from 59.9998 must also
+        // update minutes, hours and the date, including bracketed elapsed totals.
+        int places = Math.Min(3, plan.DecimalDigits);
+        long unit = places switch { 1 => 100, 2 => 10, 3 => 1, _ => 1000 };
+        double milliseconds = Math.Round(Math.Abs(serial) * TimeSpan.MillisecondsPerDay / unit,
+            MidpointRounding.AwayFromZero) * unit;
+        TimeSpan elapsed = TimeSpan.FromMilliseconds(milliseconds);
 
         // An elapsed format has no calendar behind it, and a negative serial has no date at all;
         // the time of day still comes from the fractional part in both cases.
-        DateTime moment = serial >= 0
-            ? ExcelSerialDate.ToDateTime(serial, dateSystem)
+        bool calendar = serial >= 0 && !plan.IsElapsed;
+        DateTime moment = calendar
+            ? ExcelSerialDate.ToDateTime(elapsed.TotalDays, dateSystem)
             : DateTime.MinValue + TimeSpan.FromTicks(elapsed.Ticks % TimeSpan.TicksPerDay);
+        int day = moment.Day;
+        int weekday = (int)moment.DayOfWeek;
+        if (calendar && dateSystem == ExcelDateSystem.Date1900 && elapsed.Days <= 60)
+        {
+            // The serial calendar includes January 0 and February 29, 1900.
+            // Keep the correct month for name tokens and render the day separately.
+            if (elapsed.Days == 0)
+            {
+                moment = moment.AddDays(1);
+                day = 0;
+            }
+            else if (elapsed.Days == 60)
+                day = 29;
+            weekday = (elapsed.Days + 6) % 7;
+        }
+
         int hour = plan.HasMeridiem ? TwelveHour(moment.Hour) : moment.Hour;
 
         for (int i = 0; i < section.Length; i++)
@@ -50,8 +76,16 @@ internal static class DateTimeSectionRenderer
                     break;
 
                 case 'd' or 'D':
-                    i = AppendDay(builder, section, i, moment, culture);
+                    i = AppendDay(builder, section, i, day, weekday, culture);
                     break;
+
+                case 'h' or 'H' or 'm' or 'M' or 's' or 'S' when char.ToLowerInvariant(c) == plan.ElapsedUnit:
+                {
+                    int count = Run(section, i);
+                    AppendTotal(builder, plan.ElapsedUnit, count, elapsed);
+                    i += count - 1;
+                    break;
+                }
 
                 case 'h' or 'H':
                     i = AppendPadded(builder, section, i, hour);
@@ -60,6 +94,24 @@ internal static class DateTimeSectionRenderer
                 case 's' or 'S':
                     i = AppendSeconds(builder, section, i, moment, culture);
                     break;
+
+                case 'm' or 'M' when plan.IsElapsed:
+                    i = AppendPadded(builder, section, i, moment.Minute);
+                    break;
+
+                case NumberFormatRenderer.ExplicitMinute:
+                    i = AppendPadded(builder, section, i, moment.Minute);
+                    break;
+
+                case '.' when i + 1 < section.Length && section[i + 1] == '0':
+                {
+                    int count = Run(section, i + 1);
+                    builder.Append(culture.NumberFormat.NumberDecimalSeparator);
+                    string digits = moment.Millisecond.ToString("000", CultureInfo.InvariantCulture);
+                    builder.Append(digits, 0, Math.Min(count, 3)).Append('0', Math.Max(0, count - 3));
+                    i += count;
+                    break;
+                }
 
                 case 'm' or 'M':
                     i = AppendMonthOrMinute(builder, section, i, moment, culture);
@@ -89,22 +141,26 @@ internal static class DateTimeSectionRenderer
     private static int AppendElapsed(StringBuilder builder, string section, int position, TimeSpan elapsed)
     {
         int end = NumberFormatRenderer.SkipBracket(section, position);
-        ReadOnlySpan<char> body = section.AsSpan(position + 1, end - position - 1);
+        ReadOnlySpan<char> body = section.AsSpan(position + 1, Math.Max(0, end - position - 1));
         if (body.IsEmpty)
             return end;
 
-        int width = body.Length;
-        long total = char.ToLowerInvariant(body[0]) switch
+        AppendTotal(builder, char.ToLowerInvariant(body[0]), body.Length, elapsed);
+        return end;
+    }
+
+    private static void AppendTotal(StringBuilder builder, char component, int width, TimeSpan elapsed)
+    {
+        long total = component switch
         {
-            'h' => (long)elapsed.TotalHours,
-            'm' => (long)elapsed.TotalMinutes,
-            's' => (long)elapsed.TotalSeconds,
+            'h' => elapsed.Ticks / TimeSpan.TicksPerHour,
+            'm' => elapsed.Ticks / TimeSpan.TicksPerMinute,
+            's' => elapsed.Ticks / TimeSpan.TicksPerSecond,
             _ => long.MinValue,
         };
 
         if (total != long.MinValue)
             builder.Append(total.ToString(CultureInfo.InvariantCulture).PadLeft(width, '0'));
-        return end;
     }
 
     private static int AppendYear(StringBuilder builder, string section, int position, DateTime moment, CultureInfo culture)
@@ -116,15 +172,15 @@ internal static class DateTimeSectionRenderer
         return position + count - 1;
     }
 
-    private static int AppendDay(StringBuilder builder, string section, int position, DateTime moment, CultureInfo culture)
+    private static int AppendDay(StringBuilder builder, string section, int position, int day, int weekday, CultureInfo culture)
     {
         int count = Run(section, position);
         builder.Append(count switch
         {
-            1 => moment.Day.ToString(culture),
-            2 => moment.Day.ToString("00", culture),
-            3 => culture.DateTimeFormat.AbbreviatedDayNames[(int)moment.DayOfWeek],
-            _ => culture.DateTimeFormat.DayNames[(int)moment.DayOfWeek],
+            1 => day.ToString(culture),
+            2 => day.ToString("00", culture),
+            3 => culture.DateTimeFormat.AbbreviatedDayNames[weekday],
+            _ => culture.DateTimeFormat.DayNames[weekday],
         });
         return position + count - 1;
     }
@@ -212,7 +268,7 @@ internal static class DateTimeSectionRenderer
 
         if (rest.StartsWith("A/P", StringComparison.OrdinalIgnoreCase))
         {
-            builder.Append(moment.Hour < 12 ? 'A' : 'P');
+            builder.Append(moment.Hour < 12 ? rest[0] : rest[2]);
             return "A/P".Length - 1;
         }
 

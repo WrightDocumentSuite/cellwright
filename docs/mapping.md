@@ -25,6 +25,10 @@ public partial record Order(
   (column number format on write).
 - `[ExcelIgnore]` excludes a property.
 - `[ExcelRow(HasHeader = false)]` — bind by position without a header row.
+- `[ExcelRow(Strict = true)]` rejects duplicate matches for a mapped header and fractional
+  numbers in `byte`, `short`, `int` and `long` columns, including nullable columns. A duplicate
+  error gives the row and both one-based column numbers. By default the first matching header
+  wins and fractional numbers round to the nearest integer, with ties going to even.
 
 Supported types: `string`, `double`, `float`, `int`, `long`, `short`, `byte`, `decimal`, `bool`,
 `DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly`, `TimeSpan`, `Guid`, enums, `CellValue`, and
@@ -43,7 +47,7 @@ await foreach (Order order in CsvReader.ReadRowsAsync("orders.csv").ReadRowsAsyn
     Process(order);
 
 // DOM Worksheet (from A1 or an explicit start cell)
-IReadOnlyList<Order> domOrders = worksheet.ReadTable<Order>("B2");
+var domOrders = worksheet.ReadTable<Order>("B2").ToList();
 ```
 
 The first row (for `HasHeader` schemas) maps columns by headers — case-insensitive and order-independent.
@@ -51,6 +55,16 @@ A missing header throws `CellMappingException` with a list of missing columns; a
 throws with the column name and value kind.
 
 ## Writing
+
+Generated schemas write `long` and `long?` values with more than 15 decimal digits as invariant
+text. This preserves identifiers such as `9007199254740993` through Excel and avoids passing
+them through `double` on read. Smaller values remain numeric. Formulas such as `SUM` can skip
+text cells, so use a numeric schema for quantities that may be rounded. For CSV output also
+enable `CsvOptions.QuoteText`. Once another reader has rounded an ID, importing cannot restore
+its digits. Direct conversion from `long` to `CellValue` still produces a number.
+
+Each `DateTimeOffset` column writes the UTC time. Reading restores the instant with zero offset.
+Multiple nullable timestamp columns can be blank independently.
 
 ```csharp
 // Streaming XLSX: header + rows + column formats

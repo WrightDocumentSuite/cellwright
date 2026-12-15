@@ -58,12 +58,24 @@ Use the package verifier for development builds:
 pwsh ./eng/verify-packages.ps1
 ```
 
-It assigns one unique `0.1.5-dev.<UTC>.g<commit>.<random>` version to the whole package set, uses an
+It assigns one unique `0.2.0-dev.<UTC>.g<commit>.<random>` version to the whole package set, uses an
 isolated NuGet cache, validates the finished nuspecs and analyzer/SourceLink assets, installs the
 packages into an empty consumer, then publishes and runs that consumer with trimming and Native AOT.
 The output lives below `artifacts/package-verification/runs/<version>/`. A normal `dotnet pack` is
 rejected even for prereleases, so local packages cannot reuse an ambiguous identity or bypass the
 package/consumer checks.
+
+On Windows each invocation uses its own `artifacts/package-verification/cache/<guid>/`
+NuGet directory. Nesting it under the full version can cause MSB3030 when the Native AOT
+consumer copies runtime DLLs. If a DLL reported missing is present, check the full source
+path and use a shorter checkout directory. The restore log identifies the cache used by
+each run. Once the verification process has exited, its cache can be discarded.
+
+Keep the consumer's `System.Security.Cryptography.Pkcs` reference available at publish time.
+With `PrivateAssets="all"` on that executable's reference, the Windows native compiler
+omitted the assembly even though the managed build output contained the DLL. In that case
+the basic PDF check can pass alongside an ILC diagnostic for Inkwright's `BuildEnvelope`.
+Inspect the native compiler response file (`*.ilc.rsp`) when investigating that diagnostic.
 
 For a release, start with a new package cache and keep it for that release invocation only:
 
@@ -176,7 +188,10 @@ secrets and the same checks listed above.
 
 ## SDK servicing and lock files
 
-This release uses exactly .NET SDK 10.0.403 (`global.json`, roll-forward disabled).
+The current tree uses exactly .NET SDK 10.0.404 (`global.json`, roll-forward disabled).
+The five package projects resolve `Microsoft.NET.ILLink.Tasks` 10.0.15. If a locked
+restore reports NU1004 for that package, check `dotnet --version` from this directory
+and compare all five locks, including `Cellwright.Mapping`.
 The SDK supplies implicit linker dependencies, so changing its servicing patch can
 invalidate a locked restore even when the explicit package references are unchanged.
 To service the SDK, update `global.json`, restore with `--force-evaluate`, review the

@@ -14,6 +14,224 @@ public sealed class RecalculationContractTests
         return (book, book.Sheets.Add(name));
     }
 
+    [Fact]
+    public void TableEditsRefreshTheIndexAndDependentFormulas()
+    {
+        (Workbook book, Worksheet sheet) = NewBook();
+        sheet["A1"] = "Amount";
+        sheet["A2"] = 10;
+        sheet["A3"] = 20;
+        sheet.Cell("C1").SetFormula("SUM(Sales[Amount])");
+        sheet.Cell("D1").SetFormula("C1*2");
+        book.Calculate();
+        Assert.True(sheet["D1"].IsError);
+
+        ExcelTable table = sheet.Tables.Add("Sales", "A1:A2");
+        Assert.Equal(20, sheet.Cell("D1").CalculatedValue.GetNumber());
+        table.Range = RangeRef.Parse("A1:A3");
+        Assert.False(book.IsFullyCalculated);
+        Assert.Equal(60, sheet.Cell("D1").CalculatedValue.GetNumber());
+        sheet["A3"] = 50;
+        book.Calculate();
+        Assert.Equal(120, sheet["D1"].GetNumber());
+        sheet.Tables.Remove("Sales");
+        Assert.True(sheet.Cell("D1").CalculatedValue.IsError);
+    }
+
+    [Fact]
+    public async Task RenamingHeaderRetargetsOnlyItsOwnColumnAcrossTheWorkbook()
+    {
+        (Workbook book, Worksheet data) = NewBook("Data");
+        data["A1"] = "Amount";
+        data["B1"] = "Tax";
+        data["A2"] = 20;
+        data.Tables.Add("Sales", "A1:B2");
+        data.Cell("B2").SetFormula("[@Amount]*0.1");
+        Worksheet report = book.Sheets.Add("Report");
+        report["A1"] = "Amount";
+        report["A2"] = 3;
+        report.Tables.Add("Other", "A1:A2");
+        report.Cell("C1").SetFormula("SUM(sales[[#Data],[Amount]])+SUM(Other[Amount])");
+        report.Cell("D1").SetFormula("\"Sales[Amount]\"");
+        book.Names.Add("TotalSales", "SUM(Sales[Amount])");
+        book.Calculate();
+
+        data["A1"] = "Revenue";
+        Assert.Equal("Revenue", data.Tables[0].Columns[0]);
+        Assert.Equal("[@Revenue]*0.1", data.Cell("B2").Formula);
+        Assert.Equal("SUM(sales[[#Data],[Revenue]])+SUM(Other[Amount])", report.Cell("C1").Formula);
+        Assert.Equal("SUM(Sales[Revenue])", book.Names.Find("TotalSales")!.RefersTo);
+        Assert.Throws<ArgumentException>(() => data["B1"] = "REVENUE");
+        Assert.Equal("Tax", data["B1"].GetText());
+        data["A2"] = 50;
+        book.Calculate();
+        Assert.Equal(5, data["B2"].GetNumber());
+        Assert.Equal(53, report["C1"].GetNumber());
+        Assert.Equal("Sales[Amount]", report["D1"].GetText());
+
+        using var buffer = new MemoryStream();
+        await book.SaveAsync(buffer, new SaveOptions { LeaveOpen = true }, TestContext.Current.CancellationToken);
+        buffer.Position = 0;
+        Workbook reloaded = await Workbook.LoadAsync(buffer, cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal("Revenue", reloaded.Sheets[0].Tables[0].Columns[0]);
+        reloaded.Calculate();
+        Assert.Equal(53, reloaded.Sheets[1]["C1"].GetNumber());
+    }
+
+    [Fact]
+    public void HeaderEscapesAndStructuredReferencesSurviveRepeatedRenames()
+    {
+        (Workbook book, Worksheet data) = NewBook();
+        data["A1"] = "Amount";
+        data["A2"] = 20;
+        data["B1"] = "Other";
+        data["B2"] = 100;
+        data.Tables.Add("Sales", "A1:B2");
+        data.Cell("C1").SetFormula("SUM(Sales[Amount])");
+        foreach (string header in new[] { "#Revenue", "Price, EUR", "Jan [net]", "Net", "USD" })
+        {
+            data["A1"] = header;
+            book.Calculate();
+            Assert.Equal(CellValue.Number(20), data["C1"]);
+        }
+    }
+
+    [Fact]
+    public void CopyOptionsKeepIntentionalLinksToSourceAndPreserveLocalNameVisibility()
+    {
+        (Workbook book, Worksheet data) = NewBook("Source");
+        data["A1"] = "Amount";
+        data["A2"] = 1;
+        data.Tables.Add("Sales", "A1:A2");
+        book.Names.Add("TotalSales", "SUM(Sales[Amount])", data).IsHidden = true;
+        data.Cell("B1").SetFormula("SUM(Sales[Amount])+TotalSales");
+        var options = new SheetCopyOptions { RetargetSelfReferences = false };
+        Worksheet linked = book.Sheets.Copy(data, "Linked", options).Worksheet;
+        Worksheet copy = book.Sheets.Copy(data, "Copy");
+        linked["A2"] = 10;
+        copy["A2"] = 100;
+        book.Calculate();
+        Assert.True(book.Names.Find("TotalSales", copy)!.IsHidden);
+        Assert.Equal(2, linked["B1"].GetNumber());
+        Assert.Equal(200, copy["B1"].GetNumber());
+    }
+
+    [Fact]
+    public void DateSystemSwitchRecalculatesSerialInterpretation()
+    {
+        (Workbook book, Worksheet sheet) = NewBook();
+        sheet.Cell("A1").SetFormula("YEAR(1)");
+        book.Calculate();
+        book.DateSystem = ExcelDateSystem.Date1904;
+        Assert.Equal(1904, sheet.Cell("A1").CalculatedValue.GetNumber());
+        Assert.Equal(0, book.Calculate().CalculatedCells);
+    }
+
+    [Fact]
+    public void FormatCultureChangeRecalculatesTextAndItsReaders()
+    {
+        (Workbook book, Worksheet sheet) = NewBook();
+        sheet.Cell("A1").SetFormula("TEXT(1234.5,\"0,00\")");
+        sheet.Cell("B1").SetFormula("A1&\"!\"");
+        book.Calculate();
+        var ru = new CalculateOptions { FormatCulture = System.Globalization.CultureInfo.GetCultureInfo("ru-RU") };
+        book.Calculate(ru);
+        Assert.Equal("1234,50!", sheet["B1"].GetText());
+        book.Evaluate("1+1");
+        Assert.Equal(0, book.Calculate(ru).CalculatedCells);
+        book.Calculate();
+        Assert.NotEqual("1234,50!", sheet["B1"].GetText());
+    }
+
+    [Fact]
+    public void CopyBindsLocalNamesAndStructuredReferencesToTheNewSheet()
+    {
+        (Workbook book, Worksheet source) = NewBook("Data");
+        source["A1"] = "Amount";
+        source["A2"] = 10;
+        source.Tables.Add("Sales", "A1:A2");
+        book.Names.Add("LocalAmount", "Data!$A$2", source);
+        source.Cell("C1").SetFormula("SUM(Sales[Amount])");
+        source.Cell("D1").SetFormula("LocalAmount*2");
+        source.Cell("E1").SetFormula("\"Sales[Amount]\"");
+        Worksheet copy = book.Sheets.Copy(source, "Next");
+        copy["A2"] = 50;
+        book.Calculate();
+        Assert.Equal(50, copy["C1"].GetNumber());
+        Assert.Equal(100, copy["D1"].GetNumber());
+        Assert.Equal("Sales[Amount]", copy["E1"].GetText());
+        Assert.Equal(10, source["C1"].GetNumber());
+        Assert.Equal(20, source["D1"].GetNumber());
+    }
+
+    [Fact]
+    public void RecreatingSheetDoesNotReconnectDeletedReferences()
+    {
+        (Workbook book, Worksheet source) = NewBook("Old Data");
+        source["A1"] = 5;
+        Worksheet report = book.Sheets.Add("Report");
+        report.Cell("A1").SetFormula("'Old Data'!A1*2");
+        report.Cell("B1").SetFormula("\"'Old Data'!A1\"");
+        book.Names.Add("Price", "'Old Data'!$A$1");
+        book.Calculate();
+        book.Sheets.Remove("Old Data");
+        book.Sheets.Add("Old Data")["A1"] = 77;
+        book.Calculate();
+        Assert.Equal(CellValue.Error(ExcelError.Reference), report["A1"]);
+        Assert.Equal("'Old Data'!A1", report["B1"].GetText());
+        Assert.Equal("#REF!", book.Names.Find("Price")!.RefersTo);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RemovingSpillObstructionRetriesItsAnchor(bool merge)
+    {
+        (Workbook book, Worksheet sheet) = NewBook();
+        sheet.Cell("A1").SetFormula("SEQUENCE(3)");
+        if (merge)
+            sheet.Merge(RangeRef.Parse("A2:B2"));
+        else
+            sheet["A2"] = 99;
+        book.Calculate();
+        Assert.Equal(CellValue.Error(ExcelError.Spill), sheet["A1"]);
+        if (merge)
+            sheet.Unmerge(RangeRef.Parse("A2:B2"));
+        else
+            sheet["A2"] = CellValue.Blank;
+        book.Calculate();
+        Assert.Equal(3, sheet["A3"].GetNumber());
+    }
+
+    [Fact]
+    public void OverwritingOneSpillMemberVacatesTheOthersAndNotifiesReaders()
+    {
+        (Workbook book, Worksheet sheet) = NewBook();
+        sheet.Cell("A1").SetFormula("SEQUENCE(3)");
+        sheet.Cell("B1").SetFormula("A3+10");
+        book.Calculate();
+        Assert.Equal(13, sheet["B1"].GetNumber());
+        sheet["A2"] = 77;
+        book.Calculate();
+        Assert.True(sheet["A3"].IsBlank);
+        Assert.Equal(77, sheet["A2"].GetNumber());
+        Assert.Equal(10, sheet["B1"].GetNumber());
+        sheet["A2"] = CellValue.Blank;
+        book.Calculate();
+        Assert.Equal(13, sheet["B1"].GetNumber());
+    }
+
+    [Fact]
+    public void BooleanCallsAreDistinctFromLiteralsAndLambdaInvocations()
+    {
+        (Workbook book, _) = NewBook();
+        Assert.Equal(CellValue.Boolean(true), book.Evaluate("TRUE()"));
+        Assert.Equal(CellValue.Boolean(false), book.Evaluate("false()"));
+        Assert.Equal(2, book.Evaluate("IF(FALSE(),1,2)").GetNumber());
+        Assert.Equal(1, book.Evaluate("IF(TRUE,1,2)").GetNumber());
+        Assert.Equal(6, book.Evaluate("LAMBDA(x,x*2)(3)").GetNumber());
+    }
+
     // Defined names -----------------------------------------------------------------------------
 
     [Fact]
@@ -178,6 +396,65 @@ public sealed class RecalculationContractTests
         book.Calculate();
 
         Assert.Equal(1, book.Calculate().CalculatedCells);
+    }
+
+    /// <summary>
+    /// A range whose corners are named or computed is only known once they are evaluated, so
+    /// the graph cannot subscribe to the cells between them. Such a formula used to keep its
+    /// old result after an edit inside the range, until a forced recalculation.
+    /// </summary>
+    [Theory]
+    [InlineData("SUM(First:Last)")]
+    [InlineData("SUM(S!A1:S!B5)")]
+    [InlineData("SUM((A1):(B5))")]
+    [InlineData("SUM(A1:CHOOSE(1,B5,C5))")]
+    [InlineData("SUM(A1:INDEX(B1:B5,5))")]
+    [InlineData("SUM(A1:INDEX(B1:B5,0,1))")]
+    [InlineData("SUM(A1:B2:B5)")]
+    public void ARangeWithComputedCornersSeesAnEditInsideIt(string formula)
+    {
+        (Workbook book, Worksheet sheet) = NewBook();
+        book.Names.Add("First", "S!$A$1");
+        book.Names.Add("Last", "S!$B$5");
+        for (int row = 1; row <= 5; row++)
+        {
+            sheet[row, 1] = 1;
+            sheet[row, 2] = 1;
+        }
+
+        sheet.Cell("H1").SetFormula(formula);
+        book.Calculate();
+        Assert.Equal(10.0, sheet["H1"].GetNumber());
+
+        // Neither corner, and not a cell any reference in the formula names.
+        sheet["A3"] = 100;
+        book.Calculate();
+
+        Assert.Equal(109.0, sheet["H1"].GetNumber());
+    }
+
+    /// <summary>
+    /// The usual dynamic named range, which grows with its column. It is a range with a
+    /// computed corner, and <c>INDEX</c> has to answer with a reference for it to be one.
+    /// </summary>
+    [Fact]
+    public void ADynamicNamedRangeFollowsItsColumn()
+    {
+        (Workbook book, Worksheet sheet) = NewBook();
+        book.Names.Add("Data", "S!$A$1:INDEX(S!$A:$A,COUNTA(S!$A:$A))");
+        sheet["A1"] = 1;
+        sheet["A2"] = 2;
+        sheet.Cell("C1").SetFormula("SUM(Data)");
+        sheet.Cell("C2").SetFormula("ROWS(Data)");
+        book.Calculate();
+        Assert.Equal(3.0, sheet["C1"].GetNumber());
+        Assert.Equal(2.0, sheet["C2"].GetNumber());
+
+        sheet["A3"] = 10;
+        book.Calculate();
+
+        Assert.Equal(13.0, sheet["C1"].GetNumber());
+        Assert.Equal(3.0, sheet["C2"].GetNumber());
     }
 
     [Fact]

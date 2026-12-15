@@ -217,11 +217,15 @@ internal static class AggregateFunctions
                 if (value.IsBlank || (literalArray && value.IsBoolean))
                     continue;
 
-                double number = value.Kind switch
+                CellValue item = arg.Kind == FormulaValueKind.Scalar && value.IsText
+                    ? Coercion.ParseNumber(value.GetText()) : value;
+                if (item.IsError)
+                    return FormulaValue.Scalar(item);
+                double number = item.Kind switch
                 {
-                    CellValueKind.Number => value.GetNumber(),
-                    CellValueKind.Boolean => value.GetBoolean() ? 1 : 0,
-                    CellValueKind.DateTime or CellValueKind.TimeSpan => value.ToSerialNumber(context.DateSystem),
+                    CellValueKind.Number => item.GetNumber(),
+                    CellValueKind.Boolean => item.GetBoolean() ? 1 : 0,
+                    CellValueKind.DateTime or CellValueKind.TimeSpan => item.ToSerialNumber(context.DateSystem),
                     _ => 0,
                 };
 
@@ -262,7 +266,7 @@ internal static class AggregateFunctions
 
         significance = Math.Abs(significance);
         bool towardZero = number < 0 && mode != 0;
-        double ratio = number / significance;
+        double ratio = Args.NormalizeStepCount(number / significance);
         double rounded = ceiling
             ? towardZero ? Math.Floor(ratio) : Math.Ceiling(ratio)
             : towardZero ? Math.Ceiling(ratio) : Math.Floor(ratio);

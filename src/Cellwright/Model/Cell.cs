@@ -49,6 +49,18 @@ public readonly struct Cell
     public bool IsSpilled => _sheet.SpillAnchorCovering(Ref) is { } anchor && anchor != Ref;
 
     /// <summary>
+    /// The rich value behind the cell — a linked data type with its fields, an image held as a
+    /// value, an error with its cause — or <see langword="null"/> for an ordinary cell.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="Value"/> stays the plain view: for a data type that is the <c>#VALUE!</c>
+    /// Excel writes for readers without rich data. A cell whose value has been replaced since
+    /// the file was read answers <see langword="null"/>.
+    /// </remarks>
+    public RichValue? RichValue =>
+        _sheet.TryGetRichValue(Ref, out int index) ? _sheet.Workbook.RichValues?.Get(index) : null;
+
+    /// <summary>
     /// The cell's text with the character formatting inside it, or <see langword="null"/> when it
     /// carries none.
     /// </summary>
@@ -85,8 +97,10 @@ public readonly struct Cell
     {
         ArgumentNullException.ThrowIfNull(text);
 
+        _sheet.ExpandSharedFormulas();
         bool hadFormula = _sheet.Formulas.Get(Ref.Row, Ref.Column) is not null;
         string plain = text.Text;
+        _sheet.Tables.RenameHeader(Ref, plain);
 
         _sheet.Values.Set(Ref.Row, Ref.Column, CellValue.Text(plain));
         _sheet.Formulas.Set(Ref.Row, Ref.Column, null);
@@ -103,6 +117,9 @@ public readonly struct Cell
     /// <summary>Sets the value. An existing formula is removed, mirroring Excel's behavior.</summary>
     public Cell SetValue(CellValue value)
     {
+        if (value.TryGetText(out string header))
+            _sheet.Tables.RenameHeader(Ref, header);
+        _sheet.ExpandSharedFormulas();
         bool hadFormula = _sheet.Formulas.Get(Ref.Row, Ref.Column) is not null;
         _sheet.Values.Set(Ref.Row, Ref.Column, value);
         _sheet.Formulas.Set(Ref.Row, Ref.Column, null);
@@ -121,6 +138,7 @@ public readonly struct Cell
     /// </summary>
     public Cell SetFormula(string? formula)
     {
+        _sheet.ExpandSharedFormulas();
         if (formula is not null && formula.StartsWith('='))
             formula = formula[1..];
         _sheet.Formulas.Set(Ref.Row, Ref.Column, string.IsNullOrEmpty(formula) ? null : formula);
@@ -148,6 +166,7 @@ public readonly struct Cell
     /// <summary>Clears value, formula and style.</summary>
     public Cell Clear()
     {
+        _sheet.ExpandSharedFormulas();
         _sheet.Values.Set(Ref.Row, Ref.Column, CellValue.Blank);
         _sheet.Formulas.Set(Ref.Row, Ref.Column, null);
         _sheet.StyleIndexes.Set(Ref.Row, Ref.Column, 0);

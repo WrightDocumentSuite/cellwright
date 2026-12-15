@@ -21,6 +21,13 @@ public sealed class XlsxSheetWriter : IAsyncDisposable
     private readonly IReadOnlyDictionary<CellRef, FormulaMarkup>? _formulaMarkup;
     private readonly IReadOnlyDictionary<CellRef, List<KeyValuePair<string, string>>>? _cellMarkup;
     private readonly IReadOnlyDictionary<CellRef, RichStringMarkup>? _richStrings;
+
+    // The rectangles of array formulas wider than their anchor, by first row, and the ones the
+    // row being written runs through. Rows only ever move down, so this is one pass over them.
+    private readonly RangeRef[] _spills;
+    private readonly List<RangeRef> _openSpills = [];
+    private int _nextSpill;
+    private int _spillRow;
     private int _nextRow = 1;
     private bool _disposed;
 
@@ -34,6 +41,10 @@ public sealed class XlsxSheetWriter : IAsyncDisposable
         _formulaMarkup = options.FormulaMarkup;
         _cellMarkup = options.CellMarkup;
         _richStrings = options.RichStrings;
+        _spills = _arrayFormulaRanges is null
+            ? []
+            : [.. _arrayFormulaRanges.Values.Where(static range => range.Start != range.End)
+                .OrderBy(static range => range.Start.Row)];
         WriteProlog(options);
     }
 
@@ -723,8 +734,24 @@ public sealed class XlsxSheetWriter : IAsyncDisposable
         }
 
         // The cm and vm indexes tying a cell to the metadata part behind rich values.
+        bool hasValueIndex = false;
         if (_cellMarkup is not null && _cellMarkup.TryGetValue(reference, out List<KeyValuePair<string, string>>? extra))
+        {
             RawXml.WriteAttributes(_xml, extra);
+            foreach ((string name, _) in extra)
+                hasValueIndex |= name == "vm";
+        }
+
+        // An error newer than the format's own list cannot be spelled in the cell: Excel
+        // refuses the file. The cell names a rich value instead and shows #VALUE! to readers
+        // that do not follow the link.
+        if (!hasValueIndex && value.IsError && value.GetError().RichErrorType() >= 0 &&
+            _owner.RichData.ErrorValueIndex(value.GetError()) is > 0 and int valueIndex)
+        {
+            _xml.WriteRaw(" vm=\""u8);
+            _xml.WriteInt32(valueIndex);
+            _xml.WriteRaw("\""u8);
+        }
 
         FormulaMarkup? markup = _formulaMarkup?.TryGetValue(reference, out FormulaMarkup found) == true ? found : null;
 
@@ -741,6 +768,15 @@ public sealed class XlsxSheetWriter : IAsyncDisposable
             case CellValueKind.Number:
                 _xml.WriteRaw("><v>"u8);
                 _xml.WriteDouble(value.GetNumber());
+                _xml.WriteRaw("</v></c>"u8);
+                break;
+
+            // Text an array formula spilled here is that formula's result, and Excel stores it
+            // the way it stores any formula's text. As a shared string the cell shows #VALUE!
+            // until the workbook is recalculated.
+            case CellValueKind.Text when _spills.Length > 0 && IsSpilledInto(row, column):
+                _xml.WriteRaw(" t=\"str\"><v>"u8);
+                _xml.WriteText(value.GetText());
                 _xml.WriteRaw("</v></c>"u8);
                 break;
 
@@ -775,7 +811,7 @@ public sealed class XlsxSheetWriter : IAsyncDisposable
 
             case CellValueKind.Error:
                 _xml.WriteRaw(" t=\"e\"><v>"u8);
-                _xml.WriteText(value.GetError().ToText());
+                _xml.WriteText(ErrorLiteral(value.GetError()));
                 _xml.WriteRaw("</v></c>"u8);
                 break;
 
@@ -784,6 +820,41 @@ public sealed class XlsxSheetWriter : IAsyncDisposable
                 break;
         }
     }
+
+    /// <summary>Whether an array formula anchored elsewhere spilled into the cell.</summary>
+    private bool IsSpilledInto(int row, int column)
+    {
+        if (row != _spillRow)
+        {
+            _spillRow = row;
+            _openSpills.RemoveAll(range => range.End.Row < row);
+            while (_nextSpill < _spills.Length && _spills[_nextSpill].Start.Row <= row)
+            {
+                if (_spills[_nextSpill].End.Row >= row)
+                    _openSpills.Add(_spills[_nextSpill]);
+                _nextSpill++;
+            }
+        }
+
+        foreach (RangeRef range in _openSpills)
+        {
+            if (column >= range.Start.Column && column <= range.End.Column &&
+                !(row == range.Start.Row && column == range.Start.Column))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// What the <c>v</c> element says for an error. The format lists eight literals; anything
+    /// newer is written as <c>#VALUE!</c>, with the real error in the rich value the cell's
+    /// <c>vm</c> points at.
+    /// </summary>
+    private static string ErrorLiteral(ExcelError error) =>
+        error.RichErrorType() >= 0 ? ExcelError.Value.ToText() : error.ToText();
 
     /// <summary>Writes <c>&lt;f&gt;</c> plus the cached value with the type attribute the value kind demands.</summary>
     private void WriteFormulaCell(in CellValue value, string? formula, CellRef cell, FormulaMarkup? markup)
@@ -829,7 +900,7 @@ public sealed class XlsxSheetWriter : IAsyncDisposable
                 break;
             case CellValueKind.Error:
                 _xml.WriteRaw("<v>"u8);
-                _xml.WriteText(value.GetError().ToText());
+                _xml.WriteText(ErrorLiteral(value.GetError()));
                 _xml.WriteRaw("</v>"u8);
                 break;
             default:

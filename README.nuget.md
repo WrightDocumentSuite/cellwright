@@ -1,6 +1,6 @@
 # Cellwright
 
-A modern .NET 10 Excel library, layered like `System.Text.Json`: primitives → constant-memory
+A modern .NET 10 Excel library, layered like `System.Text.Json`: primitives → row
 streaming → mutable DOM → source-generated typed mapping. Data-oriented cell storage — column
 slices in 512-row pages, not an object per cell. Async-first I/O, zero reflection, Native AOT
 and trimming safe. Apache-2.0 licensed.
@@ -24,8 +24,9 @@ await book.SaveAsync("report.xlsx");
 
 ## What the core package covers
 
-- **Constant-memory streaming**: forward-only `XlsxWriter` (UTF-8 straight to the wire) and
-  `XlsxReader` (`IAsyncEnumerable<RowData>`) for files of any size.
+- **Row streaming** with `XlsxWriter` and `XlsxReader` (`IAsyncEnumerable<RowData>`).
+  Both use memory for shared strings. Set `UseInlineStrings = true` to avoid building the
+  shared-string table when writing unique text.
 - **A full worksheet model**: values, styles, formulas (round-tripped as text), merged cells,
   freeze panes, hidden rows and columns, grouping, auto-filter, hyperlinks, notes and threaded
   comments, Excel tables, data validation, conditional formatting, page setup, protection,
@@ -44,7 +45,7 @@ await book.SaveAsync("report.xlsx");
 | Package | Adds |
 | --- | --- |
 | `Cellwright` | The core: primitives, streaming, DOM (this package) |
-| `Cellwright.Formulas` | Calculation engine: 468 functions, incremental recalc, dynamic array spill |
+| `Cellwright.Formulas` | Calculation engine: 472 functions, incremental recalc, dynamic array spill |
 | `Cellwright.Mapping` | Typed row mapping via a Roslyn source generator |
 | `Cellwright.Xls` | Legacy `.xls` read/write, `.xlsb` read, encryption, VBA extraction |
 | `Cellwright.Pdf` | Prints workbooks to PDF the way Excel prints them |

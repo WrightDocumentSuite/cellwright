@@ -92,8 +92,9 @@ internal static class Coercion
     public static CellValue ParseNumber(string text)
     {
         ReadOnlySpan<char> span = text.AsSpan().Trim();
+        // A missing cell becomes zero in ToNumber. Text must contain a numeric value.
         if (span.IsEmpty)
-            return CellValue.Number(0);
+            return CellValue.Error(ExcelError.Value);
 
         bool percent = span[^1] == '%';
         if (percent)
@@ -123,9 +124,16 @@ internal static class Coercion
             return "0";
 
         double magnitude = Math.Abs(value);
-        if (magnitude >= 1e11 || magnitude < 1e-10)
-            return value.ToString("0.#####E+00", CultureInfo.InvariantCulture);
-
-        return value.ToString("G15", CultureInfo.InvariantCulture);
+        string digits = value.ToString("G15", CultureInfo.InvariantCulture);
+        // Implicit text conversion has room for 20 characters excluding the sign.
+        // G15 switches to exponents much earlier, even for 0.00001.
+        if (magnitude is >= 1e-18 and < 1e20 && digits.Contains('E'))
+        {
+            string expanded = value.ToString("0.##################", CultureInfo.InvariantCulture);
+            if (expanded.Length - (value < 0 ? 1 : 0) <= 20 &&
+                double.Parse(expanded, CultureInfo.InvariantCulture) == double.Parse(digits, CultureInfo.InvariantCulture))
+                return expanded;
+        }
+        return digits;
     }
 }

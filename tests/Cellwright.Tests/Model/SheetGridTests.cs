@@ -6,6 +6,17 @@ namespace Cellwright.Tests.Model;
 public sealed class SheetGridTests
 {
     [Fact]
+    public void QueryEndingInAnUnallocatedPageIncludesTheLastStoredSlot()
+    {
+        var grid = new SheetGrid<CellValue>();
+        grid.Set(2048, 1, 42);
+        RangeRef range = RangeRef.Parse("A1537:A2049");
+        Assert.True(grid.AnyOccupied(range));
+        Assert.Equal(2048, Assert.Single(grid.EnumerateOccupied(range)).Row);
+        Assert.Empty(grid.EnumerateOccupied(RangeRef.Parse("A1537:A2047")));
+    }
+
+    [Fact]
     public void SetAndGet_AcrossPageBoundaries()
     {
         var grid = new SheetGrid<CellValue>();

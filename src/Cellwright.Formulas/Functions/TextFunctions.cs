@@ -88,8 +88,17 @@ internal static class TextFunctions
         string code = Args.Text(context, args[1]);
         CultureInfo culture = context.FormatCulture;
         if (!ReferenceEquals(culture, CultureInfo.InvariantCulture))
-            code = LocalizedFormatCode.ToInvariant(code, culture);
-        return Wrap(Cellwright.Styles.NumberFormatRenderer.Format(value, code, culture, context.DateSystem));
+        {
+            // A format Excel refuses under this locale — a point beside the digits where the
+            // point is no separator — is #VALUE! there, and here.
+            if (LocalizedFormatCode.ToInvariant(code, culture) is not { } translated)
+                return FormulaValue.Error(ExcelError.Value);
+            code = translated;
+            culture = context.TextOutputCulture;
+        }
+
+        string? result = Cellwright.Styles.NumberFormatRenderer.FormatForText(value, code, culture, context.DateSystem);
+        return result is null ? FormulaValue.Error(ExcelError.Value) : Wrap(result);
     }
 
     private static FormulaValue Concat(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -268,6 +277,8 @@ internal static class TextFunctions
     private static FormulaValue Value(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
         CellValue value = Operators.Dereference(args[0], context);
+        if (value.IsBlank)
+            return FormulaValue.Number(0);
         if (value.IsNumber)
             return FormulaValue.Scalar(value);
 

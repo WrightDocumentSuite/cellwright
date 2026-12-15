@@ -73,6 +73,22 @@ public sealed class XlsxWriter : IAsyncDisposable
     /// <summary>Protection of the sheet list and window, written into the workbook part.</summary>
     internal WorkbookProtection Protection { get; set; } = new();
 
+    /// <summary>Iterative calculation setting, written into <c>calcPr</c>.</summary>
+    internal IterationSettings Iteration { get; set; } = new();
+
+    /// <summary>The cell metadata of the loaded file, when the workbook being saved came from one.</summary>
+    internal CellMetadata? LoadedMetadata { get; set; }
+
+    /// <summary>The rich values of the loaded file, when they were read.</summary>
+    internal Model.RichValueStore? LoadedRichValues { get; set; }
+
+    /// <summary>
+    /// Hands out the <c>cm</c> and <c>vm</c> indexes of this save. Created on first use: most
+    /// workbooks have neither a dynamic array nor a rich value and never touch it.
+    /// </summary>
+    internal RichDataWriter RichData =>
+        field ??= new RichDataWriter(_preserved, _workbookPartPath, LoadedMetadata, LoadedRichValues);
+
     /// <summary>What the package will say about itself, written into the parts under <c>docProps</c>.</summary>
     internal WorkbookProperties Properties { get; set; } = new();
 
@@ -344,9 +360,34 @@ public sealed class XlsxWriter : IAsyncDisposable
         await WriteStylesAsync().ConfigureAwait(false);
         await WriteWorkbookAsync().ConfigureAwait(false);
         await WritePropertiesAsync().ConfigureAwait(false);
+        await WriteRichDataAsync().ConfigureAwait(false);
         await WritePreservedPartsAsync().ConfigureAwait(false);
         AddRelationships(hasSharedStrings);
         await _package.DisposeAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Writes the metadata and rich value parts this save added to. They go in before the
+    /// preserved parts are copied, so a part written here takes the place of the one loaded.
+    /// </summary>
+    private async ValueTask WriteRichDataAsync()
+    {
+        if (!RichData.HasParts)
+            return;
+
+        foreach ((string partPath, string contentType, byte[] content, string? relationship) in RichData.Parts())
+        {
+            _usedPartPaths.Add(partPath);
+            Stream stream = await _package.CreatePartAsync(partPath, contentType, CancellationToken.None)
+                .ConfigureAwait(false);
+            await using (stream.ConfigureAwait(false))
+            {
+                await stream.WriteAsync(content, CancellationToken.None).ConfigureAwait(false);
+            }
+
+            if (relationship is not null)
+                AddWorkbookPart(relationship, partPath);
+        }
     }
 
     /// <summary>
@@ -487,8 +528,9 @@ public sealed class XlsxWriter : IAsyncDisposable
 
         RawXml.Write(xml, markup?.BeforeProperties);
         WriteWorkbookProperties(xml, markup);
-        ProtectionPart.WriteWorkbook(xml, Protection);
         RawXml.Write(xml, markup?.AfterProperties);
+        ProtectionPart.WriteWorkbook(xml, Protection);
+        RawXml.Write(xml, markup?.BeforeSheets);
 
         WriteSheetList(xml);
         RawXml.Write(xml, markup?.BeforeDefinedNames);
@@ -584,11 +626,29 @@ public sealed class XlsxWriter : IAsyncDisposable
     private void WriteCalculationProperties(Utf8XmlWriter xml, WorkbookMarkup? markup)
     {
         bool fullCalcOnLoad = _hasFormulas && Options.FullCalculationOnLoad;
-        if (!fullCalcOnLoad && markup?.CalculationProperties is null)
+        if (!fullCalcOnLoad && markup?.CalculationProperties is null && Iteration.IsDefault)
             return;
 
         xml.WriteRaw("<calcPr"u8);
         RawXml.WriteAttributes(xml, markup?.CalculationProperties);
+
+        // Only what differs from the schema defaults is written, which is how Excel spells it.
+        if (Iteration.Enabled)
+            xml.WriteRaw(" iterate=\"1\""u8);
+        if (Iteration.MaxIterations != IterationSettings.DefaultMaxIterations)
+        {
+            xml.WriteRaw(" iterateCount=\""u8);
+            xml.WriteInt32(Iteration.MaxIterations);
+            xml.WriteRaw("\""u8);
+        }
+
+        if (!Iteration.MaxChange.Equals(IterationSettings.DefaultMaxChange))
+        {
+            xml.WriteRaw(" iterateDelta=\""u8);
+            xml.WriteDouble(Iteration.MaxChange);
+            xml.WriteRaw("\""u8);
+        }
+
         if (fullCalcOnLoad)
             xml.WriteRaw(" fullCalcOnLoad=\"1\""u8);
         xml.WriteRaw("/>"u8);

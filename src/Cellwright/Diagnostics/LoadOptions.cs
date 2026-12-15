@@ -14,10 +14,9 @@ public sealed record LoadOptions
     public bool LeaveOpen { get; init; }
 
     /// <summary>
-    /// Keep the package content the model does not represent — charts, pivot tables, images,
-    /// macros, printer settings, conditional formatting — so that saving reproduces it.
-    /// On by default: editing a real workbook should not cost it everything we do not model.
-    /// Turn it off to load large files read-only without paying for the extra memory.
+    /// Keep original package parts including pivot caches, macros and printer settings.
+    /// On by default. Turn it off for read-only loads to reduce memory use. A subsequent
+    /// save rebuilds modelled objects but cannot recover discarded package features.
     /// </summary>
     public bool PreserveUnknownParts { get; init; } = true;
 

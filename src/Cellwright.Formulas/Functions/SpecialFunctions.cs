@@ -27,6 +27,20 @@ internal static class SpecialFunctions
         if (x <= 0)
             return double.NaN;
 
+        // Chi-square distributions frequently use small integer and half-integer
+        // shapes. Their recurrence factors through 15! or 29!! fit exactly in a
+        // double. Avoid cancellation in the Lanczos sum near a rounding boundary.
+        if (x <= 16 && 2 * x == Math.Truncate(2 * x))
+        {
+            double product = 1;
+            while (x > 1)
+            {
+                x -= 1;
+                product *= x;
+            }
+            return x == 1 ? Math.Log(product) : Math.Log(product) + 0.5 * Math.Log(Math.PI);
+        }
+
         // The approximation is stated for the right half-plane; the reflection formula covers
         // the rest, though nothing in this catalog asks for it.
         double sum = Lanczos[0];
@@ -317,13 +331,19 @@ internal static class SpecialFunctions
         for (int i = 0; i < 200; i++)
         {
             double middle = (low + high) / 2;
-            if (below(middle) < probability)
+            // Stopping at a fixed relative tolerance can put ROUND of a quantile
+            // on the wrong side of a decimal midpoint. Stop at adjacent doubles.
+            if (middle == low || middle == high)
+                break;
+            double value = below(middle);
+            // Adjacent inputs can share exactly the same probability. Keep an exact
+            // match instead of moving the result to the lower edge of that plateau.
+            if (value == probability)
+                return middle;
+            if (value < probability)
                 low = middle;
             else
                 high = middle;
-
-            if (high - low < Math.Max(Math.Abs(high), 1) * 1e-14)
-                break;
         }
 
         return (low + high) / 2;

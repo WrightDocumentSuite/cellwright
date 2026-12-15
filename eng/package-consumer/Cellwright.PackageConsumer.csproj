@@ -16,7 +16,8 @@
     <PackageReference Include="Cellwright.Mapping" Version="[$(CellwrightPackageVersion)]" />
     <PackageReference Include="Cellwright.Pdf" Version="[$(CellwrightPackageVersion)]" />
     <PackageReference Include="Cellwright.Xls" Version="[$(CellwrightPackageVersion)]" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" PrivateAssets="all" />
+    <!-- A private reference appears in the build output but is omitted from the native compiler inputs. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
   </ItemGroup>
 
 </Project>

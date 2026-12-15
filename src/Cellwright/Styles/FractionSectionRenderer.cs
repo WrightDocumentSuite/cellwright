@@ -16,10 +16,21 @@ namespace Cellwright.Styles;
 /// </remarks>
 internal static class FractionSectionRenderer
 {
-    public static string Render(string section, double number, CultureInfo culture, bool sectionSpellsOutSign)
+    /// <returns>The text, or <see langword="null"/> for a section Excel does not accept.</returns>
+    public static string? Render(string section, double number, CultureInfo culture, bool sectionSpellsOutSign, bool forText)
     {
         if (!Layout.TryParse(section, out Layout layout))
-            return number.ToString(culture);
+        {
+            // A slash with no denominator after it. A cell falls back to digits; TEXT refuses.
+            return forText
+                ? null
+                : NumericSectionRenderer.Render(section, number, FormatPlan.Analyze(section), culture, sectionSpellsOutSign);
+        }
+
+        // A comma between the whole part and the ratio would scale a number that is about to
+        // be shown as a fraction; Excel answers #VALUE!.
+        if (layout.Separator.StartsWith(','))
+            return null;
 
         bool negative = number < 0;
         double magnitude = Math.Abs(number);
@@ -27,7 +38,7 @@ internal static class FractionSectionRenderer
         (long numerator, long denominator) = Ratio(magnitude - whole, layout);
 
         // Rounding can push the ratio up to a whole one, which belongs in the whole part.
-        if (denominator > 0 && numerator == denominator)
+        if (layout.HasWholePart && denominator > 0 && numerator == denominator)
         {
             whole++;
             numerator = 0;
@@ -37,9 +48,7 @@ internal static class FractionSectionRenderer
         if (negative && !sectionSpellsOutSign)
             builder.Append(culture.NumberFormat.NegativeSign);
 
-        AppendWhole(builder, layout, whole);
-        AppendRatio(builder, layout, numerator, denominator);
-        Spool(builder, layout.Suffix, "", blank: false);
+        AppendParts(builder, layout, whole, numerator, denominator, forText, culture);
         return builder.ToString();
     }
 
@@ -115,180 +124,204 @@ internal static class FractionSectionRenderer
         return candidate < convergent ? (candidateNumerator, candidateDenominator) : (numerator, denominator);
     }
 
-    private static void AppendWhole(StringBuilder builder, in Layout layout, long whole)
+    private static void AppendParts(
+        StringBuilder builder, in Layout layout, long whole, long numerator, long denominator, bool forText,
+        CultureInfo culture)
     {
-        // A whole part of nothing is shown only where the format demands a digit.
-        string digits = whole == 0 && !layout.WholePart.Contains('0', StringComparison.Ordinal)
-            ? ""
-            : whole.ToString(CultureInfo.InvariantCulture);
+        bool omitRatio = numerator == 0 && layout.HasWholePart && !layout.Numerator.Contains('0');
+        bool showWhole = layout.HasWholePart && (whole != 0 || omitRatio || layout.RequiredWhole ||
+            (numerator == 0 && layout.PaddedWhole));
 
-        Spool(builder, layout.WholePart, digits, blank: false);
+        // Commas between the placeholders of the whole part group it by thousands, as they
+        // would in any number: the separators travel with the digits and the commas go.
+        string wholePart = layout.WholePart;
+        string wholeDigits = showWhole ? Digits(whole) : "";
+        if (wholePart.Contains(',') && FormatPlan.Analyze(wholePart).GroupThousands)
+        {
+            wholePart = wholePart.Replace(",", string.Empty, StringComparison.Ordinal);
+            if (showWhole)
+                wholeDigits = whole.ToString("#,##0", culture);
+        }
+
+        Spool(builder, wholePart, wholeDigits);
+
+        // The delimiter belongs between two visible parts. Question marks reserve
+        // space for the absent part, including punctuation on both sides of '/'.
+        if (showWhole && !omitRatio)
+            Spool(builder, layout.Separator, "");
+        else if (layout.PaddedWhole || layout.Numerator.Contains('?') || (omitRatio && layout.Aligns))
+            AppendSpaces(builder, layout.Separator);
+        else if (omitRatio && !forText && string.IsNullOrWhiteSpace(layout.Separator))
+            builder.Append(layout.Separator);
+
+        if (omitRatio)
+        {
+            if (layout.Aligns)
+            {
+                builder.Append(' ', layout.Numerator.Length);
+                AppendSpaces(builder, layout.Divider);
+                builder.Append(' ', layout.Denominator.Length);
+            }
+        }
+        else
+        {
+            Spool(builder, layout.Numerator, Digits(numerator));
+            Spool(builder, layout.Divider, "");
+            if (layout.FixedDenominator > 0)
+                builder.Append(layout.Denominator);
+            else if (layout.Denominator.Contains('?') && !layout.Denominator.Contains('0'))
+                builder.Append(Digits(denominator).PadRight(layout.Denominator.Length));
+            else
+                Spool(builder, layout.Denominator, Digits(denominator));
+        }
+
+        Spool(builder, layout.Suffix, "");
     }
 
-    private static void AppendRatio(StringBuilder builder, in Layout layout, long numerator, long denominator)
+    private static void AppendSpaces(StringBuilder builder, string literal)
     {
-        // A number that came out whole has no ratio to show, and Excel leaves the room it would
-        // have taken blank rather than writing a nought over something.
-        bool blank = numerator == 0 && layout.HasWholePart &&
-            !layout.Numerator.Contains('0', StringComparison.Ordinal);
-
-        Spool(builder, layout.Numerator, blank ? "" : Digits(numerator), blank);
-        if (!blank)
-            builder.Append('/');
-        else if (layout.Aligns)
-            builder.Append(' ');
-
-        string tail = blank || layout.FixedDenominator > 0 ? "" : Digits(denominator);
-        Spool(builder, layout.Denominator, tail, blank);
+        int start = builder.Length;
+        Spool(builder, literal, "");
+        for (int i = start; i < builder.Length; i++)
+            builder[i] = ' ';
     }
 
     private static string Digits(long value) => value.ToString(CultureInfo.InvariantCulture);
 
-    /// <summary>
-    /// Writes digits into a run of placeholders, right-aligned: the leftmost slot takes whatever
-    /// did not fit, a <c>?</c> with nothing to show becomes a space and a <c>#</c> nothing at
-    /// all. Anything that is not a placeholder is literal text and passes through.
-    /// </summary>
-    private static void Spool(StringBuilder builder, string format, string digits, bool blank)
+    // Skip quoted and escaped punctuation, including the character consumed by
+    // an underscore. In #_#/# the second # reserves space and is not a digit.
+    private static int SkipLiteral(string format, int i) => format[i] switch
+    {
+        '"' => NumberFormatRenderer.SkipQuoted(format, i),
+        '[' => NumberFormatRenderer.SkipBracket(format, i),
+        '\\' or '_' or '*' => i + 1,
+        _ => i,
+    };
+
+    private static void Spool(StringBuilder builder, string format, string digits)
     {
         int slots = 0;
-        foreach (char c in format)
+        for (int i = 0; i < format.Length; i++)
         {
-            if (c is '0' or '#' or '?')
+            if (format[i] is '0' or '#' or '?')
                 slots++;
+            else
+                i = SkipLiteral(format, i);
         }
 
-        int padding = Math.Max(0, slots - digits.Length);
-        int overflow = Math.Max(0, digits.Length - slots);
         int index = 0;
-        int slot = 0;
-
         for (int i = 0; i < format.Length; i++)
         {
             char c = format[i];
-            if (c == '"')
+            switch (c)
             {
-                int end = NumberFormatRenderer.SkipQuoted(format, i);
-                builder.Append(format, i + 1, end - i - 1);
-                i = end;
-                continue;
-            }
-
-            if (c == '[')
-            {
-                i = NumberFormatRenderer.SkipBracket(format, i);
-                continue;
-            }
-
-            if (c is '\\' or '_' or '*')
-            {
-                if (c == '\\' && i + 1 < format.Length)
-                    builder.Append(format[i + 1]);
-                i++;
-                continue;
-            }
-
-            if (c is not ('0' or '#' or '?'))
-            {
-                builder.Append(c);
-                continue;
-            }
-
-            int current = slot++;
-            if (blank || current < padding)
-            {
-                if (c == '0')
-                    builder.Append('0');
-                else if (c == '?')
+                case '"':
+                    int end = NumberFormatRenderer.SkipQuoted(format, i);
+                    builder.Append(format, i + 1, Math.Max(0, end - i - 1));
+                    i = end;
+                    break;
+                case '[':
+                    i = NumberFormatRenderer.SkipBracket(format, i);
+                    break;
+                case '\\' when i + 1 < format.Length:
+                    builder.Append(format[++i]);
+                    break;
+                case '_':
                     builder.Append(' ');
-                continue;
+                    i++;
+                    break;
+                case '*':
+                    i++;
+                    break;
+                case '0' or '?' or '#':
+                    slots--;
+                    int take = digits.Length - index - slots;
+                    if (take > 0)
+                    {
+                        builder.Append(digits, index, take);
+                        index += take;
+                    }
+                    else if (c != '#')
+                        builder.Append(c == '0' ? '0' : ' ');
+                    break;
+                default:
+                    builder.Append(c);
+                    break;
             }
-
-            if (index >= digits.Length)
-                continue;
-
-            int take = current == padding ? overflow + 1 : 1;
-            builder.Append(digits, index, take);
-            index += take;
         }
     }
 
-    /// <summary>How a fraction section divides up: whole part, numerator, denominator, the rest.</summary>
     private readonly record struct Layout(
-        string WholePart, string Numerator, string Denominator, string Suffix, long FixedDenominator)
+        string WholePart, string Separator, string Numerator, string Divider, string Denominator, string Suffix,
+        long FixedDenominator, bool HasWholePart, bool RequiredWhole, bool PaddedWhole)
     {
-        /// <summary>Whether the format sets aside room for a whole part before the ratio.</summary>
-        public bool HasWholePart => WholePart.AsSpan().IndexOfAny("0#?") >= 0;
-
-        /// <summary>Whether the ratio is padded to a fixed width, which a <c>?</c> asks for.</summary>
-        public bool Aligns =>
-            Numerator.Contains('?', StringComparison.Ordinal) || Denominator.Contains('?', StringComparison.Ordinal);
+        public bool Aligns => PaddedWhole || Numerator.Contains('?') || Denominator.Contains('?');
 
         public static bool TryParse(string section, out Layout layout)
         {
             layout = default;
-            int slash = IndexOfSlash(section);
-            if (slash <= 0 || slash + 1 >= section.Length)
-                return false;
-
-            int numeratorStart = slash;
-            while (numeratorStart > 0 && section[numeratorStart - 1] is '0' or '#' or '?')
-                numeratorStart--;
-            if (numeratorStart == slash)
-                return false;
-
-            int end = slash + 1;
-            while (end < section.Length && section[end] is '0' or '#' or '?')
-                end++;
-
-            long denominator = 0;
-            if (end == slash + 1 && !TryFixed(section, slash, ref end, out denominator))
-                return false;
-
-            layout = new Layout(
-                section[..numeratorStart],
-                section[numeratorStart..slash],
-                section[(slash + 1)..end],
-                section[end..],
-                denominator);
-            return true;
-        }
-
-        /// <summary>Reads a denominator written out in full, as the sixteen of <c># ??/16</c>.</summary>
-        private static bool TryFixed(string section, int slash, ref int end, out long denominator)
-        {
-            denominator = 0;
-            while (end < section.Length && char.IsAsciiDigit(section[end]))
-                end++;
-
-            return end > slash + 1 &&
-                long.TryParse(section.AsSpan(slash + 1, end - slash - 1), CultureInfo.InvariantCulture, out denominator) &&
-                denominator > 0;
-        }
-
-        private static int IndexOfSlash(string section)
-        {
+            int first = -1, last = -1, wholeEnd = -1, slash = -1;
+            bool required = false, padded = false;
             for (int i = 0; i < section.Length; i++)
             {
-                switch (section[i])
+                if (section[i] == '/')
                 {
-                    case '"':
-                        i = NumberFormatRenderer.SkipQuoted(section, i);
-                        break;
-                    case '[':
-                        i = NumberFormatRenderer.SkipBracket(section, i);
-                        break;
-                    case '\\':
-                        i++;
-                        break;
-                    case '/':
-                        return i;
-                    default:
-                        break;
+                    slash = i;
+                    break;
                 }
+
+                if (section[i] is not ('0' or '#' or '?'))
+                {
+                    i = SkipLiteral(section, i);
+                    continue;
+                }
+
+                // Only the last uninterrupted group before '/' is the numerator.
+                if (last < 0 || i != last + 1)
+                {
+                    if (last >= 0)
+                    {
+                        ReadOnlySpan<char> run = section.AsSpan(first, last - first + 1);
+                        required |= run.Contains('0');
+                        padded |= run.Contains('?');
+                        wholeEnd = last + 1;
+                    }
+
+                    first = i;
+                }
+
+                last = i;
             }
 
-            return -1;
+            if (slash < 0 || first < 0)
+                return false;
+
+            int start = slash + 1;
+            while (start < section.Length && section[start] is not ('#' or '?') && !char.IsAsciiDigit(section[start]))
+                start = SkipLiteral(section, start) + 1;
+            if (start >= section.Length)
+                return false;
+
+            int end = start;
+            long fixedDenominator = 0;
+            if (section[start] is '0' or '?' or '#')
+            {
+                while (end < section.Length && section[end] is '0' or '?' or '#')
+                    end++;
+            }
+            else
+            {
+                while (end < section.Length && char.IsAsciiDigit(section[end]))
+                    end++;
+                if (!long.TryParse(section.AsSpan(start, end - start), CultureInfo.InvariantCulture, out fixedDenominator))
+                    return false;
+            }
+
+            int split = wholeEnd < 0 ? first : wholeEnd;
+            layout = new Layout(section[..split], section[split..first], section[first..(last + 1)],
+                section[(last + 1)..start], section[start..end], section[end..],
+                fixedDenominator, wholeEnd >= 0, required, padded);
+            return true;
         }
     }
 }

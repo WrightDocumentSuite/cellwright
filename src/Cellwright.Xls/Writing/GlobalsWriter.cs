@@ -66,12 +66,9 @@ internal sealed class GlobalsWriter(XlsWriteContext context, StyleTable styles)
         writer.WriteRecord(0x01C0);                                       // Excel9File, which has no body.
         WriteTabIds(writer);
 
-        WriteBoolRecord(writer, 0x000C, 0x0064);                          // CalcCount.
-        WriteBoolRecord(writer, 0x000D, 0x0001);                          // CalcMode: automatic.
+        // The other calculation settings — mode, iteration, reference style — are stated by
+        // each sheet; Excel does not read them here.
         WriteBoolRecord(writer, 0x000E, 0x0001);                          // Precision as displayed off.
-        WriteBoolRecord(writer, 0x000F, 0x0000);                          // RefMode: A1.
-        WriteDelta(writer);
-        WriteBoolRecord(writer, 0x0011, 0x0000);                          // Iteration off.
         WriteBoolRecord(writer, BiffRecordType.Date1904,
             context.Workbook.DateSystem == ExcelDateSystem.Date1904 ? 1 : 0);
         WriteBoolRecord(writer, 0x005E, 0x0000);                          // BackupFile off.
@@ -94,14 +91,6 @@ internal sealed class GlobalsWriter(XlsWriteContext context, StyleTable styles)
         int start = writer.BeginRecord(0x013D);
         for (int i = 0; i < context.Workbook.Sheets.Count; i++)
             writer.AppendUInt16(i + 1);
-        writer.EndRecord(start);
-    }
-
-    /// <summary>Writes the convergence threshold of iterative calculation, Excel's own default.</summary>
-    private static void WriteDelta(BiffWriter writer)
-    {
-        int start = writer.BeginRecord(0x0010);
-        writer.AppendDouble(0.001);
         writer.EndRecord(start);
     }
 

@@ -177,6 +177,7 @@ public sealed partial class XlsxReader
         destination.CalculationProperties = _markup.CalculationProperties;
         destination.BeforeProperties = _markup.BeforeProperties;
         destination.AfterProperties = _markup.AfterProperties;
+        destination.BeforeSheets = _markup.BeforeSheets;
         destination.BeforeDefinedNames = _markup.BeforeDefinedNames;
         destination.AfterCalculationProperties = _markup.AfterCalculationProperties;
     }

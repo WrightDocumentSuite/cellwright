@@ -31,6 +31,7 @@ internal static class XlsbWorkbookReader
             globals);
 
         workbook.SetDateSystem(globals.DateSystem);
+        workbook.Iteration.Load(globals.IterationEnabled, globals.IterationCount, globals.IterationDelta);
         workbook.Theme = await ThemeLoader.LoadAsync(package, workbookPart, cancellationToken).ConfigureAwait(false);
 
         IReadOnlyList<OpcRelationship> relationships =

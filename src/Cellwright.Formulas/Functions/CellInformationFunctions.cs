@@ -46,7 +46,18 @@ internal static class CellInformationFunctions
             case "protect":
                 return FormulaValue.Number(style.Protection.Locked ? 1 : 0);
             case "width":
-                return FormulaValue.Number(Math.Truncate(sheet.Column(cell.Column).Width ?? 8.43));
+            {
+                SheetColumn column = sheet.Column(cell.Column);
+                if (column.Hidden)
+                    return FormulaValue.Number(0);
+                // XLSX widths include five pixels of padding. baseColWidth already
+                // excludes it. Use the standard seven-pixel digit for stored widths.
+                if ((column.Width ?? sheet.DefaultColumnWidth) is not double width)
+                    return FormulaValue.Number(sheet.BaseColumnWidth ?? 8);
+                double pixels = Math.Round(width * 7, MidpointRounding.AwayFromZero);
+                double characters = pixels < 12 ? pixels / 12 : (pixels - 5) / 7;
+                return FormulaValue.Number(Math.Round(characters, MidpointRounding.AwayFromZero));
+            }
             case "prefix":
                 {
                     CellValue value = context.ReadCell(sheet, cell.Row, cell.Column);

@@ -14,7 +14,7 @@
     <RootNamespace>Cellwright</RootNamespace>
     <IsPackable>true</IsPackable>
     <PackageId>Cellwright</PackageId>
-    <Description>Modern .NET 10 Excel (.xlsx) library: layered like System.Text.Json — primitives, constant-memory streaming reader/writer, mutable DOM. Data-oriented cell storage, async-first I/O, AOT/trim safe.</Description>
+    <Description>Modern .NET 10 Excel (.xlsx) library with primitives, row streaming and a mutable DOM. Data-oriented cell storage, async-first I/O, AOT/trim safe.</Description>
     <PackageTags>excel;xlsx;spreadsheet;openxml;streaming;aot</PackageTags>
     <IsAotCompatible>true</IsAotCompatible>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

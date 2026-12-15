@@ -83,6 +83,32 @@ public sealed class RoundTripTests
         Assert.Equal("big", read["B1"].GetText());
     }
 
+    /// <summary>
+    /// The old format has no code for an error newer than itself. Excel saves each of them as
+    /// <c>#VALUE!</c>, which is what a workbook converted here has to show as well.
+    /// </summary>
+    [Theory]
+    [InlineData(ExcelError.Spill)]
+    [InlineData(ExcelError.Calc)]
+    [InlineData(ExcelError.Field)]
+    [InlineData(ExcelError.Connect)]
+    [InlineData(ExcelError.Blocked)]
+    [InlineData(ExcelError.Unknown)]
+    public async Task AnErrorNewerThanTheFormatIsSavedAsValue(ExcelError error)
+    {
+        Workbook original = Workbook.Create();
+        Worksheet sheet = original.Sheets.Add("Data");
+        sheet["A1"] = CellValue.Error(error);
+        sheet["A2"] = CellValue.Error(ExcelError.NotAvailable);
+        sheet["A3"] = CellValue.Error(ExcelError.DivisionByZero);
+
+        Workbook read = await RoundTripAsync(original);
+
+        Assert.Equal(ExcelError.Value, read.Sheets[0]["A1"].GetError());
+        Assert.Equal(ExcelError.NotAvailable, read.Sheets[0]["A2"].GetError());
+        Assert.Equal(ExcelError.DivisionByZero, read.Sheets[0]["A3"].GetError());
+    }
+
     [Fact]
     public async Task DatesComeBackAsDates()
     {

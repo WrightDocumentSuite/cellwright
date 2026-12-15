@@ -14,7 +14,7 @@ internal static class LookupFunctions
         builder.Add("MATCH", 2, 3, Match, wantsRawReferences: true);
         builder.Add("XLOOKUP", 3, 5, XLookup, wantsRawReferences: true);
         builder.Add("XMATCH", 2, 3, XMatch, wantsRawReferences: true);
-        builder.Add("CHOOSE", 2, FunctionDefinition.Unlimited, Choose, wantsRawReferences: true);
+        builder.Add("CHOOSE", 2, FunctionDefinition.Unlimited, Choose, wantsRawReferences: true, acceptsErrors: true);
         builder.Add("OFFSET", 3, 5, Offset, wantsRawReferences: true, isVolatile: true);
         builder.Add("INDIRECT", 1, 2, Indirect, isVolatile: true);
         builder.Add("ROW", 0, 1, (c, a) => Position(c, a, row: true), wantsRawReferences: true);
@@ -38,7 +38,8 @@ internal static class LookupFunctions
 
     private static FormulaValue Lookup(EvalContext context, ReadOnlySpan<FormulaValue> args, bool vertical)
     {
-        CellValue key = Operators.Dereference(args[0], context);
+        if (!TryGetKey(context, args[0], out CellValue key))
+            return FormulaValue.Scalar(key);
         if (!Operators.TryGetArray(args[1], context, out ArrayValue table, out CachedRange? source))
             return FormulaValue.Error(ExcelError.Value);
         if (!Args.TryInteger(context, args[2], out int index, out CellValue error))
@@ -48,14 +49,6 @@ internal static class LookupFunctions
         if (args.Length > 3 && !Args.TryBoolean(context, args[3], out approximate, out error))
             return FormulaValue.Scalar(error);
 
-        // Excel splits the two failures: an index below one is a bad value, one past the
-        // table's edge is a reference outside it.
-        int limit = vertical ? table.Columns : table.Rows;
-        if (index < 1)
-            return FormulaValue.Error(ExcelError.Value);
-        if (index > limit)
-            return FormulaValue.Error(ExcelError.Reference);
-
         int lineCount = vertical ? table.Rows : table.Columns;
         LookupAxis axis = vertical ? LookupAxis.FirstColumn : LookupAxis.FirstRow;
         int found = approximate
@@ -64,7 +57,25 @@ internal static class LookupFunctions
         if (found < 0)
             return FormulaValue.Error(ExcelError.NotAvailable);
 
+        // A missing key takes precedence over an out-of-range return index.
+        if (index < 1)
+            return FormulaValue.Error(ExcelError.Value);
+        if (index > (vertical ? table.Columns : table.Rows))
+            return FormulaValue.Error(ExcelError.Reference);
+
         return FormulaValue.Scalar(vertical ? table[found, index - 1] : table[index - 1, found]);
+    }
+
+    /// <summary>
+    /// Reads the value to look for. These functions take their arguments as references, so an
+    /// error in the referenced cell is not stopped by the evaluator the way a literal one is:
+    /// it would be searched for like any value, and find the first blank. Excel answers with
+    /// the error itself — <c>XLOOKUP</c> of a <c>#SPILL!</c> cell is <c>#SPILL!</c>.
+    /// </summary>
+    private static bool TryGetKey(EvalContext context, in FormulaValue argument, out CellValue key)
+    {
+        key = Operators.Dereference(argument, context);
+        return !key.IsError;
     }
 
     /// <summary>
@@ -141,35 +152,113 @@ internal static class LookupFunctions
         _ => 0,
     };
 
+    /// <summary>
+    /// <c>INDEX(source, row, [column])</c>, answering as Excel was seen to answer on a survey of
+    /// sixty-odd forms.
+    /// </summary>
+    /// <remarks>
+    /// Over a range the result is a reference, not a value: that is what lets
+    /// <c>A1:INDEX(A:A,n)</c> be a range, <c>SUMIF(INDEX(t,0,1),…)</c> take a column,
+    /// <c>ROW(INDEX(…))</c> say where the cell is, and <c>SUM(INDEX(A:A,3))</c> skip text the
+    /// way it does for any cell it is pointed at. Over an array it is the element.
+    /// <para>
+    /// A zero or omitted index means all of them: <c>INDEX(t,0,2)</c> is the second column. A
+    /// single index is enough for a single row or column; for a rectangle it cannot say which
+    /// cell is meant — Excel answers <c>#REF!</c> for a range and, for an array, takes it as
+    /// the row.
+    /// </para>
+    /// </remarks>
     private static FormulaValue Index(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        if (!Operators.TryGetArray(args[0], context, out ArrayValue table))
-            return FormulaValue.Error(ExcelError.Value);
+        ReferenceValue? area =
+            args[0].Kind == FormulaValueKind.Reference && args[0].AsReference is { Next: null } single ? single : null;
+
+        // A range is addressed by its own shape. The values read from it are trimmed to the
+        // used part of the sheet, which says nothing about where row 500 of column A is.
+        ArrayValue? table = null;
+        int rows, columns;
+        if (area is not null)
+        {
+            rows = area.SpansAllRows ? SheetLimits.MaxRow : area.RowCount;
+            columns = area.SpansAllColumns ? SheetLimits.MaxColumn : area.ColumnCount;
+        }
+        else
+        {
+            if (!Operators.TryGetArray(args[0], context, out ArrayValue read))
+                return FormulaValue.Error(ExcelError.Value);
+            table = read;
+            rows = read.Rows;
+            columns = read.Columns;
+        }
+
         if (!Args.TryInteger(context, args[1], out int row, out CellValue error))
             return FormulaValue.Scalar(error);
 
-        int column = 1;
-        if (args.Length > 2 && !Args.TryInteger(context, args[2], out column, out error))
-            return FormulaValue.Scalar(error);
-
-        // With a single index the lone axis of a one-row source is the column, not the row.
-        if (args.Length <= 2 && table.Rows == 1)
+        int column;
+        if (args.Length > 2)
         {
+            if (!Args.TryInteger(context, args[2], out column, out error))
+                return FormulaValue.Scalar(error);
+        }
+        else if (rows == 1)
+        {
+            // With a single index the lone axis of a one-row source is the column, not the row.
             column = row;
             row = 1;
         }
-
-        if (row < 0 || column < 0 || row > table.Rows || column > table.Columns)
+        else if (columns == 1)
+        {
+            column = 1;
+        }
+        else if (area is not null)
+        {
             return FormulaValue.Error(ExcelError.Reference);
-        if (row == 0 || column == 0)
-            return FormulaValue.Error(ExcelError.Value);
+        }
+        else
+        {
+            column = 0;
+        }
 
-        return FormulaValue.Scalar(table[row - 1, column - 1]);
+        if (row < 0 || column < 0)
+            return FormulaValue.Error(ExcelError.Value);
+        if (row > rows || column > columns)
+            return FormulaValue.Error(ExcelError.Reference);
+
+        if (area is not null)
+        {
+            if (row == 0 && column == 0)
+                return args[0];
+
+            // A whole row or column of the source keeps the source's own extent, clamped as
+            // it was; a single index lands on its cell even past the used part of the sheet.
+            int top = row == 0 ? area.FirstRow : area.FirstRow + row - 1;
+            int bottom = row == 0 ? area.LastRow : top;
+            int left = column == 0 ? area.FirstColumn : area.FirstColumn + column - 1;
+            int right = column == 0 ? area.LastColumn : left;
+            return FormulaValue.Reference(new ReferenceValue(area.Sheet, top, left, bottom, right)
+            {
+                SpansAllRows = row == 0 && area.SpansAllRows,
+                SpansAllColumns = column == 0 && area.SpansAllColumns,
+            });
+        }
+
+        if (row > 0 && column > 0)
+            return FormulaValue.Scalar(table![row - 1, column - 1]);
+        if (row == 0 && column == 0)
+            return FormulaValue.Array(table!);
+
+        int height = row == 0 ? rows : 1;
+        int width = column == 0 ? columns : 1;
+        var values = new CellValue[height * width];
+        for (int i = 0; i < values.Length; i++)
+            values[i] = row == 0 ? table![i, column - 1] : table![row - 1, i];
+        return FormulaValue.Array(new ArrayValue(height, width, values));
     }
 
     private static FormulaValue Match(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        CellValue key = Operators.Dereference(args[0], context);
+        if (!TryGetKey(context, args[0], out CellValue key))
+            return FormulaValue.Scalar(key);
         if (!Operators.TryGetArray(args[1], context, out ArrayValue table, out CachedRange? source))
             return FormulaValue.Error(ExcelError.Value);
 
@@ -200,7 +289,8 @@ internal static class LookupFunctions
 
     private static FormulaValue XLookup(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        CellValue key = Operators.Dereference(args[0], context);
+        if (!TryGetKey(context, args[0], out CellValue key))
+            return FormulaValue.Scalar(key);
         if (!Operators.TryGetArray(args[1], context, out ArrayValue lookup, out CachedRange? source) ||
             !Operators.TryGetArray(args[2], context, out ArrayValue result))
         {
@@ -228,7 +318,8 @@ internal static class LookupFunctions
 
     private static FormulaValue XMatch(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        CellValue key = Operators.Dereference(args[0], context);
+        if (!TryGetKey(context, args[0], out CellValue key))
+            return FormulaValue.Scalar(key);
         if (!Operators.TryGetArray(args[1], context, out ArrayValue lookup, out CachedRange? source))
             return FormulaValue.Error(ExcelError.Value);
 
@@ -336,7 +427,13 @@ internal static class LookupFunctions
     {
         if (args[0].Kind == FormulaValueKind.Reference)
         {
-            ReferenceValue reference = args[0].AsReference.Bounds();
+            // Whole columns are clamped to the used rows for reading, but ROWS(A:A) asks how
+            // tall the reference is, and that is the height of the grid.
+            ReferenceValue written = args[0].AsReference;
+            if (written.Next is null && (rows ? written.SpansAllRows : written.SpansAllColumns))
+                return FormulaValue.Number(rows ? SheetLimits.MaxRow : SheetLimits.MaxColumn);
+
+            ReferenceValue reference = written.Bounds();
             return FormulaValue.Number(rows ? reference.RowCount : reference.ColumnCount);
         }
 
@@ -357,15 +454,56 @@ internal static class LookupFunctions
         int kind = 1;
         if (args.Length > 2 && !Args.TryInteger(context, args[2], out kind, out error))
             return FormulaValue.Scalar(error);
-        if (!SheetLimits.IsValidRow(row) || !SheetLimits.IsValidColumn(column) || kind is < 1 or > 4)
+        if (kind is < 1 or > 4)
             return FormulaValue.Error(ExcelError.Value);
 
-        string rowAnchor = kind is 1 or 3 ? "$" : "";
-        string columnAnchor = kind is 1 or 2 ? "$" : "";
-        string address = $"{columnAnchor}{ColumnName.Format(column)}{rowAnchor}{row}";
+        bool a1 = true;
+        if (args.Length > 3 && !args[3].IsBlank && !Args.TryBoolean(context, args[3], out a1, out error))
+            return FormulaValue.Scalar(error);
+        bool fixedRow = kind is 1 or 2;
+        bool fixedColumn = kind is 1 or 3;
+        if (!ValidCoordinate(row, a1 || fixedRow, SheetLimits.MaxRow) ||
+            !ValidCoordinate(column, a1 || fixedColumn, SheetLimits.MaxColumn))
+            return FormulaValue.Error(ExcelError.Value);
+
+        string address = a1
+            ? $"{(fixedColumn ? "$" : "")}{ColumnName.Format(column)}{(fixedRow ? "$" : "")}{row}"
+            : $"R{Component(row, fixedRow)}C{Component(column, fixedColumn)}";
         if (args.Length > 4)
-            address = $"{Args.Text(context, args[4])}!{address}";
+        {
+            string sheet = Args.Text(context, args[4]);
+            if (NeedsAddressQuotes(sheet))
+                sheet = $"'{sheet.Replace("'", "''", StringComparison.Ordinal)}'";
+            address = $"{sheet}!{address}";
+        }
 
         return FormulaValue.Text(address);
+
+        static bool ValidCoordinate(int n, bool positive, int limit) =>
+            positive ? n >= 1 && n <= limit : n > -limit && n < limit;
+
+        static string Component(int n, bool absolute) =>
+            absolute ? n.ToString(System.Globalization.CultureInfo.InvariantCulture) : n == 0 ? "" : $"[{n}]";
+    }
+
+    private static bool NeedsAddressQuotes(string sheet)
+    {
+        if (sheet.Length == 0)
+            return false;
+        bool external = sheet.StartsWith('[') && sheet.Contains(']');
+        foreach (char c in sheet)
+        {
+            if (!char.IsLetterOrDigit(c) && c is not ('_' or '.') && !(external && c is '[' or ']'))
+                return true;
+        }
+
+        if (external)
+            return false;
+        if (char.IsAsciiDigit(sheet[0]) || CellRef.TryParse(sheet, null, out _))
+            return true;
+        int column = sheet.AsSpan().IndexOfAny('c', 'C');
+        return sheet[0] is 'R' or 'r' && column > 0 &&
+            !sheet.AsSpan(1, column - 1).ContainsAnyExceptInRange('0', '9') &&
+            !sheet.AsSpan(column + 1).ContainsAnyExceptInRange('0', '9');
     }
 }

@@ -60,6 +60,20 @@ internal readonly record struct FormulaRef(
     public FormulaRef Shift(int rowDelta, int columnDelta) =>
         this with { Start = ShiftPart(Start, rowDelta, columnDelta), End = ShiftPart(End, rowDelta, columnDelta) };
 
+    // Defined names store relative offsets from A1, with negative offsets encoded
+    // at the far end of the grid. A shared-formula copy has no such wraparound.
+    public FormulaRef AtNameOrigin(CellRef origin)
+    {
+        FormulaRef shifted = Shift(origin.Row - 1, origin.Column - 1);
+        return shifted with { Start = Wrap(shifted.Start), End = Wrap(shifted.End) };
+
+        static RefPart Wrap(RefPart part) => part with
+        {
+            Row = part.Row > SheetLimits.MaxRow ? part.Row - SheetLimits.MaxRow : part.Row,
+            Column = part.Column > SheetLimits.MaxColumn ? part.Column - SheetLimits.MaxColumn : part.Column,
+        };
+    }
+
     private static RefPart ShiftPart(RefPart part, int rowDelta, int columnDelta) => part.Kind switch
     {
         RefPartKind.None => part,

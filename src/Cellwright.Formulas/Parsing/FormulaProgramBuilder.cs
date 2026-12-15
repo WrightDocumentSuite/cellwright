@@ -26,6 +26,20 @@ internal sealed class FormulaProgramBuilder
 
     public void Emit(OpCode code) => _instructions.Add(new Instruction(code));
 
+    public void EmitOperator(OpCode code, bool arrayContext)
+    {
+        // A range written out, A1:B5, is one reference and never gets here. What does is a
+        // range whose corners are computed or named — First:Last, A1:INDEX(B:B,n),
+        // S!A1:S!B5 — and which cells lie between them is only known once the corners are
+        // evaluated. The dependency graph cannot subscribe to that, so the formula reads
+        // current values on every pass, as one with OFFSET does. Without this an edit inside
+        // the range left the formula showing its old result until a forced recalculation.
+        if (code == OpCode.Range)
+            IsVolatile = true;
+
+        _instructions.Add(new Instruction(code, 0, arrayContext, 0));
+    }
+
     public void Emit(OpCode code, int operand) => _instructions.Add(new Instruction(code, operand));
 
     /// <summary>Reserves a slot for a <c>LET</c> binding and returns its index.</summary>

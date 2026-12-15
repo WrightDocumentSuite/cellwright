@@ -158,6 +158,7 @@ that would touch every record `BiffWriter` writes.
 | Print | Setup, margins, Header/Footer (+ HeaderFooter 0x089C), HCenter/VCenter, PrintGrid/PrintRowCol, WsBool, page breaks |
 | Conditional formatting | CondFmt/CF (comparison and formula, DXFN → `DifferentialStyle`), CondFmt12/CF12 (activity and CFVO formulas, theme colors with tint, color scales, data bars including minimum/maximum lengths, icon sets including strict/inclusive thresholds) |
 | Workbook | BoundSheet8 (names, three visibility states), Date1904, CodePage, Lbl, SupBook/ExternSheet |
+| Calculation | CalcIter, CalcCount, CalcDelta → `Workbook.Iteration`. The format repeats them in every sheet; when sheets disagree, the last one is taken, as Excel does |
 | Encryption | FilePass: XOR, RC4, RC4 CryptoAPI; and encrypted xlsx package in the same container |
 | Macros | VBA project from `_VBA_PROJECT_CUR` storage — separate API, not through the model ([vba.md](vba.md)) |
 
@@ -236,6 +237,12 @@ is written as the last value with a warning.
 | Print | WsBool, Setup, margins, headers/footers (including even and first page), breaks |
 | Data validation | DVal + DV: types, operators, messages, lists — both by reference and literal enumeration |
 | Comments | Drawing layer: MsoDrawingGroup in workbook, MsoDrawing/Obj/TxO and Note on sheet |
+| Calculation | CalcMode, CalcCount, CalcRefMode, CalcIter, CalcDelta, CalcSaveRecalc at the head of every sheet, from `Workbook.Iteration` |
+
+The calculation settings are workbook settings, but BIFF8 states them in each sheet's substream,
+and Excel reads them only there. The same records in the global substream are ignored: a file that
+says "iterate" only in its globals opens with iteration off. Files written before this was fixed
+carry them in the globals, which is harmless and has no effect.
 
 In the binary format, a comment is not a record but a shape: a text box in the Office Art tree, an
 object that names it, text that fills it, and only then a record tying it to a cell. The smallest

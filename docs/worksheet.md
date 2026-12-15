@@ -49,6 +49,10 @@ a range that gains a row inside it expands; a reference to a deleted cell become
 names (including print area) are updated the same way. Absolute references shift together with
 relative ones — `$` protects against copying a formula, not against the grid moving underneath.
 
+Deleting rows or columns beyond the stored data leaves earlier cells in the saved file.
+A validation, conditional format or editable exception with several target ranges keeps its
+surviving ranges. The rule disappears when its last target is deleted.
+
 ```csharp
 // Was: C1 = SUM(B1:B5), D1 = B3*2
 sheet.InsertRows(2);       // C1 = SUM(B1:B6), D1 = B4*2
@@ -211,6 +215,9 @@ keeps them in its part; any change to a table or to the sheet’s table list reg
 the model, which loses them. Assigning `Range` can add or remove rows, but not change the width,
 because the column definitions would no longer match. Inserting or deleting a column inside a table
 updates its definitions and header row, and a new column gets a generated `ColumnN` name.
+Assigning a nonblank text value to a header renames that column and updates its structured
+references in cells and defined names. A conflicting column name raises `ArgumentException`
+before the cell changes. Table names and display names must be unique across sheets.
 Structured references (`Table[Column]`, `Table[[#Headers],[Column]]`, `Table[[#Totals],[Column]]`,
 `Table[@Column]`) are evaluated by `Cellwright.Formulas`.
 
@@ -429,8 +436,15 @@ are retargeted too: a formula, validation/conditional-format formula, internal h
 series containing `January!A1` becomes `February!A1`. References to other workbooks such as
 `[1]January!A1` stay external. Set `RetargetSelfReferences = false` only when intentionally keeping
 the historical point-back-to-source behaviour. Table names are workbook-unique, so a copied table
-gets its own name: `Sales` → `Sales2`; table-only raw features such as calculated-column markup are
-reported by the same fidelity diagnostic when they cannot be regenerated.
+gets its own name, for example `Sales2`. With the default options, `SUM(Sales[Amount])` on
+the copy becomes `SUM(Sales2[Amount])`. The copy also gets independent sheet-scoped names
+and editable ranges. Workbook-scoped names keep their original definitions. The same
+fidelity diagnostic reports table-only raw features that cannot be regenerated.
+
+Removing a worksheet turns direct A1 references to its cells into `#REF!` and removes names
+local to that sheet. A 3-D span shrinks when an endpoint disappears. Adding a new worksheet
+under the old name cannot restore a broken A1 reference. To keep links intact, rename the
+sheet or move it within the collection.
 
 ## Document properties
 
@@ -475,14 +489,28 @@ The modern verifier is written: SHA-512 with salt and 100,000 iterations. The le
 checksum (pre–Excel 2013 files) is read and verified but never recreated — it can be brute-forced
 in seconds.
 
+## Saving to a file
+
+The path overloads of `Workbook.SaveAsync`, `Worksheet.SaveCsvAsync`, `SaveSanitizedAsync`,
+`SaveXlsAsync` and `SaveEncryptedAsync` write a temporary file beside the destination.
+They close it and check cancellation before publishing it. A serialization error or cancellation
+before replacement leaves the previous file intact. The directory needs space for both files
+and permission to create and replace entries. An open workbook can prevent replacement.
+Close it and retry. Keep a backup for recovery after a successful replacement.
+
+Stream overloads and direct streaming writers write to their output as they go. Callers that
+need rollback for those paths must stage the output themselves.
+
 ## Preserving foreign files
 
 Load remembers everything the model does not represent; save writes it back byte for byte: charts,
 pivot tables and their caches, pictures, themes, `.xlsm` macros, form controls, chart sheets.
 Editing one cell in a real report does not turn it into a bare table. The same applies to small
 details inside a sheet: `sheetId` values referenced by revisions and extensions; the `ca` flag on
-a formula that must recalculate every time; `cm`/`vm` indices linking a cell to rich-value metadata;
-defined-name attributes such as comment and shortcut key.
+a formula that must recalculate every time; defined-name attributes such as comment and shortcut
+key. The `cm`/`vm` indices linking a cell to dynamic-array and rich-value metadata are the one
+exception to "byte for byte": the model knows what they mean and works them out again on save,
+so they stay right when the metadata gains a record — see [rich-data.md](rich-data.md).
 
 ```csharp
 // Everything preserved by default
@@ -493,6 +521,12 @@ await book.SaveAsync("report-updated.xlsm");   // charts and macros intact
 // Disable when the file is read-only and memory matters more
 var options = new LoadOptions { PreserveUnknownParts = false };
 ```
+
+Saving a transitional workbook loaded with this option rebuilds modelled tables, notes,
+threaded comments and their authors, pictures and charts. It cannot restore discarded
+parts such as themes, pivot caches, macros or auxiliary chart parts. Strict chart XML
+cannot be mixed into a transitional package. Use the default preservation setting for
+templates whose original package features must survive.
 
 How it works:
 
@@ -509,6 +543,15 @@ How it works:
 - **Worksheet markup by schema slot.** A worksheet is always regenerated, so its unrecognized
   elements return each to its own `CT_Worksheet` position — otherwise the file fails both validators
   and Excel.
+- **Workbook markup by schema slot, too.** `workbook.xml` is regenerated as well, and an element
+  the model does not represent goes back into the gap it was found in: after `workbookPr`,
+  between the protection and the sheet list, between the sheet list and the defined names, or
+  after `calcPr`. This matters for two elements Excel writes into every workbook it saves —
+  `mc:AlternateContent` holding the file's last path, and `xr:revisionPtr` — which sit right
+  after `workbookPr`. When they come back after `calcPr`, Excel **refuses to open the file**:
+  no repair prompt, only "the file is corrupt". Versions before this put everything unknown at
+  the end, so a workbook last saved by a current Excel could not be opened in Excel after a
+  load and save here.
 - **Deliberately dropped.** `calcChain.xml` is not saved: our dependency graph is more reliable
   and Excel rebuilds the chain itself. The `dimension` element is not written — preserved from
   source it would be wrong after the first edit.

@@ -49,6 +49,9 @@ internal sealed class WorksheetMarkup
     /// <summary>The <c>sheetFormatPr</c> element: default row height, outline levels.</summary>
     public string? SheetFormatProperties { get; set; }
 
+    internal double? DefaultColumnWidth { get; set; }
+    internal int? BaseColumnWidth { get; set; }
+
     /// <summary><c>sheetCalcPr</c> — what sits between the cells and the protection.</summary>
     public string? BeforeAutoFilter { get; set; }
 

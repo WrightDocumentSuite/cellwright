@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Cellwright.Formulas.Functions;
 
 /// <summary>
@@ -153,15 +155,41 @@ internal static class Args
     }
 
     /// <summary>
+    /// Round the quotient to Excel's fifteen significant digits before choosing a whole
+    /// number of steps. For example, 3.8 / 0.2 is just below 19 in binary. Below half a
+    /// step there is no nonzero boundary to cross. Keep tiny values and large integers
+    /// out of the decimal conversion so they cannot underflow or lose whole steps.
+    /// </summary>
+    public static double NormalizeStepCount(double steps)
+    {
+        double magnitude = Math.Abs(steps);
+        if (magnitude is < 0.5 or >= 1e15 || !double.IsFinite(steps))
+            return steps;
+
+        double nearest = Math.Round(steps);
+        if (nearest == steps || Math.Abs(steps - nearest) > magnitude * 1e-14)
+            return steps;
+        return SignificantDigits(steps) == (decimal)nearest ? nearest : steps;
+    }
+
+    // A direct double-to-decimal cast can round the last digit twice. For example,
+    // 939.0138241923374 becomes 939.013824192338 instead of 939.013824192337.
+    private static decimal SignificantDigits(double value)
+    {
+        Span<char> digits = stackalloc char[32];
+        value.TryFormat(digits, out int written, "G15", CultureInfo.InvariantCulture);
+        return decimal.Parse(digits[..written], NumberStyles.Float, CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
     /// Excel rounds halves away from zero, unlike the banker's rounding .NET defaults to.
     /// It also rounds the fifteen-significant-digit view of the number, which is why
-    /// <c>ROUND(1.005,2)</c> is 1.01 there but 1.00 with plain binary arithmetic. Converting
-    /// through <see cref="decimal"/> reproduces both behaviours exactly.
+    /// <c>ROUND(1.005,2)</c> is 1.01 there but 1.00 with plain binary arithmetic.
     /// </summary>
     public static double Round(double value, int digits)
     {
         if (digits is >= 0 and <= 28 && Math.Abs(value) < 7.9e28)
-            return (double)Math.Round((decimal)value, digits, MidpointRounding.AwayFromZero);
+            return (double)Math.Round(SignificantDigits(value), digits, MidpointRounding.AwayFromZero);
 
         double factor = Math.Pow(10, digits);
         double scaled = value * factor;

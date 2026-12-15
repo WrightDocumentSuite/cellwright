@@ -13,6 +13,42 @@ namespace Cellwright.Tests.IO;
 /// </summary>
 public sealed class PackageFidelityTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RebuildingThePackageRetainsModelledParts(bool preserve)
+    {
+        var book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("Data");
+        sheet["A1"] = "Price";
+        sheet["A2"] = 15;
+        sheet["A3"] = 25;
+        sheet.Tables.Add("Prices", "A1:A3");
+        sheet.Comments.Add("A2", "Note");
+        sheet.ThreadedComments.Add(CellRef.Parse("A3"), "Question", book.People.Add("Nadia"));
+        sheet.AddChart(ChartKind.Column, "C1:F5", "Data!$A$2:$A$3");
+        byte[] image = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+        sheet.Pictures.Add(image, "G1", "H2");
+        using var source = new MemoryStream();
+        var save = new SaveOptions { LeaveOpen = true };
+        CancellationToken token = TestContext.Current.CancellationToken;
+        await book.SaveAsync(source, save, token);
+        source.Position = 0;
+        Workbook model = await Workbook.LoadAsync(source, new LoadOptions { PreserveUnknownParts = preserve }, token);
+        using var output = new MemoryStream();
+        await model.SaveAsync(output, save, token);
+        output.Position = 0;
+        Workbook reloaded = await Workbook.LoadAsync(output, cancellationToken: token);
+        Worksheet result = reloaded.Sheets["Data"];
+        Assert.Equal("Prices", Assert.Single(result.Tables).Name);
+        Assert.Single(result.Comments);
+        Assert.Single(result.ThreadedComments);
+        Assert.Single(reloaded.People);
+        Assert.Single(result.Charts);
+        Assert.Equal(image, Assert.Single(result.Pictures).Content.ToArray());
+    }
+
     private const int MaxFiles = 400;
 
     /// <summary>Parts the model regenerates or deliberately drops, so their absence is not a loss.</summary>

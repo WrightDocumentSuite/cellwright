@@ -135,10 +135,13 @@ public sealed class RowSchemaGenerator : IIncrementalGenerator
             diagnostics.Add(new RowDiagnostic(GenericTypeNotSupported, typeLocation, typeName));
 
         bool hasHeader = true;
+        bool strict = false;
         foreach (KeyValuePair<string, TypedConstant> named in context.Attributes[0].NamedArguments)
         {
             if (named.Key == "HasHeader" && named.Value.Value is bool value)
                 hasHeader = value;
+            if (named.Key == "Strict" && named.Value.Value is bool strictValue)
+                strict = strictValue;
         }
 
         IMethodSymbol? constructor = FindPrimaryConstructor(type);
@@ -153,6 +156,7 @@ public sealed class RowSchemaGenerator : IIncrementalGenerator
             HintName: BuildHintName(type),
             UseConstructor: useConstructor,
             HasHeader: hasHeader,
+            Strict: strict,
             Containers: new EquatableArray<ContainerModel>([.. containers]),
             Columns: new EquatableArray<ColumnModel>([.. columns]),
             Diagnostics: new EquatableArray<RowDiagnostic>([.. diagnostics]));

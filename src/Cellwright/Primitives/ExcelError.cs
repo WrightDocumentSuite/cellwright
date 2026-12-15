@@ -3,8 +3,14 @@ using System.Collections.Frozen;
 namespace Cellwright;
 
 /// <summary>
-/// Excel cell error values, including the dynamic-array era errors.
+/// Excel cell error values, including the errors of the dynamic-array and data-type era.
 /// </summary>
+/// <remarks>
+/// Everything from <see cref="Spill"/> on is newer than the file format's own list of error
+/// literals. Excel does not write those as text: the cell says <c>#VALUE!</c> for readers that
+/// predate them and points, through its value metadata, at an <c>_error</c> rich value that
+/// names the real one. Loading resolves that, and saving writes it the same way.
+/// </remarks>
 public enum ExcelError : byte
 {
     /// <summary><c>#NULL!</c> — ranges do not intersect.</summary>
@@ -36,6 +42,18 @@ public enum ExcelError : byte
 
     /// <summary><c>#CALC!</c> — calculation engine error.</summary>
     Calc = 9,
+
+    /// <summary><c>#CONNECT!</c> — a data connection could not be reached.</summary>
+    Connect = 10,
+
+    /// <summary><c>#BLOCKED!</c> — a resource the value needs is blocked.</summary>
+    Blocked = 11,
+
+    /// <summary><c>#UNKNOWN!</c> — a data type this version of Excel does not support.</summary>
+    Unknown = 12,
+
+    /// <summary><c>#FIELD!</c> — the referenced field does not exist in the data type.</summary>
+    Field = 13,
 }
 
 /// <summary>
@@ -55,6 +73,10 @@ public static class ExcelErrorText
         ["#GETTING_DATA"] = ExcelError.GettingData,
         ["#SPILL!"] = ExcelError.Spill,
         ["#CALC!"] = ExcelError.Calc,
+        ["#CONNECT!"] = ExcelError.Connect,
+        ["#BLOCKED!"] = ExcelError.Blocked,
+        ["#UNKNOWN!"] = ExcelError.Unknown,
+        ["#FIELD!"] = ExcelError.Field,
     }.ToFrozenDictionary();
 
     private static readonly FrozenDictionary<string, ExcelError>.AlternateLookup<ReadOnlySpan<char>> SpanLookup =
@@ -73,8 +95,50 @@ public static class ExcelErrorText
         ExcelError.GettingData => "#GETTING_DATA",
         ExcelError.Spill => "#SPILL!",
         ExcelError.Calc => "#CALC!",
+        ExcelError.Connect => "#CONNECT!",
+        ExcelError.Blocked => "#BLOCKED!",
+        ExcelError.Unknown => "#UNKNOWN!",
+        ExcelError.Field => "#FIELD!",
         _ => throw new ArgumentOutOfRangeException(nameof(error)),
     };
+
+    /// <summary>
+    /// The <c>errorType</c> an <c>_error</c> rich value names this error by, or -1 for an error
+    /// the cell's own <c>v</c> element can spell. Excel refuses a file that writes one of the
+    /// newer errors as text, so these are the ones that must go through a rich value.
+    /// </summary>
+    internal static int RichErrorType(this ExcelError error) => error switch
+    {
+        ExcelError.Spill => 8,
+        ExcelError.Connect => 9,
+        ExcelError.Blocked => 10,
+        ExcelError.Unknown => 11,
+        ExcelError.Field => 12,
+        ExcelError.Calc => 13,
+        _ => -1,
+    };
+
+    /// <summary>
+    /// The error an <c>_error</c> rich value of the given type stands for, as Excel reads it.
+    /// Types Excel itself shows as the cell's fallback are not mapped.
+    /// </summary>
+    internal static bool TryFromRichErrorType(int errorType, out ExcelError error)
+    {
+        (bool known, error) = errorType switch
+        {
+            3 => (true, ExcelError.Reference),
+            4 => (true, ExcelError.Name),
+            6 => (true, ExcelError.NotAvailable),
+            8 => (true, ExcelError.Spill),
+            9 => (true, ExcelError.Connect),
+            10 => (true, ExcelError.Blocked),
+            11 => (true, ExcelError.Unknown),
+            12 => (true, ExcelError.Field),
+            13 => (true, ExcelError.Calc),
+            _ => (false, ExcelError.Value),
+        };
+        return known;
+    }
 
     /// <summary>Tries to interpret <paramref name="text"/> as a literal Excel error string.</summary>
     public static bool TryParse(ReadOnlySpan<char> text, out ExcelError error) =>

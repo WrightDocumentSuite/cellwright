@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace Cellwright.Formulas.Functions;
@@ -8,6 +9,8 @@ namespace Cellwright.Formulas.Functions;
 /// </summary>
 internal static class NumberTextFunctions
 {
+    private static readonly NumberFormatInfo DollarFormat = new() { CurrencySymbol = "$" };
+
     public static void Register(FunctionRegistryBuilder builder)
     {
         builder.Add("DOLLAR", 1, 2, Dollar);
@@ -24,7 +27,14 @@ internal static class NumberTextFunctions
     private static FormulaValue Dollar(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
         if (!Args.TryNumber(context, args[0], out double number, out CellValue error))
-            return FormulaValue.Scalar(error);
+        {
+            // An intersected reference can itself contain the text returned by DOLLAR.
+            // Accept this function's own currency format without changing VALUE or arithmetic.
+            CellValue input = Operators.Dereference(args[0], context);
+            if (!input.TryGetText(out string text) || !text.Contains('$') ||
+                !double.TryParse(text, NumberStyles.Currency, DollarFormat, out number) || !double.IsFinite(number))
+                return FormulaValue.Scalar(error);
+        }
 
         int decimals = 2;
         if (args.Length > 1 && !args[1].IsBlank && !Args.TryInteger(context, args[1], out decimals, out error))
@@ -40,7 +50,7 @@ internal static class NumberTextFunctions
         string digits = decimals > 0 ? "." + new string('0', decimals) : "";
         string code = $"$#,##0{digits};($#,##0{digits})";
         return FormulaValue.Text(Cellwright.Styles.NumberFormatRenderer.Format(
-            CellValue.Number(number), code, System.Globalization.CultureInfo.InvariantCulture, context.DateSystem));
+            CellValue.Number(number), code, CultureInfo.InvariantCulture, context.DateSystem));
     }
 
     /// <summary>The letters of each form, largest first, subtractive pairs included.</summary>

@@ -80,6 +80,13 @@ internal static class InformationFunctions
             ExcelError.Name => 5,
             ExcelError.Number => 6,
             ExcelError.NotAvailable => 7,
+            ExcelError.GettingData => 8,
+            ExcelError.Spill => 9,
+            ExcelError.Connect => 10,
+            ExcelError.Blocked => 11,
+            ExcelError.Unknown => 12,
+            ExcelError.Field => 13,
+            ExcelError.Calc => 14,
             _ => 8,
         });
     }

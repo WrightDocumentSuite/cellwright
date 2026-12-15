@@ -41,7 +41,9 @@ internal static class TablePart
                     filtered = true;
                     break;
 
-                case "table":
+                // An x14:table in extLst describes accessibility metadata.
+                // Only the document root owns the name and range of the table.
+                case "table" when xml.Depth == 0:
                     name = xml.GetAttribute("name") ?? xml.GetAttribute("displayName");
                     displayName = xml.GetAttribute("displayName");
                     hasRange = RangeRef.TryParse(xml.GetAttribute("ref"), null, out range);

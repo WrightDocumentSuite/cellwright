@@ -14,6 +14,9 @@ public interface IRowSchema<TRow> where TRow : IRowSchema<TRow>
     /// <summary>Whether files carry a header row for this schema.</summary>
     public abstract static bool HasHeader { get; }
 
+    /// <summary>Whether to reject repeated mapped headers during name binding.</summary>
+    public static virtual bool RejectDuplicateHeaders => false;
+
     /// <summary>Header texts in column order.</summary>
     public abstract static ReadOnlySpan<string> Headers { get; }
 

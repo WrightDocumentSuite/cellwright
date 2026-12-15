@@ -591,6 +591,12 @@ public sealed partial class XlsxReader
             switch (xml.LocalName)
             {
                 case "sheetFormatPr":
+                    if (double.TryParse(xml.GetAttribute("defaultColWidth"), CultureInfo.InvariantCulture, out double width)
+                        && width is >= 0 and <= SheetLimits.MaxColumnWidth)
+                        Markup.DefaultColumnWidth = width;
+                    if (int.TryParse(xml.GetAttribute("baseColWidth"), NumberStyles.None, CultureInfo.InvariantCulture, out int chars)
+                        && chars <= SheetLimits.MaxColumnWidth)
+                        Markup.BaseColumnWidth = chars;
                     Markup.SheetFormatProperties = await xml.ReadOuterXmlAsync().ConfigureAwait(false);
                     return;
 

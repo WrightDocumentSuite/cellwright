@@ -56,7 +56,24 @@ internal sealed class EvalContext
     /// Culture whose separators <c>TEXT</c> format strings are written in — the authoring
     /// locale of the file, invariant unless a calculation pass says otherwise.
     /// </summary>
-    public System.Globalization.CultureInfo FormatCulture { get; set; } = System.Globalization.CultureInfo.InvariantCulture;
+    public System.Globalization.CultureInfo FormatCulture
+    {
+        get;
+        set
+        {
+            field = value;
+            _textOutputCulture = null;
+        }
+    } = System.Globalization.CultureInfo.InvariantCulture;
+
+    private System.Globalization.CultureInfo? _textOutputCulture;
+
+    /// <summary>
+    /// The culture <c>TEXT</c> writes its result with: <see cref="FormatCulture"/>, adjusted to
+    /// what Excel prints rather than what the platform's locale data says. Built once per pass.
+    /// </summary>
+    public System.Globalization.CultureInfo TextOutputCulture =>
+        _textOutputCulture ??= Functions.TextOutput.For(FormatCulture);
 
     /// <summary>
     /// Ranges already read out of the worksheets during this session. Lives as long as the
@@ -77,12 +94,13 @@ internal sealed class EvalContext
     /// </summary>
     internal FormulaProgram? GetNameProgram(string text)
     {
-        if (_namePrograms.TryGetValue(text, out FormulaProgram? cached))
-            return cached;
+        if (!_namePrograms.TryGetValue(text, out FormulaProgram? program))
+        {
+            program = ParseProgram(text);
+            _namePrograms[text] = program;
+        }
 
-        FormulaProgram? program = ParseProgram(text);
-        _namePrograms[text] = program;
-        return program;
+        return program?.AtNameOrigin(Cell);
     }
 
     /// <summary>
@@ -243,7 +261,11 @@ internal sealed class EvalContext
             return null;
         }
 
-        return new ReferenceValue(sheet, firstRow, firstColumn, lastRow, lastColumn);
+        return new ReferenceValue(sheet, firstRow, firstColumn, lastRow, lastColumn)
+        {
+            SpansAllRows = reference.IsWholeColumn,
+            SpansAllColumns = reference.IsWholeRow,
+        };
     }
 
     /// <summary>

@@ -16,6 +16,7 @@
     <!-- Runs the assembly under the culture the build asks for; see the file for why. -->
     <Compile Include="..\TestCulture.cs" Link="TestCulture.cs" />
     <Compile Include="..\CorpusRoot.cs" Link="CorpusRoot.cs" />
+    <Compile Include="..\RichDataFixture.cs" Link="RichDataFixture.cs" />
   </ItemGroup>
 
   <ItemGroup>

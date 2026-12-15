@@ -70,6 +70,7 @@ internal static class WorkbookLoader
             workbook.Protection.LockStructure = reader.Protection.LockStructure;
             workbook.Protection.LockWindows = reader.Protection.LockWindows;
             workbook.Protection.Password = reader.Protection.Password;
+            workbook.Iteration.CopyFrom(reader.Iteration);
             workbook.Properties.CopyFrom(reader.Properties);
 
             // Everything this library writes is transitional, and a package cannot be half of
@@ -100,6 +101,7 @@ internal static class WorkbookLoader
                 Worksheet sheet = AddSheetSafe(workbook, info.Name, Warn);
                 sheet.Visibility = info.Visibility;
                 sheet.SourceSheetId = info.SheetId;
+                sheet.FormulaOriginOverrides = [];
                 IReadOnlyList<OpcRelationship> relationships =
                     await reader.GetSheetRelationshipsAsync(info.Index, cancellationToken).ConfigureAwait(false);
                 var sink = new WorksheetContentSink(sheet, styleMap, relationships, preserve, Warn);
@@ -109,16 +111,44 @@ internal static class WorkbookLoader
                 await LoadCommentsAsync(
                     sheet, reader, info.Index, relationships, placeholders, Warn, cancellationToken).ConfigureAwait(false);
                 await LoadTablesAsync(sheet, reader, info.Index, relationships, cancellationToken).ConfigureAwait(false);
+                if (sheet.AutoFilterIsActive || sheet.Tables.Any(static t => t.FilterIsActive))
+                {
+                    foreach ((int row, RowProperties properties) in sheet.RowTable)
+                    {
+                        if (properties.Hidden)
+                            (sheet.ImportedHiddenRows ??= []).Add(row);
+                    }
+                }
                 await DrawingLoader.LoadAsync(
                     reader.Package, sheet, reader.SheetPartPath(info.Index), relationships, Warn, cancellationToken)
                     .ConfigureAwait(false);
                 if (preserve)
                     PreserveSheetLayout(sheet, reader, info.Index, relationships);
+                else
+                {
+                    // There is no package to replay. Take ownership of the loaded objects
+                    // even if the caller makes no edits before saving the model.
+                    if (sheet.Tables.Count > 0)
+                        sheet.Tables.MarkModified();
+                    if (sheet.Comments.Count > 0)
+                        sheet.Comments.MarkModified();
+                    if (sheet.ThreadedComments.Count > 0)
+                        sheet.ThreadedComments.MarkModified();
+                    // Charts retain their source XML. Never mix Strict charts with a
+                    // transitional workbook when rebuilding the drawing.
+                    if (!reader.IsStrict || sheet.Charts.Count == 0)
+                    {
+                        if (sheet.Pictures.Count > 0)
+                            sheet.Pictures.MarkModified();
+                        if (sheet.Charts.Count > 0)
+                            sheet.Charts.MarkModified();
+                    }
+                }
             }
 
             await LoadPeopleAsync(workbook, reader, Warn, cancellationToken).ConfigureAwait(false);
             ReconcileThreadedComments(workbook, placeholders, Warn);
-            await RecognizeDynamicArraysAsync(workbook, reader, cancellationToken).ConfigureAwait(false);
+            await LoadCellMetadataAsync(workbook, reader, Warn, cancellationToken).ConfigureAwait(false);
             LoadDefinedNames(workbook, reader.DefinedNames, Warn);
             workbook.ExternalBooks = await ExternalBookLoader.LoadAsync(reader, Warn, cancellationToken).ConfigureAwait(false);
 
@@ -177,34 +207,29 @@ internal static class WorkbookLoader
     }
 
     /// <summary>
-    /// Tells the dynamic arrays apart from the legacy CSE formulas. Both are spelled
-    /// <c>t="array"</c> with a <c>ref</c>; what separates them is the anchor's <c>cm</c> index
-    /// pointing at an <c>XLDAPR</c> record in the metadata part.
+    /// Reads the cell metadata part and applies what cells point into it for: telling dynamic
+    /// arrays from legacy CSE formulas, and finding the rich value behind a cell.
     /// </summary>
     /// <remarks>
-    /// A recognized anchor moves from the CSE groups to the sheet's spill table, cached
-    /// rectangle included — which is what lets the first recalculation write over the spilled
-    /// values the file already carries instead of mistaking them for somebody's cells.
+    /// Both kinds of array formula are spelled <c>t="array"</c> with a <c>ref</c>; what
+    /// separates them is the anchor's <c>cm</c> index pointing at an <c>XLDAPR</c> record. A
+    /// recognized anchor moves from the CSE groups to the sheet's spill table, cached rectangle
+    /// included — which is what lets the first recalculation write over the spilled values the
+    /// file already carries instead of mistaking them for somebody's cells.
     /// </remarks>
-    private static async ValueTask RecognizeDynamicArraysAsync(
-        Workbook workbook, XlsxReader reader, CancellationToken cancellationToken)
+    private static async ValueTask LoadCellMetadataAsync(
+        Workbook workbook, XlsxReader reader, Action<WorkbookWarning> warn, CancellationToken cancellationToken)
     {
-        string? part = null;
-        foreach (OpcRelationship relationship in await reader.GetWorkbookRelationshipsAsync(cancellationToken).ConfigureAwait(false))
-        {
-            if (relationship.Type == XlsxSchema.RelSheetMetadata && !relationship.IsExternal)
-                part = OpcPath.Resolve(reader.WorkbookPartPath, relationship.Target);
-        }
-
-        if (part is null || !reader.PartExists(part))
+        IReadOnlyList<OpcRelationship> relationships =
+            await reader.GetWorkbookRelationshipsAsync(cancellationToken).ConfigureAwait(false);
+        if (await ReadPartAsync(XlsxSchema.RelSheetMetadata).ConfigureAwait(false) is not { } metadataBytes)
             return;
 
-        HashSet<int> dynamicIndexes;
+        CellMetadata metadata;
         try
         {
-            byte[] content = await reader.ReadPartBytesAsync(part, cancellationToken).ConfigureAwait(false);
-            using var stream = new MemoryStream(content, writable: false);
-            dynamicIndexes = MetadataPart.ReadDynamicArrayIndexes(stream);
+            using var stream = new MemoryStream(metadataBytes, writable: false);
+            metadata = CellMetadata.Read(stream);
         }
         catch (System.Xml.XmlException)
         {
@@ -213,23 +238,89 @@ internal static class WorkbookLoader
             return;
         }
 
-        if (dynamicIndexes.Count == 0)
+        workbook.CellMetadata = metadata;
+        RecognizeDynamicArrays(workbook, metadata);
+
+        if (!workbook.Sheets.Any(static sheet => sheet.CellMarkupTable.Values.Any(HasValueIndex)))
             return;
 
+        byte[]? structures = await ReadPartAsync(RichValueParts.RelStructures).ConfigureAwait(false);
+        byte[]? values = await ReadPartAsync(RichValueParts.RelValues).ConfigureAwait(false);
+        if (structures is null || values is null)
+            return;
+
+        var store = new RichValueStore();
+        try
+        {
+            using (var stream = new MemoryStream(structures, writable: false))
+                RichValueParts.ReadStructures(stream, store);
+            using (var stream = new MemoryStream(values, writable: false))
+                RichValueParts.ReadValues(stream, store);
+            if (await ReadPartAsync(RichValueParts.RelArrays).ConfigureAwait(false) is { } arrays)
+            {
+                using var stream = new MemoryStream(arrays, writable: false);
+                RichValueParts.ReadArrays(stream, store);
+            }
+        }
+        catch (System.Xml.XmlException exception)
+        {
+            // The parts still travel with the file; the cells just show their fallback values.
+            warn(new WorkbookWarning(
+                "BadRichData", $"The rich values of the workbook could not be read: {exception.Message}"));
+            return;
+        }
+
+        workbook.RichValues = store;
+        foreach (Worksheet sheet in workbook.Sheets)
+            ResolveRichValues(sheet, metadata, store);
+
+        async ValueTask<byte[]?> ReadPartAsync(string type)
+        {
+            foreach (OpcRelationship relationship in relationships)
+            {
+                if (relationship.Type != type || relationship.IsExternal)
+                    continue;
+
+                string part = OpcPath.Resolve(reader.WorkbookPartPath, relationship.Target);
+                if (reader.PartExists(part))
+                    return await reader.ReadPartBytesAsync(part, cancellationToken).ConfigureAwait(false);
+            }
+
+            return null;
+        }
+
+        static bool HasValueIndex(List<KeyValuePair<string, string>> attributes)
+        {
+            foreach ((string name, _) in attributes)
+            {
+                if (name == "vm")
+                    return true;
+            }
+
+            return false;
+        }
+    }
+
+    private static void RecognizeDynamicArrays(Workbook workbook, CellMetadata metadata)
+    {
         foreach (Worksheet sheet in workbook.Sheets)
         {
             for (int i = sheet.FormulaGroups.Count - 1; i >= 0; i--)
             {
                 FormulaGroup group = sheet.FormulaGroups[i];
-                if (group.Kind != FormulaGroupKind.Array || !IsDynamic(sheet, group.Master, dynamicIndexes))
+                if (group.Kind != FormulaGroupKind.Array || !IsDynamic(sheet, group.Master, metadata))
                     continue;
 
-                sheet.SpillTable[group.Master] = group.Range;
+                if (group.Range.Start == group.Range.End)
+                    sheet.DynamicAnchors.Add(group.Master);
+                else
+                    sheet.SpillTable[group.Master] = group.Range;
+                sheet.FormulaOriginOverrides![group.Master] = FormulaOrigin.ImportedDynamicArray;
                 sheet.FormulaGroups.RemoveAt(i);
             }
         }
 
-        static bool IsDynamic(Worksheet sheet, CellRef master, HashSet<int> dynamicIndexes)
+        static bool IsDynamic(Worksheet sheet, CellRef master, CellMetadata metadata)
         {
             if (!sheet.CellMarkupTable.TryGetValue(master, out List<KeyValuePair<string, string>>? attributes))
                 return false;
@@ -238,10 +329,52 @@ internal static class WorkbookLoader
             {
                 if (name == "cm" &&
                     int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int index))
-                    return dynamicIndexes.Contains(index);
+                    return metadata.IsDynamicArray(index);
             }
 
             return false;
+        }
+    }
+
+    /// <summary>
+    /// Follows each cell's <c>vm</c> index to its rich value. The cell remembers which one it
+    /// holds, and a cell whose rich value is an error shows that error: what the file spells
+    /// in the cell itself is only the <c>#VALUE!</c> meant for readers that predate it.
+    /// </summary>
+    private static void ResolveRichValues(Worksheet sheet, CellMetadata metadata, RichValueStore store)
+    {
+        if (sheet.CellMarkupTable.Count == 0)
+            return;
+
+        foreach ((CellRef cell, List<KeyValuePair<string, string>> attributes) in sheet.CellMarkupTable.ToArray())
+        {
+            int position = attributes.FindIndex(static attribute => attribute.Key == "vm");
+            if (position < 0 ||
+                !int.TryParse(attributes[position].Value, System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture, out int valueIndex))
+            {
+                continue;
+            }
+
+            // An index that leads nowhere stays as it was read and is written back as it was.
+            int richValue = metadata.RichValueOf(valueIndex);
+            if (richValue < 0 || store.StructureOf(richValue) is null)
+                continue;
+
+            CellValue value = sheet.Values.Get(cell.Row, cell.Column);
+            if (store.TryGetError(richValue, out ExcelError error))
+            {
+                value = CellValue.Error(error);
+                sheet.Values.Set(cell.Row, cell.Column, value);
+            }
+
+            sheet.RichValueTable[cell] = new RichCell(richValue, value);
+
+            // The model owns the link from here on; saving works the index out again.
+            if (attributes.Count == 1)
+                sheet.CellMarkupTable.Remove(cell);
+            else
+                sheet.CellMarkupTable[cell] = [.. attributes.Where(static attribute => attribute.Key != "vm")];
         }
     }
 

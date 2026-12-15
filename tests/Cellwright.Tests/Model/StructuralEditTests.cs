@@ -11,6 +11,60 @@ namespace Cellwright.Tests.Model;
 /// </summary>
 public sealed class StructuralEditTests
 {
+    [Fact]
+    public void HugeEditCountsCannotOverflowGridBounds()
+    {
+        Worksheet sheet = Sample().Sheets[0];
+        CellValue original = sheet["B1"];
+        Assert.Throws<ArgumentOutOfRangeException>(() => sheet.InsertRows(2, int.MaxValue));
+        Assert.Throws<ArgumentOutOfRangeException>(() => sheet.InsertColumns(2, int.MaxValue));
+        Assert.Throws<ArgumentOutOfRangeException>(() => sheet.DeleteRows(2, int.MaxValue));
+        Assert.Throws<ArgumentOutOfRangeException>(() => sheet.DeleteColumns(2, int.MaxValue));
+        Assert.Equal(original, sheet["B1"]);
+    }
+
+    [Fact]
+    public async Task DeletingLastTargetDropsRulesAndLeavesTheOriginalSheetAlone()
+    {
+        Workbook book = Sample();
+        Worksheet source = book.Sheets[0];
+        source.Validations.Add(DataValidation.WholeBetween("D5:D6", 1, 99));
+        source.ConditionalFormats.Add(ConditionalFormatRule.Expression("D5:D6", "D5>20", DifferentialStyle.Bad));
+        source.Protection.EditableRanges.Add(ProtectedRange.For("Input", "D5:D6"));
+        source.Protection.EditableRanges.Add(ProtectedRange.For("Other", "D5:D6 F5:F6"));
+        Worksheet copy = book.Sheets.Copy(source, "Copy");
+        copy.DeleteColumns(4);
+        Assert.Empty(copy.Validations);
+        Assert.Empty(copy.ConditionalFormats);
+        Assert.Equal(RangeRef.Parse("E5:E6"), Assert.Single(Assert.Single(copy.Protection.EditableRanges).Ranges));
+        Assert.Equal(2, source.Protection.EditableRanges[1].Ranges.Count);
+        Assert.Single(source.Validations);
+        Assert.Single(source.ConditionalFormats);
+
+        Worksheet loaded = (await SaveAndReloadAsync(book)).Sheets["Copy"];
+        Assert.Empty(loaded.Validations);
+        Assert.Empty(loaded.ConditionalFormats);
+    }
+
+    [Fact]
+    public void RemovingEndpointsShrinksSpansAndPreservesExternalReferences()
+    {
+        var book = Workbook.Create();
+        Worksheet start = book.Sheets.Add("Jan");
+        book.Sheets.Add("Feb");
+        book.Sheets.Add("Mar");
+        Worksheet report = book.Sheets.Add("Report");
+        report.Cell("A1").SetFormula("SUM(Jan:Mar!A1)");
+        report.Cell("B1").SetFormula("[1]Jan!A1");
+        book.Names.Add("Local", "Jan!A1", start);
+        book.Sheets.Remove("Jan");
+        Assert.Equal("SUM(Feb:Mar!A1)", report.Cell("A1").Formula);
+        Assert.Equal("[1]Jan!A1", report.Cell("B1").Formula);
+        Assert.Empty(book.Names);
+        book.Sheets.Remove("Mar");
+        Assert.Equal("SUM(Feb!A1)", report.Cell("A1").Formula);
+    }
+
     private static async Task<Workbook> SaveAndReloadAsync(Workbook workbook)
     {
         using var stream = new MemoryStream();
@@ -41,6 +95,50 @@ public sealed class StructuralEditTests
 
         sheet.Cell("C1").SetFormula("SUM(B1:B5)");
         return book;
+    }
+
+    [Theory]
+    [InlineData(true, 4, 1)]
+    [InlineData(false, 4, 1)]
+    [InlineData(true, 3, 5)]
+    [InlineData(false, 3, 5)]
+    public async Task DeletingPastTheLastCellKeepsEarlierLayers(bool rows, int index, int count)
+    {
+        var book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("Data");
+        sheet["A1"] = "Keep";
+        sheet.Cell("B2").SetFormula("1+2").SetStyle(CellStyle.Default.Bold());
+        sheet["C3"] = 33;
+
+        if (rows)
+            sheet.DeleteRows(index, count);
+        else
+            sheet.DeleteColumns(index, count);
+
+        CellRef end = Assert.IsType<RangeRef>(sheet.UsedRange).End;
+        Assert.Equal(index == 3 ? 2 : 3, rows ? end.Row : end.Column);
+        Worksheet saved = (await SaveAndReloadAsync(book)).Sheets[0];
+        Assert.Equal("Keep", saved["A1"].GetText());
+        Assert.Equal("1+2", saved.Cell("B2").Formula);
+        Assert.NotEqual(StyleId.Default, saved.Cell("B2").Style);
+        Assert.Equal(index == 3 ? CellValue.Blank : CellValue.Number(33), saved["C3"]);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DeletingEmptyLineAfterOnlyCellKeepsIt(bool rows)
+    {
+        var book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("Data");
+        sheet["A1"] = "Keep";
+        if (rows)
+            sheet.DeleteRows(2);
+        else
+            sheet.DeleteColumns(2);
+
+        Assert.Equal("Keep", sheet.ToCsv().TrimEnd());
+        Assert.Equal("Keep", (await SaveAndReloadAsync(book)).Sheets[0]["A1"].GetText());
     }
 
     [Fact]

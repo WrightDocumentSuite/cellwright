@@ -18,34 +18,47 @@ internal static class NumericSectionRenderer
     /// Whether the format has a negative section of its own, in which case the minus is that
     /// section's business rather than ours.
     /// </param>
+    /// <param name="forText">
+    /// Whether the result is the text of <c>TEXT</c> rather than what a cell shows. Text has no
+    /// width, so the space an underscore reserves is an actual space there, and a negative
+    /// number that rounds to nothing is written without its minus.
+    /// </param>
     public static string Render(
-        string section, double number, in FormatPlan plan, CultureInfo culture, bool sectionSpellsOutSign = false)
+        string section, double number, in FormatPlan plan, CultureInfo culture, bool sectionSpellsOutSign = false,
+        bool forText = false)
     {
+        if (plan.IsScientific)
+            return RenderScientific(section, number, plan, culture, forText);
+
         double scaled = Scale(number, plan);
         bool negative = scaled < 0;
         scaled = Math.Abs(scaled);
+        string digits = FixedDigits(scaled, plan.DecimalDigits);
 
-        if (plan.IsScientific)
-            return RenderScientific(section, negative ? -scaled : scaled, plan, culture);
+        var builder = new StringBuilder();
+        if (negative && !sectionSpellsOutSign && !(forText && !digits.AsSpan().ContainsAnyInRange('1', '9')))
+            builder.Append(culture.NumberFormat.NegativeSign);
 
-        string digits = scaled.ToString("F" + plan.DecimalDigits, CultureInfo.InvariantCulture);
+        EmitDigits(builder, section, digits, plan, culture, forText);
+        return builder.ToString();
+    }
+
+    // Custom numeric formatting rounds decimal midpoints away from zero. The
+    // standard F format rounds ties to even and can expose a binary approximation.
+    private static string FixedDigits(double value, int places) =>
+        value.ToString(places == 0 ? "0" : "0." + new string('0', places), CultureInfo.InvariantCulture);
+
+    private static void EmitDigits(
+        StringBuilder builder, string section, string digits, in FormatPlan plan, CultureInfo culture,
+        bool forText = false)
+    {
         int point = digits.IndexOf('.', StringComparison.Ordinal);
         string whole = point < 0 ? digits : digits[..point];
         string fraction = point < 0 ? "" : digits[(point + 1)..];
-        if (whole == "0" && plan.IntegerDigits == 0)
+        if (whole == "0" && plan.IntegerDigits == 0 && !plan.IsScientific)
             whole = "";
 
-        // A '#' after the point shows a decimal only when there is one, so the zeros rounding
-        // produced beyond the mandatory places come back off.
-        if (plan.DecimalDigits > plan.RequiredDecimals)
-            fraction = fraction.TrimEnd('0').PadRight(plan.RequiredDecimals, '0');
-
-        var builder = new StringBuilder();
-        if (negative && !sectionSpellsOutSign)
-            builder.Append(culture.NumberFormat.NegativeSign);
-
-        Emit(builder, section, whole, fraction, plan, culture);
-        return builder.ToString();
+        Emit(builder, section, whole, fraction, plan, culture, forText: forText);
     }
 
     private static double Scale(double number, in FormatPlan plan)
@@ -58,9 +71,18 @@ internal static class NumericSectionRenderer
     }
 
     private static void Emit(
-        StringBuilder builder, string section, string whole, string fraction, in FormatPlan plan, CultureInfo culture)
+        StringBuilder builder, string section, string whole, string fraction, in FormatPlan plan, CultureInfo culture,
+        string? exponentSign = null, bool forText = false)
     {
         int wholeSlots = CountIntegerSlots(section);
+
+        // Past the last decimal that is not a zero, a '#' shows nothing and a '?' a space.
+        int significant = fraction.AsSpan().LastIndexOfAnyInRange('1', '9');
+
+        // Whether the scan is touching the digits, as in FormatPlan: a comma that touches them
+        // groups or scales and is never printed; one that does not is a comma.
+        bool attached = false;
+        bool commaPrinted = false;
 
         // The digits sit at the right-hand end of the slots: with four slots and two digits the
         // first two are padding, and with more digits than slots the first one takes the rest.
@@ -74,6 +96,10 @@ internal static class NumericSectionRenderer
         for (int i = 0; i < section.Length; i++)
         {
             char c = section[i];
+            bool wasAttached = attached;
+            bool afterComma = commaPrinted;
+            attached = false;
+            commaPrinted = false;
             switch (c)
             {
                 case '"':
@@ -91,27 +117,43 @@ internal static class NumericSectionRenderer
                     break;
 
                 // An underscore reserves the width of the next character; an asterisk repeats
-                // one to fill the cell. Neither has any width in a plain string.
+                // one to fill the cell. In a cell neither is a character; in the text TEXT
+                // returns, the reserved width is a space.
                 case '_' or '*':
+                    if (c == '_' && forText && i + 1 < section.Length)
+                        builder.Append(' ');
                     i++;
                     break;
 
                 case '0' or '#' or '?':
+                    attached = true;
+                    if (slotSeen == 0 && exponentSign is not null)
+                        builder.Append(exponentSign);
                     if (afterPoint)
-                        EmitFractionDigit(builder, c, fraction, ref fractionIndex);
+                        EmitFractionDigit(builder, c, fraction, fractionIndex++, significant);
                     else
                         EmitWholeDigit(builder, c, whole, padding, overflow, ref wholeIndex, ref slotSeen, plan, culture);
                     break;
 
                 case '.':
                     afterPoint = true;
-                    if (fraction.Length > 0 || plan.RequiredDecimals > 0)
-                        builder.Append(culture.NumberFormat.NumberDecimalSeparator);
+                    builder.Append(culture.NumberFormat.NumberDecimalSeparator);
                     break;
 
-                // Between digits a comma asks for grouping and after them it scales; either way
-                // it never reaches the output itself.
+                // Touching the digits a comma groups or scales them and is not itself shown.
+                // Anywhere else it is a comma; two in a row still show as one.
                 case ',':
+                    if (wasAttached)
+                    {
+                        attached = true;
+                    }
+                    else
+                    {
+                        if (!afterComma)
+                            builder.Append(',');
+                        commaPrinted = true;
+                    }
+
                     break;
 
                 case '%':
@@ -141,6 +183,14 @@ internal static class NumericSectionRenderer
                 builder.Append('0');
             else if (placeholder == '?')
                 builder.Append(' ');
+            int remaining = padding - slot - 1 + whole.Length;
+            if (plan.GroupThousands && remaining > 0 && remaining % 3 == 0)
+            {
+                if (placeholder == '0')
+                    builder.Append(culture.NumberFormat.NumberGroupSeparator);
+                else if (placeholder == '?')
+                    builder.Append(' ');
+            }
             return;
         }
 
@@ -171,15 +221,17 @@ internal static class NumericSectionRenderer
         }
     }
 
-    private static void EmitFractionDigit(StringBuilder builder, char placeholder, string fraction, ref int index)
+    /// <summary>
+    /// Writes one decimal placeholder. A <c>0</c> always shows its digit; a <c>#</c> shows it
+    /// only while something other than zero is still to come, and a <c>?</c> leaves a space
+    /// instead. That is why <c>0.##0</c> shows a half as <c>0.50</c>: the two optional places
+    /// have nothing to show after the five, and the mandatory one adds its zero.
+    /// </summary>
+    private static void EmitFractionDigit(StringBuilder builder, char placeholder, string fraction, int index, int significant)
     {
-        if (index < fraction.Length)
-        {
-            builder.Append(fraction[index++]);
-            return;
-        }
-
-        if (placeholder == '0')
+        if (index <= significant || (placeholder == '0' && index < fraction.Length))
+            builder.Append(fraction[index]);
+        else if (placeholder == '0')
             builder.Append('0');
         else if (placeholder == '?')
             builder.Append(' ');
@@ -210,41 +262,48 @@ internal static class NumericSectionRenderer
     /// Scientific notation. The mantissa follows the digits before the <c>E</c> and the exponent
     /// the placeholders after it, so <c>0.00E+00</c> gives <c>1.23E+04</c>.
     /// </summary>
-    private static string RenderScientific(string section, double number, in FormatPlan plan, CultureInfo culture)
+    private static string RenderScientific(
+        string section, double number, in FormatPlan plan, CultureInfo culture, bool forText)
     {
-        int exponentDigits = CountExponentDigits(section);
-        string text = number.ToString(
-            "E" + Math.Max(plan.DecimalDigits, 0), CultureInfo.InvariantCulture);
-
-        int e = text.IndexOf('E', StringComparison.Ordinal);
-        string mantissa = text[..e].Replace(".", culture.NumberFormat.NumberDecimalSeparator, StringComparison.Ordinal);
-        int exponent = int.Parse(text[(e + 1)..], CultureInfo.InvariantCulture);
-        char sign = exponent < 0 ? '-' : '+';
-        bool showsPlus = section.Contains("E+", StringComparison.OrdinalIgnoreCase);
-
-        var builder = new StringBuilder(mantissa).Append('E');
-        if (exponent < 0 || showsPlus)
-            builder.Append(sign);
-        return builder
-            .Append(Math.Abs(exponent).ToString(CultureInfo.InvariantCulture).PadLeft(exponentDigits, '0'))
-            .ToString();
-    }
-
-    private static int CountExponentDigits(string section)
-    {
-        int e = section.IndexOf('E', StringComparison.OrdinalIgnoreCase);
-        if (e < 0)
-            return 2;
-
-        int digits = 0;
-        for (int i = e + 1; i < section.Length; i++)
+        int marker = plan.ExponentPosition;
+        string mantissa = section[..marker];
+        string exponentMask = section[(marker + 2)..];
+        int slots = Math.Max(1, CountIntegerSlots(mantissa));
+        int exponent = 0;
+        string digits;
+        if (number == 0)
         {
-            if (section[i] is '0' or '#' or '?')
-                digits++;
-            else if (section[i] is not ('+' or '-'))
-                break;
+            digits = new string('0', slots);
+        }
+        else
+        {
+            // The exponent is a multiple of the number of mantissa slots.
+            // Split the decimal representation first so subnormal inputs never
+            // need division by a power of ten that rounded to zero.
+            string text = Math.Abs(number).ToString("0.##############E+0", CultureInfo.InvariantCulture);
+            int e = text.IndexOf('E');
+            int power = int.Parse(text.AsSpan(e + 1), CultureInfo.InvariantCulture);
+            int width = Math.Min(308, slots);
+            int shift = ((power % width) + width) % width;
+            exponent = power - shift;
+            double coefficient = double.Parse(text[..e], CultureInfo.InvariantCulture) * Math.Pow(10, shift);
+            digits = FixedDigits(coefficient, plan.DecimalDigits);
+            if (digits.Length > width + (plan.DecimalDigits > 0 ? plan.DecimalDigits + 1 : 0))
+            {
+                exponent += width;
+                digits = FixedDigits(1, plan.DecimalDigits);
+            }
         }
 
-        return Math.Max(digits, 1);
+        var builder = new StringBuilder();
+        if (number < 0)
+            builder.Append(culture.NumberFormat.NegativeSign);
+        EmitDigits(builder, mantissa, digits, plan, culture, forText);
+        builder.Append(section[marker]);
+
+        string sign = exponent < 0 ? culture.NumberFormat.NegativeSign :
+            section[marker + 1] == '+' ? culture.NumberFormat.PositiveSign : "";
+        Emit(builder, exponentMask, Math.Abs(exponent).ToString(CultureInfo.InvariantCulture), "", default, culture, sign, forText);
+        return builder.ToString();
     }
 }

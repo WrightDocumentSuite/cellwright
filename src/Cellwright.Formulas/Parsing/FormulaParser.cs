@@ -21,6 +21,7 @@ internal ref struct FormulaParser
     private FormulaLexer _lexer;
     private FormulaToken _current;
     private int _depth;
+    private bool _arrayContext;
 
     private FormulaParser(string text, Workbook? workbook)
     {
@@ -69,7 +70,7 @@ internal ref struct FormulaParser
             TokenKind op = _current.Kind;
             Advance();
             ParseExpression(precedence + 1);
-            _builder.Emit(BinaryOpCode(op));
+            _builder.EmitOperator(BinaryOpCode(op), _arrayContext);
         }
 
         _depth--;
@@ -82,7 +83,7 @@ internal ref struct FormulaParser
             TokenKind op = _current.Kind;
             Advance();
             ParseExpression(UnaryPrecedence);
-            _builder.Emit(op == TokenKind.Minus ? OpCode.Negate : OpCode.Plus);
+            _builder.EmitOperator(op == TokenKind.Minus ? OpCode.Negate : OpCode.Plus, _arrayContext);
             return;
         }
 
@@ -102,7 +103,7 @@ internal ref struct FormulaParser
             if (_current.Kind == TokenKind.Percent)
             {
                 Advance();
-                _builder.Emit(OpCode.Percent);
+                _builder.EmitOperator(OpCode.Percent, _arrayContext);
             }
             else
             {
@@ -119,7 +120,7 @@ internal ref struct FormulaParser
         switch (_current.Kind)
         {
             case TokenKind.Number:
-                _builder.EmitNumber(double.Parse(_current.Text, System.Globalization.CultureInfo.InvariantCulture));
+                _builder.EmitNumber(ParseNumberLiteral(_current.Text));
                 Advance();
                 return;
 
@@ -219,11 +220,18 @@ internal ref struct FormulaParser
         if (TryEmitLocal(name))
             return;
 
+        FunctionDefinition? definition = FunctionRegistry.Resolve(name);
+        // Array-taking functions evaluate expressions such as (A1:A3>0)*B1:B3 element by
+        // element even in a pre-dynamic-array worksheet. Plain SUM(A1:A3*2) does not.
+        bool outer = _arrayContext;
+        _arrayContext |= definition?.Name is "SUMPRODUCT" or "SUMX2MY2" or "SUMX2PY2" or "SUMXMY2"
+            or "MMULT" or "MINVERSE" or "MDETERM" or "TRANSPOSE" or "FREQUENCY"
+            or "FILTER" or "SORT" or "SORTBY" or "UNIQUE" or "XLOOKUP" or "XMATCH";
         Advance();
         int argCount = ParseArguments();
+        _arrayContext = outer;
         Expect(TokenKind.CloseParen, ")");
 
-        FunctionDefinition? definition = FunctionRegistry.Resolve(name);
         if (definition is not null && (argCount < definition.MinArgs || argCount > definition.MaxArgs))
         {
             throw new FormulaParseException(
@@ -397,7 +405,7 @@ internal ref struct FormulaParser
 
         CellValue value = _current.Kind switch
         {
-            TokenKind.Number => CellValue.Number(double.Parse(_current.Text, System.Globalization.CultureInfo.InvariantCulture)),
+            TokenKind.Number => CellValue.Number(ParseNumberLiteral(_current.Text)),
             TokenKind.String => CellValue.Text(_current.Text.ToString()),
             TokenKind.Boolean => CellValue.Boolean(_current.Text.Equals("TRUE", StringComparison.OrdinalIgnoreCase)),
             TokenKind.Error => ParseErrorLiteral(),
@@ -406,6 +414,37 @@ internal ref struct FormulaParser
 
         Advance();
         return negate && value.IsNumber ? CellValue.Number(-value.GetNumber()) : value;
+    }
+
+    // Excel truncates numeric literals at input. A value obtained from a cell or a
+    // calculation keeps its full precision until a function such as ROUND uses it.
+    private static double ParseNumberLiteral(ReadOnlySpan<char> text)
+    {
+        const int precision = 15;
+        if (text.Length > precision)
+        {
+            int significant = 0;
+            for (int i = 0; i < text.Length && text[i] is not ('e' or 'E'); i++)
+            {
+                if (text[i] == '.' || (text[i] == '0' && significant == 0))
+                    continue;
+                if (++significant <= precision)
+                    continue;
+
+                // Preserve both the decimal point and the exponent, including the
+                // magnitude of integer literals with more than fifteen digits.
+                Span<char> truncated = text.Length <= 64 ? stackalloc char[text.Length] : new char[text.Length];
+                text.CopyTo(truncated);
+                for (; i < text.Length && text[i] is not ('e' or 'E'); i++)
+                {
+                    if (text[i] != '.')
+                        truncated[i] = '0';
+                }
+                return double.Parse(truncated, System.Globalization.CultureInfo.InvariantCulture);
+            }
+        }
+
+        return double.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
     }
 
     private CellValue ParseErrorLiteral()

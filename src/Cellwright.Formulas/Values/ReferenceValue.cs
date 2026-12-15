@@ -25,6 +25,16 @@ internal sealed class ReferenceValue
 
     public int LastColumn { get; }
 
+    /// <summary>
+    /// Whether the reference was written as whole columns, <c>A:C</c>. Its rows are then
+    /// clamped to the used part of the sheet for reading, but the reference itself runs to the
+    /// bottom of the grid — which is what a function that addresses into it has to go by.
+    /// </summary>
+    public bool SpansAllRows { get; init; }
+
+    /// <summary>Whether the reference was written as whole rows, <c>1:3</c>.</summary>
+    public bool SpansAllColumns { get; init; }
+
     /// <summary>Next area of a union, or <see langword="null"/>.</summary>
     public ReferenceValue? Next { get; private set; }
 
@@ -33,6 +43,19 @@ internal sealed class ReferenceValue
     public int RowCount => LastRow - FirstRow + 1;
 
     public int ColumnCount => LastColumn - FirstColumn + 1;
+
+    /// <summary>SUMIF and AVERAGEIF use the target's top left and the criteria range's shape.</summary>
+    public ReferenceValue? Resize(int rows, int columns)
+    {
+        if (rows == RowCount && columns == ColumnCount)
+            return this;
+
+        int bottom = FirstRow + rows - 1;
+        int right = FirstColumn + columns - 1;
+        return SheetLimits.IsValidRow(bottom) && SheetLimits.IsValidColumn(right)
+            ? new ReferenceValue(Sheet, FirstRow, FirstColumn, bottom, right)
+            : null;
+    }
 
     /// <summary>
     /// Chains a freshly built area behind another and returns it, for callers assembling a

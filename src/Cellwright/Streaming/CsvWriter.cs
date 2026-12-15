@@ -59,7 +59,7 @@ public sealed class CsvWriter : IAsyncDisposable, IDisposable
         {
             if (i > 0)
                 _writer.Write(_options.Delimiter);
-            WriteField(_writer, FormatCellValue(values[i], _options.Culture), _options);
+            WriteField(_writer, FormatCellValue(values[i], _options.Culture), _options, values[i].IsText);
         }
 
         _writer.Write(_options.NewLine);
@@ -75,7 +75,7 @@ public sealed class CsvWriter : IAsyncDisposable, IDisposable
         {
             if (i > 0)
                 builder.Append(_options.Delimiter);
-            AppendField(builder, FormatCellValue(span[i], _options.Culture), _options);
+            AppendField(builder, FormatCellValue(span[i], _options.Culture), _options, span[i].IsText);
         }
 
         builder.Append(_options.NewLine);
@@ -101,7 +101,7 @@ public sealed class CsvWriter : IAsyncDisposable, IDisposable
                 string text = options.UseFormattedValues
                     ? NumberFormatRenderer.Format(cell.Value, cell.StyleValue.NumberFormat, options.Culture, sheet.Workbook.DateSystem)
                     : FormatCellValue(cell.Value, options.Culture);
-                AppendField(builder, text, options);
+                AppendField(builder, text, options, cell.Value.IsText);
             }
 
             builder.Append(options.NewLine);
@@ -127,9 +127,9 @@ public sealed class CsvWriter : IAsyncDisposable, IDisposable
             ? dt.ToString("yyyy-MM-dd", culture)
             : dt.ToString("yyyy-MM-dd HH:mm:ss", culture);
 
-    private static void WriteField(TextWriter writer, string value, CsvOptions options)
+    private static void WriteField(TextWriter writer, string value, CsvOptions options, bool isText)
     {
-        if (!NeedsQuotes(value, options))
+        if (!NeedsQuotes(value, options, isText))
         {
             writer.Write(value);
             return;
@@ -146,9 +146,9 @@ public sealed class CsvWriter : IAsyncDisposable, IDisposable
         writer.Write(options.Quote);
     }
 
-    private static void AppendField(StringBuilder builder, string value, CsvOptions options)
+    private static void AppendField(StringBuilder builder, string value, CsvOptions options, bool isText)
     {
-        if (!NeedsQuotes(value, options))
+        if (!NeedsQuotes(value, options, isText))
         {
             builder.Append(value);
             return;
@@ -165,8 +165,10 @@ public sealed class CsvWriter : IAsyncDisposable, IDisposable
         builder.Append(options.Quote);
     }
 
-    private static bool NeedsQuotes(string value, CsvOptions options)
+    private static bool NeedsQuotes(string value, CsvOptions options, bool isText)
     {
+        if (isText && options.QuoteText)
+            return true;
         if (value.Length == 0)
             return false;
         if (value[0] is ' ' or '\t' || value[^1] is ' ' or '\t')

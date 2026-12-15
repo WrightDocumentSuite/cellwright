@@ -49,10 +49,9 @@ so formulas bind to sheets by identity rather than name. Details — [formulas.m
   (`ISpanParsable`, `IUtf8SpanFormattable`), exact serial-date conversions (including the
   fictitious 29 Feb 1900 and the 1904 date system). The OPC layer is a thin wrapper over the
   async `ZipArchive` APIs in .NET 10 (`CreateAsync`, `OpenAsync`).
-- **L1** — constant memory at any data volume. The writer serializes rows straight to UTF-8
-  (custom `Utf8XmlWriter`: u8 literals, `IUtf8SpanFormattable`, `_xHHHH_` escaping); state is
-  only the shared-string table. The reader is pull-based over async `XmlReader` with a reusable
-  row buffer.
+- **L1** streams rows directly to UTF-8 through `Utf8XmlWriter`. By default the writer retains
+  unique strings. Inline strings avoid that table on export. The reader uses an async `XmlReader`
+  and a reusable row buffer, and loads shared strings for indexed access.
 - **L2** — `Workbook` is a pure model: load reads the package whole and closes it; save runs the
   model through the L1 writer. No open handles between operations. Anything the model does not
   represent is kept as raw bytes and markup on load and written back on save — see

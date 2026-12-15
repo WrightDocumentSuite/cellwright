@@ -56,9 +56,8 @@ public static class XlsWorkbook
         ArgumentNullException.ThrowIfNull(workbook);
         ArgumentException.ThrowIfNullOrEmpty(path);
 
-        await using FileStream stream = new(
-            path, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize: 1 << 16, useAsync: true);
-        await SaveAsync(workbook, stream, options, cancellationToken).ConfigureAwait(false);
+        await WorkbookFile.WriteAsync(path, stream => SaveAsync(workbook, stream, options, cancellationToken),
+            cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Writes a workbook to a stream in the Excel 97-2003 format.</summary>

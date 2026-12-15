@@ -8,6 +8,31 @@ namespace Cellwright.Tests.Streaming;
 /// </summary>
 public sealed class CsvTests
 {
+    [Fact]
+    public async Task QuotingTextPreservesTypesAcrossAllWriterPaths()
+    {
+        var options = new CsvOptions { QuoteText = true, LeaveOpen = true };
+        CellValue[] row = ["TRUE", "2026-01-02", "9007199254740993", "", CellValue.Blank, true, 12, "a\"b"];
+        var book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("Data");
+        for (int i = 0; i < row.Length; i++)
+            sheet.Cell(1, i + 1).SetValue(row[i]);
+        string csv = sheet.ToCsv(options);
+        Assert.StartsWith("\"TRUE\",\"2026-01-02\",\"9007199254740993\",\"\",,TRUE,12,\"a\"\"b\"", csv, StringComparison.Ordinal);
+        Assert.StartsWith("TRUE,", sheet.ToCsv(), StringComparison.Ordinal);
+        Worksheet result = Workbook.ParseCsv(csv).Sheets[0];
+        for (int i = 0; i < row.Length; i++)
+            Assert.Equal(row[i], result.Cell(1, i + 1).Value);
+
+        using var buffer = new StringWriter();
+        await using (CsvWriter writer = CsvWriter.Create(buffer, options))
+        {
+            writer.WriteRow(row);
+            await writer.WriteRowAsync(row, TestContext.Current.CancellationToken);
+        }
+        Assert.Equal(csv + csv, buffer.ToString());
+    }
+
     private sealed class ForwardOnlyStream(byte[] content) : Stream
     {
         private readonly MemoryStream _inner = new(content);

@@ -28,6 +28,124 @@ internal static class FormulaText
         return Rewrite(formula, ref rewriter);
     }
 
+    /// <summary>Rebinds structured references without interpreting literal text or column headers.</summary>
+    public static string? RenameTables(string? formula, IReadOnlyDictionary<string, string> names)
+    {
+        if (names.Count == 0 || string.IsNullOrEmpty(formula) || !formula.Contains('['))
+            return formula;
+
+        ReadOnlySpan<char> text = formula;
+        StringBuilder? result = null;
+        int copied = 0;
+        int position = 0;
+        while (NextTable(text, ref position, out int start, out int bracket))
+        {
+            if (start == bracket || !names.TryGetValue(formula[start..bracket], out string? replacement))
+                continue;
+            result ??= new StringBuilder(formula.Length);
+            result.Append(text[copied..start]).Append(replacement);
+            copied = bracket;
+        }
+        return result is null ? formula : result.Append(text[copied..]).ToString();
+    }
+
+    // A bare [@Column] belongs to the table containing the formula. Its explicit counterpart
+    // may occur anywhere in the workbook. The caller treats these two sets separately.
+    internal static string? RenameColumn(string? formula, ExcelTable? table, string oldName, string newName)
+    {
+        if (string.IsNullOrEmpty(formula) || !formula.Contains('['))
+            return formula;
+        ReadOnlySpan<char> text = formula;
+        StringBuilder? result = null;
+        int copied = 0;
+        int position = 0;
+        while (NextTable(text, ref position, out int start, out int bracket))
+        {
+            ReadOnlySpan<char> name = text[start..bracket];
+            if (table is null ? !name.IsEmpty :
+                name.IsEmpty || (!name.Equals(table.Name, StringComparison.OrdinalIgnoreCase) &&
+                                 !name.Equals(table.DisplayName, StringComparison.OrdinalIgnoreCase)))
+                continue;
+
+            for (int i = bracket; i < position; i++)
+            {
+                if (text[i] != '[')
+                    continue;
+                int begin = i + 1;
+                if (begin < position && text[begin] == '@')
+                    begin++;
+                if (begin >= position || text[begin] is '[' or '#')
+                    continue;
+                int end = begin;
+                while (end < position && text[end] != ']')
+                    end += text[end] == '\'' ? 2 : 1;
+                if (end >= position)
+                    break;
+                bool nested = i != bracket;
+                i = end;
+                if (!text[begin..end].Equals(oldName, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                result ??= new StringBuilder(formula.Length);
+                result.Append(text[copied..begin]);
+                bool wrap = !nested && newName.AsSpan().ContainsAny(',', ':');
+                if (wrap)
+                    result.Append('[');
+                result.Append(newName);
+                if (wrap)
+                    result.Append(']');
+                copied = end;
+            }
+        }
+        return result is null ? formula : result.Append(text[copied..]).ToString();
+    }
+
+    internal static string EscapeColumn(string name)
+    {
+        var escaped = new StringBuilder(name.Length);
+        foreach (char c in name)
+        {
+            if (c is '[' or ']' or '#' or '@' or '\'')
+                escaped.Append('\'');
+            escaped.Append(c);
+        }
+        return escaped.ToString();
+    }
+
+    private static bool NextTable(ReadOnlySpan<char> text, ref int position, out int start, out int bracket)
+    {
+        while (position < text.Length)
+        {
+            if (text[position] == '"')
+            {
+                position = SkipStringLiteral(text, position);
+                continue;
+            }
+            if (text[position] is '\'' or '[')
+            {
+                int probe = position;
+                if (ReferenceScanner.TryScanSheetPrefix(text, ref probe, out _, out _, out _))
+                {
+                    position = probe;
+                    continue;
+                }
+            }
+            if (text[position] != '[')
+            {
+                position++;
+                continue;
+            }
+            start = bracket = position;
+            position = SkipBracketedReference(text, bracket);
+            while (start > 0 && ReferenceScanner.IsNameChar(text[start - 1], first: false))
+                start--;
+            if (start == 0 || text[start - 1] is not (']' or '!'))
+                return true;
+        }
+        start = bracket = -1;
+        return false;
+    }
+
     /// <summary>
     /// Moves the references of a formula the way inserting or deleting rows or columns moves
     /// them. References into deleted cells become <c>#REF!</c>.
@@ -348,6 +466,48 @@ internal static class FormulaText
     private interface IReferenceRewriter
     {
         public bool Rewrite(ref ReferenceToken token);
+    }
+
+    internal static string? RemoveSheet(string? formula, Worksheet removed)
+    {
+        if (string.IsNullOrEmpty(formula) || !formula.Contains('!'))
+            return formula;
+        var rewriter = new SheetRemover(removed);
+        return Rewrite(formula, ref rewriter);
+    }
+
+    private readonly struct SheetRemover(Worksheet removed) : IReferenceRewriter
+    {
+        public bool Rewrite(ref ReferenceToken token)
+        {
+            if (token.ExternalBook > 0 || token.SheetName is null)
+                return false;
+            bool first = string.Equals(token.SheetName, removed.Name, StringComparison.OrdinalIgnoreCase);
+            bool last = string.Equals(token.SheetSpanEnd, removed.Name, StringComparison.OrdinalIgnoreCase);
+            if (!first && !last)
+                return false;
+
+            // While the sheet is still in the list, move a 3-D endpoint one step inwards.
+            if (token.SheetSpanEnd is not null && first != last)
+            {
+                SheetCollection sheets = removed.Workbook.Sheets;
+                string other = first ? token.SheetSpanEnd : token.SheetName;
+                int index = sheets.IndexOf(removed);
+                if (sheets.Find(other) is { } survivor)
+                {
+                    string next = sheets[index + Math.Sign(sheets.IndexOf(survivor) - index)].Name;
+                    if (first)
+                        token.SheetName = next;
+                    else
+                        token.SheetSpanEnd = next;
+                    if (string.Equals(token.SheetName, token.SheetSpanEnd, StringComparison.OrdinalIgnoreCase))
+                        token.SheetSpanEnd = null;
+                    return true;
+                }
+            }
+            token.IsBroken = true;
+            return true;
+        }
     }
 
     private readonly struct SheetRenamer(string oldName, string newName) : IReferenceRewriter

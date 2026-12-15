@@ -56,6 +56,9 @@ public sealed partial class XlsxReader : IAsyncDisposable
     /// <summary>Structure protection declared by the workbook.</summary>
     public WorkbookProtection Protection { get; } = new();
 
+    /// <summary>Whether and how the workbook iterates circular references.</summary>
+    public IterationSettings Iteration { get; } = new();
+
     /// <summary>What the package says about itself: title, author, company, custom fields.</summary>
     public WorkbookProperties Properties { get; } = new();
 
@@ -235,8 +238,15 @@ public sealed partial class XlsxReader : IAsyncDisposable
             using var xml = XmlReader.Create(stream, XmlDefaults.AsyncReaderSettings);
             StringBuilder? beforeProperties = null;
             StringBuilder? afterProperties = null;
+            StringBuilder? beforeSheets = null;
             StringBuilder? beforeDefinedNames = null;
             StringBuilder? trailing = null;
+
+            // Where the scan is among the elements the writer generates. Markup this reader does
+            // not interpret has to go back between the same two of them: Excel checks the order.
+            bool pastProtection = false;
+            bool pastSheets = false;
+            bool pastNames = false;
             bool advance = true;
             while (true)
             {
@@ -262,10 +272,18 @@ public sealed partial class XlsxReader : IAsyncDisposable
                         break;
 
                     case "calcPr":
-                        _markup.CalculationProperties = RawXml.ReadAttributes(xml, "fullCalcOnLoad");
+                        pastNames = true;
+                        ReadIteration(xml);
+                        _markup.CalculationProperties = RawXml.ReadAttributes(
+                            xml, "fullCalcOnLoad", "iterate", "iterateCount", "iterateDelta");
                         break;
 
-                    case "sheets" or "definedNames":
+                    case "sheets":
+                        pastSheets = true;
+                        break;
+
+                    case "definedNames":
+                        pastNames = true;
                         break;
 
                     case "sheet":
@@ -286,13 +304,15 @@ public sealed partial class XlsxReader : IAsyncDisposable
                         break;
 
                     case "workbookProtection":
+                        pastProtection = true;
                         Streaming.ProtectionPart.ReadWorkbook(xml, Protection);
                         await xml.SkipAsync().ConfigureAwait(false);
                         advance = false;
                         break;
 
                     case "bookViews":
-                        afterProperties = await RawXml.AppendOuterXmlAsync(afterProperties, xml).ConfigureAwait(false);
+                        pastProtection = true;
+                        beforeSheets = await RawXml.AppendOuterXmlAsync(beforeSheets, xml).ConfigureAwait(false);
                         advance = false;
                         break;
 
@@ -301,8 +321,16 @@ public sealed partial class XlsxReader : IAsyncDisposable
                         advance = false;
                         break;
 
+                    // Anything else stays in the gap it was found in, in its own order.
                     default:
-                        trailing = await RawXml.AppendOuterXmlAsync(trailing, xml).ConfigureAwait(false);
+                        if (pastNames)
+                            trailing = await RawXml.AppendOuterXmlAsync(trailing, xml).ConfigureAwait(false);
+                        else if (pastSheets)
+                            beforeDefinedNames = await RawXml.AppendOuterXmlAsync(beforeDefinedNames, xml).ConfigureAwait(false);
+                        else if (pastProtection)
+                            beforeSheets = await RawXml.AppendOuterXmlAsync(beforeSheets, xml).ConfigureAwait(false);
+                        else
+                            afterProperties = await RawXml.AppendOuterXmlAsync(afterProperties, xml).ConfigureAwait(false);
                         advance = false;
                         break;
                 }
@@ -310,6 +338,7 @@ public sealed partial class XlsxReader : IAsyncDisposable
 
             _markup.BeforeProperties = beforeProperties?.ToString();
             _markup.AfterProperties = afterProperties?.ToString();
+            _markup.BeforeSheets = beforeSheets?.ToString();
             _markup.BeforeDefinedNames = beforeDefinedNames?.ToString();
             _markup.AfterCalculationProperties = trailing?.ToString();
         }
@@ -318,6 +347,24 @@ public sealed partial class XlsxReader : IAsyncDisposable
         // show for it; only a workbook with no tabs at all is broken.
         if (_sheets.Count == 0 && _foreignSheets.Count == 0)
             throw new XlsxFormatException("The workbook declares no sheets.");
+    }
+
+    /// <summary>
+    /// Reads the iterative calculation attributes of <c>calcPr</c>. The model owns them from
+    /// here on, so they are left out of the attributes replayed on save.
+    /// </summary>
+    private void ReadIteration(XmlReader xml)
+    {
+        bool enabled = xml.GetAttribute("iterate") is "1" or "true";
+        long count = long.TryParse(
+            xml.GetAttribute("iterateCount"), NumberStyles.None, CultureInfo.InvariantCulture, out long parsedCount)
+            ? parsedCount
+            : IterationSettings.DefaultMaxIterations;
+        double delta = double.TryParse(
+            xml.GetAttribute("iterateDelta"), NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedDelta)
+            ? parsedDelta
+            : IterationSettings.DefaultMaxChange;
+        Iteration.Load(enabled, count, delta);
     }
 
     private async ValueTask AddDefinedNameAsync(XmlReader xml)

@@ -67,6 +67,25 @@ The remaining deviations among the 107 are editorial: the standard does not name
 says "count" where it means "sum", or requires an iterative method where Office may calculate
 differently. Behavior does not depend on them.
 
+## What only Excel could say
+
+Some behaviour is in no document: the schema allows a file that Excel rejects, or two documents
+are silent on the order something happens in. These facts were established by handing Excel
+16.0 (build 20326) purpose-built files and reading back what it did, and each is held by a test.
+They are listed here because nothing short of repeating the experiment would rediscover them.
+
+| Fact | Consequence here |
+| --- | --- |
+| A cell may spell only `#NULL!`, `#DIV/0!`, `#VALUE!`, `#REF!`, `#NAME?`, `#NUM!`, `#N/A`, `#GETTING_DATA` and `#BUSY!` in `<v>`. A file with `<v>#SPILL!</v>`, `#CALC!`, `#FIELD!`, `#CONNECT!`, `#BLOCKED!` or `#UNKNOWN!` is refused outright, though `ST_CellType` `e` puts no limit on the text | Those errors are written as `#VALUE!` plus an `_error` rich value — [rich-data.md](rich-data.md) |
+| An `_error` rich value names its error by `errorType`: 8 `#SPILL!` through 13 `#CALC!`, not the numbers `ERROR.TYPE` gives. Types 7 and 21 make the file unreadable; several others fall back to the cell's own `#VALUE!` | Only 8–13 are written. On read 3, 4, 6 and 8–13 are resolved; any other type keeps the cell's fallback and its rich value |
+| `mc:AlternateContent` and `xr:revisionPtr` in `workbook.xml` must stay right after `workbookPr`. After `calcPr` the file is refused | Unknown workbook markup returns to the gap it came from — [worksheet.md](worksheet.md#preserving-foreign-files) |
+| A spilled cell stored as a shared string (`t="s"`) shows `#VALUE!` until recalculated | Spilled text is written `t="str"` |
+| Whether a formula is a dynamic array is decided when it is entered, from its shape, not from its result | A one-cell dynamic formula is still written `t="array"` with `cm` — [formulas.md](formulas.md#what-happens-to-the-file) |
+| With iteration on, cells are evaluated sheet by sheet in alphabetical order of sheet names, then row by row; tab order and `calcChain` play no part. With it off, a cycle and everything downstream of it keep their previous values | [formulas.md](formulas.md#circular-references-and-iteration) |
+| In `.xls` the calculation settings are read from the sheet substreams, never from the globals, and the last sheet wins | [xls.md](xls.md#what-is-written) |
+| Saved as `.xls`, every error newer than the format becomes `#VALUE!` | Same mapping on write |
+| In a `TEXT` format typed under a locale that groups with a space, a space after a digit placeholder scales by a thousand like any group separator | [styles.md](styles.md#localized-formats-in-text) |
+
 ## Where we deliberately depart from the letter of the standard
 
 - **Packages are always written transitional.** Strict files are read, but on save unrecognized

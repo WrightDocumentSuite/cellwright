@@ -58,6 +58,7 @@ internal static class XlsWorkbookReader
         var decoder = new PtgDecoder(globals, sheetNames);
         ReadSheets(workbook, reader, globals, decoder, Warn, loadBudget, cancellationToken);
         DefinedNameLoader.Apply(workbook, globals, decoder, Warn);
+        workbook.Iteration.Load(globals.IterationEnabled, globals.IterationCount, globals.IterationDelta);
 
         workbook.AttachDiagnostics(diagnostics);
         return workbook;

@@ -15,12 +15,23 @@ internal sealed class CalculationEngine
     private readonly EvalContext _context;
     private readonly Evaluator _evaluator = new();
     private readonly HashSet<int> _dirty = [];
+    private readonly Dictionary<FormulaEntry, RangeRef> _blockedSpills = [];
 
     private DependencyIndex? _index;
     private int[] _order = [];
     private HashSet<int> _circular = [];
+
+    /// <summary>
+    /// The circular cells and every formula downstream of them. Excel does not calculate any
+    /// of these in dependency order: it either leaves them alone or iterates them.
+    /// </summary>
+    private HashSet<int> _stalled = [];
+
+    /// <summary>The stalled formulas in the order Excel iterates them.</summary>
+    private int[] _iterationOrder = [];
     private bool _structureChanged = true;
     private bool _firstPass = true;
+    private System.Globalization.CultureInfo? _calculatedCulture;
 
     public CalculationEngine(Workbook workbook)
     {
@@ -57,32 +68,45 @@ internal sealed class CalculationEngine
 
         int calculated = 0;
         int errors = 0;
-        int[] targets = SelectTargetsInOrder(options.Force);
+        // Ad-hoc evaluation changes the context, so remember the last successful workbook
+        // pass separately. A mutable culture can change its separators in place.
+        if (!ReferenceEquals(_calculatedCulture, _context.FormatCulture) || !_context.FormatCulture.IsReadOnly)
+            _firstPass = true;
 
-        // A spill writes cells no edge of the graph predicted — the rectangle exists only once
-        // the formula has run — so anything reading those cells may have gone before them. The
-        // pass is repeated over just the readers of what changed. A round is only caused by a
-        // spill that changed in the round before, and the bound stops arrays that feed themselves.
-        for (int pass = 0; pass < MaxSpillPasses && targets.Length > 0; pass++)
+        // Everything a circular reference does not reach is calculated first, in dependency
+        // order, so a cycle starts from inputs that are already final.
+        bool settled = EvaluateInOrder(SelectTargetsInOrder(options.Force), options, ref calculated, ref errors);
+
+        IterationSettings iteration = _workbook.Iteration;
+        int rounds = 0;
+        bool converged = true;
+        if (_stalled.Count > 0)
         {
-            _spilledCells.Clear();
-            foreach (int entryIndex in targets)
+            if (iteration.Enabled)
             {
-                options.CancellationToken.ThrowIfCancellationRequested();
-                calculated++;
-                if (Evaluate(_index!.Entries[entryIndex], _circular.Contains(entryIndex)).IsError)
-                    errors++;
-            }
+                _spilledCells.Clear();
+                (rounds, converged) = Iterate(iteration, options.CancellationToken, ref calculated, ref errors);
 
-            targets = SpillReaders();
+                // An array that spilled inside the cycle may have moved under a formula the
+                // cycle has no edge to; those readers go round once more, as after any spill.
+                settled &= EvaluateInOrder(SpillReaders(), options, ref calculated, ref errors);
+            }
+            else
+            {
+                HoldStalled();
+            }
         }
 
         // Only now has the work been done: until this point a retry must redo all of it.
         _firstPass = false;
+        _calculatedCulture = _context.FormatCulture;
         _dirty.Clear();
-        ReportCircular(options.OnWarning);
 
-        bool settled = targets.Length == 0;
+        if (iteration.Enabled)
+            ReportIteration(options.OnWarning, iteration, rounds, converged);
+        else
+            ReportCircular(options.OnWarning);
+
         if (!settled)
         {
             options.OnWarning?.Invoke(new WorkbookWarning(
@@ -90,9 +114,121 @@ internal sealed class CalculationEngine
                 $"Dynamic arrays were still changing after {MaxSpillPasses} rounds; some formulas may hold outdated values."));
         }
 
-        _workbook.IsFullyCalculated = _circular.Count == 0 && settled;
+        // An iterated workbook is as calculated as Excel ever makes it: another pass would
+        // move the cycle on by another round, which a lazy read must not do behind the caller.
+        _workbook.IsFullyCalculated = settled && (_stalled.Count == 0 || (iteration.Enabled && rounds > 0));
 
-        return new CalculationSummary(calculated, errors, DescribeCircular(), Stopwatch.GetElapsedTime(start));
+        return new CalculationSummary(calculated, errors, DescribeCircular(), Stopwatch.GetElapsedTime(start))
+        {
+            SkippedCells = iteration.Enabled && rounds > 0 ? 0 : _stalled.Count,
+            Iterations = rounds,
+            IterationConverged = converged,
+        };
+    }
+
+    /// <summary>
+    /// Evaluates formulas in dependency order, then again over the readers of whatever spilled.
+    /// Returns whether the dynamic arrays settled.
+    /// </summary>
+    /// <remarks>
+    /// A spill writes cells no edge of the graph predicted — the rectangle exists only once
+    /// the formula has run — so anything reading those cells may have gone before them. The
+    /// pass is repeated over just the readers of what changed. A round is only caused by a
+    /// spill that changed in the round before, and the bound stops arrays that feed themselves.
+    /// </remarks>
+    private bool EvaluateInOrder(int[] targets, CalculateOptions options, ref int calculated, ref int errors)
+    {
+        for (int pass = 0; pass < MaxSpillPasses && targets.Length > 0; pass++)
+        {
+            _spilledCells.Clear();
+            foreach (int entryIndex in targets)
+            {
+                options.CancellationToken.ThrowIfCancellationRequested();
+                calculated++;
+                if (Evaluate(_index!.Entries[entryIndex]).IsError)
+                    errors++;
+            }
+
+            targets = SpillReaders();
+        }
+
+        return targets.Length == 0;
+    }
+
+    /// <summary>
+    /// Repeats the circular formulas and everything downstream of them the way Excel does:
+    /// one cell after another in sheet order, each reading whatever its neighbours hold at
+    /// that moment, until no number moved by the configured change or the rounds run out.
+    /// </summary>
+    /// <remarks>
+    /// Excel does not order this part by dependencies. It walks the sheets alphabetically and
+    /// each sheet row by row, left to right — so a formula above the cell it reads sees that
+    /// cell's value from the round before. The first round starts from the values already in
+    /// the cells, which for a loaded file are the ones Excel cached: recalculating a settled
+    /// workbook moves it by one round, as pressing F9 does. Only a result that is a number
+    /// counts as change: text that keeps growing settles after a single round, and a cell
+    /// turning into an error does not hold the others back. All of it as measured in Excel.
+    /// </remarks>
+    private (int Rounds, bool Converged) Iterate(
+        IterationSettings iteration, CancellationToken cancellationToken, ref int calculated, ref int errors)
+    {
+        int rounds = 0;
+        bool converged = false;
+        while (rounds < iteration.MaxIterations && !converged)
+        {
+            double change = 0;
+            foreach (int entryIndex in _iterationOrder)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                FormulaEntry entry = _index!.Entries[entryIndex];
+                CellValue before = entry.Sheet.Values.Get(entry.Cell.Row, entry.Cell.Column);
+                CellValue after = Evaluate(entry);
+
+                // Only a numeric result is measured, against zero when the cell held anything
+                // else before — text, an error, or nothing yet.
+                if (after.TryGetNumber(out double current))
+                {
+                    before.TryGetNumber(out double previous);
+                    change = Math.Max(change, Math.Abs(current - previous));
+                }
+            }
+
+            rounds++;
+            converged = change < iteration.MaxChange;
+        }
+
+        if (rounds == 0)
+        {
+            HoldStalled();
+            return (0, false);
+        }
+
+        calculated += _iterationOrder.Length;
+        foreach (int entryIndex in _iterationOrder)
+        {
+            FormulaEntry entry = _index!.Entries[entryIndex];
+            if (entry.Sheet.Values.Get(entry.Cell.Row, entry.Cell.Column).IsError)
+                errors++;
+        }
+
+        return (rounds, converged);
+    }
+
+    /// <summary>
+    /// Leaves the circular formulas and their dependents as they are, which is what Excel does
+    /// with iteration off: each keeps its last value. One that never had a value shows zero.
+    /// </summary>
+    private void HoldStalled()
+    {
+        foreach (int entryIndex in _stalled)
+        {
+            FormulaEntry entry = _index!.Entries[entryIndex];
+            if (!entry.Sheet.Values.Get(entry.Cell.Row, entry.Cell.Column).IsBlank)
+                continue;
+
+            entry.Sheet.Cell(entry.Cell).SetComputedValue(CellValue.Number(0));
+            _context.Ranges.Invalidate(entry.Sheet, entry.Cell.Row, entry.Cell.Column);
+        }
     }
 
     /// <summary>Evaluates a formula outside any cell, as <c>Workbook.Evaluate</c> does.</summary>
@@ -146,38 +282,63 @@ internal sealed class CalculationEngine
     /// <summary>How many rounds a pass may repeat over the readers of moved spills.</summary>
     private const int MaxSpillPasses = 32;
 
+
+    /// <summary>The calculation order without the formulas a circular reference stalls.</summary>
+    private int[] _acyclicOrder = [];
+
     /// <summary>The cells every spill of this pass wrote or vacated, for the follow-up round.</summary>
     private readonly List<(Worksheet Sheet, RangeRef Range)> _spilledCells = [];
 
-    private CellValue Evaluate(FormulaEntry entry, bool isCircular)
+    private CellValue Evaluate(FormulaEntry entry)
     {
-        CellValue result;
-        if (isCircular)
+        _blockedSpills.Remove(entry);
+        _context.MoveTo(entry.Sheet, entry.Cell);
+        FormulaValue value = _evaluator.Evaluate(entry.Program, _context,
+            implicitIntersection: entry.ImplicitIntersection);
+
+        // A formula is a dynamic array when the file said so, or when what it just did only
+        // means the same in Excel if stored as one: it returned an array, applied an operator
+        // to a whole range, or calls a function that returns arrays by nature.
+        bool dynamic = !entry.IsLegacyArray && entry.Origin != FormulaOrigin.ImportedScalar &&
+            (entry.Origin == FormulaOrigin.ImportedDynamicArray || value.IsArray ||
+             _evaluator.BroadcastOutsideArrayContext || entry.Program.SpillsByDesign);
+
+        // A dynamic array formula that comes to a range shows the range, however it got there:
+        // written out, named, or returned by INDEX, OFFSET or CHOOSE.
+        OpCode last = entry.Program.Instructions[^1].Code;
+        if (entry.Origin == FormulaOrigin.ImportedDynamicArray && value.IsReference &&
+            value.AsReference is { IsSingleCell: false, Next: null })
         {
-            // Excel leaves circular cells at zero rather than failing the whole workbook.
-            result = CellValue.Number(0);
+            ArrayValue? range = RangeReader.ToArray(value.AsReference, _context);
+            value = range is null ? FormulaValue.Error(ExcelError.Spill) : FormulaValue.Array(range);
+        }
+
+        // An ordinary file formula referring to an array name takes its first element.
+        // Modern functions may also arrive without metadata if saved before calculation.
+        bool scalarArray = entry.ImplicitIntersection && last is OpCode.PushName or OpCode.PushArray;
+        if (value.IsArray && value.AsArray is { Count: > 1 } array && !entry.IsLegacyArray && !scalarArray)
+            return Spill(entry, array);
+
+        RichValue? rich = RichResult(value);
+        CellValue result;
+        if (entry.IsLegacyArray && value.Kind == FormulaValueKind.Reference && value.AsReference.Next is null)
+        {
+            ReferenceValue area = value.AsReference;
+            result = _context.ReadCell(area.Sheet, area.FirstRow, area.FirstColumn);
         }
         else
         {
-            _context.MoveTo(entry.Sheet, entry.Cell);
-            FormulaValue value = _evaluator.Evaluate(entry.Program, _context);
-
-            // An array of more than one value spills, unless the formula is the master of a
-            // legacy CSE group — those keep their pre-2018 meaning, one cell however large
-            // the array.
-            if (value.IsArray && value.AsArray is { Count: > 1 } array && !IsLegacyArrayMaster(entry))
-                return Spill(entry, array);
-
             result = Operators.Dereference(value, _context);
-
-            // A formula never leaves a cell truly empty: pointing at a blank cell shows zero,
-            // which is also what Excel caches in the file.
-            if (result.IsBlank)
-                result = CellValue.Number(0);
         }
 
-        RetractSpill(entry);
+        // A formula never leaves a cell truly empty: pointing at a blank cell shows zero,
+        // which is also what Excel caches in the file.
+        if (result.IsBlank)
+            result = CellValue.Number(0);
+
+        SettleAnchor(entry, dynamic);
         entry.Sheet.Cell(entry.Cell).SetComputedValue(result);
+        RememberRichValue(entry, rich, result);
 
         // Anything that already read a range covering this cell now holds a stale copy.
         _context.Ranges.Invalidate(entry.Sheet, entry.Cell.Row, entry.Cell.Column);
@@ -202,9 +363,17 @@ internal sealed class CalculationEngine
         if (lastRow > SheetLimits.MaxRow || lastColumn > SheetLimits.MaxColumn ||
             IsBlocked(sheet, anchor, lastRow, lastColumn, previous))
         {
-            RetractSpill(entry);
+            // Obstructions are not formula inputs. Remember the attempted rectangle so an
+            // edit inside it (or another spill shrinking) can wake the blocked formula up.
+            if (lastRow <= SheetLimits.MaxRow && lastColumn <= SheetLimits.MaxColumn)
+                _blockedSpills[entry] = new RangeRef(anchor, new CellRef(lastRow, lastColumn));
+
+            // Still a dynamic array: the file has to say so, or Excel would read the formula
+            // as one from before dynamic arrays and show a single cell of the range instead.
+            SettleAnchor(entry, dynamic: true);
             CellValue error = CellValue.Error(ExcelError.Spill);
             sheet.Cell(anchor).SetComputedValue(error);
+            RememberRichValue(entry, rich: null, error);
             _context.Ranges.Invalidate(sheet, anchor.Row, anchor.Column);
             return error;
         }
@@ -233,6 +402,8 @@ internal sealed class CalculationEngine
         }
 
         sheet.SpillTable[anchor] = target;
+        sheet.DynamicAnchors.Remove(anchor);
+        RememberRichValue(entry, rich: null, sheet.Values.Get(anchor.Row, anchor.Column));
         if (changed)
         {
             _spilledCells.Add((sheet, target));
@@ -240,7 +411,60 @@ internal sealed class CalculationEngine
                 _spilledCells.Add((sheet, vacated));
         }
 
-        return array[0, 0];
+        return sheet.Values.Get(anchor.Row, anchor.Column);
+    }
+
+    /// <summary>
+    /// Records what a formula that occupies only its own cell is: a dynamic array with one
+    /// value to show, or an ordinary formula. Any earlier spill is taken back first.
+    /// </summary>
+    private void SettleAnchor(FormulaEntry entry, bool dynamic)
+    {
+        RetractSpill(entry);
+        if (dynamic)
+            entry.Sheet.DynamicAnchors.Add(entry.Cell);
+        else if (entry.Sheet.DynamicAnchors.Count > 0)
+            entry.Sheet.DynamicAnchors.Remove(entry.Cell);
+    }
+
+    /// <summary>
+    /// The rich value a result is, when it is one: a field that holds a data type or an image,
+    /// or a plain reference to a cell that does — which shows the same thing in Excel.
+    /// </summary>
+    private RichValue? RichResult(in FormulaValue value)
+    {
+        if (value.Kind == FormulaValueKind.Scalar)
+            return value.RichValue;
+
+        if (_workbook.RichValues is { } store && value.Kind == FormulaValueKind.Reference &&
+            value.AsReference is { IsSingleCell: true, Next: null } reference &&
+            reference.Sheet.TryGetRichValue(new CellRef(reference.FirstRow, reference.FirstColumn), out int index))
+        {
+            return store.Get(index);
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Keeps the cell's link to its rich value in step with what was just computed. A plain
+    /// result lets go of a data type or an image the cell held before; an error keeps the
+    /// record of its own kind, which carries the cause Excel shows for it.
+    /// </summary>
+    private void RememberRichValue(FormulaEntry entry, RichValue? rich, in CellValue result)
+    {
+        Dictionary<CellRef, Model.RichCell> table = entry.Sheet.RichValueTable;
+        if (rich is not null && rich.Value == result)
+        {
+            table[entry.Cell] = new Model.RichCell(rich.Index, result);
+            return;
+        }
+
+        if (table.Count == 0 || !table.TryGetValue(entry.Cell, out Model.RichCell held))
+            return;
+
+        if (held.Value != result || _workbook.RichValues?.TryGetError(held.Index, out _) != true)
+            table.Remove(entry.Cell);
     }
 
     /// <summary>Whether anything stands where the array wants to land.</summary>
@@ -305,18 +529,6 @@ internal sealed class CalculationEngine
         }
     }
 
-    /// <summary>Whether a formula is the master of a legacy CSE array group.</summary>
-    private static bool IsLegacyArrayMaster(FormulaEntry entry)
-    {
-        foreach (FormulaGroup group in entry.Sheet.FormulaGroups)
-        {
-            if (group.Kind == FormulaGroupKind.Array && group.Range.Contains(entry.Cell))
-                return true;
-        }
-
-        return false;
-    }
-
     /// <summary>
     /// The formulas that read any cell a spill just wrote or vacated, in dependency order —
     /// the targets of the follow-up round.
@@ -329,6 +541,7 @@ internal sealed class CalculationEngine
         var readers = new HashSet<int>();
         foreach ((Worksheet sheet, RangeRef range) in _spilledCells)
         {
+            CollectBlockedSpills(sheet, range, readers);
             for (int row = range.Start.Row; row <= range.End.Row; row++)
             {
                 for (int column = range.Start.Column; column <= range.End.Column; column++)
@@ -340,21 +553,19 @@ internal sealed class CalculationEngine
             return [];
 
         _index!.ExpandTransitively(readers);
-        int[] ordered = [.. readers];
-        int[] positions = Array.ConvertAll(ordered, _index.PositionOf);
-        Array.Sort(positions, ordered);
-        return ordered;
+        return InOrder(readers);
     }
 
     /// <summary>
     /// The formulas to evaluate, in dependency order: everything on the first pass or when
     /// forced, otherwise the cells touched since last time, the volatile ones and whatever
-    /// depends on them. The partial case never scans the whole workbook.
+    /// depends on them. The partial case never scans the whole workbook. Formulas stalled by
+    /// a circular reference are never among them — those are iterated or left alone.
     /// </summary>
     private int[] SelectTargetsInOrder(bool force)
     {
         if (force || _firstPass)
-            return _order;
+            return _acyclicOrder;
 
         var targets = new HashSet<int>(_dirty);
         foreach (int entry in _index!.VolatileEntries)
@@ -363,8 +574,19 @@ internal sealed class CalculationEngine
             return [];
 
         _index.ExpandTransitively(targets);
-        int[] ordered = [.. targets];
-        int[] positions = Array.ConvertAll(ordered, _index.PositionOf);
+        return InOrder(targets);
+    }
+
+    /// <summary>Sorts a set of formulas into dependency order, leaving out the stalled ones.</summary>
+    private int[] InOrder(HashSet<int> entries)
+    {
+        if (_stalled.Count > 0)
+            entries.ExceptWith(_stalled);
+        if (entries.Count == 0)
+            return [];
+
+        int[] ordered = [.. entries];
+        int[] positions = Array.ConvertAll(ordered, _index!.PositionOf);
         Array.Sort(positions, ordered);
         return ordered;
     }
@@ -375,6 +597,7 @@ internal sealed class CalculationEngine
             return;
 
         _index = new DependencyIndex();
+        _blockedSpills.Clear();
         _context.Ranges.Clear();
         foreach (Worksheet sheet in _workbook.Sheets)
         {
@@ -385,8 +608,44 @@ internal sealed class CalculationEngine
         _index.Connect(_context);
         (_order, _circular) = CalculationOrder.Build(_index.Entries);
         _index.SetOrder(_order);
+        PlanStalled();
         _structureChanged = false;
         _firstPass = true;
+    }
+
+    /// <summary>
+    /// Splits the formulas into the ones a circular reference does not reach, kept in
+    /// dependency order, and the rest, laid out in the order Excel iterates them.
+    /// </summary>
+    private void PlanStalled()
+    {
+        if (_circular.Count == 0)
+        {
+            _stalled = [];
+            _iterationOrder = [];
+            _acyclicOrder = _order;
+            return;
+        }
+
+        _stalled = new HashSet<int>(_circular);
+        _index!.ExpandTransitively(_stalled);
+        _acyclicOrder = Array.FindAll(_order, entry => !_stalled.Contains(entry));
+
+        _iterationOrder = [.. _stalled];
+        IReadOnlyList<FormulaEntry> entries = _index.Entries;
+        Array.Sort(_iterationOrder, (left, right) =>
+        {
+            FormulaEntry a = entries[left];
+            FormulaEntry b = entries[right];
+            if (!ReferenceEquals(a.Sheet, b.Sheet))
+            {
+                int byName = SheetNameOrder.Compare(a.Sheet.Name, b.Sheet.Name);
+                return byName != 0 ? byName : a.Sheet.Id.CompareTo(b.Sheet.Id);
+            }
+
+            int byRow = a.Cell.Row.CompareTo(b.Cell.Row);
+            return byRow != 0 ? byRow : a.Cell.Column.CompareTo(b.Cell.Column);
+        });
     }
 
     /// <summary>
@@ -410,6 +669,13 @@ internal sealed class CalculationEngine
 
     private void AddSheetFormulas(Worksheet sheet)
     {
+        HashSet<CellRef>? arrayMasters = null;
+        foreach (FormulaGroup group in sheet.FormulaGroups)
+        {
+            if (group.Kind == FormulaGroupKind.Array)
+                (arrayMasters ??= []).Add(group.Master);
+        }
+
         foreach ((int row, int column, string? text) in sheet.Formulas.EnumerateOccupied())
         {
             if (text is null)
@@ -424,7 +690,7 @@ internal sealed class CalculationEngine
                 continue;
             }
 
-            _index!.AddFormula(sheet, cell, program);
+            _index!.AddFormula(sheet, cell, program, arrayMasters?.Contains(cell) == true);
         }
     }
 
@@ -433,17 +699,6 @@ internal sealed class CalculationEngine
         // An edit through the model invalidates cached rectangles exactly like a computed
         // result does; a structural change drops the whole cache when the index is rebuilt.
         _context.Ranges.Invalidate(sheet, cell.Row, cell.Column);
-
-        // Typing into a spilled cell breaks the spill: the rectangle is forgotten, so the next
-        // recalculation of its anchor finds a foreign value in the way and answers #SPILL!.
-        // Only user edits arrive here — the engine's own writes never raise the event — which
-        // is what tells somebody's value apart from the formula's own output.
-        if (sheet.SpillAnchorCovering(cell) is { } anchor && anchor != cell)
-        {
-            sheet.SpillTable.Remove(anchor);
-            if (_index?.IndexOf(sheet, anchor.Row, anchor.Column) is { } entry and >= 0)
-                _dirty.Add(entry);
-        }
 
         if (structural)
         {
@@ -455,6 +710,16 @@ internal sealed class CalculationEngine
             return;
 
         _index.CollectDependents(sheet, cell, _dirty);
+        CollectBlockedSpills(sheet, new RangeRef(cell), _dirty);
+    }
+
+    private void CollectBlockedSpills(Worksheet sheet, RangeRef changed, HashSet<int> targets)
+    {
+        foreach ((FormulaEntry entry, RangeRef blocked) in _blockedSpills)
+        {
+            if (entry.Sheet == sheet && blocked.Intersects(changed))
+                targets.Add(_index!.IndexOf(sheet, entry.Cell.Row, entry.Cell.Column));
+        }
     }
 
     /// <summary>
@@ -494,9 +759,36 @@ internal sealed class CalculationEngine
             FormulaEntry entry = _index!.Entries[entryIndex];
             onWarning(new WorkbookWarning(
                 "CircularReference",
-                $"'{entry.Sheet.Name}'!{entry.Cell} takes part in a circular reference and was left at zero.",
+                $"'{entry.Sheet.Name}'!{entry.Cell} takes part in a circular reference and was not calculated; " +
+                "it keeps its previous value.",
                 entry.Cell));
         }
+
+        int dependents = _stalled.Count - _circular.Count;
+        if (dependents == 0)
+            return;
+
+        // One warning for all of them: a cycle at the top of a model can stall thousands.
+        FormulaEntry first = _index!.Entries[Array.Find(_iterationOrder, entry => !_circular.Contains(entry))];
+        onWarning(new WorkbookWarning(
+            "CircularDependents",
+            $"{dependents} formula(s) depend on a circular reference and were not calculated, starting with " +
+            $"'{first.Sheet.Name}'!{first.Cell}; each keeps its previous value.",
+            first.Cell));
+    }
+
+    private void ReportIteration(
+        Action<WorkbookWarning>? onWarning, IterationSettings iteration, int rounds, bool converged)
+    {
+        if (onWarning is null || _stalled.Count == 0 || converged)
+            return;
+
+        onWarning(new WorkbookWarning(
+            "IterationDidNotConverge",
+            rounds == 0
+                ? "Iterative calculation is enabled with no rounds allowed; circular formulas keep their previous values."
+                : $"Iterative calculation stopped after {rounds} round(s) with numbers still changing by " +
+                  $"{iteration.MaxChange.ToString(System.Globalization.CultureInfo.InvariantCulture)} or more."));
     }
 
     private IReadOnlyList<string> DescribeCircular()

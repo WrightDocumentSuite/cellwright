@@ -9,12 +9,13 @@ namespace Cellwright.Formulas;
 internal static class Operators
 {
     /// <summary>Applies a binary operator to two evaluated operands.</summary>
-    public static FormulaValue Binary(OpCode code, in FormulaValue left, in FormulaValue right, EvalContext context)
+    public static FormulaValue Binary(OpCode code, in FormulaValue left, in FormulaValue right, EvalContext context,
+        bool implicitIntersection)
     {
         if (code is OpCode.Range or OpCode.Union or OpCode.Intersect)
             return ReferenceOperator(code, left, right);
 
-        if (IsMultiValued(left) || IsMultiValued(right))
+        if (IsMultiValued(left, implicitIntersection) || IsMultiValued(right, implicitIntersection))
             return Broadcast(code, left, right, context);
 
         CellValue result = Scalar(code, Dereference(left, context), Dereference(right, context), context);
@@ -22,13 +23,16 @@ internal static class Operators
     }
 
     /// <summary>Applies a prefix or postfix unary operator.</summary>
-    public static FormulaValue Unary(OpCode code, in FormulaValue operand, EvalContext context)
+    public static FormulaValue Unary(OpCode code, in FormulaValue operand, EvalContext context,
+        bool implicitIntersection = false)
     {
-        if (IsMultiValued(operand))
+        if (IsMultiValued(operand, implicitIntersection))
             return BroadcastUnary(code, operand, context);
 
         CellValue value = Dereference(operand, context);
-        if (value.IsError)
+        if (code == OpCode.Plus && value.IsBlank)
+            return FormulaValue.Number(0);
+        if (value.IsError || code == OpCode.Plus)
             return FormulaValue.Scalar(value);
 
         CellValue number = Coercion.ToNumber(value, context.DateSystem);
@@ -158,10 +162,10 @@ internal static class Operators
         }
     }
 
-    private static bool IsMultiValued(in FormulaValue value) => value.Kind switch
+    private static bool IsMultiValued(in FormulaValue value, bool implicitIntersection) => value.Kind switch
     {
         FormulaValueKind.Array => value.AsArray.Count > 1,
-        FormulaValueKind.Reference => !value.AsReference.IsSingleCell,
+        FormulaValueKind.Reference => !implicitIntersection && !value.AsReference.IsSingleCell,
         _ => false,
     };
 

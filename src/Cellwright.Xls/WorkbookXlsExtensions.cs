@@ -62,11 +62,9 @@ public static class WorkbookXlsExtensions
         SaveOptions? options = null, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
-        FileStream stream = new(path, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize: 1 << 16, useAsync: true);
-        await using (stream.ConfigureAwait(false))
-        {
-            await SaveEncryptedAsync(workbook, stream, password, options, cancellationToken).ConfigureAwait(false);
-        }
+        await WorkbookFile.WriteAsync(path,
+            stream => SaveEncryptedAsync(workbook, stream, password, options, cancellationToken),
+            cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc cref="SaveEncryptedAsync(Workbook, string, string, SaveOptions?, CancellationToken)"/>

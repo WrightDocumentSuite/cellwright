@@ -29,12 +29,40 @@ internal static class WorksheetCopier
         CopyAttachments(source, target, options, warn);
         CopyPrintAndProtection(source, target);
 
+        var tables = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (options.RetargetSelfReferences)
+        {
             target.RetargetSheetName(source.Name, target.Name);
+            for (int i = 0; i < source.Tables.Count; i++)
+            {
+                ExcelTable table = source.Tables[i];
+                tables[table.Name] = target.Tables[i].Name;
+                if (table.DisplayName is { } display)
+                    tables[display] = target.Tables[i].Name;
+            }
+            if (tables.Count > 0)
+                target.RewriteFormulas(formula => FormulaText.RenameTables(formula, tables));
+        }
+
+        DefinedNameCollection names = source.Workbook.Names;
+        foreach (DefinedName original in names.Where(n => ReferenceEquals(n.Scope, source)).ToArray())
+        {
+            string refersTo = original.RefersTo;
+            if (options.RetargetSelfReferences)
+            {
+                refersTo = FormulaText.RenameSheet(refersTo, source.Name, target.Name)!;
+                refersTo = FormulaText.RenameTables(refersTo, tables)!;
+            }
+            DefinedName copy = names.Add(original.Name, refersTo, target);
+            copy.IsHidden = original.IsHidden;
+            copy.Markup = original.Markup is null ? null : [.. original.Markup];
+        }
     }
 
     private static void CopyCells(Worksheet source, Worksheet target, SheetCopyOptions options)
     {
+        if (source.FormulaOriginOverrides is { } overrides)
+            target.FormulaOriginOverrides = new Dictionary<CellRef, FormulaOrigin>(overrides);
         foreach ((int row, int column, CellValue value) in source.Values.EnumerateOccupied())
             target.Values.Set(row, column, value);
         foreach ((int row, int column, int style) in source.StyleIndexes.EnumerateOccupied())
@@ -60,12 +88,25 @@ internal static class WorksheetCopier
             target.CellMarkupTable[cell] = [.. markup];
         foreach ((CellRef cell, RichStringMarkup markup) in source.RichStringTable)
             target.RichStringTable[cell] = markup;
+
+        // Rich values are numbered within one workbook's store; a copy into another workbook
+        // keeps the plain values and leaves the links behind.
+        if (ReferenceEquals(source.Workbook, target.Workbook))
+        {
+            foreach ((CellRef cell, RichCell rich) in source.RichValueTable)
+                target.RichValueTable[cell] = rich;
+        }
         foreach ((CellRef anchor, RangeRef range) in source.SpillTable)
             target.SpillTable[anchor] = range;
+        target.DynamicAnchors.UnionWith(source.DynamicAnchors);
     }
 
     private static void CopyLayout(Worksheet source, Worksheet target)
     {
+        target.BaseColumnWidth = source.BaseColumnWidth;
+        target.DefaultColumnWidth = source.DefaultColumnWidth;
+        if (source.ImportedHiddenRows is { } hidden)
+            target.ImportedHiddenRows = [.. hidden];
         foreach ((int row, RowProperties properties) in source.RowTable)
             target.RowTable[row] = properties;
         foreach ((int column, ColumnProperties properties) in source.ColumnTable)
@@ -317,7 +358,12 @@ internal static class WorksheetCopier
         target.Protection.AllowEditObjects = protection.AllowEditObjects;
         target.Protection.AllowEditScenarios = protection.AllowEditScenarios;
         foreach (ProtectedRange range in protection.EditableRanges)
-            target.Protection.EditableRanges.Add(range);
+            target.Protection.EditableRanges.Add(new ProtectedRange
+            {
+                Name = range.Name,
+                Password = range.Password,
+                Ranges = [.. range.Ranges],
+            });
     }
 
     /// <summary>A table name is unique across the whole workbook, so the copy needs its own.</summary>

@@ -170,6 +170,11 @@ internal static class BiffValues
     };
 
     /// <summary>Maps the model's error value onto a BIFF error code.</summary>
+    /// <remarks>
+    /// The format stops at the errors Excel 2003 knew. Asked to save <c>#SPILL!</c>,
+    /// <c>#CALC!</c>, <c>#FIELD!</c> or any of the later ones as .xls, Excel writes
+    /// <c>#VALUE!</c> — the same fallback it puts in an xlsx cell for readers that predate them.
+    /// </remarks>
     public static byte EncodeError(ExcelError error) => error switch
     {
         ExcelError.Null => 0x00,
@@ -178,6 +183,7 @@ internal static class BiffValues
         ExcelError.Reference => 0x17,
         ExcelError.Name => 0x1D,
         ExcelError.Number => 0x24,
-        _ => 0x2A,
+        ExcelError.NotAvailable or ExcelError.GettingData => 0x2A,
+        _ => 0x0F,
     };
 }

@@ -8,9 +8,9 @@ internal static class ConditionalFunctions
 {
     public static void Register(FunctionRegistryBuilder builder)
     {
-        builder.Add("SUMIF", 2, 3, (c, a) => SingleCriterion(c, a, Reduction.Sum), wantsRawReferences: true);
-        builder.Add("AVERAGEIF", 2, 3, (c, a) => SingleCriterion(c, a, Reduction.Average), wantsRawReferences: true);
-        builder.Add("COUNTIF", 2, 2, (c, a) => SingleCriterion(c, a, Reduction.Count), wantsRawReferences: true);
+        builder.Add("SUMIF", 2, 3, (c, a) => SingleCriterion(c, a, Reduction.Sum), wantsRawReferences: true, acceptsErrors: true);
+        builder.Add("AVERAGEIF", 2, 3, (c, a) => SingleCriterion(c, a, Reduction.Average), wantsRawReferences: true, acceptsErrors: true);
+        builder.Add("COUNTIF", 2, 2, (c, a) => SingleCriterion(c, a, Reduction.Count), wantsRawReferences: true, acceptsErrors: true);
         builder.Add("SUMIFS", 3, FunctionDefinition.Unlimited, (c, a) => MultiCriteria(c, a, Reduction.Sum), wantsRawReferences: true);
         builder.Add("AVERAGEIFS", 3, FunctionDefinition.Unlimited, (c, a) => MultiCriteria(c, a, Reduction.Average), wantsRawReferences: true);
         builder.Add("MAXIFS", 3, FunctionDefinition.Unlimited, (c, a) => MultiCriteria(c, a, Reduction.Max), wantsRawReferences: true);
@@ -30,6 +30,12 @@ internal static class ConditionalFunctions
 
     private static FormulaValue SingleCriterion(EvalContext context, ReadOnlySpan<FormulaValue> args, Reduction reduction)
     {
+        // A scalar error in the criterion is a value to match, including #VALUE! from
+        // implicit intersection. Errors in the range arguments still propagate.
+        if (args[0].IsError)
+            return args[0];
+        if (args.Length > 2 && args[2].IsError)
+            return args[2];
         if (!Operators.TryGetArray(args[0], context, out ArrayValue test))
             return FormulaValue.Error(ExcelError.Value);
 
@@ -38,6 +44,13 @@ internal static class ConditionalFunctions
         if (reduction != Reduction.Count)
         {
             FormulaValue target = args.Length > 2 ? args[2] : args[0];
+            if (args.Length > 2 && target.IsReference && target.AsReference.Next is null)
+            {
+                ReferenceValue? area = target.AsReference.Resize(test.Rows, test.Columns);
+                if (area is null)
+                    return FormulaValue.Error(ExcelError.Reference);
+                target = FormulaValue.Reference(area);
+            }
             if (!Operators.TryGetArray(target, context, out ArrayValue values))
                 return FormulaValue.Error(ExcelError.Value);
             sum = values;
@@ -53,6 +66,8 @@ internal static class ConditionalFunctions
             matches++;
             if (sum is null)
                 continue;
+            if (i < sum.Count && sum.Values[i].IsError)
+                return FormulaValue.Scalar(sum.Values[i]);
             if (i < sum.Count && sum.Values[i].IsNumber)
                 accumulator.Add(sum.Values[i].GetNumber());
         }

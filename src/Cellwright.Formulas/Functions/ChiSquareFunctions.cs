@@ -88,8 +88,26 @@ internal static class ChiSquareFunctions
     }
 
     /// <summary>The share of an F distribution lying below <paramref name="x"/>.</summary>
-    private static double FisherBelow(double x, double first, double second) =>
-        SpecialFunctions.IncompleteBeta(first / 2, second / 2, first * x / ((first * x) + second));
+    private static double FisherBelow(double x, double first, double second)
+    {
+        if (x == 0)
+            return 0;
+
+        // I(z, a, 1) = z^a and I(z, 1, b) = 1 - (1-z)^b. Use these forms
+        // directly: subtracting log-gammas loses precision for large degrees.
+        if (first == 2)
+        {
+            double logTail = -second / 2 * LogOnePlus(2 * (x / second));
+            return logTail < -0.5 ? 1 - Math.Exp(logTail) : -2 * Math.Sinh(logTail / 2) * Math.Exp(logTail / 2);
+        }
+        if (second == 2)
+            return Math.Exp(-first / 2 * LogOnePlus((2 / first) / x));
+
+        return SpecialFunctions.IncompleteBeta(first / 2, second / 2, first * x / ((first * x) + second));
+
+        // Forming 1 + t first would discard the low bits before multiplication by the degrees.
+        static double LogOnePlus(double t) => t < 0.5 ? 2 * Math.Atanh(t / (2 + t)) : Math.Log(1 + t);
+    }
 
     private static FormulaValue FisherDistribution(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
@@ -101,7 +119,7 @@ internal static class ChiSquareFunctions
         if (cumulative)
             return DistributionFunctions.Finite(FisherBelow(x, first, second));
         if (x == 0)
-            return FormulaValue.Number(first > 2 ? 0 : double.PositiveInfinity);
+            return first < 2 ? FormulaValue.Error(ExcelError.Number) : FormulaValue.Number(first == 2 ? 1 : 0);
 
         double logDensity =
             (0.5 * ((first * Math.Log(first * x)) + (second * Math.Log(second)) -
@@ -130,7 +148,9 @@ internal static class ChiSquareFunctions
             return FormulaValue.Scalar(error);
         }
 
-        if (first < 1 || second < 1 || probability is < 0 or > 1)
+        first = Math.Truncate(first);
+        second = Math.Truncate(second);
+        if (first is < 1 or > 1e10 || second is < 1 or > 1e10 || probability is < 0 or > 1)
             return FormulaValue.Error(ExcelError.Number);
 
         double below = fromRight ? 1 - probability : probability;
@@ -157,7 +177,9 @@ internal static class ChiSquareFunctions
             return false;
         }
 
-        if (x < 0 || first < 1 || second < 1)
+        first = Math.Truncate(first);
+        second = Math.Truncate(second);
+        if (x < 0 || first is < 1 or > 1e10 || second is < 1 or > 1e10)
         {
             error = CellValue.Error(ExcelError.Number);
             return false;

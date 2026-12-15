@@ -105,6 +105,8 @@ internal static class FunctionRegistry
         OddPeriodFunctions.Register(builder);
         ConnectionStubFunctions.Register(builder);
         CellInformationFunctions.Register(builder);
+        RichValueFunctions.Register(builder);
+        ValueTextFunctions.Register(builder);
         ConditionalFunctions.Register(builder);
         StatisticalFunctions.Register(builder);
         AggregateFunctions.Register(builder);

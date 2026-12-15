@@ -55,6 +55,7 @@ internal static class ExtendedStatisticalFunctions
         int n = values.Count;
         if (n == 0)
             return FormulaValue.Error(kind is MomentKind.GeometricMean or MomentKind.HarmonicMean
+                or MomentKind.AverageDeviation or MomentKind.SquaredDeviation
                 ? ExcelError.Number
                 : ExcelError.DivisionByZero);
 

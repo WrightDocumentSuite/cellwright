@@ -7,13 +7,19 @@ namespace Cellwright.Formulas.Engine;
 internal readonly record struct CellKey(int SheetId, int Row, int Column);
 
 /// <summary>One formula cell tracked by the engine.</summary>
-internal sealed class FormulaEntry(Worksheet sheet, CellRef cell, FormulaProgram program)
+internal sealed class FormulaEntry(Worksheet sheet, CellRef cell, FormulaProgram program, bool legacyArray)
 {
     public Worksheet Sheet { get; } = sheet;
 
     public CellRef Cell { get; } = cell;
 
     public FormulaProgram Program { get; } = program;
+
+    public bool IsLegacyArray { get; } = legacyArray;
+
+    public FormulaOrigin Origin { get; } = sheet.GetFormulaOrigin(cell);
+
+    public bool ImplicitIntersection => !IsLegacyArray && Origin == FormulaOrigin.ImportedScalar;
 
     /// <summary>Indexes of the formula cells this one reads.</summary>
     public List<int> Precedents { get; } = [];
@@ -52,14 +58,14 @@ internal sealed class DependencyIndex
     public IReadOnlyList<FormulaEntry> Entries => _entries;
 
     /// <summary>Adds a formula cell before the graph is wired up.</summary>
-    public void AddFormula(Worksheet sheet, CellRef cell, FormulaProgram program)
+    public void AddFormula(Worksheet sheet, CellRef cell, FormulaProgram program, bool legacyArray)
     {
         var key = new CellKey(sheet.Id, cell.Row, cell.Column);
         if (_byCell.ContainsKey(key))
             return;
 
         _byCell[key] = _entries.Count;
-        _entries.Add(new FormulaEntry(sheet, cell, program));
+        _entries.Add(new FormulaEntry(sheet, cell, program, legacyArray));
 
         Dictionary<int, List<int>> columns = _rowsByColumn.TryGetValue(sheet.Id, out Dictionary<int, List<int>>? existing)
             ? existing
@@ -140,8 +146,22 @@ internal sealed class DependencyIndex
         if (nameDepth >= NameResolver.MaxNameDepth)
             return;
 
-        foreach (Instruction instruction in program.Instructions)
+        for (int i = 0; i < program.Instructions.Length; i++)
         {
+            Instruction instruction = program.Instructions[i];
+            // SUMIF(A1:A5, criterion, B1) reads B1:B5. Subscribe to the extra cells
+            // as well, so editing B5 works without a forced recalculation.
+            if (instruction.Code == OpCode.Call && instruction.ArgCount == 3 &&
+                program.FunctionNames[instruction.Operand] is "SUMIF" or "AVERAGEIF" &&
+                program.TryGetRangePair(i, out FormulaRef test, out FormulaRef values) &&
+                !test.IsExternal && !values.IsExternal &&
+                context.Resolve(test) is { Next: null } source &&
+                context.Resolve(values) is { Next: null } target &&
+                (source.RowCount > target.RowCount || source.ColumnCount > target.ColumnCount))
+            {
+                Connect(entryIndex, entry, program, target.Resize(source.RowCount, source.ColumnCount));
+            }
+
             if (instruction.Code != OpCode.PushName)
                 continue;
 

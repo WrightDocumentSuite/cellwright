@@ -35,6 +35,7 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
     public void Write(BiffWriter writer)
     {
         WriteBof(writer);
+        WriteCalculationSettings(writer);
 
         List<int> rows = OccupiedRows(out int maxColumn);
         PrintSettingsWriter.WriteGlobals(writer, sheet.PageSetup);
@@ -62,6 +63,37 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
         System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(body[4..], 0x0DBB);
         System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(body[6..], 0x07CC);
         writer.WriteRecord(BiffRecordType.Bof, body);
+    }
+
+    /// <summary>
+    /// Writes the calculation settings, the workbook's iterative-calculation setting among them.
+    /// </summary>
+    /// <remarks>
+    /// They are workbook settings, but this format states them at the head of every sheet. Excel
+    /// ignores the same records in the global substream — a file that says "iterate" only there
+    /// opens with iteration off — and when sheets disagree it goes by the last one. Every sheet
+    /// therefore says the same thing.
+    /// </remarks>
+    private void WriteCalculationSettings(BiffWriter writer)
+    {
+        IterationSettings iteration = context.Workbook.Iteration;
+        WriteUInt16Record(writer, BiffRecordType.CalcMode, 1);       // Automatic.
+        WriteUInt16Record(writer, BiffRecordType.CalcCount, iteration.MaxIterations);
+        WriteUInt16Record(writer, BiffRecordType.CalcRefMode, 1);    // A1 references.
+        WriteUInt16Record(writer, BiffRecordType.CalcIter, iteration.Enabled ? 1 : 0);
+
+        int start = writer.BeginRecord(BiffRecordType.CalcDelta);
+        writer.AppendDouble(iteration.MaxChange);
+        writer.EndRecord(start);
+
+        WriteUInt16Record(writer, BiffRecordType.CalcSaveRecalc, 1); // Recalculate before saving.
+    }
+
+    private static void WriteUInt16Record(BiffWriter writer, ushort type, int value)
+    {
+        int start = writer.BeginRecord(type);
+        writer.AppendUInt16(value);
+        writer.EndRecord(start);
     }
 
     /// <summary>

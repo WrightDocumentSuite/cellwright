@@ -75,8 +75,12 @@ internal readonly record struct TableRef(
                 continue;
             }
 
+            // Only a literal leading hash is a selector. A quoted hash belongs to the
+            // column name, even though removing the escape makes both look alike.
+            int firstChar = c == '[' ? position + 1 : position;
+            bool selector = firstChar < inner.Length && inner[firstChar] == '#';
             string item = ReadItem(inner, ref position);
-            if (item.StartsWith('#'))
+            if (selector)
             {
                 area |= AreaOf(item);
                 continue;

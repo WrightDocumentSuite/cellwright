@@ -24,7 +24,7 @@ internal static class WorkbookSaver
         Action<WorkbookWarning> Warn = options.OnWarning ?? (static _ => { });
 
         foreach (Worksheet sheet in workbook.Sheets)
-            ExpandSharedFormulas(sheet);
+            sheet.ExpandSharedFormulas();
 
         XlsxWriter writer = await XlsxWriter.CreateAsync(
             stream, writerOptions, workbook.StylePool, workbook.Preserved, cancellationToken).ConfigureAwait(false);
@@ -32,13 +32,15 @@ internal static class WorkbookSaver
         {
             writer.Protection = workbook.Protection;
             writer.Properties = workbook.Properties;
+            writer.Iteration = workbook.Iteration;
+            writer.LoadedMetadata = workbook.CellMetadata;
+            writer.LoadedRichValues = workbook.RichValues;
             ReserveSheetLayout(workbook, writer);
-            bool writesMetadata = NeedsMetadataPart(workbook, Warn);
-            int nextTableId = 1;
+            AssignTableIds(workbook);
             int nextDrawingIndex = 1;
             foreach (Worksheet sheet in workbook.Sheets)
             {
-                SheetPlan plan = PlanSheet(sheet, writer, Warn, ref nextTableId, ref nextDrawingIndex, writesMetadata);
+                SheetPlan plan = PlanSheet(sheet, writer, Warn, ref nextDrawingIndex);
                 XlsxSheetWriter target = await writer.BeginSheetAsync(sheet.Name, plan.Options, cancellationToken)
                     .ConfigureAwait(false);
                 await WriteRowsAsync(sheet, target, cancellationToken).ConfigureAwait(false);
@@ -51,17 +53,6 @@ internal static class WorkbookSaver
                 await WriteCommentsAsync(sheet, writer, plan, cancellationToken).ConfigureAwait(false);
                 await WriteTablesAsync(writer, plan, cancellationToken).ConfigureAwait(false);
                 await WriteDrawingAsync(writer, plan, cancellationToken).ConfigureAwait(false);
-            }
-
-            if (writesMetadata)
-            {
-                await writer.WritePartAsync(
-                    XlsxSchema.PartMetadata,
-                    XlsxSchema.ContentTypeSheetMetadata,
-                    MetadataPart.Write,
-                    cancellationToken).ConfigureAwait(false);
-
-                writer.AddWorkbookPart(XlsxSchema.RelSheetMetadata, XlsxSchema.PartMetadata);
             }
 
             await WritePeopleAsync(workbook, writer, cancellationToken).ConfigureAwait(false);
@@ -220,91 +211,111 @@ internal static class WorkbookSaver
     }
 
     /// <summary>
-    /// Whether this save writes a metadata part of its own: there are spills to mark, and the
-    /// loaded file did not bring a metadata part whose record numbering ours would collide with.
+    /// The attributes each cell is written with beyond its own: what the file had, plus the
+    /// <c>cm</c> that marks a dynamic array anchor and the <c>vm</c> that names a rich value.
     /// </summary>
     /// <remarks>
-    /// A workbook that arrived with metadata keeps it — the part replays byte for byte and the
-    /// anchors keep their <c>cm</c> indexes into it. A spill computed after loading such a file
-    /// has no index to claim, and renumbering somebody else's part is not this writer's to do:
-    /// the anchor is written as a plain array formula and said out loud.
+    /// The indexes read from a file point into that file's metadata part. They are replayed
+    /// only when the part travels along; a package assembled from the model alone gets indexes
+    /// of its own. A rich value is only named while the cell still holds the value that came
+    /// with it.
     /// </remarks>
-    private static bool NeedsMetadataPart(Workbook workbook, Action<WorkbookWarning> warn)
+    private static Dictionary<CellRef, List<KeyValuePair<string, string>>>? PlanCellMarkup(
+        Worksheet sheet, RichDataWriter richData, Action<WorkbookWarning> warn)
     {
-        bool hasSpills = false;
-        foreach (Worksheet sheet in workbook.Sheets)
-            hasSpills |= sheet.SpillTable.Count > 0;
-
-        if (!hasSpills)
-            return false;
-
-        bool preservedMetadata = workbook.Preserved is { } preserved &&
-            preserved.Parts.ContainsKey(XlsxSchema.PartMetadata);
-
-        if (!preservedMetadata)
-            return true;
-
-        foreach (Worksheet sheet in workbook.Sheets)
+        bool keepsLoaded = richData.KeepsLoadedIndexes;
+        if (sheet.SpillTable.Count == 0 && sheet.DynamicAnchors.Count == 0 && sheet.RichValueTable.Count == 0 &&
+            keepsLoaded)
         {
-            foreach (CellRef anchor in sheet.SpillTable.Keys)
+            return sheet.CellMarkupTable.Count > 0 ? sheet.CellMarkupTable : null;
+        }
+
+        var markup = new Dictionary<CellRef, List<KeyValuePair<string, string>>>(sheet.CellMarkupTable.Count);
+        foreach ((CellRef cell, List<KeyValuePair<string, string>> attributes) in sheet.CellMarkupTable)
+        {
+            List<KeyValuePair<string, string>> kept = keepsLoaded
+                ? attributes
+                : [.. attributes.Where(static attribute => attribute.Key is not ("cm" or "vm"))];
+            if (kept.Count > 0)
+                markup[cell] = kept;
+        }
+
+        if (sheet.SpillTable.Count > 0 || sheet.DynamicAnchors.Count > 0)
+        {
+            int dynamicIndex = richData.DynamicArrayIndex();
+            foreach (CellRef anchor in sheet.SpillTable.Keys.Concat(sheet.DynamicAnchors.Where(IsLoneAnchor)))
             {
-                if (!HasCellIndex(sheet, anchor))
+                if (dynamicIndex > 0)
+                {
+                    Set(anchor, "cm", dynamicIndex);
+                }
+                else if (!HasAttribute(anchor, "cm"))
                 {
                     warn(new WorkbookWarning(
                         "DynamicArrayAsLegacy",
-                        $"'{sheet.Name}'!{anchor} spilled after this file was loaded, and the file already " +
-                        "carries a metadata part this library does not renumber. The formula is written as a " +
-                        "legacy array formula: it keeps its range but will not resize in Excel.",
+                        $"'{sheet.Name}'!{anchor} is a dynamic array, but the metadata part this file arrived " +
+                        "with cannot be read and so cannot be added to. The formula is written as a legacy " +
+                        "array formula: it keeps its range but will not resize in Excel.",
                         anchor));
                 }
             }
         }
 
-        return false;
-
-        static bool HasCellIndex(Worksheet sheet, CellRef anchor)
+        if (sheet.RichValueTable.Count > 0 && richData.KeepsLoadedValues)
         {
-            if (!sheet.CellMarkupTable.TryGetValue(anchor, out List<KeyValuePair<string, string>>? attributes))
-                return false;
-
-            foreach ((string name, _) in attributes)
+            foreach ((CellRef cell, RichCell rich) in sheet.RichValueTable)
             {
-                if (name == "cm")
-                    return true;
+                if (sheet.Values.Get(cell.Row, cell.Column) == rich.Value &&
+                    richData.ValueIndexOf(rich.Index) is > 0 and int valueIndex)
+                {
+                    Set(cell, "vm", valueIndex);
+                }
             }
-
-            return false;
         }
+
+        return markup.Count > 0 ? markup : null;
+
+        void Set(CellRef cell, string name, int value)
+        {
+            // The loaded lists belong to the model, so a changed one is a new list.
+            List<KeyValuePair<string, string>> attributes = markup.TryGetValue(cell, out List<KeyValuePair<string, string>>? existing)
+                ? [.. existing.Where(attribute => attribute.Key != name)]
+                : [];
+            attributes.Add(new KeyValuePair<string, string>(
+                name, value.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            markup[cell] = attributes;
+        }
+
+        bool HasAttribute(CellRef cell, string name) =>
+            markup.TryGetValue(cell, out List<KeyValuePair<string, string>>? attributes) &&
+            attributes.Exists(attribute => attribute.Key == name);
+
+        bool IsLoneAnchor(CellRef anchor) => IsLoneDynamicAnchor(sheet, anchor);
     }
 
+    /// <summary>
+    /// Whether a dynamic array formula occupies only its own cell: it still has its formula,
+    /// and no spill is recorded for it.
+    /// </summary>
+    private static bool IsLoneDynamicAnchor(Worksheet sheet, CellRef anchor) =>
+        !sheet.SpillTable.ContainsKey(anchor) && sheet.Formulas.Get(anchor.Row, anchor.Column) is not null;
+
     private static SheetPlan PlanSheet(
-        Worksheet sheet, XlsxWriter writer, Action<WorkbookWarning> warn, ref int nextTableId, ref int nextDrawingIndex,
-        bool writesMetadata)
+        Worksheet sheet, XlsxWriter writer, Action<WorkbookWarning> warn, ref int nextDrawingIndex)
     {
         Dictionary<CellRef, RangeRef>? arrayRanges = null;
 
         // A spill anchor is written the way the format spells a dynamic array: an array formula
-        // over its rectangle, plus — when this save owns the metadata part — the cm index that
-        // says it is dynamic rather than CSE.
+        // over its rectangle, plus the cm index that says it is dynamic rather than CSE.
         Dictionary<CellRef, List<KeyValuePair<string, string>>>? cellMarkup =
-            sheet.CellMarkupTable.Count > 0 ? sheet.CellMarkupTable : null;
+            PlanCellMarkup(sheet, writer.RichData, warn);
 
-        if (sheet.SpillTable.Count > 0)
+        foreach ((CellRef anchor, RangeRef range) in sheet.SpillTable)
+            (arrayRanges ??= [])[anchor] = range;
+        foreach (CellRef anchor in sheet.DynamicAnchors)
         {
-            foreach ((CellRef anchor, RangeRef range) in sheet.SpillTable)
-                (arrayRanges ??= [])[anchor] = range;
-
-            if (writesMetadata)
-            {
-                var merged = new Dictionary<CellRef, List<KeyValuePair<string, string>>>(sheet.CellMarkupTable);
-                foreach (CellRef anchor in sheet.SpillTable.Keys)
-                {
-                    if (!merged.ContainsKey(anchor))
-                        merged[anchor] = [new KeyValuePair<string, string>("cm", "1")];
-                }
-
-                cellMarkup = merged;
-            }
+            if (IsLoneDynamicAnchor(sheet, anchor))
+                (arrayRanges ??= [])[anchor] = new RangeRef(anchor, anchor);
         }
 
         foreach (FormulaGroup group in sheet.FormulaGroups)
@@ -320,7 +331,7 @@ internal static class WorkbookSaver
             PlanComments(sheet, writer, partPath, relationships);
         string? threadedPart = PlanThreadedComments(sheet, writer, partPath, relationships);
         (List<(string, ExcelTable)>? tableParts, List<string>? tableIds) =
-            PlanTables(sheet, writer, partPath, relationships, ref nextTableId);
+            PlanTables(sheet, writer, partPath, relationships);
         (DrawingPlan? drawing, string? drawingId) = PlanDrawing(sheet, writer, partPath, relationships, warn);
         // Binary inputs have modelled rules but no OOXML block to replay. In that case the
         // model is the only source of truth even though AddFromFile correctly left it unmodified.
@@ -359,7 +370,7 @@ internal static class WorkbookSaver
             LegacyDrawingRelationshipId = legacyDrawingId,
             TablesChanged = sheet.Tables.IsModified,
             TableRelationshipIds = tableIds,
-            PicturesChanged = sheet.Pictures.IsModified,
+            PicturesChanged = sheet.Pictures.IsModified || sheet.Charts.IsModified,
             DrawingRelationshipId = drawingId,
         };
 
@@ -543,29 +554,33 @@ internal static class WorkbookSaver
         return ids;
     }
 
-    /// <summary>
-    /// Turns shared groups the engine never expanded into per-cell formulas. A member has no text
-    /// of its own, so writing it as it stands would save only its cached value, and saving a
-    /// workbook must not depend on having been able to calculate it first.
-    /// </summary>
-    private static void ExpandSharedFormulas(Worksheet sheet)
+    // A preserved table can occur on a later sheet. Its original XML owns its id regardless
+    // of sheet order, so reserve all such ids before assigning the first regenerated one.
+    private static void AssignTableIds(Workbook workbook)
     {
-        if (sheet.FormulaGroups.Count == 0)
-            return;
-
-        foreach (FormulaGroup group in sheet.FormulaGroups)
+        HashSet<int> reserved = [];
+        foreach (Worksheet sheet in workbook.Sheets)
         {
-            if (group.Kind != FormulaGroupKind.Shared)
-                continue;
-
-            foreach (CellRef member in group.Members)
+            if (!sheet.Tables.IsModified)
             {
-                if (sheet.Formulas.Get(member.Row, member.Column) is null)
-                    sheet.Formulas.Set(member.Row, member.Column, FormulaText.Translate(group.Text, group.Master, member));
+                foreach (ExcelTable table in sheet.Tables)
+                    reserved.Add(table.Id);
             }
         }
 
-        sheet.FormulaGroups.RemoveAll(static group => group.Kind == FormulaGroupKind.Shared);
+        int next = 1;
+        foreach (Worksheet sheet in workbook.Sheets)
+        {
+            if (!sheet.Tables.IsModified)
+                continue;
+
+            foreach (ExcelTable table in sheet.Tables)
+            {
+                while (reserved.Contains(next))
+                    next++;
+                table.Id = next++;
+            }
+        }
     }
 
     /// <summary>
@@ -574,14 +589,10 @@ internal static class WorkbookSaver
     /// list means regenerating every part of the sheet from the model.
     /// </summary>
     private static (List<(string, ExcelTable)>? Parts, List<string>? RelationshipIds) PlanTables(
-        Worksheet sheet, XlsxWriter writer, string sheetPartPath, List<OpcRelationship> relationships, ref int nextTableId)
+        Worksheet sheet, XlsxWriter writer, string sheetPartPath, List<OpcRelationship> relationships)
     {
         if (!sheet.Tables.IsModified)
-        {
-            foreach (ExcelTable table in sheet.Tables)
-                nextTableId = Math.Max(nextTableId, table.Id + 1);
             return (null, null);
-        }
 
         // The regenerated parts replace the originals, which must not stay behind as orphans
         // still describing the table as it was.
@@ -597,7 +608,6 @@ internal static class WorkbookSaver
         List<string> relationshipIds = [];
         foreach (ExcelTable table in sheet.Tables)
         {
-            table.Id = nextTableId++;
             string partPath = writer.ClaimPartPath(XlsxSchema.TablePart);
             string relationshipId = ids.Next();
             relationships.Add(new OpcRelationship(

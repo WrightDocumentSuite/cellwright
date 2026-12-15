@@ -40,9 +40,11 @@ public static class WorkbookSanitizeExtensions
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
 
-        using var buffer = new MemoryStream();
-        SanitizeReport report = await workbook.SaveSanitizedAsync(buffer, remove, cancellationToken).ConfigureAwait(false);
-        await File.WriteAllBytesAsync(path, buffer.ToArray(), cancellationToken).ConfigureAwait(false);
-        return report;
+        SanitizeReport? report = null;
+        await WorkbookFile.WriteAsync(path, async stream =>
+        {
+            report = await workbook.SaveSanitizedAsync(stream, remove, cancellationToken).ConfigureAwait(false);
+        }, cancellationToken).ConfigureAwait(false);
+        return report!;
     }
 }

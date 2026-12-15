@@ -1,8 +1,8 @@
-# Streaming: Constant Memory at Any Scale
+# Streaming rows
 
-The L1 layer does not build a document in memory: the writer serializes rows straight into the
-package, and the reader yields rows as parsing proceeds. The only thing that accumulates is the
-shared strings table (and it can be disabled).
+The writer serializes rows straight into the package and the reader yields rows as parsing
+proceeds. Budget for the widest row, workbook metadata, styles and the shared-string table.
+The reader loads that table for indexed lookups even when you consume just one row at a time.
 
 ## Writing: XlsxWriter
 
@@ -39,8 +39,8 @@ StyleId header = writer.RegisterStyle(CellStyle.Default.Bold().Fill(0xFFEEEEEE))
 sheet.WriteRow(["Id", "Name"], header);
 ```
 
-- `XlsxWriterOptions.UseInlineStrings = true` disables the shared strings table — memory stays
-  strictly O(1) even on a stream of unique text (the file is larger).
+- `XlsxWriterOptions.UseInlineStrings = true` avoids retaining distinct text values in the
+  writer. A file with many repeated strings may grow.
 - Dates/durations without an explicit style automatically get builtin formats 22 / 46; otherwise
   Excel would show bare numbers.
 - Document properties (`docProps`) are always written, as Excel writes them: `Application`, creation
@@ -75,6 +75,12 @@ Rules:
 - The reader is not thread-safe; enumerate sheets sequentially.
 
 ## CSV and TSV Streaming & DOM Import/Export
+
+When a column mixes text codes with numbers, use `new CsvOptions { QuoteText = true }` on
+export. Both `CsvWriter` and `Worksheet.ToCsv` quote all text cells, including empty strings.
+By default the Cellwright reader keeps quoted `"TRUE"`, `"2026-01-02"` and long digit strings as
+text, and infers types for unquoted fields. Keep `InferQuotedTypes = false` for this round trip.
+Other CSV readers may infer types differently. Use `InferTypes = false` to read all fields as text.
 
 `CsvReader` and `CsvWriter` provide true incremental RFC 4180 CSV and TSV (`CsvOptions.TabSeparated`,
 `CsvOptions.SemicolonSeparated`) streaming over an 8 KiB chunk buffer (`O(row width)` memory) with

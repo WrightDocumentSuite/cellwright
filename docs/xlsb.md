@@ -55,6 +55,7 @@ binary form.
 | Formulas | Text decoded from Ptg tokens; cached value comes in the cell record itself |
 | Shared and array formulas | `BrtShrFmla` and `BrtArrFmla`: group members take the master expression and expand it from their own position |
 | Names | Defined names for book and sheet, with their expressions |
+| Calculation | `BrtCalcProp`: iterative calculation on or off, round count and threshold → `Workbook.Iteration` |
 | 3-D references | Link table `BrtSupSelf`/`BrtExternSheet` with `Xti` structures |
 | Sheet structure | Rows (height, hidden, outline, style), columns, merged cells, hyperlinks |
 | Data validation | `BrtDVal`: ranges, type, operator, both condition formulas, input and error messages |

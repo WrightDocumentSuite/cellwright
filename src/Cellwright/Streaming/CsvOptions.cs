@@ -46,6 +46,12 @@ public sealed record CsvOptions
     public bool InferQuotedTypes { get; init; }
 
     /// <summary>
+    /// Quote every text cell on export, including empty strings. With the default
+    /// <see cref="InferQuotedTypes"/> setting this preserves text such as TRUE or a long ID.
+    /// </summary>
+    public bool QuoteText { get; init; }
+
+    /// <summary>
     /// Whether worksheet export formats values through each cell's number format
     /// instead of raw values. Defaults to <see langword="false"/>.
     /// </summary>

@@ -71,6 +71,37 @@ public sealed class LoadedEditPersistenceTests
     }
 
     [Fact]
+    public async Task AddingATableBeforeAPreservedTableReservesItsId()
+    {
+        var book = Workbook.Create();
+        book.Sheets.Add("First");
+        Worksheet last = book.Sheets.Add("Last");
+        last["A1"] = "Amount";
+        last.Tables.Add("Original", "A1:A2");
+        Workbook loaded = await SaveAndReloadAsync(book);
+        Worksheet first = loaded.Sheets[0];
+        first["A1"] = "Amount";
+        first.Tables.Add("Added", "A1:A2");
+
+        Workbook saved = await SaveAndReloadAsync(loaded);
+        Assert.Equal(1, saved.Sheets[1].Tables[0].Id);
+        Assert.NotEqual(saved.Sheets[1].Tables[0].Id, saved.Sheets[0].Tables[0].Id);
+    }
+
+    [Fact]
+    public void TableNamesAndDisplayNamesAreUniqueAcrossSheets()
+    {
+        Workbook book = TableBook();
+        Worksheet second = book.Sheets.Add("Second");
+        Assert.Throws<ArgumentException>(() => second.Tables.Add("sALES", "A1:A3"));
+        Assert.Throws<ArgumentException>(() => second.Tables.Add(new ExcelTable
+        {
+            Name = "Another", DisplayName = "Sales", Range = RangeRef.Parse("B1:B3"), Columns = ["Qty"],
+        }));
+        Assert.Empty(second.Tables);
+    }
+
+    [Fact]
     public async Task EditingARangeOfALoadedTableIsSaved()
     {
         Workbook loaded = await SaveAndReloadAsync(TableBook());

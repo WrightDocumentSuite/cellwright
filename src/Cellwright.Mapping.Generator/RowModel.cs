@@ -52,6 +52,7 @@ internal sealed record RowModel(
     string HintName,
     bool UseConstructor,
     bool HasHeader,
+    bool Strict,
     EquatableArray<ContainerModel> Containers,
     EquatableArray<ColumnModel> Columns,
     EquatableArray<RowDiagnostic> Diagnostics);

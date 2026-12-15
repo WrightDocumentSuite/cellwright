@@ -10,8 +10,9 @@ formula engine.
 
 ## What it does
 
-- **Constant-memory streaming**: `XlsxWriter` (forward-only, UTF-8 straight to the wire,
-  `params ReadOnlySpan<CellValue>`) and `XlsxReader` (`IAsyncEnumerable<RowData>`).
+- **Row streaming** with `XlsxWriter` and `XlsxReader` (`IAsyncEnumerable<RowData>`). The reader
+  loads the shared-string table. The writer retains distinct strings by default. Choose
+  `UseInlineStrings = true` for large exports with many unique values.
 - **DOM**: `Workbook`/`Worksheet` with data-oriented storage — column slices in 512-row pages,
   not one object per cell. Values, styles, formulas (round-tripped as text), merges, freeze
   panes, hidden sheets.
@@ -36,15 +37,19 @@ formula engine.
   date conversion (the 1900 bug, the 1904 system).
 - **Typed mapping** (`Cellwright.Mapping`): `[ExcelRow]` + an incremental source generator →
   `IRowSchema<T>` (static abstract members), zero reflection, Native AOT.
-- **Formula engine** (`Cellwright.Formulas`): 468 functions — 352 of the 356 in §18.17.7 of
-  ISO/IEC 29500 (all but four Japanese and Thai ones), including securities, engineering, complex
+- **Formula engine** (`Cellwright.Formulas`) with 472 registered names, including functions
+  that return an [error without an external data source](docs/formulas.md#registered-functions-472).
+  Local calculations cover securities, engineering, complex
   numbers, Bessel, correlation and hypothesis tests — with incremental recalculation over a
-  dependency graph, cycle detection, shared-formula expansion, defined names, structured
-  references `Table[Column]`, 3-D ranges `Q1:Q4!A1`, references into closed workbooks from the
-  `externalLink` cache, `LET`, `LAMBDA` (`MAP`, `REDUCE`, `SCAN`, `MAKEARRAY`, `BYROW`, `BYCOL`,
-  `ISOMITTED`) and `TEXT`.
+  dependency graph, circular references iterated the way Excel iterates them, shared-formula
+  expansion, defined names, structured references `Table[Column]`, 3-D ranges `Q1:Q4!A1`,
+  references into closed workbooks from the `externalLink` cache, `LET`, `LAMBDA` (`MAP`,
+  `REDUCE`, `SCAN`, `MAKEARRAY`, `BYROW`, `BYCOL`, `ISOMITTED`) and `TEXT`.
 - **Dynamic array spill**: a formula returning an array occupies its rectangle, `A1#` references
   the whole of it, and anything in the way makes it `#SPILL!` rather than a partial answer.
+- **Rich values**: linked data types with their fields, in-cell images and the errors newer
+  than the file format (`#SPILL!`, `#CALC!`, `#FIELD!`) are read through `cell.RichValue`,
+  reached from formulas with `FIELDVALUE`, and written back the way Excel writes them.
 - **Charts**: embedded charts are read (kind, title, series with their references and cached
   points) and created (`sheet.AddChart(ChartKind.Column, "D2:K17", "Data!$B$2:$B$10")`); an
   untouched chart's markup is written back byte for byte.
@@ -213,6 +218,7 @@ Shared-host timings include background-load variation. Compare methods within th
 - [Styles](docs/styles.md)
 - [Mapping](docs/mapping.md)
 - [Formulas](docs/formulas.md)
+- [Rich values: data types and the newer errors](docs/rich-data.md)
 - [Legacy .xls](docs/xls.md)
 - [Binary .xlsb](docs/xlsb.md)
 - [Pictures and theme colours](docs/pictures.md)

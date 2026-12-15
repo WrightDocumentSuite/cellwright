@@ -71,6 +71,16 @@ public readonly struct FormulaValue
 
     internal static FormulaValue Lambda(LambdaValue lambda) => new(lambda, FormulaValueKind.Lambda);
 
+    /// <summary>
+    /// Wraps a rich value. Everything that computes with it sees its plain value — the error,
+    /// the number, or <c>#VALUE!</c> for a data type — while the cell that ends up holding the
+    /// result, and <c>FIELDVALUE</c>, can still tell what it really is.
+    /// </summary>
+    internal static FormulaValue Rich(RichValue rich) => new(rich.Value, rich);
+
+    /// <summary>The rich value a scalar carries, when it came from one.</summary>
+    internal RichValue? RichValue => _payload as RichValue;
+
     /// <summary>Whether the value is a scalar of any kind.</summary>
     public bool IsScalar => Kind == FormulaValueKind.Scalar;
 

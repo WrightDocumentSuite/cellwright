@@ -222,6 +222,7 @@ internal static class ExtendedMathFunctions
             return FormulaValue.Error(ExcelError.NotAvailable);
 
         double total = 0;
+        bool hasPair = false;
         for (int i = 0; i < first.Count; i++)
         {
             bool hasX = Aggregates.TryNumeric(first.Values[i], fromRange: true, context, out double x, out CellValue error);
@@ -233,9 +234,10 @@ internal static class ExtendedMathFunctions
             if (!hasX || !hasY)
                 continue;
 
+            hasPair = true;
             total += term(x, y);
         }
 
-        return FormulaValue.Number(total);
+        return hasPair ? FormulaValue.Number(total) : FormulaValue.Error(ExcelError.DivisionByZero);
     }
 }

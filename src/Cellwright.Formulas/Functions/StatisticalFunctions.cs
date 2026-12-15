@@ -113,20 +113,34 @@ internal static class StatisticalFunctions
 
     private static FormulaValue Mode(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        List<double> numbers = Collect(context, args, out CellValue error);
-        if (error.IsError)
-            return FormulaValue.Scalar(error);
-
         var counts = new Dictionary<double, int>();
+        var order = new List<double>();
+        foreach (ref readonly FormulaValue arg in args)
+        {
+            foreach (CellValue value in new ArgumentValues(arg, context))
+            {
+                if (value.IsBlank && arg.IsReference && arg.AsReference.IsSingleCell)
+                    return FormulaValue.Error(ExcelError.Value);
+                if (!Aggregates.TryNumeric(value, fromRange: true, context, out double number, out CellValue error))
+                {
+                    if (error.IsError)
+                        return FormulaValue.Scalar(error);
+                    continue;
+                }
+                if (!counts.TryGetValue(number, out int count))
+                    order.Add(number);
+                counts[number] = count + 1;
+            }
+        }
+
+        // Resolve ties by first occurrence, even if a different value repeated earlier.
         double best = 0;
         int bestCount = 1;
-        foreach (double number in numbers)
+        foreach (double number in order)
         {
-            int seen = counts.TryGetValue(number, out int existing) ? existing + 1 : 1;
-            counts[number] = seen;
-            if (seen > bestCount)
+            if (counts[number] > bestCount)
             {
-                bestCount = seen;
+                bestCount = counts[number];
                 best = number;
             }
         }
@@ -188,12 +202,31 @@ internal static class StatisticalFunctions
         if (divisor <= 0)
             return FormulaValue.Error(ExcelError.DivisionByZero);
 
-        double mean = numbers.Sum() / numbers.Count;
-        double sumOfSquares = 0;
+        // Excel uses different orders of operations for sample and population variance.
+        // Their last bits can decide ROUND(..., 12). When the two large terms nearly
+        // cancel, use the centered calculation to preserve a small variance.
+        double count = numbers.Count;
+        double sum = 0, squares = 0;
         foreach (double number in numbers)
-            sumOfSquares += (number - mean) * (number - mean);
+        {
+            sum += number;
+            squares += number * number;
+        }
 
-        double variance = sumOfSquares / divisor;
+        double centered = squares - sum * sum / count;
+        double variance;
+        if (centered > 0.01 * squares && double.IsFinite(squares * count))
+        {
+            variance = sample ? centered / divisor : (squares * count - sum * sum) / (count * count);
+        }
+        else
+        {
+            double mean = sum / count;
+            double sumOfSquares = 0;
+            foreach (double number in numbers)
+                sumOfSquares += (number - mean) * (number - mean);
+            variance = sumOfSquares / divisor;
+        }
         return FormulaValue.Number(root ? Math.Sqrt(variance) : variance);
     }
 

@@ -27,6 +27,10 @@ internal static class XlsbWorkbookPart
                     ReadProperties(reader.Record, globals);
                     break;
 
+                case Biff12RecordType.CalcProp:
+                    ReadCalculation(reader.Record, globals);
+                    break;
+
                 case Biff12RecordType.BundleSh:
                     ReadSheet(reader.Record, globals, relationships);
                     break;
@@ -70,6 +74,21 @@ internal static class XlsbWorkbookPart
         // f1904 is the lowest bit of the first flags word.
         bool is1904 = (BinaryPrimitives.ReadUInt32LittleEndian(body) & 0x1) != 0;
         globals.DateSystem = is1904 ? ExcelDateSystem.Date1904 : ExcelDateSystem.Date1900;
+    }
+
+    /// <summary>
+    /// Reads the iterative-calculation setting out of BrtCalcProp: the round count at byte 8,
+    /// the convergence threshold after it, and fIter — the third bit of the closing flags.
+    /// The layout was checked against files Excel saved with known settings.
+    /// </summary>
+    private static void ReadCalculation(ReadOnlySpan<byte> body, XlsGlobals globals)
+    {
+        if (body.Length < 26)
+            return;
+
+        globals.IterationCount = (int)Math.Min(BinaryPrimitives.ReadUInt32LittleEndian(body[8..]), int.MaxValue);
+        globals.IterationDelta = BinaryPrimitives.ReadDoubleLittleEndian(body[12..]);
+        globals.IterationEnabled = (BinaryPrimitives.ReadUInt16LittleEndian(body[24..]) & 0x0004) != 0;
     }
 
     /// <summary>

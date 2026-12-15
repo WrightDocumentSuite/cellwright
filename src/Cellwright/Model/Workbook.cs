@@ -15,6 +15,7 @@ public sealed class Workbook
     private Workbook()
     {
         Sheets = new SheetCollection(this);
+        Iteration = new IterationSettings(() => IsFullyCalculated = false);
     }
 
     /// <summary>The worksheets of the workbook.</summary>
@@ -29,11 +30,27 @@ public sealed class Workbook
     /// </summary>
     public PersonCollection People { get; } = new();
 
-    /// <summary>Date system used for serial conversions when saving.</summary>
-    public ExcelDateSystem DateSystem { get; set; }
+    /// <summary>Date system used for serial conversions when calculating and saving.</summary>
+    public ExcelDateSystem DateSystem
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+            field = value;
+            NotifyStructureChanged();
+        }
+    }
 
     /// <summary>Protection of the sheet list and the window. Off until <c>Protect</c> is called.</summary>
     public WorkbookProtection Protection { get; } = new();
+
+    /// <summary>
+    /// How circular references are calculated: left alone, or iterated the way Excel's
+    /// "Enable iterative calculation" option does. Loaded from and saved to the file.
+    /// </summary>
+    public IterationSettings Iteration { get; }
 
     /// <summary>
     /// What the file says about itself: title, author, company, custom fields. Saving always
@@ -80,6 +97,19 @@ public sealed class Workbook
     /// <see cref="LoadOptions.PreserveUnknownParts"/> turned off.
     /// </summary>
     internal PreservedPackage? Preserved { get; set; }
+
+    /// <summary>
+    /// The summary of the loaded cell metadata part: which <c>cm</c> index marks a dynamic
+    /// array and which rich value a <c>vm</c> index names. <see langword="null"/> when the
+    /// file had none.
+    /// </summary>
+    internal Streaming.CellMetadata? CellMetadata { get; set; }
+
+    /// <summary>
+    /// The rich values of the loaded file — data types, images in cells, errors with detail.
+    /// Read when a cell points at one; <see langword="null"/> otherwise.
+    /// </summary>
+    internal RichValueStore? RichValues { get; set; }
 
     /// <summary>
     /// Raised when a cell's value, formula or content is changed through the model.
@@ -205,18 +235,11 @@ public sealed class Workbook
     }
 
     /// <summary>Saves the workbook to a file, overwriting any existing one.</summary>
-    public async ValueTask SaveAsync(
+    public ValueTask SaveAsync(
         string path, SaveOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(path);
-        var stream = new FileStream(
-            path, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize: 64 * 1024, useAsync: true);
-        await using (stream.ConfigureAwait(false))
-        {
-            await SaveAsync(stream, (options ?? SaveOptions.Default) with { LeaveOpen = true }, cancellationToken)
-                .ConfigureAwait(false);
-        }
-    }
+        => WorkbookFile.WriteAsync(path,
+            stream => SaveAsync(stream, (options ?? SaveOptions.Default) with { LeaveOpen = true }, cancellationToken),
+            cancellationToken);
 
     /// <summary>
     /// Renders the workbook as GitHub Flavored Markdown: a section per visible sheet, its used

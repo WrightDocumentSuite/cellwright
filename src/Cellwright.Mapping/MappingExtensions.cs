@@ -207,7 +207,7 @@ public static class MappingExtensions
             ReadOnlySpan<CellValue> rowCells = buffer.AsSpan(0, count);
             if (!bound)
             {
-                BindHeader<TRow>(rowCells, r, columnMap);
+                BindHeader<TRow>(rowCells, r, columnMap, start.Column);
                 bound = true;
                 continue;
             }
@@ -263,14 +263,14 @@ public static class MappingExtensions
     private static void BindHeader<TRow>(RowData headerRow, int[] columnMap) where TRow : IRowSchema<TRow> =>
         BindHeader<TRow>(headerRow.Cells, headerRow.RowNumber, columnMap);
 
-    private static void BindHeader<TRow>(ReadOnlySpan<CellValue> headerCells, int rowNumber, int[] columnMap)
+    private static void BindHeader<TRow>(ReadOnlySpan<CellValue> headerCells, int rowNumber, int[] columnMap, int startColumn = 1)
         where TRow : IRowSchema<TRow>
     {
         ReadOnlySpan<string> expected = TRow.Headers;
         List<string>? missing = null;
         for (int i = 0; i < expected.Length; i++)
         {
-            columnMap[i] = FindColumn(headerCells, expected[i]);
+            columnMap[i] = FindColumn(headerCells, expected[i], rowNumber, startColumn, TRow.RejectDuplicateHeaders);
             if (columnMap[i] < 0)
                 (missing ??= []).Add(expected[i]);
         }
@@ -282,17 +282,22 @@ public static class MappingExtensions
         }
     }
 
-    private static int FindColumn(ReadOnlySpan<CellValue> headerCells, string header)
+    private static int FindColumn(ReadOnlySpan<CellValue> headerCells, string header, int row, int start, bool strict)
     {
+        int match = -1;
         for (int i = 0; i < headerCells.Length; i++)
         {
             if (headerCells[i].IsText &&
                 string.Equals(headerCells[i].GetText().Trim(), header, StringComparison.OrdinalIgnoreCase))
             {
-                return i;
+                if (!strict)
+                    return i;
+                if (match >= 0)
+                    throw new CellMappingException($"Header '{header}' occurs twice in row {row}, columns {start + match} and {start + i}.");
+                match = i;
             }
         }
 
-        return -1;
+        return match;
     }
 }

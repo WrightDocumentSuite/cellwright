@@ -20,6 +20,59 @@ public sealed class SpillRoundTripTests
             stream, new LoadOptions { LeaveOpen = true }, TestContext.Current.CancellationToken);
     }
 
+    /// <summary>
+    /// A dynamic array formula that comes to a range shows the whole range, whichever
+    /// function handed it over. The formula is written into a file Excel would recognise as
+    /// dynamic, because that is the only way a workbook can say so.
+    /// </summary>
+    [Theory]
+    [InlineData("INDEX(A1:C3,0,2)", "E1:E3", 10.0, 30.0)]
+    [InlineData("INDEX(A1:C3,2,0)", "E1:G1", 2.0, 200.0)]
+    [InlineData("OFFSET(A1,1,1,2,2)", "E1:F2", 20.0, 300.0)]
+    public async Task AnImportedDynamicFormulaReturningARangeSpillsIt(
+        string formula, string expectedSpill, double first, double last)
+    {
+        var book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("S");
+        for (int row = 1; row <= 3; row++)
+        {
+            sheet[row, 1] = row;
+            sheet[row, 2] = row * 10;
+            sheet[row, 3] = row * 100;
+        }
+
+        // Any spilling formula gets the dynamic-array marking; its text is then swapped.
+        sheet.Cell("E1").SetFormula("SEQUENCE(2)");
+        book.Calculate();
+
+        using var stream = new MemoryStream();
+        await book.SaveAsync(stream, new SaveOptions { LeaveOpen = true }, TestContext.Current.CancellationToken);
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            ZipArchiveEntry entry = archive.GetEntry("xl/worksheets/sheet1.xml")!;
+            string xml;
+            using (var reader = new StreamReader(entry.Open(), Encoding.UTF8))
+                xml = await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
+            Assert.Contains("_xlfn.SEQUENCE(2)", xml, StringComparison.Ordinal);
+            xml = xml.Replace("_xlfn.SEQUENCE(2)", formula.Replace("\"", "&quot;", StringComparison.Ordinal), StringComparison.Ordinal);
+
+            using Stream target = entry.Open();
+            target.SetLength(0);
+            await target.WriteAsync(Encoding.UTF8.GetBytes(xml), TestContext.Current.CancellationToken);
+        }
+
+        stream.Position = 0;
+        Workbook loaded = await Workbook.LoadAsync(
+            stream, new LoadOptions { LeaveOpen = true }, TestContext.Current.CancellationToken);
+        loaded.Calculate(new CalculateOptions { Force = true });
+
+        Worksheet result = loaded.Sheets[0];
+        RangeRef spill = RangeRef.Parse(expectedSpill);
+        Assert.Equal(spill, result.Cell("E1").SpillRange);
+        Assert.Equal(first, result["E1"].GetNumber());
+        Assert.Equal(last, result[spill.End.Row, spill.End.Column].GetNumber());
+    }
+
     private static async Task<string> PartOfAsync(Workbook book, string suffix)
     {
         using var stream = new MemoryStream();
@@ -37,6 +90,187 @@ public sealed class SpillRoundTripTests
         }
 
         return string.Empty;
+    }
+
+    [Fact]
+    public async Task OrdinaryFileFormulas_IntersectReferencesBeforeApplyingOperators()
+    {
+        Workbook book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("Sheet1");
+        sheet["A1"] = 1;
+        sheet["A2"] = 2;
+        sheet["A3"] = 3;
+        sheet["B1"] = "word";
+        sheet["B2"] = 4;
+        sheet.Cell("D2").SetFormula("A1:A3*10");
+        sheet.Cell("D3").SetFormula("-A1:A3");
+        sheet.Cell("D5").SetFormula("A1:A3+1");
+        sheet.Cell("D6").SetFormula("A1:B3>0");
+        sheet.Cell("B5").SetFormula("+A1:B1");
+        sheet.Cell("B6").SetFormula("A1:B1&\"!\"");
+        sheet.Cell("B7").SetFormula("A2:B2>=A1:B1");
+        sheet.Cell("E2").SetFormula("SUM(A1:A3*10)");
+        sheet.Cell("E3").SetFormula("SUMPRODUCT((A1:A3>1)*A1:A3)");
+        sheet.Cell("E4").SetFormula("SUM(A1:A3)");
+
+        // Without a prior calculation these are ordinary <f> cells, with no array metadata.
+        Workbook loaded = await RoundTripAsync(book);
+        Worksheet s = loaded.Sheets[0];
+        loaded.Calculate();
+        Assert.Equal(20, s["D2"].GetNumber());
+        Assert.Equal(-3, s["D3"].GetNumber());
+        Assert.Equal(ExcelError.Value, s["D5"].GetError());
+        Assert.Equal(ExcelError.Value, s["D6"].GetError());
+        Assert.Equal("word", s["B5"].GetText());
+        Assert.Equal("word!", s["B6"].GetText());
+        Assert.False(s["B7"].GetBoolean());
+        Assert.Equal(20, s["E2"].GetNumber());
+        Assert.Equal(5, s["E3"].GetNumber());
+        Assert.Equal(6, s["E4"].GetNumber());
+        Assert.Null(s.Cell("D2").SpillRange);
+        s["A2"] = 5;
+        loaded.Calculate();
+        Assert.Equal(50, s["D2"].GetNumber());
+    }
+
+    [Fact]
+    public async Task TheSameExpression_CanBeScalarOrDynamicOnOneSheet()
+    {
+        Workbook book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("Sheet1");
+        sheet["A1"] = 2;
+        sheet["A2"] = 3;
+        sheet.Cell("C1").SetFormula("A1:A2*2");
+        book.Calculate();
+        Assert.Equal(6, sheet["C2"].GetNumber());
+        sheet.Cell("E1").SetFormula("A1:A2*2");
+
+        Workbook loaded = await RoundTripAsync(book);
+        Worksheet s = loaded.Sheets[0];
+        loaded.Calculate();
+        Assert.Equal(6, s["C2"].GetNumber());
+        Assert.Equal(4, s["E1"].GetNumber());
+        Assert.True(s["E2"].IsBlank);
+        s.Cell("E1").SetFormula("A1:A2*2");
+        loaded.Calculate();
+        Assert.Equal(6, s["E2"].GetNumber());
+        Assert.True(s.Cell("E2").IsSpilled);
+    }
+
+    [Fact]
+    public async Task OrdinaryName_UsesFirstArrayElement_AndCseMasterReadsTopLeft()
+    {
+        Workbook book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("Sheet1");
+        book.Names.Add("GridValues", "{1,2,3;4,5,6}");
+        sheet.Cell("D2").SetFormula("GridValues");
+        sheet.Cell("D3").SetFormula("D2");
+        sheet["A1"] = 12;
+        sheet.Cell("H8").SetFormula("A1:B2");
+        sheet.FormulaGroups.Add(new FormulaGroup(
+            FormulaGroupKind.Array, CellRef.Parse("H8"), RangeRef.Parse("H8:I9"), "A1:B2"));
+
+        Workbook loaded = await RoundTripAsync(book);
+        loaded.Calculate();
+        Worksheet s = loaded.Sheets[0];
+        Assert.Equal(1, s["D2"].GetNumber());
+        Assert.Equal(1, s["D3"].GetNumber());
+        Assert.True(s["E2"].IsBlank);
+        Assert.Equal(12, s["H8"].GetNumber());
+        Assert.Null(s.Cell("H8").SpillRange);
+    }
+
+    [Fact]
+    public async Task BlockedDynamicFormula_KeepsItsModeAcrossSheetCopyAndRowInsertion()
+    {
+        Workbook book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("Sheet1");
+        sheet["A1"] = 2;
+        sheet["A2"] = 3;
+        sheet.Cell("B1").SetFormula("A1:A2*2");
+        Workbook loaded = await RoundTripAsync(book);
+        Worksheet original = loaded.Sheets[0];
+        original.Cell("C1").SetFormula("A1:A2*2");
+        original["C2"] = 100;
+        loaded.Calculate();
+        Assert.Equal(ExcelError.Spill, original["C1"].GetError());
+
+        Worksheet copy = loaded.Sheets.Copy(original, "Copy");
+        copy.InsertRows(1);
+        copy["C3"] = CellValue.Blank;
+        loaded.Calculate();
+        Assert.Equal(4, copy["B2"].GetNumber());
+        Assert.True(copy["B3"].IsBlank);
+        Assert.Equal(6, copy["C3"].GetNumber());
+        Assert.Equal(100, original["C2"].GetNumber());
+    }
+
+    [Fact]
+    public async Task BareRange_StillIntersectsWithoutDynamicArrayMetadata()
+    {
+        Workbook book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("Sheet1");
+        sheet["A1"] = 2;
+        sheet["A2"] = 3;
+        sheet.Cell("B2").SetFormula("A1:A2");
+        book.Calculate();
+        Assert.Equal(3, sheet["B2"].GetNumber());
+        Assert.True(sheet["B3"].IsBlank);
+        Workbook loaded = await RoundTripAsync(book);
+        loaded.Sheets[0].Cell("C2").SetFormula("A1:A2");
+        loaded.Calculate();
+        Assert.Equal(3, loaded.Sheets[0]["B2"].GetNumber());
+        Assert.Equal(3, loaded.Sheets[0]["C2"].GetNumber());
+    }
+
+    [Fact]
+    public async Task DynamicRangeReference_RepopulatesItsRectangleAfterReload()
+    {
+        Workbook book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("Sheet1");
+        sheet["A2"] = 4;
+        sheet["B1"] = "value";
+        sheet.Cell("F4").SetFormula("A1:B2");
+        // The metadata explicitly identifies this range expression as a dynamic array.
+        sheet.SpillTable[CellRef.Parse("F4")] = RangeRef.Parse("F4:G5");
+        Workbook loaded = await RoundTripAsync(book);
+        Worksheet s = loaded.Sheets[0];
+        s["A2"] = 6;
+        loaded.Calculate();
+        Assert.Equal(0, s["F4"].GetNumber());
+        Assert.Equal("value", s["G4"].GetText());
+        Assert.Equal(6, s["F5"].GetNumber());
+        Assert.Equal(0, s["G5"].GetNumber());
+        Assert.Equal(RangeRef.Parse("F4:G5"), s.Cell("F4").SpillRange);
+    }
+
+    [Fact]
+    public async Task Intersection_AppliesBeforeCriteriaMatchingAndCurrencyConversion()
+    {
+        Workbook book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("Sheet1");
+        sheet.Cell("A1").SetFormula("1/0");
+        sheet.Cell("A2").SetFormula("1+\"x\"");
+        sheet["B1"] = 10;
+        sheet["B2"] = 20;
+        sheet.Cell("C2").SetFormula("DOLLAR(1)");
+        sheet.Cell("E2").SetFormula("DOLLAR(C1:C3)");
+        sheet.Cell("E3").SetFormula("SUMIF(A1:A2,B1:C1,B1)");
+        sheet.Cell("E4").SetFormula("COUNTIF(A1:A2,1/0)");
+        sheet.Cell("E5").SetFormula("SUMIF(A1:A2,1/0,B1)");
+        sheet.Cell("E6").SetFormula("DOLLAR(DOLLAR(-1234.5))");
+
+        Workbook loaded = await RoundTripAsync(book);
+        Worksheet s = loaded.Sheets[0];
+        loaded.Calculate();
+        Assert.Equal("$1.00", s["E2"].GetText());
+        Assert.Equal(20, s["E3"].GetNumber());
+        Assert.Equal(1, s["E4"].GetNumber());
+        Assert.Equal(10, s["E5"].GetNumber());
+        Assert.Equal("($1,234.50)", s["E6"].GetText());
+        s["B2"] = 30;
+        loaded.Calculate();
+        Assert.Equal(30, s["E3"].GetNumber());
     }
 
     [Fact]

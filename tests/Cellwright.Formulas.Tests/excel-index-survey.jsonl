@@ -1,0 +1,114 @@
+{"formula": "SUM(INDEX(A1:C3,0,2))", "excel": "60"}
+{"formula": "SUM(INDEX(A1:C3,2,0))", "excel": "222"}
+{"formula": "SUM(INDEX(A1:C3,0,0))", "excel": "666"}
+{"formula": "SUM(INDEX(A1:C3,0))", "excel": "#REF!", "error": true}
+{"formula": "SUM(INDEX(A1:C3,2))", "excel": "#REF!", "error": true}
+{"formula": "SUM(INDEX(A1:C3,,2))", "excel": "60"}
+{"formula": "SUM(INDEX(A1:C3,2,))", "excel": "222"}
+{"formula": "SUM(INDEX(A1:C3,,))", "excel": "666"}
+{"formula": "SUM(INDEX(A1:A3,0))", "excel": "6"}
+{"formula": "SUM(INDEX(A1:C1,0))", "excel": "111"}
+{"formula": "SUM(INDEX(A1:A3,0,1))", "excel": "6"}
+{"formula": "SUM(INDEX(A1:C1,1,0))", "excel": "111"}
+{"formula": "SUM(INDEX(A1:A3,0,0))", "excel": "6"}
+{"formula": "ARRAYTOTEXT(INDEX(A1:C3,0,2),1)", "excel": "{10;20;30}"}
+{"formula": "ARRAYTOTEXT(INDEX(A1:C3,2,0),1)", "excel": "{2,20,200}"}
+{"formula": "ARRAYTOTEXT(INDEX(A1:C3,0,0),1)", "excel": "{1,10,100;2,20,200;3,30,300}"}
+{"formula": "ARRAYTOTEXT(INDEX(A1:C3,0),1)", "excel": "#REF!", "error": true}
+{"formula": "ARRAYTOTEXT(INDEX(A1:C3,2),1)", "excel": "#REF!", "error": true}
+{"formula": "ARRAYTOTEXT(INDEX(A1:C3,,2),1)", "excel": "{10;20;30}"}
+{"formula": "ARRAYTOTEXT(INDEX(A1:C3,2,),1)", "excel": "{2,20,200}"}
+{"formula": "ARRAYTOTEXT(INDEX(A1:A3,0),1)", "excel": "{1;2;3}"}
+{"formula": "ARRAYTOTEXT(INDEX(A1:C1,0),1)", "excel": "{1,10,100}"}
+{"formula": "ARRAYTOTEXT(INDEX(A1:C1,2),1)", "excel": "{10}"}
+{"formula": "ARRAYTOTEXT(INDEX(A1:A3,2),1)", "excel": "{2}"}
+{"formula": "SUM(INDEX({1,10,100;2,20,200;3,30,300},0,2))", "excel": "60"}
+{"formula": "SUM(INDEX({1,10,100;2,20,200;3,30,300},2,0))", "excel": "222"}
+{"formula": "SUM(INDEX({1,10,100;2,20,200;3,30,300},0,0))", "excel": "666"}
+{"formula": "SUM(INDEX({1,10,100;2,20,200;3,30,300},2))", "excel": "222"}
+{"formula": "SUM(INDEX({1,10,100;2,20,200;3,30,300},0))", "excel": "666"}
+{"formula": "ARRAYTOTEXT(INDEX({1,10,100;2,20,200;3,30,300},0,2),1)", "excel": "{10;20;30}"}
+{"formula": "ARRAYTOTEXT(INDEX({1,10,100;2,20,200;3,30,300},2,0),1)", "excel": "{2,20,200}"}
+{"formula": "ARRAYTOTEXT(INDEX({1,10,100;2,20,200;3,30,300},2),1)", "excel": "{2,20,200}"}
+{"formula": "ARRAYTOTEXT(INDEX({1,10,100;2,20,200;3,30,300},0),1)", "excel": "{1,10,100;2,20,200;3,30,300}"}
+{"formula": "ARRAYTOTEXT(INDEX({1,10,100},0),1)", "excel": "{1,10,100}"}
+{"formula": "ARRAYTOTEXT(INDEX({1;2;3},0),1)", "excel": "{1;2;3}"}
+{"formula": "ROWS(INDEX(A1:C3,0,2))", "excel": "3"}
+{"formula": "COLUMNS(INDEX(A1:C3,0,2))", "excel": "1"}
+{"formula": "ROWS(INDEX(A1:C3,2,0))", "excel": "1"}
+{"formula": "COLUMNS(INDEX(A1:C3,2,0))", "excel": "3"}
+{"formula": "ROWS(INDEX(A1:C3,0,0))", "excel": "3"}
+{"formula": "ISREF(INDEX(A1:C3,0,2))", "excel": "TRUE"}
+{"formula": "ISREF(INDEX(A1:C3,2,2))", "excel": "TRUE"}
+{"formula": "ISREF(INDEX({1,2;3,4},0,2))", "excel": "FALSE"}
+{"formula": "ROW(INDEX(A1:C3,3,0))", "excel": "3"}
+{"formula": "COLUMN(INDEX(A1:C3,0,3))", "excel": "3"}
+{"formula": "MATCH(20,INDEX(A1:C3,0,2),0)", "excel": "2"}
+{"formula": "MATCH(200,INDEX(A1:C3,2,0),0)", "excel": "3"}
+{"formula": "SUM(A1:INDEX(A1:C3,2,2))", "excel": "33"}
+{"formula": "COUNT(INDEX(A1:C3,0,0))", "excel": "9"}
+{"formula": "INDEX(A1:C3,4,1)", "excel": "#REF!", "error": true}
+{"formula": "INDEX(A1:C3,0,4)", "excel": "#REF!", "error": true}
+{"formula": "INDEX(A1:C3,4,0)", "excel": "#REF!", "error": true}
+{"formula": "INDEX(A1:C3,-1,1)", "excel": "#VALUE!", "error": true}
+{"formula": "INDEX(A1:C3,0,-1)", "excel": "#VALUE!", "error": true}
+{"formula": "INDEX(A1:C3,2,2)", "excel": "20"}
+{"formula": "INDEX(A1:C3,2)", "excel": "#REF!", "error": true}
+{"formula": "INDEX(A1:C3,0,2)", "excel": "10", "spill": "M20:M22", "cellwright": "#VALUE!", "cellwrightError": true}
+{"formula": "INDEX(A1:C3,2,0)", "excel": "2", "spill": "M20:O20", "cellwright": "#VALUE!", "cellwrightError": true}
+{"formula": "SUMPRODUCT(INDEX(A1:C3,0,1),INDEX(A1:C3,0,2))", "excel": "140"}
+{"formula": "AVERAGE(INDEX(A1:C3,0,3))", "excel": "200"}
+{"formula": "SUM(INDEX(A:C,0,2))", "excel": "60"}
+{"formula": "SUM(INDEX(1:3,2,0))", "excel": "222"}
+{"formula": "SUM(INDEX(E1:E3,2))", "excel": "0"}
+{"formula": "COUNT(INDEX(E1:E3,2))", "excel": "0"}
+{"formula": "COUNTA(INDEX(E1:E3,2))", "excel": "1"}
+{"formula": "SUM(E2)", "excel": "0"}
+{"formula": "SUM(\"5\")", "excel": "5"}
+{"formula": "INDEX(E1:E3,2)+1", "excel": "6"}
+{"formula": "AVERAGE(INDEX(E1:E3,2),4)", "excel": "4"}
+{"formula": "INDEX(G:G,10)", "excel": "0"}
+{"formula": "INDEX(A:A,10)", "excel": "0"}
+{"formula": "INDEX(A:A,2)", "excel": "2"}
+{"formula": "INDEX(A:C,2,3)", "excel": "200"}
+{"formula": "INDEX(A:C,500,3)", "excel": "0"}
+{"formula": "ISBLANK(INDEX(G1:G3,2))", "excel": "TRUE"}
+{"formula": "COUNTA(INDEX(G1:G3,2))", "excel": "0"}
+{"formula": "INDEX(G1:G3,2)&\"x\"", "excel": "x"}
+{"formula": "TYPE(INDEX(G1:G3,2))", "excel": "1"}
+{"formula": "INDEX(G1:G3,2)", "excel": "0"}
+{"formula": "SUM(INDEX(A:A,2):INDEX(A:A,3))", "excel": "5"}
+{"formula": "SUM(A1:INDEX(A:A,3))", "excel": "6"}
+{"formula": "SUM(A1:INDEX(A:A,COUNTA(A:A)))", "excel": "6"}
+{"formula": "ROWS(A1:INDEX(A:A,COUNTA(A:A)))", "excel": "3"}
+{"formula": "SUMIF(INDEX(A1:C3,0,1),\">1\",INDEX(A1:C3,0,3))", "excel": "500"}
+{"formula": "COUNTIF(INDEX(A1:C3,0,2),\">10\")", "excel": "2"}
+{"formula": "ROW(INDEX(A:A,7))", "excel": "7"}
+{"formula": "COLUMN(INDEX(A1:C3,2,3))", "excel": "3"}
+{"formula": "CELL(\"address\",INDEX(A1:C3,2,3))", "excel": "$C$2"}
+{"formula": "OFFSET(INDEX(A1:C3,1,1),1,1)", "excel": "20"}
+{"formula": "ISFORMULA(INDEX(A1:C3,1,1))", "excel": "FALSE"}
+{"formula": "ISREF(INDEX(A1:A3,2))", "excel": "TRUE"}
+{"formula": "ISREF(INDEX(A:A,2))", "excel": "TRUE"}
+{"formula": "MAX(INDEX(A1:C3,0,3))", "excel": "300"}
+{"formula": "INDEX(A1:C3,MATCH(20,INDEX(A1:C3,0,2),0),3)", "excel": "200"}
+{"formula": "SUMPRODUCT(INDEX(A1:C3,0,1)*INDEX(A1:C3,0,2))", "excel": "140"}
+{"formula": "INDEX(A1:C3,2,2)*2", "excel": "40"}
+{"formula": "INDEX(A1:C3,3,3)&\"\"", "excel": "300"}
+{"formula": "IF(INDEX(G1:G3,1)=\"\",\"blank\",\"value\")", "excel": "blank"}
+{"formula": "N(INDEX(E1:E3,2))", "excel": "0"}
+{"formula": "T(INDEX(E1:E3,2))", "excel": "5"}
+{"formula": "LEN(INDEX(E1:E3,2))", "excel": "1"}
+{"formula": "INDEX(E1:E3,2)", "excel": "5"}
+{"formula": "INDEX(A1:C3,1.9,2.9)", "excel": "10"}
+{"formula": "INDEX(A1:C3,\"2\",2)", "excel": "20"}
+{"formula": "INDEX(A1:C3,TRUE,2)", "excel": "10"}
+{"formula": "INDEX(A1:C3,\"x\",2)", "excel": "#VALUE!", "error": true}
+{"formula": "INDEX(1:3,2,500)", "excel": "0"}
+{"formula": "INDEX(1:1,500)", "excel": "0"}
+{"formula": "INDEX(A:A,1048576)", "excel": "0"}
+{"formula": "INDEX(A:A,1048577)", "excel": "#REF!", "error": true}
+{"formula": "INDEX(A1:A3,4)", "excel": "#REF!", "error": true}
+{"formula": "SUM(INDEX(A:C,2,0))", "excel": "222"}
+{"formula": "COLUMNS(INDEX(1:3,2,0))", "excel": "16384"}
+{"formula": "ROWS(INDEX(A:C,0,2))", "excel": "1048576"}

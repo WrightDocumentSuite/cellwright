@@ -50,8 +50,29 @@ public static class RowConvert
     /// <summary>Converts to <see cref="int"/> or <see langword="null"/> for blank.</summary>
     public static int? ToInt32OrNull(in CellValue value, string column) => value.IsBlank ? null : ToInt32(value, column);
 
-    /// <summary>Converts to <see cref="long"/>.</summary>
-    public static long ToInt64(in CellValue value, string column) => checked((long)Math.Round(ToDouble(value, column)));
+    /// <summary>Writes long identifiers as text when they exceed Excel's 15 decimal digits.</summary>
+    public static CellValue FromInt64(long? value) => value switch
+    {
+        null => CellValue.Blank,
+        > 999_999_999_999_999 or < -999_999_999_999_999 =>
+            CellValue.Text(value.Value.ToString(CultureInfo.InvariantCulture)),
+        _ => CellValue.Number(value.Value),
+    };
+
+    /// <summary>Checks an integer column before the normal nullable and range conversions.</summary>
+    public static CellValue RequireInteger(in CellValue value, string column)
+    {
+        if (value.TryGetNumber(out double number) && !double.IsInteger(number))
+            throw Mismatch(value, column, "a whole number");
+        return value;
+    }
+
+    /// <summary>Converts to <see cref="long"/>, including exact decimal text from <see cref="FromInt64"/>.</summary>
+    public static long ToInt64(in CellValue value, string column) =>
+        value.TryGetText(out string text) &&
+        long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out long exact)
+            ? exact
+            : checked((long)Math.Round(ToDouble(value, column)));
 
     /// <summary>Converts to <see cref="long"/> or <see langword="null"/> for blank.</summary>
     public static long? ToInt64OrNull(in CellValue value, string column) => value.IsBlank ? null : ToInt64(value, column);

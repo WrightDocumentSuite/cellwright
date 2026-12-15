@@ -85,6 +85,9 @@ internal readonly struct Criterion
         if (_operand.IsBlank || (_operand.IsText && _operand.GetText().Length == 0))
             return _comparison == Comparison.NotEqual ? !value.IsBlank : value.IsBlank;
 
+        if (_operand.IsError)
+            return value.IsError && value.GetError() == _operand.GetError();
+
         if (value.IsError)
             return false;
 

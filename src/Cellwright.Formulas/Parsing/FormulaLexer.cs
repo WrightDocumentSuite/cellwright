@@ -216,7 +216,8 @@ internal ref struct FormulaLexer
             throw new FormulaParseException($"Unexpected character '{first}'", _text.ToString(), start);
 
         ReadOnlySpan<char> name = _text[start..i];
-        if (name.Equals("TRUE", StringComparison.OrdinalIgnoreCase) || name.Equals("FALSE", StringComparison.OrdinalIgnoreCase))
+        if ((name.Equals("TRUE", StringComparison.OrdinalIgnoreCase) || name.Equals("FALSE", StringComparison.OrdinalIgnoreCase))
+            && !_text[i..].TrimStart().StartsWith("("))
             return Emit(TokenKind.Boolean, start, i - start);
 
         return Emit(TokenKind.Name, start, i - start);
@@ -268,7 +269,15 @@ internal ref struct FormulaLexer
                 ? parsedSheet
                 : null;
         if (sheet is not null)
+        {
             i = probe;
+            // Deleted targets retain their sheet prefix in both cells and defined names.
+            if (_text[i..].StartsWith("#REF!", StringComparison.OrdinalIgnoreCase))
+            {
+                token = Emit(TokenKind.Error, i, 5);
+                return true;
+            }
+        }
 
         if (!ReferenceScanner.TryScanPart(_text, ref i, out RefPart start))
             return false;

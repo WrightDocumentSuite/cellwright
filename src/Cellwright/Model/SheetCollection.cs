@@ -41,14 +41,28 @@ public sealed class SheetCollection : IReadOnlyList<Worksheet>
     /// <summary>Removes a sheet by name. Returns whether a sheet was removed.</summary>
     public bool Remove(string name)
     {
-        if (Find(name) is not { } sheet || !_sheets.Remove(sheet))
+        if (Find(name) is not { } sheet)
             return false;
 
-        // Formulas reference sheets by identity, so removal turns them into #REF! on the next
-        // calculation rather than silently binding to whatever sheet took the same name.
+        // Persist the broken reference before another sheet can reuse the name.
+        foreach (Worksheet other in _sheets)
+        {
+            if (other != sheet)
+                other.RewriteFormulas(formula => FormulaText.RemoveSheet(formula, sheet));
+        }
+        foreach (DefinedName defined in _workbook.Names.ToArray())
+        {
+            if (defined.Scope == sheet)
+                _workbook.Names.Remove(defined.Name, sheet);
+            else
+                defined.RefersTo = FormulaText.RemoveSheet(defined.RefersTo, sheet)!;
+        }
+        _sheets.Remove(sheet);
         _workbook.NotifyStructureChanged();
         return true;
     }
+
+    internal int IndexOf(Worksheet sheet) => _sheets.IndexOf(sheet);
 
     /// <summary>
     /// Moves a sheet to another position in the workbook, sliding the sheets in between along.

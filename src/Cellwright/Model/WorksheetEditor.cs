@@ -21,8 +21,14 @@ internal static class WorksheetEditor
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, limit);
         if (count == 0)
             return;
-        if (count < 0 && index - count - 1 > limit)
+        if (count > limit)
+            throw new ArgumentOutOfRangeException(nameof(count), count, "The insertion exceeds the size of the sheet.");
+        if (count < 0 && -count > limit - index + 1)
             throw new ArgumentOutOfRangeException(nameof(count), count, "The deletion runs past the end of the sheet.");
+
+        // A shared group on another sheet can point into the edited range too.
+        foreach (Worksheet other in sheet.Workbook.Sheets)
+            other.ExpandSharedFormulas();
 
         ShiftGrids(sheet, rows, index, count);
         ShiftLineProperties(sheet, rows, index, count);
@@ -66,6 +72,12 @@ internal static class WorksheetEditor
         {
             RowProperties above = sheet.RowTable.GetValueOrDefault(index - 1);
             Reindex(sheet.RowTable, index, count, above with { Hidden = false, Collapsed = false });
+            if (sheet.ImportedHiddenRows is { } hidden)
+            {
+                sheet.ImportedHiddenRows = [.. hidden
+                    .Where(row => row < index || row >= index - count)
+                    .Select(row => row < index ? row : row + count)];
+            }
             return;
         }
 
@@ -117,23 +129,34 @@ internal static class WorksheetEditor
         sheet.Charts.Reanchor(cell => shift.TryApply(ref cell) ? cell : null);
         ReanchorMarkup(sheet, shift);
 
-        foreach (DataValidation validation in sheet.Validations)
+        for (int i = sheet.Validations.Count - 1; i >= 0; i--)
+        {
+            DataValidation validation = sheet.Validations[i];
             validation.Ranges = MoveAll(validation.Ranges, shift);
+            if (validation.Ranges.Count == 0)
+                sheet.Validations.Remove(validation);
+        }
         if (sheet.Validations.Count > 0)
             sheet.Validations.MarkModified();
 
-        foreach (ConditionalFormatRule rule in sheet.ConditionalFormats)
+        for (int i = sheet.ConditionalFormats.Count - 1; i >= 0; i--)
         {
+            ConditionalFormatRule rule = sheet.ConditionalFormats[i];
             rule.Ranges = MoveAll(rule.Ranges, shift);
-            if (rule.Formulas.Count > 0)
-                rule.Formulas = [.. rule.Formulas.Select(f => FormulaText.Shift(f, shift, sheet.Name)!)];
+            if (rule.Ranges.Count == 0)
+                sheet.ConditionalFormats.Remove(rule);
         }
 
         if (sheet.ConditionalFormats.Count > 0)
             sheet.ConditionalFormats.MarkModified();
 
-        foreach (ProtectedRange range in sheet.Protection.EditableRanges)
+        for (int i = sheet.Protection.EditableRanges.Count - 1; i >= 0; i--)
+        {
+            ProtectedRange range = sheet.Protection.EditableRanges[i];
             range.Ranges = MoveAll(range.Ranges, shift);
+            if (range.Ranges.Count == 0)
+                sheet.Protection.EditableRanges.RemoveAt(i);
+        }
 
         ShiftTables(sheet, shift);
         ShiftSpills(sheet, shift);
@@ -151,6 +174,22 @@ internal static class WorksheetEditor
         Rekey(sheet.FormulaMarkupTable, shift);
         Rekey(sheet.CellMarkupTable, shift);
         Rekey(sheet.RichStringTable, shift);
+        Rekey(sheet.RichValueTable, shift);
+
+        if (sheet.FormulaOriginOverrides is { } overrides)
+            Rekey(overrides, shift);
+
+        if (sheet.DynamicAnchors.Count > 0)
+        {
+            CellRef[] anchors = [.. sheet.DynamicAnchors];
+            sheet.DynamicAnchors.Clear();
+            foreach (CellRef original in anchors)
+            {
+                CellRef cell = original;
+                if (shift.TryApply(ref cell))
+                    sheet.DynamicAnchors.Add(cell);
+            }
+        }
 
         static void Rekey<T>(Dictionary<CellRef, T> table, in ReferenceShift shift)
         {
@@ -327,10 +366,6 @@ internal static class WorksheetEditor
                 moved.Add(range);
         }
 
-        // A rule with no ranges left would be invalid; keeping one collapsed cell is the least
-        // surprising outcome, and the caller can drop the rule if it no longer makes sense.
-        if (moved.Count == 0)
-            moved.Add(new RangeRef(new CellRef(shift.Index, 1)));
         return moved;
     }
 
@@ -340,7 +375,7 @@ internal static class WorksheetEditor
         foreach (Worksheet other in workbook.Sheets)
         {
             string ownSheet = other.Name;
-            other.Formulas.Transform(formula => FormulaText.Shift(formula, shift, ownSheet));
+            other.RewriteFormulas(formula => FormulaText.Shift(formula, shift, ownSheet));
 
             // x14 icon-set formulas cannot contain local-cell or bang references, so a grid edit
             // cannot retarget a rule on another sheet. The edited sheet's xm:sqref can move,
@@ -357,12 +392,6 @@ internal static class WorksheetEditor
                     "StructuralEditDroppedExtensionConditionalFormats",
                     $"'{other.Name}': {operation} at {shift.Index} on '{shift.SheetName}' removed x14 " +
                     "conditional formatting whose raw ranges or formulas cannot be retargeted safely."));
-            }
-
-            foreach (DataValidation validation in other.Validations)
-            {
-                validation.Formula1 = FormulaText.Shift(validation.Formula1, shift, ownSheet);
-                validation.Formula2 = FormulaText.Shift(validation.Formula2, shift, ownSheet);
             }
 
             foreach (Chart chart in other.Charts)

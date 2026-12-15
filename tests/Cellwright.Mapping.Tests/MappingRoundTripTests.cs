@@ -4,6 +4,57 @@ namespace Cellwright.Mapping.Tests;
 
 public sealed class MappingRoundTripTests
 {
+    [Fact]
+    public void StrictImportReportsActualHeaderCoordinatesAndRejectsRounding()
+    {
+        Worksheet sheet = Workbook.Create().Sheets.Add("Data");
+        sheet["C4"] = "Qty";
+        sheet["D4"] = " qty ";
+        sheet["C5"] = 2.5;
+        sheet["D5"] = 100;
+        Assert.Equal(2, Assert.Single(sheet.ReadTable<Quantity>("C4")).Qty);
+        CellMappingException duplicate = Assert.Throws<CellMappingException>(() => sheet.ReadTable<StrictQuantity>("C4").ToList());
+        Assert.Contains("row 4, columns 3 and 4", duplicate.Message, StringComparison.Ordinal);
+        sheet["D4"] = "Other";
+        CellMappingException fraction = Assert.Throws<CellMappingException>(() => sheet.ReadTable<StrictQuantity>("C4").ToList());
+        Assert.Contains("Qty", fraction.Message, StringComparison.Ordinal);
+        sheet["C5"] = 12;
+        Assert.Equal(12, Assert.Single(sheet.ReadTable<StrictQuantity>("C4")).Qty);
+    }
+
+    [Fact]
+    public void StrictCsvImportRejectsAmbiguousHeaders()
+    {
+        using var buffer = new StringReader("Qty,QTY\r\n1,2");
+        Assert.Throws<CellMappingException>(() => CsvReader.ReadRows(buffer).ReadRows<StrictQuantity>().ToList());
+    }
+
+    [Fact]
+    public void MultipleOptionalOffsetsCompileAndRoundTripIndependently()
+    {
+        Worksheet sheet = Workbook.Create().Sheets.Add("Bookings");
+        var date = new DateTimeOffset(2026, 9, 7, 10, 0, 0, TimeSpan.FromHours(3));
+        Booking[] rows = [new(null, date), new(date, null), new(date, date.AddHours(1))];
+        sheet.InsertTable(rows);
+        Assert.Equal(rows, sheet.ReadTable<Booking>());
+    }
+
+    [Fact]
+    public async Task LargeIdentifiersKeepTheirExactDigits()
+    {
+        Workbook book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("Keys");
+        Identifiers[] rows = [new(42, null), new(9007199254740993, long.MinValue), new(long.MaxValue, -9007199254740993)];
+        sheet.InsertTable(rows);
+        Assert.True(sheet["A2"].IsNumber);
+        Assert.Equal(rows, sheet.ReadTable<Identifiers>());
+        using var buffer = new MemoryStream();
+        await book.SaveAsync(buffer, new SaveOptions { LeaveOpen = true }, TestContext.Current.CancellationToken);
+        buffer.Position = 0;
+        Workbook loaded = await Workbook.LoadAsync(buffer, cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(rows, loaded.Sheets[0].ReadTable<Identifiers>());
+    }
+
     private static readonly List<Order> SampleOrders =
     [
         new(1, "Анна", 1234.56m, new DateTime(2026, 7, 1)),

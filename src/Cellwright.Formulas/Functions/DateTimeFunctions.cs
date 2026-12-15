@@ -14,9 +14,9 @@ internal static class DateTimeFunctions
         builder.Add("NOW", 0, 0, static (c, _) => FormulaValue.Scalar(CellValue.DateTime(c.Timestamp)), isVolatile: true);
         builder.Add("DATE", 3, 3, Date);
         builder.Add("TIME", 3, 3, Time);
-        builder.Add("YEAR", 1, 1, (c, a) => Part(c, a[0], static d => d.Year));
-        builder.Add("MONTH", 1, 1, (c, a) => Part(c, a[0], static d => d.Month));
-        builder.Add("DAY", 1, 1, (c, a) => Part(c, a[0], static d => d.Day));
+        builder.Add("YEAR", 1, 1, (c, a) => Part(c, a[0], static d => d.Year, 1900, 1900));
+        builder.Add("MONTH", 1, 1, (c, a) => Part(c, a[0], static d => d.Month, 1, 2));
+        builder.Add("DAY", 1, 1, (c, a) => Part(c, a[0], static d => d.Day, 0, 29));
         builder.Add("HOUR", 1, 1, (c, a) => Part(c, a[0], static d => d.Hour));
         builder.Add("MINUTE", 1, 1, (c, a) => Part(c, a[0], static d => d.Minute));
         builder.Add("SECOND", 1, 1, (c, a) => Part(c, a[0], static d => d.Second));
@@ -180,8 +180,15 @@ internal static class DateTimeFunctions
 
         try
         {
-            DateTime date = new DateTime(year, 1, 1).AddMonths(month - 1).AddDays(day - 1);
-            return FormulaValue.Scalar(CellValue.DateTime(date));
+            DateTime first = new DateTime(year, 1, 1).AddMonths(month - 1);
+            // Count days on the Excel timeline so overflowing February 1900 passes
+            // through serial 60, which a CLR DateTime cannot represent.
+            double serial = ExcelSerialDate.FromDateTime(first, context.DateSystem) + day - 1.0;
+            if (serial < 0 || serial > ExcelSerialDate.FromDateTime(DateTime.MaxValue.Date, context.DateSystem))
+                return FormulaValue.Error(ExcelError.Number);
+            if (context.DateSystem == ExcelDateSystem.Date1900 && serial is 0 or 60)
+                return FormulaValue.Number(serial);
+            return FormulaValue.Scalar(CellValue.DateTime(ExcelSerialDate.ToDateTime(serial, context.DateSystem)));
         }
         catch (ArgumentOutOfRangeException)
         {
@@ -203,8 +210,17 @@ internal static class DateTimeFunctions
         return FormulaValue.Scalar(CellValue.TimeSpan(TimeSpan.FromDays(fraction)));
     }
 
-    private static FormulaValue Part(EvalContext context, in FormulaValue value, Func<DateTime, int> select)
+    private static FormulaValue Part(EvalContext context, in FormulaValue value, Func<DateTime, int> select,
+        int? zero = null, int? leapDay = null)
     {
+        if (zero.HasValue && context.DateSystem == ExcelDateSystem.Date1900 &&
+            Args.TryNumber(context, value, out double serial, out _))
+        {
+            if (serial is >= 0 and < 1)
+                return FormulaValue.Number(zero.Value);
+            if (serial is >= 60 and < 61)
+                return FormulaValue.Number(leapDay!.Value);
+        }
         if (!TryDate(context, value, out DateTime date, out CellValue error))
             return FormulaValue.Scalar(error);
         return FormulaValue.Number(select(date));

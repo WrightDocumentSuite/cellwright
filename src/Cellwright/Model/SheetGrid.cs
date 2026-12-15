@@ -126,7 +126,7 @@ internal sealed class SheetGrid<T>
     /// </summary>
     public void ShiftRows(int index, int count)
     {
-        if (count == 0)
+        if (count == 0 || index > MaxRow)
             return;
 
         int maxRow = MaxRow;
@@ -135,13 +135,13 @@ internal sealed class SheetGrid<T>
 
         MaxRow = count > 0
             ? Math.Min(maxRow + count, SheetLimits.MaxRow)
-            : Math.Max(0, Math.Min(maxRow, maxRow + count));
+            : Math.Max(index - 1, maxRow + count);
     }
 
     /// <summary>Column-wise counterpart of <see cref="ShiftRows"/>; whole slices move at once.</summary>
     public void ShiftColumns(int index, int count)
     {
-        if (count == 0)
+        if (count == 0 || index > MaxColumn)
             return;
 
         if (count > 0)
@@ -163,7 +163,7 @@ internal sealed class SheetGrid<T>
             _columns[column - 1] = source <= _columns.Length ? _columns[source - 1] : null;
         }
 
-        MaxColumn = Math.Max(0, MaxColumn - removed);
+        MaxColumn = Math.Max(index - 1, MaxColumn - removed);
     }
 
     private void EnsureColumnCapacity(int columns)
@@ -278,9 +278,9 @@ internal sealed class SheetGrid<T>
         public IEnumerable<(int Row, T Value)> Enumerate(int firstRow, int lastRow)
         {
             int firstPage = (firstRow - 1) >> PageBits;
-            int lastPage = Math.Min((lastRow - 1) >> PageBits, _pages.Length - 1);
+            int lastPage = (lastRow - 1) >> PageBits;
 
-            for (int pageIndex = firstPage; pageIndex <= lastPage; pageIndex++)
+            for (int pageIndex = firstPage; pageIndex <= lastPage && pageIndex < _pages.Length; pageIndex++)
             {
                 if (_pages[pageIndex] is not { } page)
                     continue;
@@ -295,9 +295,9 @@ internal sealed class SheetGrid<T>
         public bool AnyOccupied(int firstRow, int lastRow, EqualityComparer<T> comparer)
         {
             int firstPage = (firstRow - 1) >> PageBits;
-            int lastPage = Math.Min((lastRow - 1) >> PageBits, _pages.Length - 1);
+            int lastPage = (lastRow - 1) >> PageBits;
 
-            for (int pageIndex = firstPage; pageIndex <= lastPage; pageIndex++)
+            for (int pageIndex = firstPage; pageIndex <= lastPage && pageIndex < _pages.Length; pageIndex++)
             {
                 if (_pages[pageIndex] is not { } page)
                     continue;

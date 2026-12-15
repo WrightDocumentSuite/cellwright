@@ -1,9 +1,9 @@
 [CmdletBinding()]
 param(
     [string] $PackageVersion,
-    [string] $BaseVersion = '0.1.5',
+    [string] $BaseVersion = '0.2.0',
     [string] $BaselineVersion = '0.1.5',
-    [string] $InkwrightVersion = '0.1.5',
+    [string] $InkwrightVersion = '0.2.0',
     [string] $RuntimeIdentifier,
     [switch] $AllowStablePackageVersion,
     [switch] $SkipSourceLinkContentCheck,
@@ -236,7 +236,14 @@ else {
 }
 $runRoot = Join-Path $verificationRoot "runs/$runDirectoryName"
 $packageDirectory = Join-Path $runRoot 'packages'
-$nugetPackages = Join-Path $runRoot 'nuget-packages'
+# The full run version can push runtime DLL paths past MAX_PATH during Native AOT
+# publish. Keep each Windows restore isolated without nesting it below the version.
+$nugetPackages = if ($IsWindows) {
+    Join-Path $verificationRoot "cache/$([Guid]::NewGuid().ToString('N'))"
+}
+else {
+    Join-Path $runRoot 'nuget-packages'
+}
 $buildArtifacts = Join-Path $runRoot 'build-artifacts'
 $consumerOutput = Join-Path $runRoot "consumer/$RuntimeIdentifier"
 $consumerProject = Join-Path $repoRoot 'eng/package-consumer/Cellwright.PackageConsumer.csproj'

@@ -88,6 +88,8 @@ internal sealed class WorksheetContentSink(
 
     public void OnMarkup(WorksheetMarkup markup)
     {
+        sheet.DefaultColumnWidth = markup.DefaultColumnWidth;
+        sheet.BaseColumnWidth = markup.BaseColumnWidth;
         if (preserveMarkup)
             sheet.Markup = markup;
     }

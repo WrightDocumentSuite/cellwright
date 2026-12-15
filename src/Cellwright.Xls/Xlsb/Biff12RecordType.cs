@@ -63,6 +63,7 @@ internal static class Biff12RecordType
     public const int BeginBundleShs = 143;
     public const int EndBundleShs = 144;
     public const int WbProp = 153;
+    public const int CalcProp = 157;
     public const int BundleSh = 156;
     public const int BeginExternals = 353;
     public const int EndExternals = 354;

@@ -26,8 +26,8 @@ public sealed record CalculateOptions
     public CultureInfo? FormatCulture { get; init; }
 
     /// <summary>
-    /// Called for each recoverable problem: circular references, unparsable formulas,
-    /// references to missing sheets.
+    /// Called for each recoverable problem: circular references, iteration that did not
+    /// settle, unparsable formulas, references to missing sheets.
     /// </summary>
     public Action<WorkbookWarning>? OnWarning { get; init; }
 
@@ -40,7 +40,10 @@ public sealed record CalculateOptions
 /// </summary>
 /// <param name="CalculatedCells">Number of formula cells evaluated.</param>
 /// <param name="ErrorCells">How many of them ended in an Excel error value.</param>
-/// <param name="CircularCells">Cells that take part in a circular reference; each holds zero.</param>
+/// <param name="CircularCells">
+/// Cells that take part in a circular reference. With iteration off each keeps its previous
+/// value; with <see cref="IterationSettings.Enabled"/> they were iterated.
+/// </param>
 /// <param name="Elapsed">Wall-clock duration of the pass.</param>
 public sealed record CalculationSummary(
     int CalculatedCells,
@@ -51,7 +54,25 @@ public sealed record CalculationSummary(
     /// <summary>Whether any circular reference was found.</summary>
     public bool HasCircularReferences => CircularCells.Count > 0;
 
+    /// <summary>
+    /// Formulas that were not calculated because they are in a circular reference or depend on
+    /// one while iteration is off. Excel leaves the same cells alone; each keeps its previous
+    /// value, or zero when it never had one.
+    /// </summary>
+    public int SkippedCells { get; init; }
+
+    /// <summary>Rounds of iterative calculation this pass ran; zero when nothing was iterated.</summary>
+    public int Iterations { get; init; }
+
+    /// <summary>
+    /// Whether iteration stopped because no number changed by
+    /// <see cref="IterationSettings.MaxChange"/> or more, rather than by running out of rounds.
+    /// <see langword="true"/> when nothing needed iterating.
+    /// </summary>
+    public bool IterationConverged { get; init; } = true;
+
     /// <inheritdoc/>
     public override string ToString() =>
-        $"{CalculatedCells} cell(s) in {Elapsed.TotalMilliseconds:F1} ms, {ErrorCells} error(s), {CircularCells.Count} circular";
+        $"{CalculatedCells} cell(s) in {Elapsed.TotalMilliseconds:F1} ms, {ErrorCells} error(s), {CircularCells.Count} circular" +
+        (Iterations > 0 ? $", {Iterations} iteration(s)" : string.Empty);
 }

@@ -69,6 +69,45 @@ public sealed class SemanticsTests
     }
 
     [Theory]
+    [InlineData("COS(\"\")")]
+    [InlineData("ASINH(\"\")")]
+    [InlineData("\"\"*\"1\"")]
+    [InlineData("1+\"  \"")]
+    [InlineData("VALUE(\"\")")]
+    [InlineData("ROUND(1,\"\")")]
+    public void EmptyText_IsNotNumeric(string formula)
+    {
+        Assert.Equal(ExcelError.Value, Eval(formula).GetError());
+    }
+
+    [Fact]
+    public void NumericArguments_DistinguishFormulaTextFromMissingCells()
+    {
+        var book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("S");
+        sheet.Cell("A1").SetFormula("\"\"");
+        sheet.Cell("B1").SetFormula("COS(A1)");
+        sheet.Cell("B2").SetFormula("COS(A2)");
+        sheet.Cell("B3").SetFormula("-A1");
+        sheet.Cell("B4").SetFormula("SUM(A1:A2)");
+        sheet.Cell("B5").SetFormula("A1&\"x\"");
+        sheet.Cell("B6").SetFormula("\" 12.5% \"+1");
+        sheet.Cell("B7").SetFormula("VALUE(A2)");
+        sheet.Cell("B8").SetFormula("COUNT(2,\"A\",\"\",#REF!,#DIV/0!)");
+
+        book.Calculate();
+
+        Assert.Equal(ExcelError.Value, sheet["B1"].GetError());
+        Assert.Equal(1, sheet["B2"].GetNumber());
+        Assert.Equal(ExcelError.Value, sheet["B3"].GetError());
+        Assert.Equal(0, sheet["B4"].GetNumber());
+        Assert.Equal("x", sheet["B5"].GetText());
+        Assert.Equal(1.125, sheet["B6"].GetNumber());
+        Assert.Equal(0, sheet["B7"].GetNumber());
+        Assert.Equal(1, sheet["B8"].GetNumber());
+    }
+
+    [Theory]
     [InlineData("1<\"a\"", true)]        // Numbers sort before text.
     [InlineData("\"a\"<TRUE", true)]     // Text sorts before logicals.
     [InlineData("\"a\"=\"A\"", true)]    // Text comparison ignores case.
@@ -84,6 +123,9 @@ public sealed class SemanticsTests
     [InlineData("ROUND(-2.5,0)", -3.0)]
     [InlineData("ROUND(1.005,2)", 1.01)]
     [InlineData("ROUNDUP(1.001,2)", 1.01)]
+    [InlineData("ROUNDUP(1.1,2)", 1.1)]
+    [InlineData("ROUNDDOWN(0.29,2)", 0.29)]
+    [InlineData("TRUNC(-0.29,2)", -0.29)]
     [InlineData("ROUNDDOWN(1.999,2)", 1.99)]
     [InlineData("TRUNC(-1.9)", -1.0)]
     [InlineData("INT(-1.9)", -2.0)]
@@ -95,6 +137,86 @@ public sealed class SemanticsTests
     }
 
     [Theory]
+    [InlineData("FLOOR(3.8,0.2)", 3.8)]
+    [InlineData("CEILING(-3.8,0.2)", -3.8)]
+    [InlineData("FLOOR.MATH(0.3,0.1)", 0.3)]
+    [InlineData("CEILING.MATH(-1.1,-0.0999999999999996,1)", -1.1)]
+    [InlineData("FLOOR.MATH(-3.8,0.2,1)", -3.8)]
+    [InlineData("CEILING.PRECISE(3.1,3.09999999999999)", 3.1)]
+    [InlineData("FLOOR.PRECISE(0.3,0.1)", 0.3)]
+    [InlineData("CEILING.MATH(1+1E-14,1)", 2)]
+    [InlineData("FLOOR.MATH(1-1E-15,1)", 0)]
+    [InlineData("CEILING.MATH(1E-15,1)", 1)]
+    [InlineData("FLOOR.MATH(-1E-15,1)", -1)]
+    [InlineData("FLOOR(0,0)", 0)]
+    [InlineData("CEILING(1,0)", 0)]
+    [InlineData("FLOOR.MATH(-1,0)", 0)]
+    [InlineData("FLOOR.PRECISE(1,0)", 0)]
+    public void RoundingToMultiples_RespectsSignAndSignificantDigits(string formula, double expected)
+    {
+        Assert.Equal(expected, Eval(formula).GetNumber(), precision: 12);
+    }
+
+    [Theory]
+    [InlineData("ROUND(8.4454801128564974,12)", 8.445480112856)]
+    [InlineData("SUM({8.4454801128564974,0})", 8.44548011285649)]
+    [InlineData("0.00000000012345678901234569", 1.23456789012345E-10)]
+    [InlineData("-1.234567890123456E+19", -1.23456789012345E+19)]
+    [InlineData("1.234567890123456E-27", 1.23456789012345E-27)]
+    [InlineData("1234567890123456789.121", 1.23456789012345E18)]
+    [InlineData("9.9999999999999999", 9.99999999999999)]
+    [InlineData("0000123456789012345690", 1.23456789012345E17)]
+    public void NumericLiterals_KeepTheFirstFifteenSignificantDigits(string formula, double expected)
+    {
+        Assert.Equal(expected, Eval(formula).GetNumber());
+    }
+
+    [Theory]
+    [InlineData(939.0138241923374, 939.013824192337)]
+    [InlineData(853.6489310839429, 853.648931083943)]
+    [InlineData(8.445480112856497, 8.445480112857)]
+    public void Round_UsesTheFifteenSignificantDigitsOfTheStoredDouble(double number, double expected)
+    {
+        Assert.Equal(expected, EvalOnSheet(s => s["A1"] = number, "ROUND(A1,12)").GetNumber());
+    }
+
+    [Fact]
+    public void RightTailQuantile_RetainsTheDigitsUsedByRound()
+    {
+        Assert.Equal(8.445480112857, Eval("ROUND(CHISQ.INV.RT(2/15,5),12)").GetNumber());
+    }
+
+    [Theory]
+    [InlineData(10, 939.013824192337)]
+    [InlineData(11, 853.648931083943)]
+    public void AggregateVariance_PreservesTheExcelRoundingBoundary(int code, double expected)
+    {
+        double[] values = [15, 77, 30, 28, 31, 96, 77, 53, 34, 138d / 11, 91];
+        CellValue result = EvalOnSheet(sheet =>
+        {
+            for (int i = 0; i < values.Length; i++)
+                sheet[i + 1, 1] = values[i];
+        }, $"ROUND(AGGREGATE({code},4,A1:A11),12)");
+        Assert.Equal(expected, result.GetNumber());
+    }
+
+    [Fact]
+    public void Variance_ProtectsSmallDifferencesOnALargeOffset()
+    {
+        static void Arrange(Worksheet sheet)
+        {
+            sheet["A1"] = 10000000001d;
+            sheet["A2"] = 10000000002d;
+            sheet["A3"] = 10000000003d;
+        }
+
+        Assert.Equal(1d, EvalOnSheet(Arrange, "VAR.S(A1:A3)").GetNumber());
+        Assert.Equal(2d / 3, EvalOnSheet(Arrange, "VAR.P(A1:A3)").GetNumber());
+    }
+
+    [Theory]
+    [InlineData("FLOOR(1,0)", ExcelError.DivisionByZero)]
+    [InlineData("FLOOR(-1,0)", ExcelError.DivisionByZero)]
     [InlineData("1/0", ExcelError.DivisionByZero)]
     [InlineData("MOD(1,0)", ExcelError.DivisionByZero)]
     [InlineData("\"x\"+1", ExcelError.Value)]

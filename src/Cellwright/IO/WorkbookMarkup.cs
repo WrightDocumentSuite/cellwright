@@ -19,8 +19,15 @@ internal sealed class WorkbookMarkup
     /// <summary><c>fileVersion</c>, <c>fileSharing</c> — everything preceding <c>workbookPr</c>.</summary>
     public string? BeforeProperties { get; set; }
 
-    /// <summary><c>workbookProtection</c>, <c>bookViews</c> — between <c>workbookPr</c> and <c>sheets</c>.</summary>
+    /// <summary>
+    /// What follows <c>workbookPr</c> and precedes <c>workbookProtection</c>: the
+    /// <c>mc:AlternateContent</c> holding the file's last path and the <c>xr:revisionPtr</c>
+    /// every recent Excel writes. Excel refuses a workbook that has them anywhere later.
+    /// </summary>
     public string? AfterProperties { get; set; }
+
+    /// <summary><c>bookViews</c> and anything else between the protection and <c>sheets</c>.</summary>
+    public string? BeforeSheets { get; set; }
 
     /// <summary><c>functionGroups</c>, <c>externalReferences</c> — between <c>sheets</c> and <c>definedNames</c>.</summary>
     public string? BeforeDefinedNames { get; set; }

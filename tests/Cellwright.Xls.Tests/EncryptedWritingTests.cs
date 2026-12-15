@@ -26,6 +26,35 @@ public sealed class EncryptedWritingTests
     static EncryptedWritingTests() =>
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task PathSavesReplaceOnlyAfterSuccess(bool encrypt)
+    {
+        Workbook book = Sample();
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("cellwright-binary-");
+        string path = Path.Combine(folder.FullName, encrypt ? "book.xlsx" : "book.xls");
+        ValueTask Save(CancellationToken token) => encrypt
+            ? book.SaveEncryptedAsync(path, Password, cancellationToken: token)
+            : book.SaveXlsAsync(path, cancellationToken: token);
+        CancellationToken token = TestContext.Current.CancellationToken;
+        try
+        {
+            await File.WriteAllTextAsync(path, "old", token);
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Save(new CancellationToken(true)).AsTask());
+            Assert.Equal("old", await File.ReadAllTextAsync(path, token));
+            await Save(token);
+            var options = new XlsLoadOptions { Password = encrypt ? Password : null };
+            Workbook result = await Spreadsheet.LoadAsync(path, options, token);
+            Assert.Equal("hidden in plain sight", result.Sheets[0]["A1"].GetText());
+            Assert.Single(folder.GetFiles());
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     [Fact]
     public async Task AnEncryptedWorkbookOpensWithItsPassword()
     {

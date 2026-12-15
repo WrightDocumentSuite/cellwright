@@ -20,7 +20,7 @@ internal static class MathFunctions
         builder.Add("MOD", 2, 2, Mod);
         builder.Add("QUOTIENT", 2, 2, Quotient);
         builder.Add("INT", 1, 1, (c, a) => Args.Map(c, a[0], Math.Floor));
-        builder.Add("TRUNC", 1, 2, (c, a) => RoundLike(c, a, static (x, d) => Math.Truncate(x * Math.Pow(10, d)) / Math.Pow(10, d)));
+        builder.Add("TRUNC", 1, 2, (c, a) => RoundLike(c, a, static (x, d) => Away(x, d, up: false)));
         builder.Add("ROUND", 1, 2, (c, a) => RoundLike(c, a, Args.Round));
         builder.Add("ROUNDUP", 1, 2, (c, a) => RoundLike(c, a, static (x, d) => Away(x, d, up: true)));
         builder.Add("ROUNDDOWN", 1, 2, (c, a) => RoundLike(c, a, static (x, d) => Away(x, d, up: false)));
@@ -117,10 +117,10 @@ internal static class MathFunctions
 
         // A base of one has no logarithm because the division by log(1) is a division by zero,
         // and that is the error Excel reports rather than #NUM! (MS-OI29500 2.1.986).
-        if (logBase == 1)
-            return FormulaValue.Error(ExcelError.DivisionByZero);
         if (x <= 0 || logBase <= 0)
             return FormulaValue.Error(ExcelError.Number);
+        if (logBase == 1)
+            return FormulaValue.Error(ExcelError.DivisionByZero);
 
         return FormulaValue.Number(Math.Log(x, logBase));
     }
@@ -173,7 +173,7 @@ internal static class MathFunctions
         }
 
         if (significance == 0)
-            return FormulaValue.Number(0);
+            return ceiling || number == 0 ? FormulaValue.Number(0) : FormulaValue.Error(ExcelError.DivisionByZero);
 
         // Excel refuses a positive number with a negative step (MS-OI29500 2.1.895 and
         // 2.1.954 both understate this as "different signs"; Excel's own documented examples
@@ -183,7 +183,7 @@ internal static class MathFunctions
         if (number > 0 && significance < 0)
             return FormulaValue.Error(ExcelError.Number);
 
-        double ratio = number / significance;
+        double ratio = Args.NormalizeStepCount(number / significance);
         return FormulaValue.Number((ceiling ? Math.Ceiling(ratio) : Math.Floor(ratio)) * significance);
     }
 
@@ -254,7 +254,7 @@ internal static class MathFunctions
     private static double Away(double value, int digits, bool up)
     {
         double factor = Math.Pow(10, digits);
-        double scaled = value * factor;
+        double scaled = Args.NormalizeStepCount(value * factor);
         double rounded = up
             ? (scaled < 0 ? Math.Floor(scaled) : Math.Ceiling(scaled))
             : Math.Truncate(scaled);

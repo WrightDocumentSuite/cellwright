@@ -41,6 +41,8 @@ internal static class SchemaEmitter
         sb.AppendLine();
         sb.Append("    static bool ").Append(schema).Append(".HasHeader => ")
             .Append(model.HasHeader ? "true" : "false").AppendLine(";");
+        if (model.Strict)
+            sb.Append("    static bool ").Append(schema).AppendLine(".RejectDuplicateHeaders => true;");
         sb.AppendLine();
         sb.Append("    static global::System.ReadOnlySpan<string> ").Append(schema).AppendLine(".Headers => __cwHeaders;");
         sb.AppendLine();
@@ -82,7 +84,7 @@ internal static class SchemaEmitter
             sb.Append("        => new ").Append(self).AppendLine("(");
             for (int i = 0; i < model.Columns.Length; i++)
             {
-                sb.Append("            ").Append(Conversion(model.Columns[i], i));
+                sb.Append("            ").Append(Conversion(model.Columns[i], i, model.Strict));
                 sb.AppendLine(i < model.Columns.Length - 1 ? "," : ");");
             }
         }
@@ -93,7 +95,7 @@ internal static class SchemaEmitter
             for (int i = 0; i < model.Columns.Length; i++)
             {
                 sb.Append("            ").Append(model.Columns[i].PropertyName).Append(" = ")
-                    .Append(Conversion(model.Columns[i], i)).AppendLine(",");
+                    .Append(Conversion(model.Columns[i], i, model.Strict)).AppendLine(",");
             }
 
             sb.AppendLine("        };");
@@ -121,10 +123,9 @@ internal static class SchemaEmitter
         return column.Kind switch
         {
             ColumnKind.Single => column.IsNullable ? $"(double?){access}" : $"(double){access}",
+            ColumnKind.Int64 => $"global::Cellwright.Mapping.RowConvert.FromInt64({access})",
             ColumnKind.Int16 or ColumnKind.Byte => column.IsNullable ? $"(int?){access}" : $"(int){access}",
-            ColumnKind.DateTimeOffset => column.IsNullable
-                ? $"{access} is {{ }} __dto ? __dto.UtcDateTime : global::Cellwright.CellValue.Blank"
-                : $"{access}.UtcDateTime",
+            ColumnKind.DateTimeOffset => column.IsNullable ? $"{access}?.UtcDateTime" : $"{access}.UtcDateTime",
             ColumnKind.Guid or ColumnKind.Enum => column.IsNullable
                 ? $"{access}?.ToString()"
                 : $"{access}.ToString()",
@@ -158,7 +159,7 @@ internal static class SchemaEmitter
         sb.AppendLine("    }");
     }
 
-    private static string Conversion(ColumnModel column, int index)
+    private static string Conversion(ColumnModel column, int index, bool strict)
     {
         if (column.Kind == ColumnKind.Enum)
         {
@@ -186,7 +187,10 @@ internal static class SchemaEmitter
             _ => "ToCellValue",
         };
 
-        return $"global::Cellwright.Mapping.RowConvert.{method}(__cwCell(cells, columnMap, {index}), {Quote(column.Header)})";
+        string cell = $"__cwCell(cells, columnMap, {index})";
+        if (strict && column.Kind is ColumnKind.Byte or ColumnKind.Int16 or ColumnKind.Int32 or ColumnKind.Int64)
+            cell = $"global::Cellwright.Mapping.RowConvert.RequireInteger({cell}, {Quote(column.Header)})";
+        return $"global::Cellwright.Mapping.RowConvert.{method}({cell}, {Quote(column.Header)})";
     }
 
     internal static string Quote(string text)

@@ -4,6 +4,13 @@ using Cellwright.Streaming;
 
 namespace Cellwright;
 
+internal enum FormulaOrigin : byte
+{
+    Entered,
+    ImportedScalar,
+    ImportedDynamicArray,
+}
+
 /// <summary>
 /// One worksheet of an in-memory <see cref="Workbook"/>. Cell data lives in sparse
 /// column slices; <see cref="Cellwright.Cell"/> and <see cref="CellRange"/> are
@@ -14,6 +21,10 @@ public sealed class Worksheet
     private string _name;
     private RangeRef? _autoFilterRange;
     private List<RangeRef>? _filteredAreas;
+
+    internal double? DefaultColumnWidth { get; set; }
+    internal int? BaseColumnWidth { get; set; }
+    internal HashSet<int>? ImportedHiddenRows { get; set; }
 
     internal Worksheet(Workbook workbook, string name, int id)
     {
@@ -207,11 +218,14 @@ public sealed class Worksheet
     internal void MarkFilteredArea(RangeRef range) => (_filteredAreas ??= []).Add(range);
 
     /// <summary>
-    /// Whether the row is hidden because a filter rejected it rather than because somebody
-    /// hid it. Rows on a filter's header and past its range are never filtered away.
+    /// Excel treats hidden rows imported with active criteria as filtered, even
+    /// outside the filter rectangle. Later manual hides keep the range rule.
     /// </summary>
     internal bool IsFilteredAway(int row)
     {
+        if ((AutoFilterIsActive || _filteredAreas is not null) && ImportedHiddenRows?.Contains(row) == true)
+            return true;
+
         if (AutoFilterIsActive && AutoFilterRange is { } own && Covers(own, row))
             return true;
 
@@ -255,6 +269,16 @@ public sealed class Worksheet
 
     internal SheetGrid<string?> Formulas { get; } = new();
 
+    /// <summary>
+    /// Plain formulas read from an XLSX use implicit intersection. Keep only exceptions:
+    /// imported dynamic anchors (even while blocked) and formulas entered through the API.
+    /// A new sheet has no imported formulas and needs no override table.
+    /// </summary>
+    internal Dictionary<CellRef, FormulaOrigin>? FormulaOriginOverrides { get; set; }
+
+    internal FormulaOrigin GetFormulaOrigin(CellRef cell) =>
+        FormulaOriginOverrides?.GetValueOrDefault(cell, FormulaOrigin.ImportedScalar) ?? FormulaOrigin.Entered;
+
     internal Dictionary<int, ColumnProperties> ColumnTable { get; } = [];
 
     internal Dictionary<int, RowProperties> RowTable { get; } = [];
@@ -275,6 +299,27 @@ public sealed class Worksheet
     internal Dictionary<CellRef, List<KeyValuePair<string, string>>> CellMarkupTable { get; } = [];
 
     /// <summary>
+    /// The rich value behind a cell, with the plain value that went with it. An entry only
+    /// counts while the cell still holds that value: editing the cell lets go of the rich
+    /// value without this table having to hear about it.
+    /// </summary>
+    internal Dictionary<CellRef, RichCell> RichValueTable { get; } = [];
+
+    /// <summary>The index of the rich value a cell currently holds, if it holds one.</summary>
+    internal bool TryGetRichValue(CellRef cell, out int index)
+    {
+        if (RichValueTable.Count > 0 && RichValueTable.TryGetValue(cell, out RichCell rich) &&
+            Values.Get(cell.Row, cell.Column) == rich.Value)
+        {
+            index = rich.Index;
+            return true;
+        }
+
+        index = -1;
+        return false;
+    }
+
+    /// <summary>
     /// Rich shared-string runs tied to their source cells. The visible text is retained beside
     /// the markup so a changed value is written as a new plain string instead of inheriting
     /// obsolete character formatting.
@@ -287,6 +332,15 @@ public sealed class Worksheet
     /// back by the writer, which marks each anchor as a dynamic array in the file.
     /// </summary>
     internal Dictionary<CellRef, RangeRef> SpillTable { get; } = [];
+
+    /// <summary>
+    /// Formulas that are dynamic arrays without occupying more than their own cell right now:
+    /// one whose array has a single value, one that ended in an error, one whose spill is
+    /// blocked. The file marks them the same way as a formula that spills, and losing the mark
+    /// would make Excel read them as formulas from before dynamic arrays — taking one cell of
+    /// a range where the whole range was meant.
+    /// </summary>
+    internal HashSet<CellRef> DynamicAnchors { get; } = [];
 
     /// <summary>
     /// The anchor whose spill covers a cell, or null. The anchor covers itself.
@@ -316,24 +370,36 @@ public sealed class Worksheet
     internal List<FormulaGroup> FormulaGroups { get; } = [];
 
     /// <summary>
+    /// Resolve members while the master still describes their original positions. After an
+    /// edit, a missing formula may mean an intentional blank or a replacement value.
+    /// </summary>
+    internal void ExpandSharedFormulas()
+    {
+        if (FormulaGroups.Count == 0)
+            return;
+
+        foreach (FormulaGroup group in FormulaGroups)
+        {
+            if (group.Kind != FormulaGroupKind.Shared)
+                continue;
+
+            foreach (CellRef member in group.Members)
+            {
+                if (Formulas.Get(member.Row, member.Column) is null)
+                    Formulas.Set(member.Row, member.Column, FormulaText.Translate(group.Text, group.Master, member));
+            }
+        }
+
+        FormulaGroups.RemoveAll(static group => group.Kind == FormulaGroupKind.Shared);
+    }
+
+    /// <summary>
     /// Rewrites every formula and reference of this sheet that named <paramref name="oldName"/>.
     /// Called for each sheet of the workbook when any one of them is renamed.
     /// </summary>
     internal void RetargetSheetName(string oldName, string newName)
     {
-        Formulas.Transform(formula => FormulaText.RenameSheet(formula, oldName, newName));
-
-        foreach (DataValidation validation in Validations)
-        {
-            validation.Formula1 = FormulaText.RenameSheet(validation.Formula1, oldName, newName);
-            validation.Formula2 = FormulaText.RenameSheet(validation.Formula2, oldName, newName);
-        }
-
-        foreach (ConditionalFormatRule rule in ConditionalFormats)
-        {
-            if (rule.Formulas.Count > 0)
-                rule.Formulas = [.. rule.Formulas.Select(f => FormulaText.RenameSheet(f, oldName, newName)!)];
-        }
+        RewriteFormulas(formula => FormulaText.RenameSheet(formula, oldName, newName));
 
         foreach (Hyperlink hyperlink in Hyperlinks)
         {
@@ -354,9 +420,52 @@ public sealed class Worksheet
         }
     }
 
+    internal void RewriteFormulas(Func<string?, string?> rewrite)
+    {
+        ExpandSharedFormulas();
+        Formulas.Transform(rewrite);
+        foreach (DataValidation validation in Validations)
+        {
+            validation.Formula1 = rewrite(validation.Formula1);
+            validation.Formula2 = rewrite(validation.Formula2);
+        }
+
+        foreach (ConditionalFormatRule rule in ConditionalFormats)
+        {
+            if (rule.Formulas.Count == 0)
+                continue;
+            string[] formulas = [.. rule.Formulas.Select(f => rewrite(f)!)];
+            if (!rule.Formulas.SequenceEqual(formulas))
+                rule.Formulas = formulas;
+        }
+    }
+
     /// <summary>Notifies the workbook that a cell changed; <paramref name="structural"/> marks formula edits.</summary>
     internal void RaiseCellChanged(CellRef cell, bool structural)
     {
+        if (structural && FormulaOriginOverrides is { } overrides)
+        {
+            if (Formulas.Get(cell.Row, cell.Column) is null)
+                overrides.Remove(cell);
+            else
+                overrides[cell] = FormulaOrigin.Entered;
+        }
+
+        // Whether the new content is a dynamic array is for the next calculation to say.
+        if (structural && DynamicAnchors.Count > 0)
+            DynamicAnchors.Remove(cell);
+
+        // A user edit takes ownership of this cell. Vacate the rest immediately, even when
+        // the workbook was loaded and no calculation engine has been attached yet.
+        if (SpillAnchorCovering(cell) is { } anchor && SpillTable.Remove(anchor, out RangeRef spill))
+        {
+            foreach ((int row, int column, _) in Values.EnumerateOccupied(spill))
+            {
+                if (row != cell.Row || column != cell.Column)
+                    Values.Set(row, column, CellValue.Blank);
+            }
+            structural = true;
+        }
         Workbook.IsFullyCalculated = false;
         Workbook.CellChanged?.Invoke(this, cell, structural);
     }
@@ -413,10 +522,17 @@ public sealed class Worksheet
         }
 
         Merges.Add(range);
+        Workbook.NotifyStructureChanged();
     }
 
     /// <summary>Removes a merge previously added with <see cref="Merge"/>.</summary>
-    public bool Unmerge(RangeRef range) => Merges.Remove(range);
+    public bool Unmerge(RangeRef range)
+    {
+        if (!Merges.Remove(range))
+            return false;
+        Workbook.NotifyStructureChanged();
+        return true;
+    }
 
     /// <summary>Puts filter dropdowns on the header row of a range.</summary>
     public void AutoFilter(RangeRef range) => AutoFilterRange = range;
@@ -523,18 +639,11 @@ public sealed class Worksheet
     }
 
     /// <summary>Writes the worksheet's used range to a file as CSV or TSV, overwriting any existing file.</summary>
-    public async ValueTask SaveCsvAsync(
+    public ValueTask SaveCsvAsync(
         string path, CsvOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(path);
-        var stream = new FileStream(
-            path, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize: 64 * 1024, useAsync: true);
-        await using (stream.ConfigureAwait(false))
-        {
-            await SaveCsvAsync(stream, (options ?? CsvOptions.Default) with { LeaveOpen = true }, cancellationToken)
-                .ConfigureAwait(false);
-        }
-    }
+        => WorkbookFile.WriteAsync(path,
+            stream => SaveCsvAsync(stream, (options ?? CsvOptions.Default) with { LeaveOpen = true }, cancellationToken),
+            cancellationToken);
 
     /// <summary>
     /// The rectangle spanned by everything the sheet stores (values, styles or formulas),
