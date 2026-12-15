@@ -196,18 +196,22 @@ await foreach (RowData row in rows.ReadRowsAsync(0))
 
 ## Performance
 
-Measured on 2026-11-09 with Cellwright 0.1.4, .NET SDK 10.0.403 and runtime 10.0.14 on a shared Xeon Gold 5412U server. Full confidence intervals, exact versions and source commit are in [docs/benchmarks.md](docs/benchmarks.md).
+We measured Cellwright 0.2.0 on 15 December 2026 using .NET SDK 10.0.404 and runtime 10.0.15 on a shared 12th Gen Intel Core i3-12100F running Ubuntu 24.04.4 LTS. See [the full report](docs/benchmarks.md) for confidence margins, sample counts, assembly versions and the source commit.
 
 100,000 rows × 20 columns (2 million cells).
 
-| Method | Write mean | Allocated | Read mean | Allocated |
+| Method | Write time | Allocated | Read time | Allocated |
 | --- | ---: | ---: | ---: | ---: |
-| CellwrightStreaming | 1.373 s | 32.299 MiB | 2.024 s | 626.729 MiB |
-| CellwrightDom | 1.293 s | 78.412 MiB | 2.097 s | 674.461 MiB |
-| ClosedXml | 4.159 s | 2,094.892 MiB | 5.283 s | 2,617.666 MiB |
-| EpPlus | 5.981 s | unavailable | 2.410 s | 1,782.266 MiB |
+| CellwrightStreaming | 796.719 ± 188.486 ms | 32.299 MiB | 1.327 ± 0.203 s | 626.789 MiB |
+| CellwrightDom | 862.265 ± 182.845 ms | 78.413 MiB | 1.531 ± 0.130 s | 674.465 MiB |
+| ClosedXml | 2.935 ± 0.592 s | unavailable | 3.740 ± 4.206 s | 2,601.666 MiB |
+| EpPlus | 4.514 ± 3.599 s | 2,142.097 MiB | 1.816 ± 0.175 s | 2,875.613 MiB |
 
-Shared-host timings include background-load variation. Compare methods within this snapshot; the older i7-8700 tables describe a different environment.
+Times are means ± the reported confidence margin. Allocations cover managed memory per operation. Compare methods on the same input. The November measurements used different hardware and a different OS.
+
+The read and write jobs use three measured iterations. Check the error margins in the report.
+
+An unavailable allocation means the exporter reported zero bytes while recording garbage collections. See the report for the counters.
 
 ## Documentation
 
