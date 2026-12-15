@@ -93,6 +93,11 @@ verifier owns that escape hatch so a release cannot bypass package validation.
 
 ## Package verification
 
+The verifier enables `ContinuousIntegrationBuild` when compiling the packages. This keeps local
+checkout paths out of the DLLs, including the mapping generator. Source Link verifies
+source checksums separately. To reproduce the tagged 0.2.0 build with its original verifier,
+set `$env:ContinuousIntegrationBuild = 'true'` in the release shell before running the command.
+
 Build the stable package set through the same gate used by CI:
 
 ```powershell

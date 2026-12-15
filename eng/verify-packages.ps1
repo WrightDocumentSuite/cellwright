@@ -2,7 +2,7 @@
 param(
     [string] $PackageVersion,
     [string] $BaseVersion = '0.2.0',
-    [string] $BaselineVersion = '0.1.5',
+    [string] $BaselineVersion = '0.2.0',
     [string] $InkwrightVersion = '0.2.0',
     [string] $RuntimeIdentifier,
     [switch] $AllowStablePackageVersion,
@@ -263,6 +263,7 @@ try {
     $commonProperties = @(
         "-p:PackageVersion=$PackageVersion",
         '-p:CellwrightPackageBuild=true',
+        '-p:ContinuousIntegrationBuild=true',
         "-p:CellwrightAllowStablePackageVersion=$allowStableProperty",
         '-p:CellwrightEnablePackageValidation=true',
         "-p:CellwrightPackageBaselineVersion=$BaselineVersion",
