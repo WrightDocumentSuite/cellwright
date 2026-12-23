@@ -58,7 +58,7 @@ Use the package verifier for development builds:
 pwsh ./eng/verify-packages.ps1
 ```
 
-It assigns one unique `0.2.1-dev.<UTC>.g<commit>.<random>` version to the whole package set, uses an
+It assigns one unique `0.2.2-dev.<UTC>.g<commit>.<random>` version to the whole package set, uses an
 isolated NuGet cache, validates the finished nuspecs and analyzer/SourceLink assets, installs the
 packages into an empty consumer, then publishes and runs that consumer with trimming and Native AOT.
 The output lives below `artifacts/package-verification/runs/<version>/`. A normal `dotnet pack` is

@@ -8,6 +8,14 @@ is not frozen yet.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-23
+
+### Changed
+
+- PDF export now requires Inkwright 0.2.1. An application can again install it next to the reports,
+  signatures and stamps of that version. When an application also uses `Quillwright.Pdf`, upgrade
+  that to 0.3.1 together with this package.
+
 ## [0.2.1] - 2026-12-23
 
 ### Fixed
@@ -400,7 +408,8 @@ silence. The main ones as of this release:
 
 The full lists are in [docs/](docs/).
 
-[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.1.5...v0.2.0
 [0.1.5]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.1.4...v0.1.5
