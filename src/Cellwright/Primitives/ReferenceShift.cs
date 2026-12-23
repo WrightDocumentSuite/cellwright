@@ -17,6 +17,9 @@ internal readonly record struct ReferenceShift(string SheetName, bool Rows, int 
     /// <summary>Highest coordinate the axis allows, used to clamp what an insert pushes out.</summary>
     private int Limit => Rows ? SheetLimits.MaxRow : SheetLimits.MaxColumn;
 
+    /// <summary>Whether the edit deleted a row or column, given on the axis that moves.</summary>
+    public bool Removes(int line) => Count < 0 && line >= Index && line <= RemovedEnd;
+
     /// <summary>Moves one range within a single sheet, or reports it as gone.</summary>
     /// <param name="range">Range to move, replaced in place.</param>
     /// <returns><see langword="false"/> when every cell of the range was deleted.</returns>

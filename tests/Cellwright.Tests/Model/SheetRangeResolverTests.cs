@@ -57,13 +57,17 @@ public sealed class SheetRangeResolverTests
         Assert.NotNull(SheetRangeResolver.Resolve(book, "=Данные!A1:A5"));
     }
 
-    [Fact]
-    public void ADefinedNameStandsForItsReference()
+    /// <summary>The first three letters of a longer Latin name also read as a column, <c>SAL</c>.</summary>
+    [Theory]
+    [InlineData("Продажи")]
+    [InlineData("Sales")]
+    [InlineData("Net.Total_2026")]
+    public void ADefinedNameStandsForItsReference(string name)
     {
         Workbook book = Book(out Worksheet sheet, out _);
-        book.Names.Add("Продажи", "Данные!$A$2:$A$99");
+        book.Names.Add(name, "Данные!$A$2:$A$99");
 
-        (Worksheet resolved, RangeRef range) = SheetRangeResolver.Resolve(book, "Продажи")!.Value;
+        (Worksheet resolved, RangeRef range) = SheetRangeResolver.Resolve(book, name)!.Value;
 
         Assert.Same(sheet, resolved);
         Assert.Equal(RangeRef.Parse("A2:A99"), range);

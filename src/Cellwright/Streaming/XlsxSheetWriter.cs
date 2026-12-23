@@ -1,4 +1,6 @@
+using System.Globalization;
 using Cellwright.IO;
+using Cellwright.Model;
 using Cellwright.Streaming;
 using Cellwright.Styles;
 using Cellwright.Xml;
@@ -753,6 +755,12 @@ public sealed class XlsxSheetWriter : IAsyncDisposable
             _xml.WriteRaw("\""u8);
         }
 
+        if (formula is null && _options.TotalsRows is { Length: > 0 } totals &&
+            TableTotals.NeedsFormula(formula, value) && Array.Exists(totals, range => range.Contains(reference)))
+        {
+            formula = ConstantFormula(value);
+        }
+
         FormulaMarkup? markup = _formulaMarkup?.TryGetValue(reference, out FormulaMarkup found) == true ? found : null;
 
         // A data table has attributes but no text, so the cell still needs its formula element
@@ -855,6 +863,14 @@ public sealed class XlsxSheetWriter : IAsyncDisposable
     /// </summary>
     private static string ErrorLiteral(ExcelError error) =>
         error.RichErrorType() >= 0 ? ExcelError.Value.ToText() : error.ToText();
+
+    /// <summary>The formula that evaluates to a constant which is neither blank nor text.</summary>
+    private string ConstantFormula(in CellValue value) => value.Kind switch
+    {
+        CellValueKind.Boolean => value.GetBoolean() ? "TRUE" : "FALSE",
+        CellValueKind.Error => ErrorLiteral(value.GetError()),
+        _ => value.ToSerialNumber(_owner.Options.DateSystem).ToString(CultureInfo.InvariantCulture),
+    };
 
     /// <summary>Writes <c>&lt;f&gt;</c> plus the cached value with the type attribute the value kind demands.</summary>
     private void WriteFormulaCell(in CellValue value, string? formula, CellRef cell, FormulaMarkup? markup)

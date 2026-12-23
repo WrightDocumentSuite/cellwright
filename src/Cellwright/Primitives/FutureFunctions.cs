@@ -13,7 +13,10 @@ namespace Cellwright;
 /// well. The three worksheet-only ones take a second prefix, <c>_xlfn._xlws.</c>
 /// (MS-XLSX 2.2.3). The prefix is a spelling of the file format and nothing more, so it is
 /// stripped when a formula is read and restored when one is written: what the model holds, and
-/// what <see cref="Cell.Formula"/> returns, is the name a person would type.
+/// what <see cref="Cell.Formula"/> returns, is the name a person would type. The same goes for
+/// the names <c>LET</c> and <c>LAMBDA</c> introduce and for <c>A1#</c>, which a file spells
+/// <c>_xlpm.x</c> and <c>_xlfn.ANCHORARRAY(A1)</c>. The table shorthand <c>[@Column]</c> goes
+/// one way only: a file holds the long form, and so does the model once the file is read.
 /// </remarks>
 public static class FutureFunctions
 {
@@ -40,25 +43,32 @@ public static class FutureFunctions
     }
 
     /// <summary>
-    /// Rewrites every function call in a formula to the spelling a file uses. Returns the same
-    /// string when nothing needed a prefix, which is the usual case.
+    /// Rewrites a formula to the spelling a file uses: function calls, the names <c>LET</c> and
+    /// <c>LAMBDA</c> introduce, spill references and the <c>[@Column]</c> shorthand. Returns the
+    /// same string when nothing needed respelling, which is the usual case.
     /// </summary>
-    public static string? QualifyAll(string? formula) => Rewrite(formula, qualify: true);
+    public static string? QualifyAll(string? formula) =>
+        string.IsNullOrEmpty(formula)
+            ? formula
+            : FormulaText.ExpandThisRow(FormulaLocals.Qualify(RespellCalls(formula, qualify: true)));
 
     /// <summary>
-    /// Rewrites every function call in a formula to its bare name, undoing
-    /// <see cref="QualifyAll"/>. A prefixed name this table does not know is left alone: it
-    /// belongs to a newer Excel than this, and dropping its prefix would break the file.
+    /// Rewrites a formula from a file to what a person would type, taking off the prefixes
+    /// <see cref="QualifyAll"/> adds. A prefixed function this table does not know is left
+    /// alone: it belongs to a newer Excel than this, and dropping its prefix would break the
+    /// file. So is a prefix without which the formula would mean something else.
     /// </summary>
-    public static string? UnqualifyAll(string? formula) => Rewrite(formula, qualify: false);
+    public static string? UnqualifyAll(string? formula) =>
+        string.IsNullOrEmpty(formula) ? formula : FormulaLocals.Unqualify(RespellCalls(formula, qualify: false));
 
     /// <summary>
-    /// Walks a formula's function names and respells them. Literals are stepped over: a
-    /// quoted string may hold anything at all, including something that looks like a call.
+    /// Walks a formula's function names and respells them. Literals and column names are
+    /// stepped over: a quoted string may hold anything at all, including something that looks
+    /// like a call, and a column may be called <c>'#id</c>, whose apostrophe opens nothing.
     /// </summary>
-    private static string? Rewrite(string? formula, bool qualify)
+    private static string RespellCalls(string formula, bool qualify)
     {
-        if (string.IsNullOrEmpty(formula) || !MightContainCall(formula))
+        if (!MightContainCall(formula))
             return formula;
 
         StringBuilder? builder = null;
@@ -71,6 +81,12 @@ public static class FutureFunctions
             if (c == '"' || c == '\'')
             {
                 i = SkipQuoted(formula, i, c);
+                continue;
+            }
+
+            if (c == '[')
+            {
+                i = FormulaText.SkipBracketedReference(formula, i);
                 continue;
             }
 
@@ -169,8 +185,8 @@ public static class FutureFunctions
         "BYCOL", "BYROW", "CEILING.MATH", "CEILING.PRECISE", "CHISQ.DIST", "CHISQ.DIST.RT",
         "CHISQ.INV", "CHISQ.INV.RT", "CHISQ.TEST", "CHOOSECOLS", "CHOOSEROWS", "COMBINA",
         "CONCAT", "CONFIDENCE.NORM", "CONFIDENCE.T", "COPILOT", "COT", "COTH", "COVARIANCE.P",
-        "COVARIANCE.S", "CSC", "CSCH", "DAYS", "DECIMAL", "DROP", "ERF.PRECISE", "ERFC.PRECISE",
-        "EXPAND", "EXPON.DIST", "F.DIST", "F.DIST.RT", "F.INV", "F.INV.RT", "F.TEST",
+        "COVARIANCE.S", "CSC", "CSCH", "DAYS", "DECIMAL", "DROP", "ENCODEURL", "ERF.PRECISE",
+        "ERFC.PRECISE", "EXPAND", "EXPON.DIST", "F.DIST", "F.DIST.RT", "F.INV", "F.INV.RT", "F.TEST",
         "FIELDVALUE", "FILTERXML", "FLOOR.MATH", "FLOOR.PRECISE", "FORECAST.ETS",
         "FORECAST.ETS.CONFINT", "FORECAST.ETS.SEASONALITY", "FORECAST.ETS.STAT",
         "FORECAST.LINEAR", "FORMULATEXT", "GAMMA", "GAMMA.DIST", "GAMMA.INV",

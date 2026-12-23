@@ -27,7 +27,7 @@ internal static class LambdaFunctions
 
         LambdaValue lambda = args[^1].AsLambda;
         int inputCount = args.Length - 1;
-        if (lambda.Definition.ParameterSlots.Length < inputCount)
+        if (lambda.Definition.Parameters.Length < inputCount)
             return FormulaValue.Error(ExcelError.Value);
 
         var arrays = new ArrayValue[inputCount];
@@ -132,7 +132,7 @@ internal static class LambdaFunctions
         }
 
         lambda = lambdaArg.AsLambda;
-        if (lambda.Definition.ParameterSlots.Length < 2 || !Operators.TryGetArray(arrayArg, context, out array))
+        if (lambda.Definition.Parameters.Length < 2 || !Operators.TryGetArray(arrayArg, context, out array))
         {
             error = FormulaValue.Error(ExcelError.Value);
             return false;
@@ -154,7 +154,7 @@ internal static class LambdaFunctions
             return args[2].IsError ? args[2] : FormulaValue.Error(ExcelError.Value);
 
         LambdaValue lambda = args[2].AsLambda;
-        if (lambda.Definition.ParameterSlots.Length < 2)
+        if (lambda.Definition.Parameters.Length < 2)
             return FormulaValue.Error(ExcelError.Value);
         if ((long)rows * cols > ArrayValue.MaxCells)
             return FormulaValue.Error(ExcelError.Number);
@@ -182,7 +182,7 @@ internal static class LambdaFunctions
             return args[1].IsError ? args[1] : FormulaValue.Error(ExcelError.Value);
 
         LambdaValue lambda = args[1].AsLambda;
-        if (lambda.Definition.ParameterSlots.Length < 1 || !Operators.TryGetArray(args[0], context, out ArrayValue array))
+        if (lambda.Definition.Parameters.Length < 1 || !Operators.TryGetArray(args[0], context, out ArrayValue array))
             return FormulaValue.Error(ExcelError.Value);
 
         int count = byColumn ? array.Columns : array.Rows;

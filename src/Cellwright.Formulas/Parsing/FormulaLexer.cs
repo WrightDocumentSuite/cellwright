@@ -12,12 +12,19 @@ internal ref struct FormulaLexer
     private static readonly SearchValues<char> ErrorChars = SearchValues.Create("#/!?_ABCDEFGHIJKLMNOPQRSTUVWXYZ0");
 
     private readonly ReadOnlySpan<char> _text;
+    private readonly List<LocalBinding> _locals;
     private int _position;
     private TokenKind _previous;
 
-    public FormulaLexer(ReadOnlySpan<char> text)
+    /// <param name="text">Formula text.</param>
+    /// <param name="locals">
+    /// The <c>LET</c> and <c>LAMBDA</c> names known at the current position. The parser owns the
+    /// list and keeps it current, since what <c>a:b</c> means depends on it.
+    /// </param>
+    public FormulaLexer(ReadOnlySpan<char> text, List<LocalBinding> locals)
     {
         _text = text;
+        _locals = locals;
         _position = 0;
         _previous = TokenKind.End;
     }
@@ -193,7 +200,12 @@ internal ref struct FormulaLexer
         if (i == start)
             throw new FormulaParseException("Unknown error literal", _text.ToString(), start);
 
-        return Emit(TokenKind.Error, start, i - start);
+        FormulaToken error = Emit(TokenKind.Error, start, i - start);
+
+        // Deleting the cell A1# hangs on leaves #REF!#, which is the same error once more.
+        if (_position < _text.Length && _text[_position] == '#' && error.Text.Equals("#REF!", StringComparison.OrdinalIgnoreCase))
+            _position++;
+        return error;
     }
 
     private FormulaToken ScanWord(char first)
@@ -205,6 +217,9 @@ internal ref struct FormulaLexer
                 return rowReference;
             return ScanNumber();
         }
+
+        if (TryScanLocalName(out FormulaToken local))
+            return local;
 
         if (TryScanReference(out FormulaToken reference))
             return reference;
@@ -221,6 +236,35 @@ internal ref struct FormulaLexer
             return Emit(TokenKind.Boolean, start, i - start);
 
         return Emit(TokenKind.Name, start, i - start);
+    }
+
+    /// <summary>
+    /// Reads a word that <c>LET</c> or <c>LAMBDA</c> has introduced. Such a name wins over a
+    /// column of the same letters, so with both bound <c>a:b</c> is a range between two values.
+    /// </summary>
+    private bool TryScanLocalName(out FormulaToken token)
+    {
+        token = default;
+        if (_locals.Count == 0)
+            return false;
+
+        int end = _position;
+        while (end < _text.Length && ReferenceScanner.IsNameChar(_text[end], end == _position))
+            end++;
+
+        ReadOnlySpan<char> word = _text[_position..end];
+        foreach (LocalBinding local in _locals)
+        {
+            if (!local.IsNamedBy(word))
+                continue;
+            if (!FormulaLocals.ReadsAsName(_text, _position, end))
+                return false;
+
+            token = Emit(TokenKind.Name, _position, end - _position);
+            return true;
+        }
+
+        return false;
     }
 
     private FormulaToken ScanNumber()

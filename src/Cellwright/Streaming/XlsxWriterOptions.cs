@@ -160,6 +160,12 @@ public sealed record SheetOptions
 
     /// <summary>Relationship ids of the regenerated table parts, in table order.</summary>
     internal IReadOnlyList<string>? TableRelationshipIds { get; init; }
+
+    /// <summary>
+    /// Totals rows of the regenerated tables. Excel accepts a number there only as a formula,
+    /// so the constants in these cells are written as one.
+    /// </summary>
+    internal RangeRef[]? TotalsRows { get; init; }
 }
 
 /// <summary>

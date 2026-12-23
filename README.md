@@ -42,7 +42,7 @@ formula engine.
   Local calculations cover securities, engineering, complex
   numbers, Bessel, correlation and hypothesis tests — with incremental recalculation over a
   dependency graph, circular references iterated the way Excel iterates them, shared-formula
-  expansion, defined names, structured references `Table[Column]`, 3-D ranges `Q1:Q4!A1`,
+  expansion, defined names, structured references `Table[Column]`, 3-D ranges `'Q1:Q4'!A1`,
   references into closed workbooks from the `externalLink` cache, `LET`, `LAMBDA` (`MAP`,
   `REDUCE`, `SCAN`, `MAKEARRAY`, `BYROW`, `BYCOL`, `ISOMITTED`) and `TEXT`.
 - **Dynamic array spill**: a formula returning an array occupies its rectangle, `A1#` references

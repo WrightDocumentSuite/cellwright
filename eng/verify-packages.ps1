@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [string] $PackageVersion,
-    [string] $BaseVersion = '0.2.0',
+    [string] $BaseVersion = '0.2.1',
     [string] $BaselineVersion = '0.2.0',
     [string] $InkwrightVersion = '0.2.0',
     [string] $RuntimeIdentifier,

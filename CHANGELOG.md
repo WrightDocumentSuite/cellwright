@@ -8,6 +8,43 @@ is not frozen yet.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-23
+
+### Fixed
+
+- Excel refused to open a workbook with `LET`, `LAMBDA` or a spill reference `A1#` in a cell,
+  defined name, validation or conditional format. They were saved the way they are typed, while a
+  file spells them `_xlpm.x` and `_xlfn.ANCHORARRAY(A1)`. Loading takes the prefixes off again, so
+  `cell.Formula` shows the typed form for files made in Excel too, and their formulas over `A1#`
+  are calculated instead of answering `#NAME?`. See
+  [formulas.md](docs/formulas.md#what-happens-to-the-file).
+- `[@Column]` was saved as typed: Excel showed `#REF!` for `[@Qty]` and refused to open
+  `Sales[@[Qty]:[Price]]`. The file now holds the long form, `[[#This Row],[Qty]]`.
+- Excel refused to open a workbook in which the totals row of a table held a formula or a number.
+  This also hit tables made in Excel once rows were inserted or deleted, a column was renamed, a
+  second table was added or the sheet was copied. Loading and saving such a file with this version
+  repairs it. Numbers in a totals row are written as formulas; see
+  [worksheet.md](docs/worksheet.md#totals-and-header-rows).
+- Excel refused to open a workbook with a table that has no header row, because the table was saved
+  with a filter.
+- After the totals row of a table was deleted, the last row of data was taken for it and dropped
+  out of `Table[Column]`. Deleting the totals or the header row now turns that row off, and deleting
+  all the data removes the table.
+- `LET` and `LAMBDA` in the calculation engine: a variable may share its letters with a column
+  (`LET(a,A1,b,A3,SUM(a:b))`) or its name with a function that is also called
+  (`LET(sum,5,SUM(A1:A3)+sum)`), a value may be left out (`LET(x,,x+1)`), and optional parameters
+  in square brackets are accepted (`LAMBDA(x,[y],…)`).
+- `ENCODEURL`, functions behind a column name with an apostrophe (`Sales['#id]`), and formulas used
+  as thresholds of colour scales, data bars and icon sets were written without the `_xlfn.` prefix
+  and showed `#NAME?` in Excel.
+- A chart series that refers to a defined name such as `Sales` was saved without its cached values
+  and came out empty in PDF, because the first letters of the name were read as a column.
+
+### Documentation
+
+- The `SUMPRODUCT` note among the [limitations](docs/formulas.md#v1-limitations) was wrong:
+  `SUMPRODUCT(ABS(A1:A3))` takes one value there as anywhere else.
+
 ## [0.2.0] - 2026-12-15
 
 ### Changed
@@ -363,7 +400,8 @@ silence. The main ones as of this release:
 
 The full lists are in [docs/](docs/).
 
-[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.1.5...v0.2.0
 [0.1.5]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/WrightDocumentSuite/cellwright/releases/tag/v0.1.4

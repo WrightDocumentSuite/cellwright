@@ -17,7 +17,7 @@ internal ref struct FormulaParser
     private readonly FormulaProgramBuilder _builder;
     private readonly string _text;
     private readonly Workbook? _workbook;
-    private readonly List<(string Name, int Slot)> _bindings;
+    private readonly List<LocalBinding> _bindings;
     private FormulaLexer _lexer;
     private FormulaToken _current;
     private int _depth;
@@ -29,7 +29,7 @@ internal ref struct FormulaParser
         _workbook = workbook;
         _builder = new FormulaProgramBuilder();
         _bindings = [];
-        _lexer = new FormulaLexer(text);
+        _lexer = new FormulaLexer(text, _bindings);
         _current = _lexer.Next();
     }
 
@@ -217,7 +217,9 @@ internal ref struct FormulaParser
             return;
         }
 
-        if (TryEmitLocal(name))
+        // In front of a bracket a function wins over a variable of the same name, as in Excel:
+        // LET(sum,5,SUM(A1:A3)+sum) adds up the range before it adds the five.
+        if (!WorksheetFunctions.Contains(name) && TryEmitLocal(name))
             return;
 
         FunctionDefinition? definition = FunctionRegistry.Resolve(name);
@@ -251,17 +253,16 @@ internal ref struct FormulaParser
         int start = _current.Start;
         Advance();
         int scopeStart = _bindings.Count;
-        while (_current.Kind == TokenKind.Name && NextTokenIsComma())
+        while (TryReadLocalName(mayBeOptional: false, out string name, out bool isPrefixed, out _))
         {
-            string binding = StripLocalPrefix(_current.Text.ToString());
             Advance();
-            Advance();
-            ParseExpression(1);
+            if (_current.Kind == TokenKind.Comma)
+                _builder.Emit(OpCode.PushBlank); // LET(x,,x+1) is 1: a value left out counts as an empty cell.
+            else
+                ParseExpression(1);
 
             // Declared after its value is parsed, so a binding cannot refer to itself.
-            int slot = _builder.DeclareLocal(binding);
-            _builder.Emit(OpCode.StoreLocal, slot);
-            _bindings.Add((binding, slot));
+            _builder.Emit(OpCode.StoreLocal, Declare(name, isPrefixed));
             Expect(TokenKind.Comma, ",");
         }
 
@@ -283,31 +284,72 @@ internal ref struct FormulaParser
             throw new FormulaParseException("LAMBDA needs a calculation expression", _text, start);
 
         int scopeStart = _bindings.Count;
-        var parameterSlots = new List<int>();
-        while (_current.Kind == TokenKind.Name && NextTokenIsComma())
+        var parameters = new List<LambdaParameter>();
+        while (TryReadLocalName(mayBeOptional: true, out string name, out bool isPrefixed, out bool isOptional))
         {
-            string paramName = StripLocalPrefix(_current.Text.ToString());
+            // Declared before the parser moves past the comma: the word behind it may already
+            // be the calculation reading the parameter.
+            parameters.Add(new LambdaParameter(Declare(name, isPrefixed), isOptional));
             Advance();
-            Advance();
-            int slot = _builder.DeclareLocal(paramName);
-            parameterSlots.Add(slot);
-            _bindings.Add((paramName, slot));
         }
 
-        int lambdaIndex = _builder.BeginLambda([.. parameterSlots]);
+        int lambdaIndex = _builder.BeginLambda([.. parameters]);
         ParseExpression(1);
         Expect(TokenKind.CloseParen, ")");
-        _bindings.RemoveRange(scopeStart, parameterSlots.Count);
+        _bindings.RemoveRange(scopeStart, parameters.Count);
         _builder.EndLambda(lambdaIndex);
+    }
+
+    /// <summary>
+    /// Reads a name <c>LET</c> or <c>LAMBDA</c> introduces and stops at the comma behind it. The
+    /// name may read as a cell: Excel does not let anyone type <c>x1</c> there, but it opens and
+    /// calculates a file that has it.
+    /// </summary>
+    private bool TryReadLocalName(bool mayBeOptional, out string name, out bool isPrefixed, out bool isOptional)
+    {
+        name = "";
+        isPrefixed = isOptional = false;
+        ReadOnlySpan<char> word = _current.Text;
+        if (mayBeOptional && _current.Kind == TokenKind.TableReference)
+        {
+            word = word[1..^1].Trim();
+            isOptional = true;
+        }
+        else if (_current.Kind is not (TokenKind.Name or TokenKind.Reference))
+        {
+            return false;
+        }
+
+        if (!FormulaLocals.IsName(word) || !NextTokenIsComma())
+            return false;
+
+        ReadOnlySpan<char> bare = FormulaLocals.WithoutPrefix(word, FormulaLocals.Prefix);
+        if (mayBeOptional && word.StartsWith(FormulaLocals.OptionalPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            bare = FormulaLocals.WithoutPrefix(word, FormulaLocals.OptionalPrefix);
+            isOptional = true;
+        }
+
+        name = bare.ToString();
+        isPrefixed = bare.Length < word.Length;
+        Advance();
+        return true;
+    }
+
+    /// <summary>Gives a name its slot and makes it known to the rest of the call.</summary>
+    private int Declare(string name, bool isPrefixed)
+    {
+        int slot = _builder.DeclareLocal(isPrefixed ? FormulaLocals.Prefix + name : name);
+        _bindings.Add(new LocalBinding(name, slot, isPrefixed));
+        return slot;
     }
 
     /// <summary>Emits a read of a <c>LET</c> or <c>LAMBDA</c> binding, innermost first. Returns whether the name was bound.</summary>
     private bool TryEmitLocal(string name)
     {
-        string normalized = StripLocalPrefix(name);
         for (int i = _bindings.Count - 1; i >= 0; i--)
         {
-            if (!string.Equals(_bindings[i].Name, normalized, StringComparison.OrdinalIgnoreCase))
+            if (!_bindings[i].IsNamedBy(name))
                 continue;
 
             _builder.Emit(OpCode.PushLocal, _bindings[i].Slot);
@@ -316,9 +358,6 @@ internal ref struct FormulaParser
 
         return false;
     }
-
-    private static string StripLocalPrefix(string name) =>
-        name.StartsWith("_xlpm.", StringComparison.OrdinalIgnoreCase) ? name[6..] : name;
 
     /// <summary>
     /// Whether the token after the current one is a comma, which is what tells a binding name

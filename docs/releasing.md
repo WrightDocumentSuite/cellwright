@@ -11,7 +11,7 @@ All five packages ship together, under one version taken from
 
 | Package | Dependencies |
 | --- | --- |
-| `Cellwright` | РІР‚вЂќ |
+| `Cellwright` | — |
 | `Cellwright.Formulas` | `Cellwright`, `System.Numerics.Tensors` |
 | `Cellwright.Mapping` | `Cellwright` (analyzer bundled in the package) |
 | `Cellwright.Xls` | `Cellwright`, `Cellwright.Formulas` |
@@ -25,7 +25,7 @@ only then building the package that depends on it.
 
 ## Before release
 
-- **Cut from `main`.** SourceLink embeds the branch and commit SHA the package was built from РІР‚вЂќ they
+- **Cut from `main`.** SourceLink embeds the branch and commit SHA the package was built from — they
   appear in `<repository>` inside the `.nuspec`. A package built from a working branch names that
   branch aloud and sends the debugger to the wrong place.
 - **Set the version.** `<Version>` in [Directory.Build.props](../Directory.Build.props) is shared
@@ -58,7 +58,7 @@ Use the package verifier for development builds:
 pwsh ./eng/verify-packages.ps1
 ```
 
-It assigns one unique `0.2.0-dev.<UTC>.g<commit>.<random>` version to the whole package set, uses an
+It assigns one unique `0.2.1-dev.<UTC>.g<commit>.<random>` version to the whole package set, uses an
 isolated NuGet cache, validates the finished nuspecs and analyzer/SourceLink assets, installs the
 packages into an empty consumer, then publishes and runs that consumer with trimming and Native AOT.
 The output lives below `artifacts/package-verification/runs/<version>/`. A normal `dotnet pack` is
@@ -114,7 +114,7 @@ publishing, inspect one of them, for example with
 `unzip -l "$package_directory/Cellwright.X.Y.Z.nupkg"`, where `package_directory` is the printed
 path.
 
-- `lib/net10.0/` contains both `.dll` and `.xml` РІР‚вЂќ XML documentation is included
+- `lib/net10.0/` contains both `.dll` and `.xml` — XML documentation is included
   (`GenerateDocumentationFile`); without it, the IDE shows no tooltips.
 - `README.md` inside the package: it appears on the package page.
 - Beside each `.nupkg` lies a `.snupkg` with symbols.
@@ -164,7 +164,7 @@ The `.snupkg` follows its `.nupkg` on the same `push` automatically.
 Do not store the API key in the repository or pass it on a command line that shell history records:
 use an environment variable or a CI secret only.
 
-After publication РІР‚вЂќ tag and GitHub release:
+After publication — tag and GitHub release:
 
 ```bash
 git tag -a vX.Y.Z -m "Cellwright X.Y.Z"
@@ -187,7 +187,7 @@ missing required content.
 ## What is not here yet
 
 Publication is manual: workflows under `.github/workflows/` build, test, and upload artifacts, but
-do not push anywhere. While releases are rare, that is arguably a feature РІР‚вЂќ an irreversible action
+do not push anywhere. While releases are rare, that is arguably a feature — an irreversible action
 stays deliberate. When they become frequent, add a separate workflow on tag `v*` with the key in
 secrets and the same checks listed above.
 

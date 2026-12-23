@@ -215,15 +215,21 @@ internal static class WorksheetEditor
         bool changed = false;
         foreach (ExcelTable table in sheet.Tables.ToArray())
         {
+            // Whoever deletes the totals row turns totals off, in Excel too. The row that is last
+            // afterwards is still data, and counting it as totals would drop it from every
+            // reference to the table. The header row works the same way.
+            bool header = table.HasHeaderRow && !(shift.Rows && shift.Removes(table.Range.Start.Row));
+            bool totals = table.HasTotalsRow && !(shift.Rows && shift.Removes(table.Range.End.Row));
+
             RangeRef range = table.Range;
-            if (shift.TryApply(ref range) && range.Start.Row != range.End.Row)
+            if (shift.TryApply(ref range) && range.RowCount > (header ? 1 : 0) + (totals ? 1 : 0))
             {
                 changed |= range != table.Range;
-                table.Reshape(range, ColumnsAfterShift(sheet, table, range, shift));
+                table.Reshape(range, ColumnsAfterShift(sheet, table, range, shift), header, totals);
                 continue;
             }
 
-            // A table without its header row, or with nothing left of it, is not a table.
+            // Excel refuses a table without a single row of data.
             sheet.Tables.Remove(table.Name);
             changed = true;
         }

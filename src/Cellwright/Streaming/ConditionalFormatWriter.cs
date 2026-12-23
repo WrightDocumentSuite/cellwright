@@ -380,7 +380,7 @@ internal static class ConditionalFormatWriter
         if (value.Value is { Length: > 0 } text)
         {
             xml.WriteRaw(" val=\""u8);
-            xml.WriteAttributeText(text);
+            xml.WriteAttributeText(value.Type == ConditionalValueType.Formula ? FutureFunctions.QualifyAll(text)! : text);
             xml.WriteRaw("\""u8);
         }
         else if (value.Type is ConditionalValueType.Number or ConditionalValueType.Percent or ConditionalValueType.Percentile)

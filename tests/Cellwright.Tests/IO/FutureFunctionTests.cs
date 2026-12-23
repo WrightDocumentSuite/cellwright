@@ -14,7 +14,10 @@ public sealed class FutureFunctionTests
     [Theory]
     [InlineData("XLOOKUP(A1,B:B,C:C)", "_xlfn.XLOOKUP(A1,B:B,C:C)")]
     [InlineData("IFS(A1>0,1,TRUE,2)", "_xlfn.IFS(A1>0,1,TRUE,2)")]
-    [InlineData("LET(x,3,x^2)", "_xlfn.LET(x,3,x^2)")]
+    [InlineData("LET(x,3,x^2)", "_xlfn.LET(_xlpm.x,3,_xlpm.x^2)")]
+    [InlineData("SUM(L1#)", "SUM(_xlfn.ANCHORARRAY(L1))")]
+    [InlineData("ENCODEURL(A1)", "_xlfn.ENCODEURL(A1)")]
+    [InlineData("SUM(Sales['#id])+IFS(A1>0,1)", "SUM(Sales['#id])+_xlfn.IFS(A1>0,1)")]
     [InlineData("SUM(A1:A9)", "SUM(A1:A9)")]
     [InlineData("SUM(A1:A9)+CONCAT(B1,B2)", "SUM(A1:A9)+_xlfn.CONCAT(B1,B2)")]
     [InlineData("IF(ISFORMULA(A1),TEXTJOIN(\",\",1,B:B),\"\")", "IF(_xlfn.ISFORMULA(A1),_xlfn.TEXTJOIN(\",\",1,B:B),\"\")")]
@@ -105,6 +108,44 @@ public sealed class FutureFunctionTests
 
         string workbookXml = await SaveAndReadPartAsync(book, "xl/workbook.xml");
         Assert.Contains("_xlfn.DAYS(", workbookXml, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Every place that holds a formula: Excel refuses the whole workbook for one bare
+    /// <c>LET(x,1,x)</c> or <c>L1#</c>, wherever it stands, and loses the reference of a
+    /// <c>[@Column]</c>.
+    /// </summary>
+    [Fact]
+    public async Task EveryFormulaInTheFileIsSpelledForExcel()
+    {
+        Workbook book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("S");
+        sheet.Cell("A1").SetFormula("LET(total,SUM(B1:B9),total/2)");
+        sheet.Cell("A2").SetFormula("SUM(L1#)");
+        sheet.Cell("A3").SetFormula("[@Qty]*2");
+        book.Names.Add("AddTax", "LAMBDA(x, rate, x*(1+rate))");
+        book.Names.Add("Choices", "S!$L$1#");
+        sheet.Validations.Add(DataValidation.Custom("B1:B9", "LET(v,B1,v>0)"));
+        sheet.Validations.Add(DataValidation.List("C1:C9", "$L$1#"));
+        sheet.ConditionalFormats.Add(ConditionalFormatRule.Expression("B1:B9", "LET(v,B1,v>0)", DifferentialStyle.Good));
+        sheet.ConditionalFormats.Add(ConditionalFormatRule.Scale("D1:D9", new ColorScale
+        {
+            Values = [ConditionalValue.Formula("LET(v,1,v)"), ConditionalValue.Maximum],
+            Colors = [ExcelColor.FromRgb(255, 0, 0), ExcelColor.FromRgb(0, 255, 0)],
+        }));
+
+        string sheetXml = await SaveAndReadSheetAsync(book);
+        Assert.Contains("<f>_xlfn.LET(_xlpm.total,SUM(B1:B9),_xlpm.total/2)</f>", sheetXml, StringComparison.Ordinal);
+        Assert.Contains("<f>SUM(_xlfn.ANCHORARRAY(L1))</f>", sheetXml, StringComparison.Ordinal);
+        Assert.Contains("<f>[[#This Row],[Qty]]*2</f>", sheetXml, StringComparison.Ordinal);
+        Assert.Contains("<formula1>_xlfn.LET(_xlpm.v,B1,_xlpm.v&gt;0)</formula1>", sheetXml, StringComparison.Ordinal);
+        Assert.Contains("<formula1>_xlfn.ANCHORARRAY($L$1)</formula1>", sheetXml, StringComparison.Ordinal);
+        Assert.Contains("<formula>_xlfn.LET(_xlpm.v,B1,_xlpm.v&gt;0)</formula>", sheetXml, StringComparison.Ordinal);
+        Assert.Contains("val=\"_xlfn.LET(_xlpm.v,1,_xlpm.v)\"", sheetXml, StringComparison.Ordinal);
+
+        string workbookXml = await SaveAndReadPartAsync(book, "xl/workbook.xml");
+        Assert.Contains("_xlfn.LAMBDA(_xlpm.x, _xlpm.rate, _xlpm.x*(1+_xlpm.rate))", workbookXml, StringComparison.Ordinal);
+        Assert.Contains("_xlfn.ANCHORARRAY(S!$L$1)", workbookXml, StringComparison.Ordinal);
     }
 
     private static Task<string> SaveAndReadSheetAsync(Workbook book) =>

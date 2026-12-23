@@ -1,9 +1,9 @@
 files 399
 skipped-files 1
 denominator 1852
-compared 1569
-matched 1557
-unsupported 7
+compared 1571
+matched 1559
+unsupported 5
 out-of-scope 164
 uncomparable 112
 mismatch ClosedXML-0.105.0/ClosedXML.Tests/Resource/TryToLoad/LO/xlsx/named-ranges-global.xlsx|Sheet2|A5|(operators)
@@ -22,6 +22,4 @@ unsupported-function ClosedXML-0.105.0/ClosedXML.Tests/Resource/TryToLoad/LO/xls
 unsupported-function ClosedXML-0.105.0/ClosedXML.Tests/Resource/TryToLoad/LO/xlsx/database.xlsx|Sheet2|B11|DCOUNT
 unsupported-function EPPlus-5.8.14/src/EPPlusTest/Workbooks/ExternalReferences/ExtRef.xlsx|Sheet1|D1|(operators)
 unsupported-function EPPlus-6.2.19/src/EPPlusTest/Workbooks/ExternalReferences/ExtRef.xlsx|Sheet1|D1|(operators)
-unsupported-function EPPlus-7.7.3/src/EPPlusTest/Workbooks/ArrayFormulas.xlsx|Sheet1|C1|SORT
 unsupported-function EPPlus-7.7.3/src/EPPlusTest/Workbooks/ExternalReferences/ExtRef.xlsx|Sheet1|D1|(operators)
-unsupported-function EPPlus-8.6.2/src/EPPlusTest/Workbooks/ArrayFormulas.xlsx|Sheet1|C1|SORT

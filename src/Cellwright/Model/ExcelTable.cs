@@ -1,4 +1,5 @@
 using System.Collections;
+using Cellwright.Model;
 
 namespace Cellwright;
 
@@ -14,6 +15,8 @@ public sealed class ExcelTable
 
     private RangeRef _range;
     private IReadOnlyList<string> _columns = [];
+    private bool _hasHeaderRow = true;
+    private bool _hasTotalsRow;
 
     /// <summary>The collection told about edits, so a loaded table is not saved as it was read.</summary>
     internal TableCollection? Owner { get; set; }
@@ -54,11 +57,33 @@ public sealed class ExcelTable
         _columns = columns;
     }
 
+    /// <summary>
+    /// Changes the shape after rows were inserted or deleted, which can take the header or the
+    /// totals row away.
+    /// </summary>
+    internal void Reshape(RangeRef range, IReadOnlyList<string> columns, bool hasHeaderRow, bool hasTotalsRow)
+    {
+        Reshape(range, columns);
+        _hasHeaderRow = hasHeaderRow;
+        _hasTotalsRow = hasTotalsRow;
+    }
+
     /// <summary>Whether the first row of the range holds the column names.</summary>
-    public bool HasHeaderRow { get; init; } = true;
+    public bool HasHeaderRow
+    {
+        get => _hasHeaderRow;
+        init => _hasHeaderRow = value;
+    }
 
     /// <summary>Whether the last row of the range holds totals.</summary>
-    public bool HasTotalsRow { get; init; }
+    public bool HasTotalsRow
+    {
+        get => _hasTotalsRow;
+        init => _hasTotalsRow = value;
+    }
+
+    /// <summary>What the loaded part declares about the totals row, or null when there is no such row or no part.</summary>
+    internal TableTotals? LoadedTotals { get; set; }
 
     /// <summary>Name of the built-in table style, e.g. <c>TableStyleMedium2</c>.</summary>
     public string? StyleName { get; init; } = "TableStyleMedium2";
@@ -87,6 +112,7 @@ public sealed class TableCollection : IReadOnlyList<ExcelTable>
 {
     private readonly Worksheet _sheet;
     private readonly List<ExcelTable> _tables = [];
+    private bool _isModified;
 
     internal TableCollection(Worksheet sheet) => _sheet = sheet;
 
@@ -101,7 +127,13 @@ public sealed class TableCollection : IReadOnlyList<ExcelTable>
     /// something changes, the original table parts are copied through with their filter state
     /// and calculated columns intact.
     /// </summary>
-    internal bool IsModified { get; private set; }
+    /// <remarks>
+    /// An edit to a totals row counts only when the original part no longer fits the cells.
+    /// Excel would refuse that file, while most edits there — a number written over a sum, a
+    /// label cleared — leave a part it still accepts.
+    /// </remarks>
+    internal bool IsModified =>
+        _isModified || _tables.Exists(table => table.LoadedTotals?.Describe(_sheet, table.Range) == false);
 
     /// <summary>Finds a table by name (case-insensitive), or <see langword="null"/>.</summary>
     public ExcelTable? Find(string name)
@@ -223,7 +255,7 @@ public sealed class TableCollection : IReadOnlyList<ExcelTable>
     /// <summary>Marks the collection as owned by the model, e.g. after a structural edit moved a table.</summary>
     internal void MarkModified()
     {
-        IsModified = true;
+        _isModified = true;
         // Structured references bind both to the table and to its current rectangle.
         _sheet.Workbook.NotifyStructureChanged();
     }

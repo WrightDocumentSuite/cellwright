@@ -221,6 +221,38 @@ before the cell changes. Table names and display names must be unique across she
 Structured references (`Table[Column]`, `Table[[#Headers],[Column]]`, `Table[[#Totals],[Column]]`,
 `Table[@Column]`) are evaluated by `Cellwright.Formulas`.
 
+### Totals and header rows
+
+`HasTotalsRow` says that the last row of the range holds totals. Put labels and formulas into its
+cells like anywhere else:
+
+```csharp
+sheet["A6"] = "Total";
+sheet.Cell("B6").SetFormula("SUBTOTAL(109,Sales[Qty])");
+sheet.Tables.Add(new ExcelTable
+{
+    Name = "Sales",
+    Range = RangeRef.Parse("A1:B6"),
+    Columns = ["Region", "Qty"],
+    HasTotalsRow = true,
+});
+```
+
+The table part describes each of these cells, and Excel refuses the whole workbook when the two
+disagree. Saving keeps them in step, with these consequences:
+
+- A number, date, logical value or error in a totals row is written as a formula, `900` as `=900`.
+  Excel accepts it in no other form. Values in the model do not change, but after loading the file
+  such a cell has a `Formula`.
+- Editing the totals row of a loaded table regenerates its part only when Excel would refuse the
+  original one: a different formula over a built-in total, a reworded label, a formula in a cell
+  that had none. Writing a number or text over a built-in total, or clearing a label, keeps the
+  part and with it the filter and the calculated columns.
+- Deleting the totals row turns `HasTotalsRow` off, as Excel does. Deleting the header row, which
+  Excel does not allow, turns `HasHeaderRow` off; the column names stay valid in formulas.
+- Excel refuses a table without a row of data. Deleting all of them removes the table, and
+  formulas that name it answer `#REF!`.
+
 ## Data validation
 
 ```csharp

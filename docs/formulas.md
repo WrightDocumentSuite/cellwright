@@ -88,7 +88,7 @@ your edit and the other members still calculate relative to their own addresses.
 ## 3-D ranges and other workbooks
 
 ```csharp
-sheet.Cell("B1").SetFormula("SUM(Q1:Q4!A1)");        // one rectangle across four sheets
+sheet.Cell("B1").SetFormula("SUM('Q1:Q4'!A1)");      // one rectangle across four sheets
 sheet.Cell("B2").SetFormula("SUM('S 1:S 3'!A1:C9)"); // names with spaces — in single quotes
 sheet.Cell("B3").SetFormula("[1]Price!B2*C3");       // closed workbook — from link cache
 ```
@@ -98,6 +98,10 @@ order, including endpoints written in reverse order; each sheet is subscribed se
 dependency graph, so editing a middle sheet recalculates the total. Renaming an endpoint sheet
 updates the formula text; inserting rows does not move a 3-D range — one shift cannot be correct
 for all sheets with their different geometry.
+
+Quote the names of sheets that look like cells, as `'Q1:Q4'!A1` does. The engine accepts
+`Q1:Q4!A1` too, but Excel reads that as a range from cell Q1 of this sheet to a cell of sheet Q4
+and answers `#VALUE!`.
 
 A reference to another workbook (`[1]Sheet1!A1`) answers from values the file cached in
 `externalLink` parts (§18.14) at the last link refresh — exactly as Excel does while the source
@@ -134,14 +138,25 @@ is closed. The foreign file itself is never opened. The cache is also available 
   least one round counts as calculated.
 - **`calcChain.xml`** is ignored on read and not created on write: our own graph is more reliable,
   and Excel rebuilds the chain itself.
-- **`_xlfn.` prefix**: a function absent from ISO/IEC 29500 must be written as
-  `_xlfn.XLOOKUP(...)` — bare `XLOOKUP(` yields `#NAME?` in Excel even though Excel knows the
-  function (MS-XLSX 2.2.3). This is a format-writing quirk, not a formula quirk, so read strips
-  the prefix and write restores it: `cell.Formula` always shows the name a person would type,
-  and `SetFormula("XLOOKUP(...)")` produces a file Excel understands. Three functions —
-  `FILTER`, `SORT`, `PY` — are sheet-only and carry a second prefix, `_xlfn._xlws.`. A prefixed
-  name not in the table is left alone entirely: it comes from a newer Excel version, and stripping
-  its prefix would break the file.
+- **Spelling in the file**: a file does not hold every formula the way it is typed (MS-XLSX
+  2.2.2, 2.2.3). Excel answers a bare `XLOOKUP(` with `#NAME?` even though it knows the
+  function, and refuses the whole workbook over a `LET` name or an `A1#` stored as typed. This
+  is a quirk of the format, not of formulas, so reading and writing translate: `cell.Formula`
+  shows what a person would type, and `SetFormula` takes it. That covers cells, defined names,
+  validations and conditional formats.
+
+  | Typed | In the file |
+  | --- | --- |
+  | `XLOOKUP(…)` and every other function absent from ISO/IEC 29500 | `_xlfn.XLOOKUP(…)` |
+  | `FILTER`, `SORT`, `PY`, which work only on a sheet | `_xlfn._xlws.FILTER(…)` |
+  | `LET(x,A1,x+1)`, `LAMBDA(x,x+1)` | `_xlfn.LET(_xlpm.x,A1,_xlpm.x+1)`: each mention of a name is marked |
+  | `LAMBDA(x,[y],…)` | `_xlop.y` where the optional parameter is declared, `_xlpm.y` where it is read |
+  | `A1#` | `_xlfn.ANCHORARRAY(A1)` |
+  | `[@Qty]`, `Sales[@Qty]` | `[[#This Row],[Qty]]`, `Sales[[#This Row],[Qty]]` |
+
+  The last row goes one way: a formula read from a file keeps the long form, which means the
+  same. A prefixed function name this library does not know is left alone entirely: it comes
+  from a newer Excel, and stripping its prefix would break the file.
 
 ## Circular references and iteration
 
@@ -315,16 +330,20 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
   yields `#REF!`.
 - **`LET`** binds names for one formula: `LET(x,A1*2,y,x+1,x*y)`. Each value sees names declared
   before it, but not itself; nested `LET` shadows outer names; outside its call the name is an
-  ordinary defined name again.
+  ordinary defined name again. A name wins over a column of the same letters: after
+  `LET(a,A1,b,A3,` the text `a:b` runs between the two cells, and columns A to B have to be
+  written `$A:$B`. A built-in function wins over a name where it is called, so
+  `LET(sum,5,SUM(A1:A3)+sum)` works. A value left out, as in `LET(x,,x+1)`, is blank.
 - **`LAMBDA` and higher-order functions**: `LAMBDA([param1, ...], body)` creates a first-class
   closure that captures outer `LET`/`LAMBDA` lexical bindings, can be stored in a workbook or
   sheet Defined Name (`book.Names.Add("AddTax", "LAMBDA(x, rate, x*(1+rate))")`), invoked
   directly (`LAMBDA(x, x+1)(5)`), or passed to `MAP`, `REDUCE`, `SCAN`, `MAKEARRAY`, `BYROW`, and
-  `BYCOL`. Omitted arguments in a lambda call are detected via `ISOMITTED(param)`. On save/load,
-  `_xlfn.` and `_xlpm.` parameter prefixes are stripped on read and restored on write.
+  `BYCOL`. A parameter in square brackets is optional, `LAMBDA(x,[y],…)`, and
+  `ISOMITTED(y)` tells whether the call supplied it. The engine does not insist on the others: a
+  call with too few arguments is evaluated, where Excel answers `#VALUE!`.
 - **Implicit intersection** applies to ordinary formulas imported from XLSX. For example, in
   B2 the expression `A1:A3*10` picks A2 before multiplying. In B5 there is no intersection,
-  so the result is `#VALUE!`. Unary `+` preserves text and logical values. Expressions inside
+  so the result is `#VALUE!`. Unary `+` preserves text and logical values. Operators inside
   `SUMPRODUCT` keep their array semantics.
 - **Dynamic arrays** keep their shape when the XLSX includes dynamic-array metadata. Formulas
   entered with `SetFormula` also support spilling on an imported sheet. Call `Calculate()`
@@ -528,7 +547,14 @@ Three things worth knowing if the engine is used on large workbooks:
   whose storage Excel was asked about, the engine agrees on 75; the other 23 are all of this
   kind and are listed, with Excel's answer, in
   [excel-dynamic-formulas.jsonl](../tests/Cellwright.Formulas.Tests/excel-dynamic-formulas.jsonl).
-  Inside `SUMPRODUCT` and the array functions the same expressions do work.
+  `SUMPRODUCT`, `SUM` and the array functions are no exception: `SUMPRODUCT((A1:A3>0)*B1:B3)`
+  is right, `SUMPRODUCT(ABS(A1:A3))` takes one value.
+- **`#` works behind one cell**, `A1#` or `Other!A1#`. Behind a name, a variable or a function
+  (`Rate#`, `LET(x,A1,SUM(x#))`, `OFFSET(A1,0,0)#`) the formula is saved correctly and Excel
+  calculates it, but here it is `#NAME?`.
+- A defined name with a sheet in front of it, `Other!Rate`, is `#NAME?`. So is a function passed
+  by its name, `BYROW(A1:C3,SUM)`: write `BYROW(A1:C3,LAMBDA(r,SUM(r)))`.
+- `ENCODEURL` is saved correctly but not calculated.
 - No R1C1 input.
 - `TEXT` uses invariant format codes by default. Set `CalculateOptions.FormatCulture` to the
   locale the format was typed in to read localized separators and, for Russian, localized date
@@ -575,8 +601,8 @@ invariant by default. Circular references follow Excel in both modes — see abo
 
 - **Oracle on real files.** The [pinned XLSX baseline](../tests/Cellwright.Formulas.Tests/oracle-baseline.txt)
   covers the first 400 files in corpus order. The test read 399 and skipped one. Of 1,852
-  candidate results, 1,569 were comparable and 1,557 matched (99.2%). The other candidates
-  comprise 7 unsupported functions, 164 out-of-scope results and 112 uncomparable results.
+  candidate results, 1,571 were comparable and 1,559 matched (99.2%). The other candidates
+  comprise 5 unsupported functions, 164 out-of-scope results and 112 uncomparable results.
   The check compares cached values from the original files, which may be stale.
   For instance, Excel recalculates `SubtotalFilters.xlsx` at `Sheet1!N26` to 3 while
   the two copies in this sample store 6. Both addresses stay in the baseline. The test only
@@ -585,7 +611,7 @@ invariant by default. Circular references follow Excel in both modes — see abo
   sample and cannot measure full Excel compatibility.
   The same oracle on the .xls corpus is two orders of magnitude wider — 54 thousand formulas, 98.2%
   match — and is described in [xls.md](xls.md) together with formula-text comparison against NPOI.
-- **Excel's own answers.** Three files of results taken from a running Excel are checked on every
+- **Excel's own answers.** Four files of results taken from a running Excel are checked on every
   test run. [excel-text-survey.jsonl](../tests/Cellwright.Formulas.Tests/excel-text-survey.jsonl)
   holds 2,446 `TEXT`, `ARRAYTOTEXT` and `VALUETOTEXT` calls: number formats under six separator
   settings, Russian date formats, conditional sections, fractions, commas and padding. 2,275
@@ -597,8 +623,14 @@ invariant by default. Circular references follow Excel in both modes — see abo
   [excel-index-survey.jsonl](../tests/Cellwright.Formulas.Tests/excel-index-survey.jsonl),
   holds 114 uses of `INDEX` — zero, omitted and single indexes over ranges and arrays, and what
   aggregates, `SUMIF`, `ROW`, `CELL` and the range operator make of the result; 112 agree and
-  the other two are the bare references that do not spill. Excel was 16.0 with a Russian
-  regional format; nothing in the files depends on the machine the tests run on.
+  the other two are the bare references that do not spill. The fourth,
+  [excel-formula-spelling.jsonl](../tests/excel-formula-spelling.jsonl), pairs 393 formulas as
+  they are typed with the text Excel stored: `LET` names, spill references, `[@Column]`, and
+  every built-in function called under a variable of the same name. All 393 are written the way
+  Excel writes them. For 180 the value was recorded too; 158 agree, and the other 22, mostly `#`
+  behind something other than a cell, are marked with what the engine answers instead. Excel was
+  16.0 with a Russian regional format; nothing in the files depends on the machine the tests run
+  on.
 - **Iteration and cycles** were measured on 39 purpose-built workbooks — cell order, sheet order,
   the stopping rule, text and errors inside a cycle — and the rules they showed are tests.
 - **Parser corpus**: the same files, ~1560 formulas — parse without crashes, `parse → render → parse`

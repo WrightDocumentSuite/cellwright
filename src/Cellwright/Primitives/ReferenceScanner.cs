@@ -56,8 +56,9 @@ internal static class ReferenceScanner
 
             if (i == digitStart)
             {
-                // Letters alone form a column reference; a stray '$' belongs to nothing.
-                if (rowAbsolute)
+                // Letters alone form a column reference; a stray '$' belongs to nothing, and
+                // the first three letters of a longer name are not a column.
+                if (rowAbsolute || (i < text.Length && IsNameChar(text[i], first: false)))
                     return false;
                 if (!TryColumn(text[letterStart..afterLetters], out int columnOnly))
                     return false;

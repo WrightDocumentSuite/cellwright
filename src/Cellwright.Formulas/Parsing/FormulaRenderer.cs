@@ -115,8 +115,19 @@ internal static class FormulaRenderer
         Fragment body = Pop(stack);
         LambdaDefinition def = program.Lambdas[lambdaIndex];
         var builder = new StringBuilder("LAMBDA(");
-        foreach (int slot in def.ParameterSlots)
-            builder.Append(program.LocalNames[slot]).Append(',');
+        foreach ((int slot, bool isOptional) in def.Parameters)
+        {
+            string name = program.LocalNames[slot];
+            if (isOptional)
+            {
+                name = name.StartsWith(FormulaLocals.Prefix, StringComparison.Ordinal)
+                    ? FormulaLocals.OptionalPrefix + name[FormulaLocals.Prefix.Length..]
+                    : $"[{name}]";
+            }
+
+            builder.Append(name).Append(',');
+        }
+
         Push(stack, builder.Append(body.Text).Append(')').ToString());
     }
 

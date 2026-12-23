@@ -704,9 +704,11 @@ internal static class ConditionalFormatPart
             switch (xml.LocalName)
             {
                 case "cfvo":
+                    ConditionalValueType type = ParseValueType(xml.GetAttribute("type"));
+                    string? threshold = xml.GetAttribute("val");
                     values.Add(new ConditionalValue(
-                        ParseValueType(xml.GetAttribute("type")),
-                        xml.GetAttribute("val"))
+                        type,
+                        type == ConditionalValueType.Formula ? FutureFunctions.UnqualifyAll(threshold) : threshold)
                     {
                         GreaterThanOrEqual = container != "iconSet" ||
                             xml.GetAttribute("gte") is not { } gte || IsTrue(gte),

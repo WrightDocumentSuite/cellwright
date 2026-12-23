@@ -1,0 +1,393 @@
+{"formula": "LET(x,1,x+1)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.x+1)", "value": "2"}
+{"formula": "LET(x,1,y,x+1,x*y)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.y,_xlpm.x+1,_xlpm.x*_xlpm.y)", "value": "2"}
+{"formula": "LET(total,SUM(Sales[Amount]),TEXT(total,\"#,##0.00\"))", "file": "_xlfn.LET(_xlpm.total,SUM(Sales[Amount]),TEXT(_xlpm.total,\"#,##0.00\"))"}
+{"formula": "LET(X,1,X+1)", "file": "_xlfn.LET(_xlpm.X,1,_xlpm.X+1)", "value": "2"}
+{"formula": "LET(sum,5,SUM(A1:A3)+sum)", "file": "_xlfn.LET(_xlpm.sum,5,SUM(A1:A3)+_xlpm.sum)", "value": "11"}
+{"formula": "LET(sum,5,sum+1)", "file": "_xlfn.LET(_xlpm.sum,5,_xlpm.sum+1)", "value": "6"}
+{"formula": "LET(Rate,Rate*2,Rate+1)", "file": "_xlfn.LET(_xlpm.Rate,Rate*2,_xlpm.Rate+1)", "value": "1.4"}
+{"formula": "LET(x,1,LET(x,x+1,x))", "file": "_xlfn.LET(_xlpm.x,1,_xlfn.LET(_xlpm.x,_xlpm.x+1,_xlpm.x))", "value": "2"}
+{"formula": "LET(x,1,LET(y,x+1,x*y)+x)", "file": "_xlfn.LET(_xlpm.x,1,_xlfn.LET(_xlpm.y,_xlpm.x+1,_xlpm.x*_xlpm.y)+_xlpm.x)", "value": "3"}
+{"formula": "LET(Amount,2,SUM(Sales[Amount])*Amount)", "file": "_xlfn.LET(_xlpm.Amount,2,SUM(Sales[Amount])*_xlpm.Amount)", "value": "180"}
+{"formula": "LET(Sales,2,SUM(Sales[Amount])*Sales)", "file": "_xlfn.LET(_xlpm.Sales,2,SUM(Sales[Amount])*_xlpm.Sales)", "value": "180"}
+{"formula": "LET(Sales,Sales[Amount],SUM(Sales))", "file": "_xlfn.LET(_xlpm.Sales,Sales[Amount],SUM(_xlpm.Sales))", "value": "90"}
+{"formula": "LET(n,5,IF(n>0,#N/A,n))", "file": "_xlfn.LET(_xlpm.n,5,IF(_xlpm.n>0,#N/A,_xlpm.n))", "value": "#N/A"}
+{"formula": "LET(ref,5,IF(ref>9,#REF!,ref))", "file": "_xlfn.LET(_xlpm.ref,5,IF(_xlpm.ref>9,#REF!,_xlpm.ref))", "value": "5"}
+{"formula": "LET(r,5,r*2)", "file": "_xlfn.LET(_xlpm.r,5,_xlpm.r*2)", "value": "10"}
+{"formula": "LET(c,5,c*2)", "file": "_xlfn.LET(_xlpm.c,5,_xlpm.c*2)", "value": "10"}
+{"formula": "LET(x,A1:A3,SUM(x))", "file": "_xlfn.LET(_xlpm.x,A1:A3,SUM(_xlpm.x))", "value": "6"}
+{"formula": "LET(x,A1:A3,x*2)", "file": "_xlfn.LET(_xlpm.x,A1:A3,_xlpm.x*2)", "value": "2"}
+{"formula": "LET(rng,A1,SUM(rng:A3))", "file": "_xlfn.LET(_xlpm.rng,A1,SUM(_xlpm.rng:A3))", "value": "6"}
+{"formula": "LET(first,A1,last,A3,SUM(first:last))", "file": "_xlfn.LET(_xlpm.first,A1,_xlpm.last,A3,SUM(_xlpm.first:_xlpm.last))", "value": "6"}
+{"formula": "LET(a,A1,b,A3,SUM(a:b))", "file": "_xlfn.LET(_xlpm.a,A1,_xlpm.b,A3,SUM(_xlpm.a:_xlpm.b))", "value": "6"}
+{"formula": "LET(a,1,SUM(a:a)+a)", "file": "_xlfn.LET(_xlpm.a,1,SUM(_xlpm.a:_xlpm.a)+_xlpm.a)", "value": "#VALUE!"}
+{"formula": "LET(x,1,\"x\"&x)", "file": "_xlfn.LET(_xlpm.x,1,\"x\"&_xlpm.x)", "value": "x1"}
+{"formula": "LET(x,1,x!A1+x)", "file": "_xlfn.LET(_xlpm.x,1,x!A1+_xlpm.x)", "value": "8"}
+{"formula": "LET(x,1,'My Sheet'!A1+x)", "file": "_xlfn.LET(_xlpm.x,1,'My Sheet'!A1+_xlpm.x)", "value": "10"}
+{"formula": "LET(Rate,1,Other!Rate+Rate)", "file": "_xlfn.LET(_xlpm.Rate,1,Other!Rate+_xlpm.Rate)", "value": "1.5", "cellwright": "#NAME?"}
+{"formula": "LET(my_name,1,my_name+1)", "file": "_xlfn.LET(_xlpm.my_name,1,_xlpm.my_name+1)", "value": "2"}
+{"formula": "LET(имя,1,имя+1)", "file": "_xlfn.LET(_xlpm.имя,1,_xlpm.имя+1)", "value": "2"}
+{"formula": "LET(\\x,1,\\x+1)", "file": "_xlfn.LET(_xlpm.\\x,1,_xlpm.\\x+1)", "value": "2"}
+{"formula": "LET(x?,1,x?+1)", "file": "_xlfn.LET(_xlpm.x?,1,_xlpm.x?+1)", "value": "2"}
+{"formula": "LET(_x,1,_x+1)", "file": "_xlfn.LET(_xlpm._x,1,_xlpm._x+1)", "value": "2"}
+{"formula": "IF(TRUE,LET(x,1,x+1),0)", "file": "IF(TRUE,_xlfn.LET(_xlpm.x,1,_xlpm.x+1),0)", "value": "2"}
+{"formula": "SUM(LET(x,A1:A3,x*2))", "file": "SUM(_xlfn.LET(_xlpm.x,A1:A3,_xlpm.x*2))", "value": "12"}
+{"formula": "LET(x,{1,2,3},SUM(x))", "file": "_xlfn.LET(_xlpm.x,{1,2,3},SUM(_xlpm.x))", "value": "6"}
+{"formula": "LET( x, 1, x + 1 )", "file": "_xlfn.LET( _xlpm.x, 1, _xlpm.x + 1 )", "value": "2"}
+{"formula": "LET(x,1,\n  y,2,\n  x+y)", "file": "_xlfn.LET(_xlpm.x,1,\n  _xlpm.y,2,\n  _xlpm.x+_xlpm.y)", "value": "3"}
+{"formula": "LET(x,1,y,2,x&\"x\"&y)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.y,2,_xlpm.x&\"x\"&_xlpm.y)", "value": "1x2"}
+{"formula": "LET(x,L1#,SUM(x))", "file": "_xlfn.LET(_xlpm.x,_xlfn.ANCHORARRAY(L1),SUM(_xlpm.x))", "value": "6"}
+{"formula": "SUM(L1#)", "file": "SUM(_xlfn.ANCHORARRAY(L1))", "value": "6"}
+{"formula": "L1#", "file": "_xlfn.ANCHORARRAY(L1)", "value": "1", "cellwright": "#VALUE!"}
+{"formula": "SUM(Other!C1#)", "file": "SUM(_xlfn.ANCHORARRAY(Other!C1))", "value": "10"}
+{"formula": "LET(x,1,FILTER(A1:A3,A1:A3>x))", "file": "_xlfn.LET(_xlpm.x,1,_xlfn._xlws.FILTER(A1:A3,A1:A3>_xlpm.x))", "value": "2"}
+{"formula": "LET(filter,5,FILTER(A1:A3,A1:A3>0))", "file": "_xlfn.LET(_xlpm.filter,5,_xlfn._xlws.FILTER(A1:A3,A1:A3>0))", "value": "1"}
+{"formula": "LET(filter,5,filter+1)", "file": "_xlfn.LET(_xlpm.filter,5,_xlpm.filter+1)", "value": "6"}
+{"formula": "LET(x,50,x%)", "file": "_xlfn.LET(_xlpm.x,50,_xlpm.x%)", "value": "0.5"}
+{"formula": "LET(x,1,-x)", "file": "_xlfn.LET(_xlpm.x,1,-_xlpm.x)", "value": "-1"}
+{"formula": "LET(x,2,x^2)", "file": "_xlfn.LET(_xlpm.x,2,_xlpm.x^2)", "value": "4"}
+{"formula": "LET(x,A1:B3,INDEX(x,2,1))", "file": "_xlfn.LET(_xlpm.x,A1:B3,INDEX(_xlpm.x,2,1))", "value": "2"}
+{"formula": "LET(x,A1:A3,x A2:A5)", "file": "_xlfn.LET(_xlpm.x,A1:A3,_xlpm.x A2:A5)", "value": "2", "cellwright": "#VALUE!"}
+{"formula": "LET(e,1,1000+e)", "file": "_xlfn.LET(_xlpm.e,1,1000+_xlpm.e)", "value": "1001"}
+{"formula": "LET(x,1,x+1)&LET(x,2,x+1)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.x+1)&_xlfn.LET(_xlpm.x,2,_xlpm.x+1)", "value": "23"}
+{"formula": "LET(Owner,1,COUNTA(Sales[Owner''s])+Owner)", "file": "_xlfn.LET(_xlpm.Owner,1,COUNTA(Sales[Owner''s])+_xlpm.Owner)", "value": "4"}
+{"formula": "LET(id,1,SUM(Sales['#id])+id)", "file": "_xlfn.LET(_xlpm.id,1,SUM(Sales['#id])+_xlpm.id)", "value": "10"}
+{"formula": "LET(x,1,y,x,z,y,x+y+z)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.y,_xlpm.x,_xlpm.z,_xlpm.y,_xlpm.x+_xlpm.y+_xlpm.z)", "value": "3"}
+{"formula": "LET(x,1,x)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.x)", "value": "1"}
+{"formula": "LET(x,1,IF(x=1,\"yes\",\"no\"))", "file": "_xlfn.LET(_xlpm.x,1,IF(_xlpm.x=1,\"yes\",\"no\"))", "value": "yes"}
+{"formula": "LET(x,SUM(A1:A3),IFS(x>5,\"big\",TRUE,\"small\"))", "file": "_xlfn.LET(_xlpm.x,SUM(A1:A3),_xlfn.IFS(_xlpm.x>5,\"big\",TRUE,\"small\"))", "value": "big"}
+{"formula": "LET(x,1,XLOOKUP(x,A1:A3,A1:A3))", "file": "_xlfn.LET(_xlpm.x,1,_xlfn.XLOOKUP(_xlpm.x,A1:A3,A1:A3))", "value": "1"}
+{"formula": "LET(x,A1:A3,y,SORT(x,,-1),INDEX(y,1))", "file": "_xlfn.LET(_xlpm.x,A1:A3,_xlpm.y,_xlfn._xlws.SORT(_xlpm.x,,-1),INDEX(_xlpm.y,1))", "value": "3"}
+{"formula": "LET(int,A1:A3,SUM(int))", "file": "_xlfn.LET(_xlpm.int,A1:A3,SUM(_xlpm.int))", "value": "6"}
+{"formula": "LET(value,5,VALUE(\"3\")+value)", "file": "_xlfn.LET(_xlpm.value,5,VALUE(\"3\")+_xlpm.value)", "value": "8"}
+{"formula": "LET(name1,1,name1+1)", "file": "_xlfn.LET(_xlpm.name1,1,_xlpm.name1+1)", "value": "2"}
+{"formula": "LET(x1y,1,x1y+1)", "file": "_xlfn.LET(_xlpm.x1y,1,_xlpm.x1y+1)", "value": "2"}
+{"formula": "LET(x,TRUE,NOT(x))", "file": "_xlfn.LET(_xlpm.x,TRUE,NOT(_xlpm.x))", "value": "0"}
+{"formula": "LET(x,1,x+Rate)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.x+Rate)", "value": "1.2"}
+{"formula": "LET(xlookup,1,xlookup+1)", "file": "_xlfn.LET(_xlpm.xlookup,1,_xlpm.xlookup+1)", "value": "2"}
+{"formula": "LET(x,OFFSET(A1,1,0),x)", "file": "_xlfn.LET(_xlpm.x,OFFSET(A1,1,0),_xlpm.x)", "value": "2"}
+{"formula": "LET(PI,3,PI+PI())", "file": "_xlfn.LET(_xlpm.PI,3,_xlpm.PI+PI())", "value": "6.1415926535897931"}
+{"formula": "LET(date,1,DATE(2026,1,date))", "file": "_xlfn.LET(_xlpm.date,1,DATE(2026,1,_xlpm.date))", "value": "46023"}
+{"formula": "SUM($L$1#)", "file": "SUM(_xlfn.ANCHORARRAY($L$1))", "value": "6"}
+{"formula": "SUM('My Sheet'!A1#)", "file": "SUM(_xlfn.ANCHORARRAY('My Sheet'!A1))", "value": "#REF!"}
+{"formula": "SUM(Rate#)", "file": "SUM(_xlfn.ANCHORARRAY(Rate))", "value": "#VALUE!", "cellwright": "#NAME?"}
+{"formula": "LET(x,L1,SUM(x#))", "file": "_xlfn.LET(_xlpm.x,L1,SUM(_xlfn.ANCHORARRAY(_xlpm.x)))", "value": "6", "cellwright": "#NAME?"}
+{"formula": "SUM(OFFSET(L1,0,0)#)", "file": "SUM(_xlfn.ANCHORARRAY(OFFSET(L1,0,0)))", "value": "6", "cellwright": "#NAME?"}
+{"formula": "SUM((L1)#)", "file": "SUM(_xlfn.ANCHORARRAY((L1)))", "value": "6", "cellwright": "#NAME?"}
+{"formula": "SUM(L1:L3#)", "file": "SUM(_xlfn.ANCHORARRAY(L1:L3))", "value": "#REF!", "cellwright": "#NAME?"}
+{"formula": "SUM(L1#:M5)", "file": "SUM(_xlfn.ANCHORARRAY(L1):M5)", "value": "6"}
+{"formula": "SUM(L1#,A1)", "file": "SUM(_xlfn.ANCHORARRAY(L1),A1)", "value": "7"}
+{"formula": "L1#+1", "file": "_xlfn.ANCHORARRAY(L1)+1", "value": "2"}
+{"formula": "L1#&\"#\"", "file": "_xlfn.ANCHORARRAY(L1)&\"#\"", "value": "1#"}
+{"formula": "COUNTA(L1#)&\"L1#\"", "file": "COUNTA(_xlfn.ANCHORARRAY(L1))&\"L1#\"", "value": "3L1#"}
+{"formula": "SUM(Sales[Amount]#)", "file": "SUM(_xlfn.ANCHORARRAY(Sales[Amount]))", "value": "#REF!", "cellwright": "#NAME?"}
+{"formula": "INDEX(L1#,2)", "file": "INDEX(_xlfn.ANCHORARRAY(L1),2)", "value": "2"}
+{"formula": "SUM(L1#*2)", "file": "SUM(_xlfn.ANCHORARRAY(L1)*2)", "value": "12"}
+{"formula": "SUM(L1# A1:M5)", "file": "SUM(_xlfn.ANCHORARRAY(L1) A1:M5)", "value": "6"}
+{"formula": "IF(L1#>1,#N/A,L1#)", "file": "IF(_xlfn.ANCHORARRAY(L1)>1,#N/A,_xlfn.ANCHORARRAY(L1))", "value": "1", "cellwright": "#VALUE!"}
+{"formula": "SUM(INDIRECT(\"L1#\"))", "file": "SUM(INDIRECT(\"L1#\"))", "value": "6"}
+{"formula": "SUM(INDIRECT(\"L1\")#)", "file": "SUM(_xlfn.ANCHORARRAY(INDIRECT(\"L1\")))", "value": "6", "cellwright": "#NAME?"}
+{"formula": "SUM(XLOOKUP(1,A1:A3,A1:A3)#)", "file": "SUM(_xlfn.ANCHORARRAY(_xlfn.XLOOKUP(1,A1:A3,A1:A3)))", "value": "#REF!", "cellwright": "#NAME?"}
+{"formula": "SUM(#REF!)", "file": "SUM(#REF!)", "value": "#REF!"}
+{"formula": "LET(a,1,SUM($A:$A)+a)", "file": "_xlfn.LET(_xlpm.a,1,SUM($A:$A)+_xlpm.a)", "value": "16"}
+{"formula": "LET(a,1,A$1+a)", "file": "_xlfn.LET(_xlpm.a,1,A$1+_xlpm.a)", "value": "2"}
+{"formula": "LET(a,1,SUM(Other!A:A)+a)", "file": "_xlfn.LET(_xlpm.a,1,SUM(Other!A:A)+_xlpm.a)", "value": "1"}
+{"formula": "LET(Data,1,SUM(Data!B2:B4)+Data)", "file": "_xlfn.LET(_xlpm.Data,1,SUM(Data!B2:B4)+_xlpm.Data)", "value": "91"}
+{"formula": "LET(Data,1,Other,2,SUM(Data:Other!A1)+Data)", "file": "_xlfn.LET(_xlpm.Data,1,_xlpm.Other,2,SUM(_xlpm.Data:'Other'!A1)+_xlpm.Data)", "value": "#VALUE!"}
+{"formula": "LET(x,1,TRUE)", "file": "_xlfn.LET(_xlpm.x,1,TRUE)", "value": "1"}
+{"formula": "LET(t,1,T(\"a\")&t)", "file": "_xlfn.LET(_xlpm.t,1,T(\"a\")&_xlpm.t)", "value": "a1"}
+{"formula": "LET(n,1,N(n)+n)", "file": "_xlfn.LET(_xlpm.n,1,N(_xlpm.n)+_xlpm.n)", "value": "2"}
+{"formula": "LET(x,,x+1)", "file": "_xlfn.LET(_xlpm.x,,_xlpm.x+1)", "value": "1"}
+{"formula": "LET(x,1,\"a\"\"x\"&x)", "file": "_xlfn.LET(_xlpm.x,1,\"a\"\"x\"&_xlpm.x)", "value": "a\"x1"}
+{"formula": "LET(x,{\"x\",\"y\"},INDEX(x,1,2))", "file": "_xlfn.LET(_xlpm.x,{\"x\",\"y\"},INDEX(_xlpm.x,1,2))", "value": "y"}
+{"formula": "LET(x,1,x+$A1+A$2)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.x+$A1+A$2)", "value": "4"}
+{"formula": "LET(sales,1,sales+SUM(Sales[[#All],[Amount]]))", "file": "_xlfn.LET(_xlpm.sales,1,_xlpm.sales+SUM(Sales[[#All],[Amount]]))", "value": "91"}
+{"formula": "LET(xfe1,1,xfe1+1)", "file": "_xlfn.LET(_xlpm.xfe1,1,_xlpm.xfe1+1)", "value": "2"}
+{"formula": "LET(x,A1,OFFSET(x,1,0):A3)", "file": "_xlfn.LET(_xlpm.x,A1,OFFSET(_xlpm.x,1,0):A3)", "value": "2", "cellwright": "#VALUE!"}
+{"formula": "LET(x,1,(x))", "file": "_xlfn.LET(_xlpm.x,1,(_xlpm.x))", "value": "1"}
+{"formula": "LET(x,1,IF(1,x,x))", "file": "_xlfn.LET(_xlpm.x,1,IF(1,_xlpm.x,_xlpm.x))", "value": "1"}
+{"formula": "LET(x,1,y,LET(z,x,z+1),x+y)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.y,_xlfn.LET(_xlpm.z,_xlpm.x,_xlpm.z+1),_xlpm.x+_xlpm.y)", "value": "3"}
+{"formula": "LET(LET,1,LET+1)", "file": "_xlfn.LET(_xlpm.LET,1,_xlpm.LET+1)", "value": "2"}
+{"formula": "SUM(A1:A3,LET(x,1,y,2,x+y),B1)", "file": "SUM(A1:A3,_xlfn.LET(_xlpm.x,1,_xlpm.y,2,_xlpm.x+_xlpm.y),B1)", "value": "9"}
+{"formula": "LET(cell,A1,cell+CELL(\"row\",cell))", "file": "_xlfn.LET(_xlpm.cell,A1,_xlpm.cell+CELL(\"row\",_xlpm.cell))", "value": "2"}
+{"formula": "LET(x,1,x)+x!A1", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.x)+x!A1", "value": "8"}
+{"formula": "LET(row,2,INDEX(A1:A5,row)+ROW(A1))", "file": "_xlfn.LET(_xlpm.row,2,INDEX(A1:A5,_xlpm.row)+ROW(A1))", "value": "3"}
+{"formula": "LET(max,MAX(A1:A5),min,MIN(A1:A5),max-min)", "file": "_xlfn.LET(_xlpm.max,MAX(A1:A5),_xlpm.min,MIN(A1:A5),_xlpm.max-_xlpm.min)", "value": "4"}
+{"formula": "LET(count,COUNT(A1:A5),total,SUM(A1:A5),total/count)", "file": "_xlfn.LET(_xlpm.count,COUNT(A1:A5),_xlpm.total,SUM(A1:A5),_xlpm.total/_xlpm.count)", "value": "3"}
+{"formula": "LET(year,2026,DATE(year,1,1)-DATE(year-1,1,1))", "file": "_xlfn.LET(_xlpm.year,2026,DATE(_xlpm.year,1,1)-DATE(_xlpm.year-1,1,1))", "value": "365"}
+{"formula": "LET(x,1,x=1)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.x=1)", "value": "1"}
+{"formula": "LET(x,-1,ABS(x))", "file": "_xlfn.LET(_xlpm.x,-1,ABS(_xlpm.x))", "value": "1"}
+{"formula": "LET(x,\"[1]\",x&\"]\")", "file": "_xlfn.LET(_xlpm.x,\"[1]\",_xlpm.x&\"]\")", "value": "[1]]"}
+{"formula": "LET(name,\"O'Neil\",name&\" isn't\")", "file": "_xlfn.LET(_xlpm.name,\"O'Neil\",_xlpm.name&\" isn't\")", "value": "O'Neil isn't"}
+{"formula": "LET(a,1,SUM($A:A)+a)", "file": "_xlfn.LET(_xlpm.a,1,SUM($A:A)+_xlpm.a)", "value": "16"}
+{"formula": "LET(a,1,SUM(a:B)+a)", "file": "_xlfn.LET(_xlpm.a,1,SUM(_xlpm.a:B)+_xlpm.a)", "value": "#VALUE!", "cellwright": "#NAME?"}
+{"formula": "LET(a,1,b,2,SUM(a:b)+a+b)", "file": "_xlfn.LET(_xlpm.a,1,_xlpm.b,2,SUM(_xlpm.a:_xlpm.b)+_xlpm.a+_xlpm.b)", "value": "#VALUE!"}
+{"formula": "LET(c,3,SUM(A1:A3)+c)", "file": "_xlfn.LET(_xlpm.c,3,SUM(A1:A3)+_xlpm.c)", "value": "9"}
+{"formula": "LET(c,3,SUM(Data!B:B)+c)", "file": "_xlfn.LET(_xlpm.c,3,SUM(Data!B:B)+_xlpm.c)", "value": "93"}
+{"formula": "LET(lo,A1,hi,A3,SUM(lo:hi))", "file": "_xlfn.LET(_xlpm.lo,A1,_xlpm.hi,A3,SUM(_xlpm.lo:_xlpm.hi))", "value": "6"}
+{"formula": "LET(top,INDEX(A:A,2),end,INDEX(A:A,4),SUM(top:end))", "file": "_xlfn.LET(_xlpm.top,INDEX(A:A,2),_xlpm.end,INDEX(A:A,4),SUM(_xlpm.top:_xlpm.end))", "value": "9"}
+{"formula": "LET(a,1,SUM(1:1)+a)", "file": "_xlfn.LET(_xlpm.a,1,SUM(1:1)+_xlpm.a)"}
+{"formula": "LET(e,2,1500*e)", "file": "_xlfn.LET(_xlpm.e,2,1500*_xlpm.e)", "value": "3000"}
+{"formula": "LET(x,1,x+x)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.x+_xlpm.x)", "value": "2"}
+{"formula": "LET(Ставка,Rate,Ставка*Ставка)", "file": "_xlfn.LET(_xlpm.Ставка,Rate,_xlpm.Ставка*_xlpm.Ставка)", "value": "4.0000000000000008E-2"}
+{"formula": "LET(rate,Rate,rate+Other!Rate)", "file": "_xlfn.LET(_xlpm.rate,Rate,_xlpm.rate+Other!Rate)", "value": "0.7", "cellwright": "#NAME?"}
+{"formula": "LET(x,A1:A3,y,B1:B3,COUNTA(x)&COUNTA(y))", "file": "_xlfn.LET(_xlpm.x,A1:A3,_xlpm.y,B1:B3,COUNTA(_xlpm.x)&COUNTA(_xlpm.y))", "value": "33"}
+{"formula": "LET(d,Data!B2:B4,SUM(d)/COUNT(d))", "file": "_xlfn.LET(_xlpm.d,Data!B2:B4,SUM(_xlpm.d)/COUNT(_xlpm.d))", "value": "30"}
+{"formula": "IFERROR(LET(x,1/0,x),\"none\")", "file": "IFERROR(_xlfn.LET(_xlpm.x,1/0,_xlpm.x),\"none\")", "value": "none"}
+{"formula": "LET(x,A1:A5,SUM((x>2)*x))", "file": "_xlfn.LET(_xlpm.x,A1:A5,SUM((_xlpm.x>2)*_xlpm.x))", "value": "12"}
+{"formula": "SUM(LET(x,1,x),LET(y,2,y),x!A1)", "file": "SUM(_xlfn.LET(_xlpm.x,1,_xlpm.x),_xlfn.LET(_xlpm.y,2,_xlpm.y),x!A1)", "value": "10"}
+{"formula": "LET(abs,-3,ABS(abs))", "file": "_xlfn.LET(_xlpm.abs,-3,ABS(_xlpm.abs))", "value": "3"}
+{"formula": "LET(b,2,SUM(A:B)+b)", "file": "_xlfn.LET(_xlpm.b,2,SUM(A:B)+_xlpm.b)", "value": "17"}
+{"formula": "LET(b,2,SUM(A:$B)+b)", "file": "_xlfn.LET(_xlpm.b,2,SUM(A:$B)+_xlpm.b)", "value": "17"}
+{"formula": "LET(b,A2,SUM(A1:b)+b)", "file": "_xlfn.LET(_xlpm.b,A2,SUM(A1:_xlpm.b)+_xlpm.b)", "value": "5"}
+{"formula": "LET(b,A2,SUM($A$1:b)+b)", "file": "_xlfn.LET(_xlpm.b,A2,SUM($A$1:_xlpm.b)+_xlpm.b)", "value": "5"}
+{"formula": "LET(x,L1,SUM(x#)/A2)", "file": "_xlfn.LET(_xlpm.x,L1,SUM(_xlfn.ANCHORARRAY(_xlpm.x))/A2)", "value": "3", "cellwright": "#NAME?"}
+{"formula": "SUM(L1#/A2)", "file": "SUM(_xlfn.ANCHORARRAY(L1)/A2)", "value": "3"}
+{"formula": "L1#/A2", "file": "_xlfn.ANCHORARRAY(L1)/A2", "value": "0.5"}
+{"formula": "LET(x,1,{1,2;3,4}*x)", "file": "_xlfn.LET(_xlpm.x,1,{1,2;3,4}*_xlpm.x)", "value": "1"}
+{"formula": "LET(x,1,N(\"x\")+x)", "file": "_xlfn.LET(_xlpm.x,1,N(\"x\")+_xlpm.x)", "value": "1"}
+{"formula": "LET(x,1,x*(x+1))", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.x*(_xlpm.x+1))", "value": "2"}
+{"formula": "LET(x,1,(x+1)*2)", "file": "_xlfn.LET(_xlpm.x,1,(_xlpm.x+1)*2)", "value": "4"}
+{"formula": "LET(x,1,NOT(x)+x)", "file": "_xlfn.LET(_xlpm.x,1,NOT(_xlpm.x)+_xlpm.x)", "value": "1"}
+{"formula": "LET(x,2,CHOOSE(x,A1,A2,A3))", "file": "_xlfn.LET(_xlpm.x,2,CHOOSE(_xlpm.x,A1,A2,A3))", "value": "2"}
+{"formula": "LET(k,2,INDEX(Sales[Amount],k))", "file": "_xlfn.LET(_xlpm.k,2,INDEX(Sales[Amount],_xlpm.k))", "value": "30"}
+{"formula": "LET(k,\"p3\",SUMIFS(Sales[Amount],Sales[Item],k))", "file": "_xlfn.LET(_xlpm.k,\"p3\",SUMIFS(Sales[Amount],Sales[Item],_xlpm.k))", "value": "30"}
+{"formula": "LET(k,2,t,Data!A2:B4,INDEX(t,k,2))", "file": "_xlfn.LET(_xlpm.k,2,_xlpm.t,Data!A2:B4,INDEX(_xlpm.t,_xlpm.k,2))", "value": "30"}
+{"formula": "LET(x,1,\"\"\"x\"\"\"&x)", "file": "_xlfn.LET(_xlpm.x,1,\"\"\"x\"\"\"&_xlpm.x)", "value": "\"x\"1"}
+{"formula": "LET(ab,1,abc,2,ab+abc)", "file": "_xlfn.LET(_xlpm.ab,1,_xlpm.abc,2,_xlpm.ab+_xlpm.abc)", "value": "3"}
+{"formula": "LET(x1a,1,x1a)", "file": "_xlfn.LET(_xlpm.x1a,1,_xlpm.x1a)", "value": "1"}
+{"formula": "LET(_1,1,_1+1)", "file": "_xlfn.LET(_xlpm._1,1,_xlpm._1+1)", "value": "2"}
+{"formula": "ENCODEURL(\"a b\")", "file": "_xlfn.ENCODEURL(\"a b\")", "value": "a%20b", "cellwright": "#NAME?"}
+{"formula": "LET(x,L1#,y,x#,SUM(y))", "file": "_xlfn.LET(_xlpm.x,_xlfn.ANCHORARRAY(L1),_xlpm.y,_xlfn.ANCHORARRAY(_xlpm.x),SUM(_xlpm.y))", "value": "#REF!", "cellwright": "#NAME?"}
+{"formula": "LET(x,L1,SUM(x:M5))", "file": "_xlfn.LET(_xlpm.x,L1,SUM(_xlpm.x:M5))", "value": "6"}
+{"formula": "LET(x,L1,SUM(x#:M5))", "file": "_xlfn.LET(_xlpm.x,L1,SUM(_xlfn.ANCHORARRAY(_xlpm.x):M5))", "value": "6", "cellwright": "#NAME?"}
+{"formula": "LET(x,A1,y,L1,SUM(x:y#))", "file": "_xlfn.LET(_xlpm.x,A1,_xlpm.y,L1,SUM(_xlpm.x:_xlfn.ANCHORARRAY(_xlpm.y)))", "value": "12", "cellwright": "#NAME?"}
+{"formula": "SUM(Sales['#id])+XLOOKUP(2,A1:A3,A1:A3)", "file": "SUM(Sales['#id])+_xlfn.XLOOKUP(2,A1:A3,A1:A3)", "value": "11"}
+{"formula": "LET(x,1,SUM(Data!B2:B4,x))", "file": "_xlfn.LET(_xlpm.x,1,SUM(Data!B2:B4,_xlpm.x))", "value": "91"}
+{"formula": "LET(x,1,y,SUM(Sales[[#All],[Amount]]),x+y)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.y,SUM(Sales[[#All],[Amount]]),_xlpm.x+_xlpm.y)", "value": "91"}
+{"formula": "LET(x,2,SUM(A1:INDEX(A1:A5,x)))", "file": "_xlfn.LET(_xlpm.x,2,SUM(A1:INDEX(A1:A5,_xlpm.x)))", "value": "3"}
+{"formula": "LET(x,LET(y,2,y*3),x+1)", "file": "_xlfn.LET(_xlpm.x,_xlfn.LET(_xlpm.y,2,_xlpm.y*3),_xlpm.x+1)", "value": "7"}
+{"formula": "LET(x,1,y,\"LET(z,1,z)\",y&x)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.y,\"LET(z,1,z)\",_xlpm.y&_xlpm.x)", "value": "LET(z,1,z)1"}
+{"formula": "LET(x,1,IF(TRUE,x,FALSE))", "file": "_xlfn.LET(_xlpm.x,1,IF(TRUE,_xlpm.x,FALSE))", "value": "1"}
+{"formula": "LET(x,1,x<>2)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.x<>2)", "value": "1"}
+{"formula": "LET(x,1,x>=1)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.x>=1)", "value": "1"}
+{"formula": "LET(rate,0.2,net,100,net*(1+rate))", "file": "_xlfn.LET(_xlpm.rate,0.2,_xlpm.net,100,_xlpm.net*(1+_xlpm.rate))", "value": "120"}
+{"formula": "LET(net,100,vat,net*Rate,net+vat)", "file": "_xlfn.LET(_xlpm.net,100,_xlpm.vat,_xlpm.net*Rate,_xlpm.net+_xlpm.vat)", "value": "120"}
+{"formula": "LET(x,1,OR(x=1,x=2))", "file": "_xlfn.LET(_xlpm.x,1,OR(_xlpm.x=1,_xlpm.x=2))", "value": "1"}
+{"formula": "LET(start,Other!C1,SUM(start:Other!C4))", "file": "_xlfn.LET(_xlpm.start,Other!C1,SUM(_xlpm.start:'Other'!C4))", "value": "10"}
+{"formula": "LET(start,Other!C1,SUM(start:'My Sheet'!A2))", "file": "_xlfn.LET(_xlpm.start,Other!C1,SUM(_xlpm.start:'My Sheet'!A2))", "value": "#VALUE!"}
+{"formula": "LET(start,Other!C1,SUM(Other!C4:start))", "file": "_xlfn.LET(_xlpm.start,Other!C1,SUM(Other!C4:_xlpm.start))", "value": "10"}
+{"formula": "LET(start,Other!C1,Other,1,SUM(start:Other!C4))", "file": "_xlfn.LET(_xlpm.start,Other!C1,_xlpm.Other,1,SUM(_xlpm.start:'Other'!C4))", "value": "10"}
+{"formula": "SUM(Rate:Other!C4)", "file": "SUM(Rate:'Other'!C4)", "value": "#VALUE!", "cellwright": "#REF!"}
+{"formula": "LET(f,1,SUM(OFFSET(Other!C1,0,0):Other!C4)+f)", "file": "_xlfn.LET(_xlpm.f,1,SUM(OFFSET(Other!C1,0,0):'Other'!C4)+_xlpm.f)", "value": "11"}
+{"formula": "LET(start,Other!C1,SUM(start#:Other!C4))", "file": "_xlfn.LET(_xlpm.start,Other!C1,SUM(_xlfn.ANCHORARRAY(_xlpm.start):'Other'!C4))", "value": "10", "cellwright": "#NAME?"}
+{"formula": "LET(abs,5,ABS(1)+abs)", "file": "_xlfn.LET(_xlpm.abs,5,ABS(1)+_xlpm.abs)"}
+{"formula": "LET(acos,5,ACOS(1)+acos)", "file": "_xlfn.LET(_xlpm.acos,5,ACOS(1)+_xlpm.acos)"}
+{"formula": "LET(acosh,5,ACOSH(1)+acosh)", "file": "_xlfn.LET(_xlpm.acosh,5,ACOSH(1)+_xlpm.acosh)"}
+{"formula": "LET(acot,5,ACOT(1)+acot)", "file": "_xlfn.LET(_xlpm.acot,5,_xlfn.ACOT(1)+_xlpm.acot)"}
+{"formula": "LET(acoth,5,ACOTH(1)+acoth)", "file": "_xlfn.LET(_xlpm.acoth,5,_xlfn.ACOTH(1)+_xlpm.acoth)"}
+{"formula": "LET(and,5,AND(1)+and)", "file": "_xlfn.LET(_xlpm.and,5,AND(1)+_xlpm.and)"}
+{"formula": "LET(arabic,5,ARABIC(1)+arabic)", "file": "_xlfn.LET(_xlpm.arabic,5,_xlfn.ARABIC(1)+_xlpm.arabic)"}
+{"formula": "LET(arraytotext,5,ARRAYTOTEXT(1)+arraytotext)", "file": "_xlfn.LET(_xlpm.arraytotext,5,_xlfn.ARRAYTOTEXT(1)+_xlpm.arraytotext)"}
+{"formula": "LET(asc,5,ASC(1)+asc)", "file": "_xlfn.LET(_xlpm.asc,5,ASC(1)+_xlpm.asc)"}
+{"formula": "LET(asin,5,ASIN(1)+asin)", "file": "_xlfn.LET(_xlpm.asin,5,ASIN(1)+_xlpm.asin)"}
+{"formula": "LET(asinh,5,ASINH(1)+asinh)", "file": "_xlfn.LET(_xlpm.asinh,5,ASINH(1)+_xlpm.asinh)"}
+{"formula": "LET(atan,5,ATAN(1)+atan)", "file": "_xlfn.LET(_xlpm.atan,5,ATAN(1)+_xlpm.atan)"}
+{"formula": "LET(atanh,5,ATANH(1)+atanh)", "file": "_xlfn.LET(_xlpm.atanh,5,ATANH(1)+_xlpm.atanh)"}
+{"formula": "LET(avedev,5,AVEDEV(1)+avedev)", "file": "_xlfn.LET(_xlpm.avedev,5,AVEDEV(1)+_xlpm.avedev)"}
+{"formula": "LET(average,5,AVERAGE(1)+average)", "file": "_xlfn.LET(_xlpm.average,5,AVERAGE(1)+_xlpm.average)"}
+{"formula": "LET(averagea,5,AVERAGEA(1)+averagea)", "file": "_xlfn.LET(_xlpm.averagea,5,AVERAGEA(1)+_xlpm.averagea)"}
+{"formula": "LET(bahttext,5,BAHTTEXT(1)+bahttext)", "file": "_xlfn.LET(_xlpm.bahttext,5,BAHTTEXT(1)+_xlpm.bahttext)"}
+{"formula": "LET(bin2dec,5,BIN2DEC(1)+bin2dec)", "file": "_xlfn.LET(_xlpm.bin2dec,5,BIN2DEC(1)+_xlpm.bin2dec)"}
+{"formula": "LET(bin2hex,5,BIN2HEX(1)+bin2hex)", "file": "_xlfn.LET(_xlpm.bin2hex,5,BIN2HEX(1)+_xlpm.bin2hex)"}
+{"formula": "LET(bin2oct,5,BIN2OCT(1)+bin2oct)", "file": "_xlfn.LET(_xlpm.bin2oct,5,BIN2OCT(1)+_xlpm.bin2oct)"}
+{"formula": "LET(cell,5,CELL(1)+cell)", "file": "_xlfn.LET(_xlpm.cell,5,CELL(1)+_xlpm.cell)"}
+{"formula": "LET(char,5,CHAR(1)+char)", "file": "_xlfn.LET(_xlpm.char,5,CHAR(1)+_xlpm.char)"}
+{"formula": "LET(clean,5,CLEAN(1)+clean)", "file": "_xlfn.LET(_xlpm.clean,5,CLEAN(1)+_xlpm.clean)"}
+{"formula": "LET(code,5,CODE(1)+code)", "file": "_xlfn.LET(_xlpm.code,5,CODE(1)+_xlpm.code)"}
+{"formula": "LET(columns,5,COLUMNS(1)+columns)", "file": "_xlfn.LET(_xlpm.columns,5,COLUMNS(1)+_xlpm.columns)"}
+{"formula": "LET(concat,5,CONCAT(1)+concat)", "file": "_xlfn.LET(_xlpm.concat,5,_xlfn.CONCAT(1)+_xlpm.concat)"}
+{"formula": "LET(concatenate,5,CONCATENATE(1)+concatenate)", "file": "_xlfn.LET(_xlpm.concatenate,5,CONCATENATE(1)+_xlpm.concatenate)"}
+{"formula": "LET(cos,5,COS(1)+cos)", "file": "_xlfn.LET(_xlpm.cos,5,COS(1)+_xlpm.cos)"}
+{"formula": "LET(cosh,5,COSH(1)+cosh)", "file": "_xlfn.LET(_xlpm.cosh,5,COSH(1)+_xlpm.cosh)"}
+{"formula": "LET(cot,5,COT(1)+cot)", "file": "_xlfn.LET(_xlpm.cot,5,_xlfn.COT(1)+_xlpm.cot)"}
+{"formula": "LET(coth,5,COTH(1)+coth)", "file": "_xlfn.LET(_xlpm.coth,5,_xlfn.COTH(1)+_xlpm.coth)"}
+{"formula": "LET(count,5,COUNT(1)+count)", "file": "_xlfn.LET(_xlpm.count,5,COUNT(1)+_xlpm.count)"}
+{"formula": "LET(counta,5,COUNTA(1)+counta)", "file": "_xlfn.LET(_xlpm.counta,5,COUNTA(1)+_xlpm.counta)"}
+{"formula": "LET(csc,5,CSC(1)+csc)", "file": "_xlfn.LET(_xlpm.csc,5,_xlfn.CSC(1)+_xlpm.csc)"}
+{"formula": "LET(csch,5,CSCH(1)+csch)", "file": "_xlfn.LET(_xlpm.csch,5,_xlfn.CSCH(1)+_xlpm.csch)"}
+{"formula": "LET(cubesetcount,5,CUBESETCOUNT(1)+cubesetcount)", "file": "_xlfn.LET(_xlpm.cubesetcount,5,CUBESETCOUNT(1)+_xlpm.cubesetcount)"}
+{"formula": "LET(cubevalue,5,CUBEVALUE(1)+cubevalue)", "file": "_xlfn.LET(_xlpm.cubevalue,5,CUBEVALUE(1)+_xlpm.cubevalue)"}
+{"formula": "LET(datestring,5,DATESTRING(1)+datestring)", "file": "_xlfn.LET(_xlpm.datestring,5,DATESTRING(1)+_xlpm.datestring)"}
+{"formula": "LET(datevalue,5,DATEVALUE(1)+datevalue)", "file": "_xlfn.LET(_xlpm.datevalue,5,DATEVALUE(1)+_xlpm.datevalue)"}
+{"formula": "LET(day,5,DAY(1)+day)", "file": "_xlfn.LET(_xlpm.day,5,DAY(1)+_xlpm.day)"}
+{"formula": "LET(dbcs,5,DBCS(1)+dbcs)", "file": "_xlfn.LET(_xlpm.dbcs,5,DBCS(1)+_xlpm.dbcs)"}
+{"formula": "LET(dec2bin,5,DEC2BIN(1)+dec2bin)", "file": "_xlfn.LET(_xlpm.dec2bin,5,DEC2BIN(1)+_xlpm.dec2bin)"}
+{"formula": "LET(dec2hex,5,DEC2HEX(1)+dec2hex)", "file": "_xlfn.LET(_xlpm.dec2hex,5,DEC2HEX(1)+_xlpm.dec2hex)"}
+{"formula": "LET(dec2oct,5,DEC2OCT(1)+dec2oct)", "file": "_xlfn.LET(_xlpm.dec2oct,5,DEC2OCT(1)+_xlpm.dec2oct)"}
+{"formula": "LET(degrees,5,DEGREES(1)+degrees)", "file": "_xlfn.LET(_xlpm.degrees,5,DEGREES(1)+_xlpm.degrees)"}
+{"formula": "LET(delta,5,DELTA(1)+delta)", "file": "_xlfn.LET(_xlpm.delta,5,DELTA(1)+_xlpm.delta)"}
+{"formula": "LET(devsq,5,DEVSQ(1)+devsq)", "file": "_xlfn.LET(_xlpm.devsq,5,DEVSQ(1)+_xlpm.devsq)"}
+{"formula": "LET(dollar,5,DOLLAR(1)+dollar)", "file": "_xlfn.LET(_xlpm.dollar,5,DOLLAR(1)+_xlpm.dollar)"}
+{"formula": "LET(encodeurl,5,ENCODEURL(1)+encodeurl)", "file": "_xlfn.LET(_xlpm.encodeurl,5,_xlfn.ENCODEURL(1)+_xlpm.encodeurl)"}
+{"formula": "LET(erf,5,ERF(1)+erf)", "file": "_xlfn.LET(_xlpm.erf,5,ERF(1)+_xlpm.erf)"}
+{"formula": "LET(erfc,5,ERFC(1)+erfc)", "file": "_xlfn.LET(_xlpm.erfc,5,ERFC(1)+_xlpm.erfc)"}
+{"formula": "LET(even,5,EVEN(1)+even)", "file": "_xlfn.LET(_xlpm.even,5,EVEN(1)+_xlpm.even)"}
+{"formula": "LET(exp,5,EXP(1)+exp)", "file": "_xlfn.LET(_xlpm.exp,5,EXP(1)+_xlpm.exp)"}
+{"formula": "LET(fact,5,FACT(1)+fact)", "file": "_xlfn.LET(_xlpm.fact,5,FACT(1)+_xlpm.fact)"}
+{"formula": "LET(factdouble,5,FACTDOUBLE(1)+factdouble)", "file": "_xlfn.LET(_xlpm.factdouble,5,FACTDOUBLE(1)+_xlpm.factdouble)"}
+{"formula": "LET(fisher,5,FISHER(1)+fisher)", "file": "_xlfn.LET(_xlpm.fisher,5,FISHER(1)+_xlpm.fisher)"}
+{"formula": "LET(fisherinv,5,FISHERINV(1)+fisherinv)", "file": "_xlfn.LET(_xlpm.fisherinv,5,FISHERINV(1)+_xlpm.fisherinv)"}
+{"formula": "LET(fixed,5,FIXED(1)+fixed)", "file": "_xlfn.LET(_xlpm.fixed,5,FIXED(1)+_xlpm.fixed)"}
+{"formula": "LET(gamma,5,GAMMA(1)+gamma)", "file": "_xlfn.LET(_xlpm.gamma,5,_xlfn.GAMMA(1)+_xlpm.gamma)"}
+{"formula": "LET(gammaln,5,GAMMALN(1)+gammaln)", "file": "_xlfn.LET(_xlpm.gammaln,5,GAMMALN(1)+_xlpm.gammaln)"}
+{"formula": "LET(gauss,5,GAUSS(1)+gauss)", "file": "_xlfn.LET(_xlpm.gauss,5,_xlfn.GAUSS(1)+_xlpm.gauss)"}
+{"formula": "LET(gcd,5,GCD(1)+gcd)", "file": "_xlfn.LET(_xlpm.gcd,5,GCD(1)+_xlpm.gcd)"}
+{"formula": "LET(geomean,5,GEOMEAN(1)+geomean)", "file": "_xlfn.LET(_xlpm.geomean,5,GEOMEAN(1)+_xlpm.geomean)"}
+{"formula": "LET(gestep,5,GESTEP(1)+gestep)", "file": "_xlfn.LET(_xlpm.gestep,5,GESTEP(1)+_xlpm.gestep)"}
+{"formula": "LET(growth,5,GROWTH(1)+growth)", "file": "_xlfn.LET(_xlpm.growth,5,GROWTH(1)+_xlpm.growth)"}
+{"formula": "LET(harmean,5,HARMEAN(1)+harmean)", "file": "_xlfn.LET(_xlpm.harmean,5,HARMEAN(1)+_xlpm.harmean)"}
+{"formula": "LET(hex2bin,5,HEX2BIN(1)+hex2bin)", "file": "_xlfn.LET(_xlpm.hex2bin,5,HEX2BIN(1)+_xlpm.hex2bin)"}
+{"formula": "LET(hex2dec,5,HEX2DEC(1)+hex2dec)", "file": "_xlfn.LET(_xlpm.hex2dec,5,HEX2DEC(1)+_xlpm.hex2dec)"}
+{"formula": "LET(hex2oct,5,HEX2OCT(1)+hex2oct)", "file": "_xlfn.LET(_xlpm.hex2oct,5,HEX2OCT(1)+_xlpm.hex2oct)"}
+{"formula": "LET(hour,5,HOUR(1)+hour)", "file": "_xlfn.LET(_xlpm.hour,5,HOUR(1)+_xlpm.hour)"}
+{"formula": "LET(hyperlink,5,HYPERLINK(1)+hyperlink)", "file": "_xlfn.LET(_xlpm.hyperlink,5,HYPERLINK(1)+_xlpm.hyperlink)"}
+{"formula": "LET(imabs,5,IMABS(1)+imabs)", "file": "_xlfn.LET(_xlpm.imabs,5,IMABS(1)+_xlpm.imabs)"}
+{"formula": "LET(imaginary,5,IMAGINARY(1)+imaginary)", "file": "_xlfn.LET(_xlpm.imaginary,5,IMAGINARY(1)+_xlpm.imaginary)"}
+{"formula": "LET(imargument,5,IMARGUMENT(1)+imargument)", "file": "_xlfn.LET(_xlpm.imargument,5,IMARGUMENT(1)+_xlpm.imargument)"}
+{"formula": "LET(imconjugate,5,IMCONJUGATE(1)+imconjugate)", "file": "_xlfn.LET(_xlpm.imconjugate,5,IMCONJUGATE(1)+_xlpm.imconjugate)"}
+{"formula": "LET(imcos,5,IMCOS(1)+imcos)", "file": "_xlfn.LET(_xlpm.imcos,5,IMCOS(1)+_xlpm.imcos)"}
+{"formula": "LET(imcosh,5,IMCOSH(1)+imcosh)", "file": "_xlfn.LET(_xlpm.imcosh,5,_xlfn.IMCOSH(1)+_xlpm.imcosh)"}
+{"formula": "LET(imcot,5,IMCOT(1)+imcot)", "file": "_xlfn.LET(_xlpm.imcot,5,_xlfn.IMCOT(1)+_xlpm.imcot)"}
+{"formula": "LET(imcsc,5,IMCSC(1)+imcsc)", "file": "_xlfn.LET(_xlpm.imcsc,5,_xlfn.IMCSC(1)+_xlpm.imcsc)"}
+{"formula": "LET(imcsch,5,IMCSCH(1)+imcsch)", "file": "_xlfn.LET(_xlpm.imcsch,5,_xlfn.IMCSCH(1)+_xlpm.imcsch)"}
+{"formula": "LET(imexp,5,IMEXP(1)+imexp)", "file": "_xlfn.LET(_xlpm.imexp,5,IMEXP(1)+_xlpm.imexp)"}
+{"formula": "LET(imln,5,IMLN(1)+imln)", "file": "_xlfn.LET(_xlpm.imln,5,IMLN(1)+_xlpm.imln)"}
+{"formula": "LET(imlog10,5,IMLOG10(1)+imlog10)", "file": "_xlfn.LET(_xlpm.imlog10,5,IMLOG10(1)+_xlpm.imlog10)"}
+{"formula": "LET(imlog2,5,IMLOG2(1)+imlog2)", "file": "_xlfn.LET(_xlpm.imlog2,5,IMLOG2(1)+_xlpm.imlog2)"}
+{"formula": "LET(improduct,5,IMPRODUCT(1)+improduct)", "file": "_xlfn.LET(_xlpm.improduct,5,IMPRODUCT(1)+_xlpm.improduct)"}
+{"formula": "LET(imreal,5,IMREAL(1)+imreal)", "file": "_xlfn.LET(_xlpm.imreal,5,IMREAL(1)+_xlpm.imreal)"}
+{"formula": "LET(imsec,5,IMSEC(1)+imsec)", "file": "_xlfn.LET(_xlpm.imsec,5,_xlfn.IMSEC(1)+_xlpm.imsec)"}
+{"formula": "LET(imsech,5,IMSECH(1)+imsech)", "file": "_xlfn.LET(_xlpm.imsech,5,_xlfn.IMSECH(1)+_xlpm.imsech)"}
+{"formula": "LET(imsin,5,IMSIN(1)+imsin)", "file": "_xlfn.LET(_xlpm.imsin,5,IMSIN(1)+_xlpm.imsin)"}
+{"formula": "LET(imsinh,5,IMSINH(1)+imsinh)", "file": "_xlfn.LET(_xlpm.imsinh,5,_xlfn.IMSINH(1)+_xlpm.imsinh)"}
+{"formula": "LET(imsqrt,5,IMSQRT(1)+imsqrt)", "file": "_xlfn.LET(_xlpm.imsqrt,5,IMSQRT(1)+_xlpm.imsqrt)"}
+{"formula": "LET(imsum,5,IMSUM(1)+imsum)", "file": "_xlfn.LET(_xlpm.imsum,5,IMSUM(1)+_xlpm.imsum)"}
+{"formula": "LET(imtan,5,IMTAN(1)+imtan)", "file": "_xlfn.LET(_xlpm.imtan,5,_xlfn.IMTAN(1)+_xlpm.imtan)"}
+{"formula": "LET(indirect,5,INDIRECT(1)+indirect)", "file": "_xlfn.LET(_xlpm.indirect,5,INDIRECT(1)+_xlpm.indirect)"}
+{"formula": "LET(info,5,INFO(1)+info)", "file": "_xlfn.LET(_xlpm.info,5,INFO(1)+_xlpm.info)"}
+{"formula": "LET(int,5,INT(1)+int)", "file": "_xlfn.LET(_xlpm.int,5,INT(1)+_xlpm.int)"}
+{"formula": "LET(irr,5,IRR(1)+irr)", "file": "_xlfn.LET(_xlpm.irr,5,IRR(1)+_xlpm.irr)"}
+{"formula": "LET(isblank,5,ISBLANK(1)+isblank)", "file": "_xlfn.LET(_xlpm.isblank,5,ISBLANK(1)+_xlpm.isblank)"}
+{"formula": "LET(iserr,5,ISERR(1)+iserr)", "file": "_xlfn.LET(_xlpm.iserr,5,ISERR(1)+_xlpm.iserr)"}
+{"formula": "LET(iserror,5,ISERROR(1)+iserror)", "file": "_xlfn.LET(_xlpm.iserror,5,ISERROR(1)+_xlpm.iserror)"}
+{"formula": "LET(iseven,5,ISEVEN(1)+iseven)", "file": "_xlfn.LET(_xlpm.iseven,5,ISEVEN(1)+_xlpm.iseven)"}
+{"formula": "LET(islogical,5,ISLOGICAL(1)+islogical)", "file": "_xlfn.LET(_xlpm.islogical,5,ISLOGICAL(1)+_xlpm.islogical)"}
+{"formula": "LET(isna,5,ISNA(1)+isna)", "file": "_xlfn.LET(_xlpm.isna,5,ISNA(1)+_xlpm.isna)"}
+{"formula": "LET(isnontext,5,ISNONTEXT(1)+isnontext)", "file": "_xlfn.LET(_xlpm.isnontext,5,ISNONTEXT(1)+_xlpm.isnontext)"}
+{"formula": "LET(isnumber,5,ISNUMBER(1)+isnumber)", "file": "_xlfn.LET(_xlpm.isnumber,5,ISNUMBER(1)+_xlpm.isnumber)"}
+{"formula": "LET(isodd,5,ISODD(1)+isodd)", "file": "_xlfn.LET(_xlpm.isodd,5,ISODD(1)+_xlpm.isodd)"}
+{"formula": "LET(isoweeknum,5,ISOWEEKNUM(1)+isoweeknum)", "file": "_xlfn.LET(_xlpm.isoweeknum,5,_xlfn.ISOWEEKNUM(1)+_xlpm.isoweeknum)"}
+{"formula": "LET(isref,5,ISREF(1)+isref)", "file": "_xlfn.LET(_xlpm.isref,5,ISREF(1)+_xlpm.isref)"}
+{"formula": "LET(istext,5,ISTEXT(1)+istext)", "file": "_xlfn.LET(_xlpm.istext,5,ISTEXT(1)+_xlpm.istext)"}
+{"formula": "LET(isthaidigit,5,ISTHAIDIGIT(1)+isthaidigit)", "file": "_xlfn.LET(_xlpm.isthaidigit,5,ISTHAIDIGIT(1)+_xlpm.isthaidigit)"}
+{"formula": "LET(kurt,5,KURT(1)+kurt)", "file": "_xlfn.LET(_xlpm.kurt,5,KURT(1)+_xlpm.kurt)"}
+{"formula": "LET(lcm,5,LCM(1)+lcm)", "file": "_xlfn.LET(_xlpm.lcm,5,LCM(1)+_xlpm.lcm)"}
+{"formula": "LET(left,5,LEFT(1)+left)", "file": "_xlfn.LET(_xlpm.left,5,LEFT(1)+_xlpm.left)"}
+{"formula": "LET(leftb,5,LEFTB(1)+leftb)", "file": "_xlfn.LET(_xlpm.leftb,5,LEFTB(1)+_xlpm.leftb)"}
+{"formula": "LET(len,5,LEN(1)+len)", "file": "_xlfn.LET(_xlpm.len,5,LEN(1)+_xlpm.len)"}
+{"formula": "LET(lenb,5,LENB(1)+lenb)", "file": "_xlfn.LET(_xlpm.lenb,5,LENB(1)+_xlpm.lenb)"}
+{"formula": "LET(linest,5,LINEST(1)+linest)", "file": "_xlfn.LET(_xlpm.linest,5,LINEST(1)+_xlpm.linest)"}
+{"formula": "LET(ln,5,LN(1)+ln)", "file": "_xlfn.LET(_xlpm.ln,5,LN(1)+_xlpm.ln)"}
+{"formula": "LET(log,5,LOG(1)+log)", "file": "_xlfn.LET(_xlpm.log,5,LOG(1)+_xlpm.log)"}
+{"formula": "LET(logest,5,LOGEST(1)+logest)", "file": "_xlfn.LET(_xlpm.logest,5,LOGEST(1)+_xlpm.logest)"}
+{"formula": "LET(lower,5,LOWER(1)+lower)", "file": "_xlfn.LET(_xlpm.lower,5,LOWER(1)+_xlpm.lower)"}
+{"formula": "LET(max,5,MAX(1)+max)", "file": "_xlfn.LET(_xlpm.max,5,MAX(1)+_xlpm.max)"}
+{"formula": "LET(maxa,5,MAXA(1)+maxa)", "file": "_xlfn.LET(_xlpm.maxa,5,MAXA(1)+_xlpm.maxa)"}
+{"formula": "LET(mdeterm,5,MDETERM(1)+mdeterm)", "file": "_xlfn.LET(_xlpm.mdeterm,5,MDETERM(1)+_xlpm.mdeterm)"}
+{"formula": "LET(median,5,MEDIAN(1)+median)", "file": "_xlfn.LET(_xlpm.median,5,MEDIAN(1)+_xlpm.median)"}
+{"formula": "LET(min,5,MIN(1)+min)", "file": "_xlfn.LET(_xlpm.min,5,MIN(1)+_xlpm.min)"}
+{"formula": "LET(mina,5,MINA(1)+mina)", "file": "_xlfn.LET(_xlpm.mina,5,MINA(1)+_xlpm.mina)"}
+{"formula": "LET(minute,5,MINUTE(1)+minute)", "file": "_xlfn.LET(_xlpm.minute,5,MINUTE(1)+_xlpm.minute)"}
+{"formula": "LET(minverse,5,MINVERSE(1)+minverse)", "file": "_xlfn.LET(_xlpm.minverse,5,MINVERSE(1)+_xlpm.minverse)"}
+{"formula": "LET(mode,5,MODE(1)+mode)", "file": "_xlfn.LET(_xlpm.mode,5,MODE(1)+_xlpm.mode)"}
+{"formula": "LET(month,5,MONTH(1)+month)", "file": "_xlfn.LET(_xlpm.month,5,MONTH(1)+_xlpm.month)"}
+{"formula": "LET(multinomial,5,MULTINOMIAL(1)+multinomial)", "file": "_xlfn.LET(_xlpm.multinomial,5,MULTINOMIAL(1)+_xlpm.multinomial)"}
+{"formula": "LET(munit,5,MUNIT(1)+munit)", "file": "_xlfn.LET(_xlpm.munit,5,_xlfn.MUNIT(1)+_xlpm.munit)"}
+{"formula": "LET(n,5,N(1)+n)", "file": "_xlfn.LET(_xlpm.n,5,N(1)+_xlpm.n)"}
+{"formula": "LET(normsdist,5,NORMSDIST(1)+normsdist)", "file": "_xlfn.LET(_xlpm.normsdist,5,NORMSDIST(1)+_xlpm.normsdist)"}
+{"formula": "LET(normsinv,5,NORMSINV(1)+normsinv)", "file": "_xlfn.LET(_xlpm.normsinv,5,NORMSINV(1)+_xlpm.normsinv)"}
+{"formula": "LET(not,5,NOT(1)+not)", "file": "_xlfn.LET(_xlpm.not,5,NOT(1)+_xlpm.not)"}
+{"formula": "LET(numbervalue,5,NUMBERVALUE(1)+numbervalue)", "file": "_xlfn.LET(_xlpm.numbervalue,5,_xlfn.NUMBERVALUE(1)+_xlpm.numbervalue)"}
+{"formula": "LET(oct2bin,5,OCT2BIN(1)+oct2bin)", "file": "_xlfn.LET(_xlpm.oct2bin,5,OCT2BIN(1)+_xlpm.oct2bin)"}
+{"formula": "LET(oct2dec,5,OCT2DEC(1)+oct2dec)", "file": "_xlfn.LET(_xlpm.oct2dec,5,OCT2DEC(1)+_xlpm.oct2dec)"}
+{"formula": "LET(oct2hex,5,OCT2HEX(1)+oct2hex)", "file": "_xlfn.LET(_xlpm.oct2hex,5,OCT2HEX(1)+_xlpm.oct2hex)"}
+{"formula": "LET(odd,5,ODD(1)+odd)", "file": "_xlfn.LET(_xlpm.odd,5,ODD(1)+_xlpm.odd)"}
+{"formula": "LET(or,5,OR(1)+or)", "file": "_xlfn.LET(_xlpm.or,5,OR(1)+_xlpm.or)"}
+{"formula": "LET(phi,5,PHI(1)+phi)", "file": "_xlfn.LET(_xlpm.phi,5,_xlfn.PHI(1)+_xlpm.phi)"}
+{"formula": "LET(product,5,PRODUCT(1)+product)", "file": "_xlfn.LET(_xlpm.product,5,PRODUCT(1)+_xlpm.product)"}
+{"formula": "LET(proper,5,PROPER(1)+proper)", "file": "_xlfn.LET(_xlpm.proper,5,PROPER(1)+_xlpm.proper)"}
+{"formula": "LET(radians,5,RADIANS(1)+radians)", "file": "_xlfn.LET(_xlpm.radians,5,RADIANS(1)+_xlpm.radians)"}
+{"formula": "LET(randarray,5,RANDARRAY(1)+randarray)", "file": "_xlfn.LET(_xlpm.randarray,5,_xlfn.RANDARRAY(1)+_xlpm.randarray)"}
+{"formula": "LET(right,5,RIGHT(1)+right)", "file": "_xlfn.LET(_xlpm.right,5,RIGHT(1)+_xlpm.right)"}
+{"formula": "LET(rightb,5,RIGHTB(1)+rightb)", "file": "_xlfn.LET(_xlpm.rightb,5,RIGHTB(1)+_xlpm.rightb)"}
+{"formula": "LET(roman,5,ROMAN(1)+roman)", "file": "_xlfn.LET(_xlpm.roman,5,ROMAN(1)+_xlpm.roman)"}
+{"formula": "LET(roundbahtdown,5,ROUNDBAHTDOWN(1)+roundbahtdown)", "file": "_xlfn.LET(_xlpm.roundbahtdown,5,ROUNDBAHTDOWN(1)+_xlpm.roundbahtdown)"}
+{"formula": "LET(roundbahtup,5,ROUNDBAHTUP(1)+roundbahtup)", "file": "_xlfn.LET(_xlpm.roundbahtup,5,ROUNDBAHTUP(1)+_xlpm.roundbahtup)"}
+{"formula": "LET(rows,5,ROWS(1)+rows)", "file": "_xlfn.LET(_xlpm.rows,5,ROWS(1)+_xlpm.rows)"}
+{"formula": "LET(sec,5,SEC(1)+sec)", "file": "_xlfn.LET(_xlpm.sec,5,_xlfn.SEC(1)+_xlpm.sec)"}
+{"formula": "LET(sech,5,SECH(1)+sech)", "file": "_xlfn.LET(_xlpm.sech,5,_xlfn.SECH(1)+_xlpm.sech)"}
+{"formula": "LET(second,5,SECOND(1)+second)", "file": "_xlfn.LET(_xlpm.second,5,SECOND(1)+_xlpm.second)"}
+{"formula": "LET(sequence,5,SEQUENCE(1)+sequence)", "file": "_xlfn.LET(_xlpm.sequence,5,_xlfn.SEQUENCE(1)+_xlpm.sequence)"}
+{"formula": "LET(sheet,5,SHEET(1)+sheet)", "file": "_xlfn.LET(_xlpm.sheet,5,_xlfn.SHEET(1)+_xlpm.sheet)"}
+{"formula": "LET(sheets,5,SHEETS(1)+sheets)", "file": "_xlfn.LET(_xlpm.sheets,5,_xlfn.SHEETS(1)+_xlpm.sheets)"}
+{"formula": "LET(sign,5,SIGN(1)+sign)", "file": "_xlfn.LET(_xlpm.sign,5,SIGN(1)+_xlpm.sign)"}
+{"formula": "LET(sin,5,SIN(1)+sin)", "file": "_xlfn.LET(_xlpm.sin,5,SIN(1)+_xlpm.sin)"}
+{"formula": "LET(sinh,5,SINH(1)+sinh)", "file": "_xlfn.LET(_xlpm.sinh,5,SINH(1)+_xlpm.sinh)"}
+{"formula": "LET(skew,5,SKEW(1)+skew)", "file": "_xlfn.LET(_xlpm.skew,5,SKEW(1)+_xlpm.skew)"}
+{"formula": "LET(sort,5,SORT(1)+sort)", "file": "_xlfn.LET(_xlpm.sort,5,_xlfn._xlws.SORT(1)+_xlpm.sort)"}
+{"formula": "LET(sqrt,5,SQRT(1)+sqrt)", "file": "_xlfn.LET(_xlpm.sqrt,5,SQRT(1)+_xlpm.sqrt)"}
+{"formula": "LET(sqrtpi,5,SQRTPI(1)+sqrtpi)", "file": "_xlfn.LET(_xlpm.sqrtpi,5,SQRTPI(1)+_xlpm.sqrtpi)"}
+{"formula": "LET(stdev,5,STDEV(1)+stdev)", "file": "_xlfn.LET(_xlpm.stdev,5,STDEV(1)+_xlpm.stdev)"}
+{"formula": "LET(stdeva,5,STDEVA(1)+stdeva)", "file": "_xlfn.LET(_xlpm.stdeva,5,STDEVA(1)+_xlpm.stdeva)"}
+{"formula": "LET(stdevp,5,STDEVP(1)+stdevp)", "file": "_xlfn.LET(_xlpm.stdevp,5,STDEVP(1)+_xlpm.stdevp)"}
+{"formula": "LET(stdevpa,5,STDEVPA(1)+stdevpa)", "file": "_xlfn.LET(_xlpm.stdevpa,5,STDEVPA(1)+_xlpm.stdevpa)"}
+{"formula": "LET(sum,5,SUM(1)+sum)", "file": "_xlfn.LET(_xlpm.sum,5,SUM(1)+_xlpm.sum)"}
+{"formula": "LET(sumproduct,5,SUMPRODUCT(1)+sumproduct)", "file": "_xlfn.LET(_xlpm.sumproduct,5,SUMPRODUCT(1)+_xlpm.sumproduct)"}
+{"formula": "LET(sumsq,5,SUMSQ(1)+sumsq)", "file": "_xlfn.LET(_xlpm.sumsq,5,SUMSQ(1)+_xlpm.sumsq)"}
+{"formula": "LET(t,5,T(1)+t)", "file": "_xlfn.LET(_xlpm.t,5,T(1)+_xlpm.t)"}
+{"formula": "LET(tan,5,TAN(1)+tan)", "file": "_xlfn.LET(_xlpm.tan,5,TAN(1)+_xlpm.tan)"}
+{"formula": "LET(tanh,5,TANH(1)+tanh)", "file": "_xlfn.LET(_xlpm.tanh,5,TANH(1)+_xlpm.tanh)"}
+{"formula": "LET(thaidayofweek,5,THAIDAYOFWEEK(1)+thaidayofweek)", "file": "_xlfn.LET(_xlpm.thaidayofweek,5,THAIDAYOFWEEK(1)+_xlpm.thaidayofweek)"}
+{"formula": "LET(thaidigit,5,THAIDIGIT(1)+thaidigit)", "file": "_xlfn.LET(_xlpm.thaidigit,5,THAIDIGIT(1)+_xlpm.thaidigit)"}
+{"formula": "LET(thaimonthofyear,5,THAIMONTHOFYEAR(1)+thaimonthofyear)", "file": "_xlfn.LET(_xlpm.thaimonthofyear,5,THAIMONTHOFYEAR(1)+_xlpm.thaimonthofyear)"}
+{"formula": "LET(thainumsound,5,THAINUMSOUND(1)+thainumsound)", "file": "_xlfn.LET(_xlpm.thainumsound,5,THAINUMSOUND(1)+_xlpm.thainumsound)"}
+{"formula": "LET(thainumstring,5,THAINUMSTRING(1)+thainumstring)", "file": "_xlfn.LET(_xlpm.thainumstring,5,THAINUMSTRING(1)+_xlpm.thainumstring)"}
+{"formula": "LET(thaistringlength,5,THAISTRINGLENGTH(1)+thaistringlength)", "file": "_xlfn.LET(_xlpm.thaistringlength,5,THAISTRINGLENGTH(1)+_xlpm.thaistringlength)"}
+{"formula": "LET(thaiyear,5,THAIYEAR(1)+thaiyear)", "file": "_xlfn.LET(_xlpm.thaiyear,5,THAIYEAR(1)+_xlpm.thaiyear)"}
+{"formula": "LET(timevalue,5,TIMEVALUE(1)+timevalue)", "file": "_xlfn.LET(_xlpm.timevalue,5,TIMEVALUE(1)+_xlpm.timevalue)"}
+{"formula": "LET(transpose,5,TRANSPOSE(1)+transpose)", "file": "_xlfn.LET(_xlpm.transpose,5,TRANSPOSE(1)+_xlpm.transpose)"}
+{"formula": "LET(trend,5,TREND(1)+trend)", "file": "_xlfn.LET(_xlpm.trend,5,TREND(1)+_xlpm.trend)"}
+{"formula": "LET(trim,5,TRIM(1)+trim)", "file": "_xlfn.LET(_xlpm.trim,5,TRIM(1)+_xlpm.trim)"}
+{"formula": "LET(trunc,5,TRUNC(1)+trunc)", "file": "_xlfn.LET(_xlpm.trunc,5,TRUNC(1)+_xlpm.trunc)"}
+{"formula": "LET(type,5,TYPE(1)+type)", "file": "_xlfn.LET(_xlpm.type,5,TYPE(1)+_xlpm.type)"}
+{"formula": "LET(unichar,5,UNICHAR(1)+unichar)", "file": "_xlfn.LET(_xlpm.unichar,5,_xlfn.UNICHAR(1)+_xlpm.unichar)"}
+{"formula": "LET(unicode,5,UNICODE(1)+unicode)", "file": "_xlfn.LET(_xlpm.unicode,5,_xlfn.UNICODE(1)+_xlpm.unicode)"}
+{"formula": "LET(unique,5,UNIQUE(1)+unique)", "file": "_xlfn.LET(_xlpm.unique,5,_xlfn.UNIQUE(1)+_xlpm.unique)"}
+{"formula": "LET(upper,5,UPPER(1)+upper)", "file": "_xlfn.LET(_xlpm.upper,5,UPPER(1)+_xlpm.upper)"}
+{"formula": "LET(usdollar,5,USDOLLAR(1)+usdollar)", "file": "_xlfn.LET(_xlpm.usdollar,5,USDOLLAR(1)+_xlpm.usdollar)"}
+{"formula": "LET(value,5,VALUE(1)+value)", "file": "_xlfn.LET(_xlpm.value,5,VALUE(1)+_xlpm.value)"}
+{"formula": "LET(valuetotext,5,VALUETOTEXT(1)+valuetotext)", "file": "_xlfn.LET(_xlpm.valuetotext,5,_xlfn.VALUETOTEXT(1)+_xlpm.valuetotext)"}
+{"formula": "LET(var,5,VAR(1)+var)", "file": "_xlfn.LET(_xlpm.var,5,VAR(1)+_xlpm.var)"}
+{"formula": "LET(vara,5,VARA(1)+vara)", "file": "_xlfn.LET(_xlpm.vara,5,VARA(1)+_xlpm.vara)"}
+{"formula": "LET(varp,5,VARP(1)+varp)", "file": "_xlfn.LET(_xlpm.varp,5,VARP(1)+_xlpm.varp)"}
+{"formula": "LET(varpa,5,VARPA(1)+varpa)", "file": "_xlfn.LET(_xlpm.varpa,5,VARPA(1)+_xlpm.varpa)"}
+{"formula": "LET(webservice,5,WEBSERVICE(1)+webservice)", "file": "_xlfn.LET(_xlpm.webservice,5,_xlfn.WEBSERVICE(1)+_xlpm.webservice)"}
+{"formula": "LET(weekday,5,WEEKDAY(1)+weekday)", "file": "_xlfn.LET(_xlpm.weekday,5,WEEKDAY(1)+_xlpm.weekday)"}
+{"formula": "LET(weeknum,5,WEEKNUM(1)+weeknum)", "file": "_xlfn.LET(_xlpm.weeknum,5,WEEKNUM(1)+_xlpm.weeknum)"}
+{"formula": "LET(xor,5,XOR(1)+xor)", "file": "_xlfn.LET(_xlpm.xor,5,_xlfn.XOR(1)+_xlpm.xor)"}
+{"formula": "LET(year,5,YEAR(1)+year)", "file": "_xlfn.LET(_xlpm.year,5,YEAR(1)+_xlpm.year)"}
+{"formula": "LET(addtax,5,addtax(1)+addtax)", "file": "_xlfn.LET(_xlpm.addtax,5,_xlpm.addtax(1)+_xlpm.addtax)"}
+{"formula": "LET(double,5,double(1)+double)", "file": "_xlfn.LET(_xlpm.double,5,_xlpm.double(1)+_xlpm.double)"}
+{"formula": "LET(f,5,f(1)+f)", "file": "_xlfn.LET(_xlpm.f,5,_xlpm.f(1)+_xlpm.f)"}
+{"formula": "LET(fn,5,fn(1)+fn)", "file": "_xlfn.LET(_xlpm.fn,5,_xlpm.fn(1)+_xlpm.fn)"}
+{"formula": "LET(g,5,g(1)+g)", "file": "_xlfn.LET(_xlpm.g,5,_xlpm.g(1)+_xlpm.g)"}

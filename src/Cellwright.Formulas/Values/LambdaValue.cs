@@ -2,13 +2,16 @@ using Cellwright.Formulas.Parsing;
 
 namespace Cellwright.Formulas;
 
+/// <summary>A parameter of a <c>LAMBDA</c>: its local slot, and whether it was written <c>[name]</c>.</summary>
+internal readonly record struct LambdaParameter(int Slot, bool IsOptional);
+
 /// <summary>
 /// Compile-time metadata of a <c>LAMBDA</c> expression inside a <see cref="FormulaProgram"/>.
 /// </summary>
-internal sealed class LambdaDefinition(int[] parameterSlots, int bodyStart)
+internal sealed class LambdaDefinition(LambdaParameter[] parameters, int bodyStart)
 {
-    /// <summary>Local slot indices corresponding to the lambda's declared parameters.</summary>
-    public int[] ParameterSlots { get; } = parameterSlots;
+    /// <summary>The declared parameters, in order.</summary>
+    public LambdaParameter[] Parameters { get; } = parameters;
 
     /// <summary>Index of the first instruction of the lambda's body expression.</summary>
     public int BodyStart { get; } = bodyStart;

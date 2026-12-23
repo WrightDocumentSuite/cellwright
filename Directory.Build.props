@@ -25,7 +25,7 @@
   <PropertyGroup Label="Package metadata defaults">
     <Authors>Pavel Deecalov</Authors>
     <Product>Cellwright</Product>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/WrightDocumentSuite/cellwright</PackageProjectUrl>
     <RepositoryUrl>https://github.com/WrightDocumentSuite/cellwright.git</RepositoryUrl>
@@ -53,8 +53,8 @@
 
          Deliberately not conditioned on IsPackable, unlike the README item below, and the
          difference is not an oversight. MSBuild evaluates every property in document order before
-         it evaluates any item: a condition here would read the IsPackable set a few lines up вЂ”
-         false вЂ” because the project that overrides it to true is imported afterwards. The item
+         it evaluates any item: a condition here would read the IsPackable set a few lines up —
+         false — because the project that overrides it to true is imported afterwards. The item
          group is evaluated in a later pass and does see the project's value. These properties do
          nothing to a project nobody packs, so setting them for all of them costs nothing and
          cannot silently do nothing, which the conditioned form would. -->

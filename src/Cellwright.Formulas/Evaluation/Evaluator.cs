@@ -53,9 +53,9 @@ internal sealed class Evaluator
         if (lambda.CapturedLocals is { } captured)
             captured.CopyTo(_locals.AsSpan());
 
-        int[] slots = lambda.Definition.ParameterSlots;
-        for (int i = 0; i < slots.Length; i++)
-            _locals[slots[i]] = i < args.Length ? args[i] : FormulaValue.Omitted;
+        LambdaParameter[] parameters = lambda.Definition.Parameters;
+        for (int i = 0; i < parameters.Length; i++)
+            _locals[parameters[i].Slot] = i < args.Length ? args[i] : FormulaValue.Omitted;
 
         int end = lambda.Definition.BodyEnd - 1;
         for (int ip = lambda.Definition.BodyStart; ip < end; ip++)

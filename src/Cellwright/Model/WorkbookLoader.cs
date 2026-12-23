@@ -702,8 +702,10 @@ internal static class WorkbookLoader
             using var stream = new MemoryStream(content, writable: false);
             try
             {
-                if (TablePart.Read(stream) is { } table)
+                if (TablePart.Read(stream, out TotalsKind[] totals) is { } table)
                 {
+                    if (table.HasTotalsRow)
+                        table.LoadedTotals = new TableTotals(totals, table.Range, sheet);
                     sheet.Tables.AddFromFile(table);
                     if (table.FilterIsActive)
                         sheet.MarkFilteredArea(table.Range);

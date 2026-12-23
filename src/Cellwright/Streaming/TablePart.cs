@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml;
+using Cellwright.Model;
 using Cellwright.Xml;
 
 namespace Cellwright.Streaming;
@@ -12,10 +13,13 @@ namespace Cellwright.Streaming;
 internal static class TablePart
 {
     /// <summary>Parses a table part, or returns <see langword="null"/> when it declares no usable range.</summary>
-    public static ExcelTable? Read(Stream stream)
+    /// <param name="stream">The part.</param>
+    /// <param name="totals">What the part declares about the totals row, one entry per column.</param>
+    public static ExcelTable? Read(Stream stream, out TotalsKind[] totals)
     {
         using var xml = XmlReader.Create(stream, XmlDefaults.ReaderSettings);
         List<string> columns = [];
+        List<TotalsKind> declared = [];
         string? name = null;
         string? displayName = null;
         string? styleName = null;
@@ -48,8 +52,8 @@ internal static class TablePart
                     displayName = xml.GetAttribute("displayName");
                     hasRange = RangeRef.TryParse(xml.GetAttribute("ref"), null, out range);
                     headerRow = xml.GetAttribute("headerRowCount") is not "0";
-                    totalsRow = int.TryParse(xml.GetAttribute("totalsRowCount"), NumberStyles.None, CultureInfo.InvariantCulture, out int totals)
-                        && totals > 0;
+                    totalsRow = int.TryParse(xml.GetAttribute("totalsRowCount"), NumberStyles.None, CultureInfo.InvariantCulture, out int count)
+                        && count > 0;
                     id = int.TryParse(xml.GetAttribute("id"), NumberStyles.None, CultureInfo.InvariantCulture, out int parsed) ? parsed : 0;
                     break;
 
@@ -59,6 +63,12 @@ internal static class TablePart
                     columns.Add(xml.GetAttribute("name") is { } columnName
                         ? OoxmlText.Decode(columnName)
                         : $"Column{columns.Count + 1}");
+                    declared.Add(xml.GetAttribute("totalsRowFunction") switch
+                    {
+                        "custom" => TotalsKind.Custom,
+                        null or "none" => xml.GetAttribute("totalsRowLabel") is null ? TotalsKind.None : TotalsKind.Label,
+                        _ => TotalsKind.BuiltIn,
+                    });
                     break;
 
                 case "tableStyleInfo":
@@ -72,6 +82,7 @@ internal static class TablePart
             }
         }
 
+        totals = [.. declared];
         if (name is null || !hasRange || columns.Count == 0)
             return null;
 
@@ -92,7 +103,10 @@ internal static class TablePart
     }
 
     /// <summary>Writes a table part.</summary>
-    public static void Write(Utf8XmlWriter xml, ExcelTable table)
+    /// <param name="xml">Receives the part.</param>
+    /// <param name="table">Table to describe.</param>
+    /// <param name="sheet">Sheet the table is on, whose cells say what the totals row holds.</param>
+    public static void Write(Utf8XmlWriter xml, ExcelTable table, Worksheet sheet)
     {
         // Excel repairs a table whose ref and tableColumns disagree, dropping the table.
         if (table.Columns.Count != table.Range.ColumnCount)
@@ -116,11 +130,18 @@ internal static class TablePart
             xml.WriteRaw("\" totalsRowCount=\"1"u8);
         xml.WriteRaw("\">"u8);
 
-        // The filter range excludes the totals row: Excel refuses to filter over it.
-        int lastFilterRow = table.HasTotalsRow ? table.Range.End.Row - 1 : table.Range.End.Row;
-        xml.WriteRaw("<autoFilter ref=\""u8);
-        xml.WriteFormattable(new RangeRef(table.Range.Start, new CellRef(lastFilterRow, table.Range.End.Column)));
-        xml.WriteRaw("\"/><tableColumns count=\""u8);
+        // The filter's buttons live in the header row, and Excel refuses a table that has the
+        // one without the other. The filter range excludes the totals row: Excel refuses to
+        // filter over it.
+        if (table.HasHeaderRow)
+        {
+            int lastFilterRow = table.HasTotalsRow ? table.Range.End.Row - 1 : table.Range.End.Row;
+            xml.WriteRaw("<autoFilter ref=\""u8);
+            xml.WriteFormattable(new RangeRef(table.Range.Start, new CellRef(lastFilterRow, table.Range.End.Column)));
+            xml.WriteRaw("\"/>"u8);
+        }
+
+        xml.WriteRaw("<tableColumns count=\""u8);
         xml.WriteInt32(table.Columns.Count);
         xml.WriteRaw("\">"u8);
 
@@ -130,6 +151,11 @@ internal static class TablePart
             xml.WriteInt32(i + 1);
             xml.WriteRaw("\" name=\""u8);
             xml.WriteAttributeText(table.Columns[i]);
+
+            // Without the formula itself Excel takes the one in the cell, array flag included.
+            // Repeating it here would only be a second copy to keep in step.
+            if (table.HasTotalsRow && HoldsFormula(sheet, table.Range.End.Row, table.Range.Start.Column + i))
+                xml.WriteRaw("\" totalsRowFunction=\"custom"u8);
             xml.WriteRaw("\"/>"u8);
         }
 
@@ -147,4 +173,7 @@ internal static class TablePart
 
         xml.WriteRaw("</table>"u8);
     }
+
+    private static bool HoldsFormula(Worksheet sheet, int row, int column) =>
+        TableTotals.NeedsFormula(sheet.Formulas.Get(row, column), sheet.Values.Get(row, column));
 }

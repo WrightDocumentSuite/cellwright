@@ -54,11 +54,11 @@ internal sealed class FormulaProgramBuilder
         _instructions.Add(new Instruction(OpCode.Let, checked((byte)bindings), 0));
 
     /// <summary>Starts a <c>LAMBDA</c> definition and emits <see cref="OpCode.PushLambda"/>.</summary>
-    public int BeginLambda(int[] parameterSlots)
+    public int BeginLambda(LambdaParameter[] parameters)
     {
         int index = _lambdas.Count;
         _instructions.Add(new Instruction(OpCode.PushLambda, index));
-        _lambdas.Add(new LambdaDefinition(parameterSlots, _instructions.Count));
+        _lambdas.Add(new LambdaDefinition(parameters, _instructions.Count));
         return index;
     }
 

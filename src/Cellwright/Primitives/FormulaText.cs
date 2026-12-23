@@ -100,6 +100,45 @@ internal static class FormulaText
         return result is null ? formula : result.Append(text[copied..]).ToString();
     }
 
+    /// <summary>
+    /// Writes the this-row shorthand out in full: <c>Sales[@Qty]</c> becomes
+    /// <c>Sales[[#This Row],[Qty]]</c>. Excel takes the short form from a keyboard only. In a
+    /// file it reads <c>[@Qty]</c> as <c>#REF!</c> and refuses to open <c>[@[Qty]:[Price]]</c>.
+    /// </summary>
+    /// <remarks>
+    /// The long form needs no table name in front of it either: inside a table Excel supplies
+    /// the name itself. Nothing undoes this on reading, because formulas from Excel's own files
+    /// have always reached the model in the long form.
+    /// </remarks>
+    public static string ExpandThisRow(string formula)
+    {
+        if (!formula.Contains("[@", StringComparison.Ordinal))
+            return formula;
+
+        ReadOnlySpan<char> text = formula;
+        StringBuilder? result = null;
+        int copied = 0;
+        int position = 0;
+        while (NextTable(text, ref position, out _, out int bracket))
+        {
+            if (!text[bracket..position].StartsWith("[@") || text[position - 1] != ']')
+                continue;
+
+            ReadOnlySpan<char> columns = text[(bracket + 2)..(position - 1)].Trim();
+            result ??= new StringBuilder(formula.Length + 16);
+            result.Append(text[copied..bracket]);
+            if (columns.IsEmpty)
+                result.Append("[#This Row]");
+            else if (columns[0] == '[')
+                result.Append("[[#This Row],").Append(columns).Append(']');
+            else
+                result.Append("[[#This Row],[").Append(columns).Append("]]");
+            copied = position;
+        }
+
+        return result is null ? formula : result.Append(text[copied..]).ToString();
+    }
+
     internal static string EscapeColumn(string name)
     {
         var escaped = new StringBuilder(name.Length);
@@ -227,8 +266,20 @@ internal static class FormulaText
         int copied = 0;
         int position = 0;
 
+        // After LET(a,…,b,… the text a:b names two variables. It would read as two columns here.
+        List<Range>? locals = FormulaLocals.Find(formula);
+        int nextLocal = 0;
+
         while (position < text.Length)
         {
+            while (nextLocal < locals?.Count && locals[nextLocal].Start.Value < position)
+                nextLocal++;
+            if (nextLocal < locals?.Count && locals[nextLocal].Start.Value == position)
+            {
+                position = locals[nextLocal].End.Value;
+                continue;
+            }
+
             char c = text[position];
             switch (c)
             {
@@ -286,7 +337,7 @@ internal static class FormulaText
     /// and a matching second part. A bare column or row is only a reference inside a range,
     /// and an identifier in front of <c>(</c> is a function call.
     /// </summary>
-    private static bool TryScanReference(ReadOnlySpan<char> text, ref int position, out ReferenceToken token)
+    internal static bool TryScanReference(ReadOnlySpan<char> text, ref int position, out ReferenceToken token)
     {
         token = default;
         int i = position;
@@ -331,7 +382,8 @@ internal static class FormulaText
         return true;
     }
 
-    private static int SkipStringLiteral(ReadOnlySpan<char> text, int position)
+    /// <summary>Skips a string literal, honouring the doubled quote that escapes one.</summary>
+    internal static int SkipStringLiteral(ReadOnlySpan<char> text, int position)
     {
         int i = position + 1;
         while (i < text.Length)
@@ -361,7 +413,8 @@ internal static class FormulaText
             text, ref probe, out _, out _, out _);
     }
 
-    private static int SkipBracketedReference(ReadOnlySpan<char> text, int position)
+    /// <summary>Skips square brackets and everything nested in them.</summary>
+    internal static int SkipBracketedReference(ReadOnlySpan<char> text, int position)
     {
         int depth = 0;
         for (int i = position; i < text.Length; i++)
@@ -388,7 +441,7 @@ internal static class FormulaText
     }
 
     /// <summary>Skips <c>#REF!</c>, <c>#N/A</c> and friends, which would otherwise read as names.</summary>
-    private static int SkipErrorLiteral(ReadOnlySpan<char> text, int position)
+    internal static int SkipErrorLiteral(ReadOnlySpan<char> text, int position)
     {
         int i = position + 1;
         while (i < text.Length && (char.IsAsciiLetterOrDigit(text[i]) || text[i] is '/' or '!' or '?' or '_'))
@@ -408,7 +461,7 @@ internal static class FormulaText
         char.IsAsciiLetterOrDigit(c) || c is '$' or '_' or '\'' or '[' || c > 127;
 
     /// <summary>One A1 reference found in formula text, in the form a rewriter can edit.</summary>
-    private struct ReferenceToken
+    internal struct ReferenceToken
     {
         /// <summary>Sheet the reference names, or <see langword="null"/> when it carries no prefix.</summary>
         public string? SheetName;

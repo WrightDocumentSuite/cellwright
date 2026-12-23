@@ -129,6 +129,42 @@ public sealed class FormulaTextTests
         Assert.Same("sum( A1 : A2 )", FormulaText.Shift("sum( A1 : A2 )", shift, "S"));
     }
 
+    /// <summary>
+    /// After <c>LET(a,…,b,…</c> the text <c>a:b</c> is a range between two variables, not the
+    /// first two columns, and inserting a column has nothing in it to move.
+    /// </summary>
+    [Theory]
+    [InlineData("LET(a,A1,b,A3,SUM(a:b))", "LET(a,B1,b,B3,SUM(a:b))")]
+    [InlineData("LET(b,A2,SUM(A1:b))", "LET(b,B2,SUM(B1:b))")]
+    [InlineData("LAMBDA(a,b,SUM(a:b)+A1)", "LAMBDA(a,b,SUM(a:b)+B1)")]
+    [InlineData("LET(x1,A1,x1+X1)", "LET(x1,B1,x1+X1)")]
+    [InlineData("LET(b,1,SUM(A:B)+b)", "LET(b,1,SUM(B:C)+b)")]
+    [InlineData("LET(a,1,a)+SUM(A:A)", "LET(a,1,a)+SUM(B:B)")]
+    [InlineData("LET(a,1,SUM(A:$A)+a)", "LET(a,1,SUM(B:$B)+a)")]
+    [InlineData("LET(_xlpm.a,1,SUM(A:A)+_xlpm.a)", "LET(_xlpm.a,1,SUM(B:B)+_xlpm.a)")]
+    public void Shift_LeavesLetAndLambdaNamesAlone(string formula, string expected)
+    {
+        var shift = new ReferenceShift("S", Rows: false, Index: 1, Count: 1);
+        Assert.Equal(expected, FormulaText.Shift(formula, shift, "S"));
+    }
+
+    [Fact]
+    public void RenameSheet_DoesNotTouchAVariableOfTheSameName() =>
+        Assert.Equal(
+            "LET(Data,Sales!A1,SUM(Data:Other!B2)+Data)",
+            FormulaText.RenameSheet("LET(Data,Data!A1,SUM(Data:Other!B2)+Data)", "Data", "Sales"));
+
+    /// <summary>A name three letters of which happen to spell a column is still a name.</summary>
+    [Fact]
+    public void Shift_DoesNotReadTheStartOfALongerNameAsAColumn()
+    {
+        var shift = new ReferenceShift("S", Rows: false, Index: 1, Count: 1);
+
+        Assert.Same("SUM(net:gross)", FormulaText.Shift("SUM(net:gross)", shift, "S"));
+        Assert.Same("SUM(net:tax_total)", FormulaText.Shift("SUM(net:tax_total)", shift, "S"));
+        Assert.Equal("SUM(B:C)", FormulaText.Shift("SUM(A:B)", shift, "S"));
+    }
+
     [Fact]
     public void Shift_StopsAtTheEdgeOfTheGrid()
     {
@@ -147,6 +183,31 @@ public sealed class FormulaTextTests
 
         Assert.Equal(expected, FormulaText.Translate(formula, CellRef.Parse("B2"), CellRef.Parse("D5")));
     }
+
+    /// <summary>The long forms are the ones Excel itself stored for these formulas.</summary>
+    [Theory]
+    [InlineData("[@Qty]*[@Price]", "[[#This Row],[Qty]]*[[#This Row],[Price]]")]
+    [InlineData("Sales[@Qty]*2", "Sales[[#This Row],[Qty]]*2")]
+    [InlineData("[@[Unit price]]", "[[#This Row],[Unit price]]")]
+    [InlineData("SUM(Sales[@[Qty]:[Unit price]])", "SUM(Sales[[#This Row],[Qty]:[Unit price]])")]
+    [InlineData("COUNT(Sales[@])", "COUNT(Sales[#This Row])")]
+    [InlineData("[@['#id]]+[@'#id]", "[[#This Row],['#id]]+[[#This Row],['#id]]")]
+    [InlineData("IF([@Item]=\"[@Item]\",[@Qty],Sales[Qty])", "IF([[#This Row],[Item]]=\"[@Item]\",[[#This Row],[Qty]],Sales[Qty])")]
+    public void ExpandThisRow_WritesTheShorthandOutInFull(string typed, string file)
+    {
+        Assert.Equal(file, FormulaText.ExpandThisRow(typed));
+        Assert.Same(file, FormulaText.ExpandThisRow(file));
+    }
+
+    [Theory]
+    [InlineData("Sales['@id]")]
+    [InlineData("@Sales[Qty]")]
+    [InlineData("\"[@Qty]\"")]
+    [InlineData("'[1]Book [@]'!A1")]
+    [InlineData("[@")]
+    [InlineData("[@Qty")]
+    public void ExpandThisRow_LeavesEverythingElseAlone(string formula) =>
+        Assert.Same(formula, FormulaText.ExpandThisRow(formula));
 
     [Fact]
     public void Translate_TurnsReferencesCopiedOutsideTheGridIntoRefErrors()

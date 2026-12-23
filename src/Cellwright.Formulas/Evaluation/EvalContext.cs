@@ -178,8 +178,8 @@ internal sealed class EvalContext
         if (LambdaDepth >= MaxLambdaDepth)
             return FormulaValue.Error(ExcelError.Number);
 
-        int[] slots = lambda.Definition.ParameterSlots;
-        if (args.Length > slots.Length || (args.Length == 0 && slots.Length > 0))
+        int parameters = lambda.Definition.Parameters.Length;
+        if (args.Length > parameters || (args.Length == 0 && parameters > 0))
             return FormulaValue.Error(ExcelError.Value);
 
         LambdaDepth++;

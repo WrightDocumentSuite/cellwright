@@ -125,6 +125,47 @@ public sealed class StructuredReferenceTests
         Assert.Equal(28.0, sheet["E1"].GetNumber());
     }
 
+    /// <summary>A file holds the long form of <c>[@Qty]</c>, with or without the table's name.</summary>
+    [Fact]
+    public async Task ThisRowReferencesCalculateTheSameAfterSavingAndLoading()
+    {
+        Worksheet sheet = Sheet();
+        sheet.Cell("E3").SetFormula("Sales[@Qty]*Sales[@Price]");
+        sheet.Cell("E4").SetFormula("SUM(Sales[@[Qty]:[Price]])");
+        sheet.Workbook.Calculate();
+        Assert.Equal(400.0, sheet["E3"].GetNumber());
+
+        using var saved = new MemoryStream();
+        await sheet.Workbook.SaveAsync(saved, new SaveOptions { LeaveOpen = true }, TestContext.Current.CancellationToken);
+        saved.Position = 0;
+        Workbook loaded = await Workbook.LoadAsync(saved, cancellationToken: TestContext.Current.CancellationToken);
+        loaded.Calculate(new CalculateOptions { Force = true });
+        Worksheet reloaded = loaded.Sheets[sheet.Name];
+
+        Assert.Equal("Sales[[#This Row],[Qty]]*Sales[[#This Row],[Price]]", reloaded.Cell("E3").Formula);
+        Assert.Equal(sheet["E3"], reloaded["E3"]);
+        Assert.Equal(sheet["E4"], reloaded["E4"]);
+        Assert.Equal(900.0, reloaded.Evaluate("[[#This Row],[Qty]]*[[#This Row],[Price]]", "A4").GetNumber());
+    }
+
+    /// <summary>
+    /// The row left at the edge after the totals or the header row was deleted is data. Taken
+    /// for the row that is gone, it would silently drop out of every sum.
+    /// </summary>
+    [Theory]
+    [InlineData(6, 1, 10.0)]
+    [InlineData(5, 2, 6.0)]
+    [InlineData(1, 1, 10.0)]
+    [InlineData(1, 2, 9.0)]
+    public void ReferencesCoverEveryDataRowThatADeletionLeaves(int first, int count, double expected)
+    {
+        Worksheet sheet = Sheet();
+
+        sheet.DeleteRows(first, count);
+
+        Assert.Equal(expected, sheet.Evaluate("SUM(Sales[Qty])", "E1").GetNumber());
+    }
+
     [Theory]
     [InlineData("SUM(Sales[Qty])")]
     [InlineData("Sales[@Qty]*2")]

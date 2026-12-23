@@ -51,7 +51,7 @@ internal static class WorkbookSaver
                 // can only be written once the sheet part itself is finished.
                 await target.DisposeAsync().ConfigureAwait(false);
                 await WriteCommentsAsync(sheet, writer, plan, cancellationToken).ConfigureAwait(false);
-                await WriteTablesAsync(writer, plan, cancellationToken).ConfigureAwait(false);
+                await WriteTablesAsync(sheet, writer, plan, cancellationToken).ConfigureAwait(false);
                 await WriteDrawingAsync(writer, plan, cancellationToken).ConfigureAwait(false);
             }
 
@@ -80,7 +80,7 @@ internal static class WorkbookSaver
         List<(string PartPath, Chart Chart, string RelationshipId)> Charts);
 
     private static async ValueTask WriteTablesAsync(
-        XlsxWriter writer, SheetPlan plan, CancellationToken cancellationToken)
+        Worksheet sheet, XlsxWriter writer, SheetPlan plan, CancellationToken cancellationToken)
     {
         if (plan.Tables is null)
             return;
@@ -88,7 +88,7 @@ internal static class WorkbookSaver
         foreach ((string partPath, ExcelTable table) in plan.Tables)
         {
             await writer.WritePartAsync(
-                partPath, XlsxSchema.ContentTypeTable, xml => TablePart.Write(xml, table), cancellationToken)
+                partPath, XlsxSchema.ContentTypeTable, xml => TablePart.Write(xml, table, sheet), cancellationToken)
                 .ConfigureAwait(false);
         }
     }
@@ -370,6 +370,10 @@ internal static class WorkbookSaver
             LegacyDrawingRelationshipId = legacyDrawingId,
             TablesChanged = sheet.Tables.IsModified,
             TableRelationshipIds = tableIds,
+            TotalsRows = tableParts?.Where(static part => part.Item2.HasTotalsRow)
+                .Select(static part => new RangeRef(
+                    part.Item2.Range.Start with { Row = part.Item2.Range.End.Row }, part.Item2.Range.End))
+                .ToArray(),
             PicturesChanged = sheet.Pictures.IsModified || sheet.Charts.IsModified,
             DrawingRelationshipId = drawingId,
         };
