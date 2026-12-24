@@ -65,18 +65,26 @@ caller-managed loop of calls.
 ## Table references and local names
 
 ```csharp
-sheet.Tables.Add("Sales", "A1:C100");
+sheet.Tables.Add(new ExcelTable
+{
+    Name = "Sales",
+    Range = RangeRef.Parse("A1:D100"),
+    Columns = ["Item", "Qty", "Price", "Amount"],
+    HasTotalsRow = true,                                    // row 100
+});
 
-sheet.Cell("E1").SetFormula("SUM(Sales[Amount])");            // column body
-sheet.Cell("E2").SetFormula("SUM(Sales[[#Totals],[Amount]])"); // totals row
-sheet.Cell("E3").SetFormula("SUM(Sales[[Qty]:[Amount]])");  // several adjacent columns
-sheet.Cell("D5").SetFormula("[@Qty]*[@Price]");               // current row, inside the table
+sheet.Cell("D5").SetFormula("[@Qty]*[@Price]");             // current row, inside the table
+sheet.Cell("D100").SetFormula("SUBTOTAL(109,Sales[Amount])");
+
+sheet.Cell("F1").SetFormula("SUM(Sales[Amount])");          // column body
+sheet.Cell("F2").SetFormula("Sales[[#Totals],[Amount]]");   // totals row, here D100
+sheet.Cell("F3").SetFormula("SUM(Sales[[Qty]:[Amount]])");  // several adjacent columns
 
 // LET evaluates an expression once and gives it a name
-sheet.Cell("E4").SetFormula("LET(total,SUM(Sales[Amount]),IF(total>0,total,\"no data\"))");
+sheet.Cell("F4").SetFormula("LET(total,SUM(Sales[Amount]),IF(total>0,total,\"no data\"))");
 
 // TEXT renders a value with a number format
-sheet.Cell("E5").SetFormula("\"Total: \"&TEXT(E1,\"#,##0.00\")");
+sheet.Cell("F5").SetFormula("\"Total: \"&TEXT(F1,\"#,##0.00\")");
 ```
 
 Inserting a row leaves the structured reference text intact. Adding, removing or resizing
@@ -84,6 +92,55 @@ a table rebuilds its dependencies on the next `Calculate()`. Editing a text head
 retargets references to that column. Replacing a shared formula or one of its members
 separates the group into independent formulas first, so a later calculation or save keeps
 your edit and the other members still calculate relative to their own addresses.
+
+## How a formula reads a range
+
+A function made for one value is run once for every value of a range or an array it is given, and
+answers with an array, as in Excel since dynamic arrays:
+
+```csharp
+sheet.Cell("E1").SetFormula("SUM(IF(A1:A9>0,A1:A9*B1:B9))"); // one number out of nine rows
+sheet.Cell("F1").SetFormula("LEN(A1:A9)");                   // fills F1:F9
+sheet.Cell("G1").SetFormula("A1:A9");                        // a bare range fills cells too
+sheet.Cell("H1").SetFormula("@A1:A9");                       // one value, the one of row 1
+```
+
+Before dynamic arrays the same text meant something else: where a function takes one value, a range
+gave the cell in the formula's own row or column. Old workbooks are full of formulas that rely on
+it, so a formula is read according to where it comes from:
+
+| A formula | is read |
+| --- | --- |
+| entered with `SetFormula` | as Excel takes what is typed today |
+| of a file, stored there as a dynamic array | the same way |
+| of a file, stored as an array formula (Ctrl+Shift+Enter) | over whole ranges; the result fills the cells the formula was entered over, no more and no fewer |
+| of a file, stored as neither | the old way, one value where one belongs |
+| given to `Evaluate`, or of a conditional format | over whole ranges; the answer is the first value |
+
+`.xls` has no dynamic arrays: Excel saves them there as array formulas, and as such they come back.
+A plain formula of a file that shows the array of `FILTER`, `SORT` or another function older
+versions did not have is read as a dynamic one. Excel never writes one like that, other programs do.
+
+What to look out for:
+
+- `cell.Formula` does not say how it is read. Excel opens an old formula with an `@` in every
+  place where it takes one value; here the text stays as it is in the file. So
+  `cell.SetFormula(cell.Formula)` can change the result: the formula is entered anew, and a range
+  in it now counts as a whole. Write the `@` to keep the old meaning.
+- An array fills the cells below and beside its formula. `Cell.SpillRange` names the rectangle and
+  `Cell.IsSpilled` tells a filled cell from others. Anything in the way makes the whole formula
+  `#SPILL!`, since a truncated array would read as the answer: an occupied cell, a merge, another
+  array, the end of the sheet. Once the way is free, the next calculation fills it. A reference
+  `A1#` covers the rectangle and follows it.
+- Writing into a filled cell keeps what was written: the formula answers `#SPILL!` at the next
+  calculation and the other cells are cleared.
+- Excel refuses to change a part of an array formula entered with Ctrl+Shift+Enter. Here an edit of
+  its first cell ends it, an edit of any other cell leaves it only the first one. Rows and columns
+  inserted into it are filled as well. `SetFormula` cannot enter such a formula, and nothing needs
+  it: the same text computes the same without.
+- A whole column is computed as far as the sheet is in use, and the blank rest still counts:
+  `SUM((A:A="")*1)` is over a million. A result as long as the sheet fits only into row 1. It is
+  shown there down to the last row in use, without a million cells after it.
 
 ## 3-D ranges and other workbooks
 
@@ -103,28 +160,38 @@ Quote the names of sheets that look like cells, as `'Q1:Q4'!A1` does. The engine
 `Q1:Q4!A1` too, but Excel reads that as a range from cell Q1 of this sheet to a cell of sheet Q4
 and answers `#VALUE!`.
 
+A 3-D range and a reference to several areas, `(A1:A9,C1:C9)`, work in the functions Excel lets them
+work in: `SUM`, `COUNT`, `MAX`, `LARGE`, `RANK` and their kin. Anywhere else the answer is Excel's
+error. An operator between them is one of those other places: `(A1:A2,C1:C2)*2` is `#VALUE!`.
+
 A reference to another workbook (`[1]Sheet1!A1`) answers from values the file cached in
 `externalLink` parts (§18.14) at the last link refresh — exactly as Excel does while the source
 is closed. The foreign file itself is never opened. The cache is also available from code:
 `book.ExternalBooks[0].GetCachedValue("Sheet1", 1, 1)`. A workbook without a cache yields `#REF!`.
+
+Only this numbered form finds its way to the cache. A formula that names the workbook by its path,
+`'C:\Reports\[Last Year.xlsx]Sheet1'!A1` or `'Last Year.xlsx'!Rate`, shows the value from the file
+until it is calculated and `#REF!` or `#NAME?` from then on. That is how `.xls` and `.xlsb` books
+come in, where Excel keeps links by path. Excel itself accepts these spellings in an `.xlsx`. It
+looks for a relative path in its own current folder, not in the folder of the file.
 
 ## What happens to the file
 
 - **Shared formulas** (`<f t="shared" si="…"/>`) are preserved as a group on load, and the first
   `Calculate()` expands them into ordinary formulas with shifted relative references. Without
   `Cellwright.Formulas`, group members remain without formula text — the core warns about this.
-- **Array formulas** keep the `ref` attribute and are written back as `t="array"`. Dynamic array
-  formulas spill into neighbouring blank cells (`Worksheet.GetSpillRange` / `GetSpillOrigin`), or
-  yield `#SPILL!` when blocked.
+- **Array formulas** keep their range and are written back as `t="array"`. Dynamic ones are stored
+  the same way over the cells they fill, with a mark (`cm`) in front.
 - **A dynamic formula with one result** is still stored as a dynamic array over its own cell
   (`t="array" ref="B1" cm="1"`). Excel decides this when the formula is entered, not from the
   result: `SUM(A1:A3*2)`, `SEQUENCE(1)` and a `FILTER` that ended in `#CALC!` are all stored this
   way, while `SUM(A1:A3)` is plain. Written as a plain formula, the first would open with an `@`
   in front and compute a different number. A formula read from a file keeps what the file said.
-  A formula entered with `SetFormula` is marked when it uses an array function or when
-  evaluation had to combine a range or array element by element. The engine does not yet apply
-  scalar functions to a range element by element — see the limitations below — so formulas of
-  that shape are written plain.
+  One entered with `SetFormula` is marked where evaluation went on with several values in a place
+  that takes one, or could have. The mark comes from the calculation: **call `Calculate()` before
+  saving**, or Excel reads the new formula the old way. All 120 formulas whose storage Excel was
+  asked about come out as Excel stores them. A formula that means the same either way, such as
+  `SUMPRODUCT(A1:A3*2)`, stays plain here where Excel marks it.
 - **Text spilled from an array** is written inline (`t="str"`), not through the shared string
   table. Excel shows `#VALUE!` for a spilled cell holding a shared string until it recalculates.
 - **Errors newer than the file format** — `#SPILL!`, `#CALC!`, `#FIELD!`, `#CONNECT!`, `#BLOCKED!`,
@@ -153,8 +220,9 @@ is closed. The foreign file itself is never opened. The cache is also available 
   | `LAMBDA(x,[y],…)` | `_xlop.y` where the optional parameter is declared, `_xlpm.y` where it is read |
   | `A1#` | `_xlfn.ANCHORARRAY(A1)` |
   | `[@Qty]`, `Sales[@Qty]` | `[[#This Row],[Qty]]`, `Sales[[#This Row],[Qty]]` |
+  | `Sales`, the table as a whole | `Sales[]` |
 
-  The last row goes one way: a formula read from a file keeps the long form, which means the
+  The last two rows go one way: a formula read from a file keeps the long form, which means the
   same. A prefixed function name this library does not know is left alone entirely: it comes
   from a newer Excel, and stripping its prefix would break the file.
 
@@ -205,10 +273,11 @@ members *and all their dependents* are evaluated in rounds:
 A pass that runs out of rounds reports `IterationDidNotConverge`. The values are still the ones
 Excel would show after the same number of rounds.
 
-The alphabetical order is a comparison of strings under the invariant culture; Excel uses the
-user's sort order. The two agree on Latin and Cyrillic names and on the cases listed above. A
-workbook whose result depends on the relative order of sheet names that differ only in
-characters sorted differently by a specific locale can iterate in another order.
+The alphabetical order is the one all texts are compared in, see
+[below](#excel-semantics-implemented-deliberately). It is the same on every machine, while Excel
+sorts by the user's regional format. The two part only where a language gives a letter a place of
+its own, as Swedish does with `å`: a workbook whose result depends on the order of two such sheet
+names can iterate in another order.
 
 The setting is read from `.xls` and `.xlsb` as well and written to `.xls`, so a model built
 around a cycle converts between the formats with its behaviour intact. Where the old format
@@ -218,9 +287,9 @@ keeps it is a trap of its own — see [xls.md](xls.md#what-is-written).
 
 - A range containing the formula's own cell is circular, as a direct reference is: `SUM(A1:A2)` in
   A1 reports a cycle. A formula using a function that only inspects an address (`ROW`, `COLUMN`,
-  `ROWS`, `COLUMNS`, `AREAS`, `ISREF`, `ISFORMULA`, `FORMULATEXT`, `INDEX`, `OFFSET`, `CELL`,
-  `SHEET`, `SHEETS`) can name its own cell without being treated as circular. The check is per
-  formula, so `ROW(A1)+A1` in A1 goes unreported.
+  `ROWS`, `COLUMNS`, `AREAS`, `ISREF`, `ISFORMULA`, `FORMULATEXT`, `INDEX`, `OFFSET`, `CELL`) can
+  name its own cell without being treated as circular. The check is per formula, so `ROW(A1)+A1`
+  in A1 goes unreported.
 - Defined names are part of the formulas that use them: their references take part in ordering
   and recalculation, and a name using a volatile function makes its users volatile. Adding,
   removing or redirecting a name recalculates the workbook. Adding, removing, moving or renaming
@@ -229,6 +298,8 @@ keeps it is a trap of its own — see [xls.md](xls.md#what-is-written).
   repeats the work, and a save in that state asks Excel to recalculate on load.
 - An unparseable formula yields `#NAME?` and a `BadFormula` warning; a reference to a
   nonexistent sheet yields `#REF!`.
+- No argument stops a calculation. Dates past the year 9999, counts in the billions and texts too
+  long to build end in the error Excel has for them, and the formulas around are calculated.
 - Volatile functions (`NOW`, `TODAY`, `RAND`, `RANDBETWEEN`, `OFFSET`, `INDIRECT`) recalculate
   every pass. `NOW()` and `TODAY()` are identical within one pass.
 - A range whose corners are not written out is recalculated every pass too: `First:Last` between
@@ -243,7 +314,7 @@ keeps it is a trap of its own — see [xls.md](xls.md#what-is-written).
 These rules are easy to miss, so each has its own test group.
 
 Separately, there is a family of rules where Excel diverges from ISO/IEC 29500: `POWER(0,0)`
-yields `#NUM!`, not `#DIV/0!`; `CEILING(-4.2,2)` refuses to compute rather than rounding toward
+yields `#NUM!`, not `#DIV/0!`; `CEILING(4.2,-2)` refuses to compute rather than rounding toward
 zero; `LOG(10,1)` yields `#DIV/0!`; `MATCH` with no match yields `#N/A`, not `#NUM!`. The engine
 follows Excel. The full list of eighteen divergences, with MS-OI29500 section references, is in
 [conformance.md](conformance.md).
@@ -253,9 +324,19 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
   empty cell yields 0. A formula returning `""` produces text. For example, `COS(A1)` returns
   1 when A1 is empty and `#VALUE!` when A1 contains `=""`. The same distinction applies to
   `VALUE(A1)` and arithmetic. Numeric strings may have surrounding spaces, but a string
-  containing only spaces has no numeric value.
+  containing only spaces has no numeric value. An empty cell given for an optional argument is 0
+  and not an argument left out: `FLOOR.MATH(7,A1)` is 0, `FLOOR.MATH(7)` is 7.
 - **Type order**: number < text < FALSE < TRUE. Text compares case-insensitively; `EXACT` is
   case-sensitive.
+- **Text order** is that of words, not of character codes: punctuation, digits, then one alphabet
+  after the other. An accent decides only between texts with the same letters, and a hyphen or an
+  apostrophe only after that, so `co-op` stands between `coop` and `cop`. Comparisons, `SORT` and
+  every lookup that goes by order share it. It was read off Excel and is built in: the order the
+  operating system offers differs between platforms and versions.
+- **Comparisons** look at 15 significant digits: `0.1+0.2=0.3` is TRUE. The difference is not
+  rounded, though. `0.1+0.2-0.3` is 5.6E-17 here, where Excel shows 0.
+- **Reference operators** bind tighter than arithmetic: `:` first, then the space that intersects,
+  then the comma that joins areas.
 - **Rounding**: `ROUND` rounds halves away from zero (not banker's rounding) and works on the
   15-digit representation of the number, so `ROUND(1.005,2)` = 1.01, as in Excel.
   When rounding to a multiple, a binary division can put the quotient just below a whole
@@ -275,10 +356,10 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
 - **`MOD`** takes the sign of the divisor: `MOD(-3,2)` = 1.
 - **Aggregates**: text and logical values inside a range are skipped, but those written directly
   in the formula are coerced. `SUM(TRUE)` = 1; `SUM(range with TRUE)` ignores it.
-- **`SUBTOTAL`/`AGGREGATE`** ignore cells that themselves contain SUBTOTAL or AGGREGATE — otherwise
-  a total would double-count intermediate totals. Codes 101–111 and options 1/3/5/7 additionally
-  skip hidden rows; changing row visibility marks such formulas for recalculation even though no
-  cell changed.
+- **`SUBTOTAL`/`AGGREGATE`** ignore cells whose formula calls SUBTOTAL or AGGREGATE, wherever in it
+  and even in a branch not taken — otherwise a total would double-count intermediate totals. Codes
+  101–111 and options 1/3/5/7 additionally skip hidden rows; changing row visibility marks such
+  formulas for recalculation even though no cell changed.
 - **Filter-hidden rows** are skipped by every SUBTOTAL code. When the file contains active
   criteria on a sheet or table, Excel also excludes rows already hidden outside the filter
   rectangle on load. The model remembers those rows. Showing a row and hiding it again by
@@ -312,7 +393,12 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
 - **Whole-column references** `A:A` are trimmed to the sheet used range: without that, one
   `SUM(A:A)` would walk a million rows. The trimming is for reading only. `ROWS(A:A)` is
   1,048,576 and `COLUMNS(1:1)` is 16,384, and `INDEX(A:A,500)` on a sheet with ten used rows is
-  the empty cell A500, not `#REF!`.
+  the empty cell A500, not `#REF!`. Where blank cells count, the ones trimmed off do too:
+  `COUNTBLANK(A:A)` and `SUM((A:A=0)*1)` are over a million on a small sheet.
+- **Functions of the Analysis ToolPak** (`EDATE`, `EOMONTH`, `WORKDAY`, `YEARFRAC`, `QUOTIENT`,
+  `DEC2BIN` and their kin) refuse a range where one value belongs, and logical values too:
+  `EDATE(A1:A3,1)` is `#VALUE!`. An array computed from the range is taken value by value, so
+  `EDATE(A1:A3+0,1)` gives three dates.
 - **`INDEX` over a range returns a reference**, not a value. That is why `A1:INDEX(A:A,n)` is a
   range, `SUMIF(INDEX(t,0,1),…,INDEX(t,0,3))` takes two columns, `ROW(INDEX(…))` and
   `CELL("address",INDEX(…))` say where the cell is, and `SUM(INDEX(A:A,3))` skips a number
@@ -326,8 +412,9 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
   while the formulas themselves stay unchanged. Supported areas: `#All`, `#Data`, `#Headers`,
   `#Totals`, `#This Row`, the `[@Column]` form, column ranges `[[First]:[Last]]`, and apostrophes
   escaping brackets in names. Column names compare character by character, including spaces: column
-  `"Amount "` exists, and `Table[Amount]` will not match it — as in Excel. Unknown table or column
-  yields `#REF!`.
+  `"Amount "` exists, and `Table[Amount]` will not match it — as in Excel. An unknown table or column
+  is `#REF!`, and so is `Table[[#Totals],[Column]]` of a table without a totals row. `Table[@Column]`
+  is `#VALUE!` in a row that holds no data of the table, the rows of its headings and totals included.
 - **`LET`** binds names for one formula: `LET(x,A1*2,y,x+1,x*y)`. Each value sees names declared
   before it, but not itself; nested `LET` shadows outer names; outside its call the name is an
   ordinary defined name again. A name wins over a column of the same letters: after
@@ -341,16 +428,17 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
   `BYCOL`. A parameter in square brackets is optional, `LAMBDA(x,[y],…)`, and
   `ISOMITTED(y)` tells whether the call supplied it. The engine does not insist on the others: a
   call with too few arguments is evaluated, where Excel answers `#VALUE!`.
-- **Implicit intersection** applies to ordinary formulas imported from XLSX. For example, in
-  B2 the expression `A1:A3*10` picks A2 before multiplying. In B5 there is no intersection,
-  so the result is `#VALUE!`. Unary `+` preserves text and logical values. Operators inside
-  `SUMPRODUCT` keep their array semantics.
-- **Dynamic arrays** keep their shape when the XLSX includes dynamic-array metadata. Formulas
-  entered with `SetFormula` also support spilling on an imported sheet. Call `Calculate()`
-  before saving a new range expression to record the spill in the file. To force a single
-  value, use `@` or `SINGLE`. A legacy CSE master uses the top-left result without spilling.
+- **Implicit intersection** is how an old formula takes one value of a range, and what `@` asks
+  for. In B2 the expression `A1:A3*10` picks A2 before multiplying. In B5 there is no
+  intersection, so the result is `#VALUE!`. Of an array it is the first value. Which places take
+  one value depends on the function, the argument and what surrounds the call: `SUM(A1:A3*2)`
+  took one cell, `SUMPRODUCT(A1:A3*2)` all three, and `VLOOKUP(A1:A3,…)` one key even inside
+  `SUMPRODUCT`. Unary `+` preserves text and logical values. For the formulas read this way see
+  [How a formula reads a range](#how-a-formula-reads-a-range).
 - **Criteria** for `SUMIF`/`COUNTIF` understand `">10"`, `"<>"`, `"apple*"`, and escaping with `~*`.
-  An error used as a criterion matches the same error in the range. In
+  A criterion finds only values of its own type, except that a number also finds text reading as
+  that number. A blank cell meets `""`, `"="` and `"<>x"`, never `0` or `"<1"`. Empty text meets
+  `""` but not `"="`. An error used as a criterion matches the same error in the range. In
   `SUMIF(A1:A5,criterion,B1)`, B1 is the start of the sum range B1:B5. The same rule
   applies to `AVERAGEIF`.
 - **Currency text** produced by `DOLLAR` can be passed back to `DOLLAR` or `USDOLLAR`
@@ -358,13 +446,15 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
 - **Approximate lookup does not cross type boundaries.** `VLOOKUP`, `HLOOKUP`, and `MATCH` without
   an exact match take the nearest value not above the key, but search only among values of the same
   type. Text sorts above any number, so `VLOOKUP("7",A1:A4,1)` over a column of numbers answers
-  `#N/A`, not the last number in the column.
+  `#N/A`, not the last number in the column. Data that is not sorted gives whatever the search
+  comes to, and formulas such as `LOOKUP(2,1/(A1:A9="x"),B1:B9)` count on that. So the search
+  halves the range and steps over other types and errors just as Excel's does.
 - **An error at the end of a range propagates outward**: `SUM(#REF!:B4)` is `#REF!`, not a type
   mismatch. A range whose corner was deleted should say so.
 - **`AND` and `OR` read range contents, not its size**: empty cells and text inside are skipped, so
   a range padded with empties answers the same as the values in it. A range with nothing to read at
   all yields `#VALUE!`.
-- **Text longer than 32767 characters** becomes `#VALUE!`.
+- **Text longer than 32767 characters** becomes `#VALUE!`, from `CONCAT` and `TEXTJOIN` `#CALC!`.
 - Formula parsing is culture-independent: in xlsx the argument separator is always `,`, and the
   decimal separator is always `.`.
 
@@ -415,8 +505,8 @@ RTD return `#N/A` without a data connection. The four locale-specific names `ASC
 - **Engineering**: BIN2DEC/HEX/OCT, DEC2…, HEX2…, OCT2… (ten digits, two's complement),
   DELTA, GESTEP, CONVERT (weight, length, time, pressure, force, energy, power, magnetism,
   temperature, volume, speed, bits and bytes — with decimal and binary prefixes), complex COMPLEX
-  and IM-family (17 functions; `i`/`j` suffixes are not mixed), Bessel BESSELJ/Y/I/K (series and
-  Hankel expansion, generated rather than tabulated).
+  and IM-family (17 functions; `i`/`j` suffixes are not mixed), Bessel BESSELJ/Y/I/K (true values:
+  Excel's own are off in the seventh or eighth digit).
 - **Finance**: PMT, PV, FV, NPER, IPMT, PPMT, RATE, NPV, IRR, XNPV, XIRR, MIRR, SLN, SYD, DDB,
   DB, VDB, EFFECT, NOMINAL, CUMIPMT, CUMPRINC, ISPMT, FVSCHEDULE, DOLLARDE, DOLLARFR,
   AMORLINC, AMORDEGRC.
@@ -457,15 +547,29 @@ not exist at all; then the answer is `#NUM!`, not a silent zero. `NPV` discounts
 period, `IRR` from zero, so initial outlays are written before the function in the first case and
 included in the range in the second.
 
+Any `type` other than zero means payments at the start of the period. Only `CUMIPMT` and
+`CUMPRINC` insist on 0 or 1. They count the whole periods inside their span: from 1.5 to 3.5 those
+are periods 2 and 3, from 1.5 to 1.9 there is none and the answer is 0.
+
 Database functions select records with a criteria table: criteria on one row must all match;
 criteria on different rows are alternatives. There is no other way to express AND/OR to them. A
 criteria column with nothing written is not checked at all — so one criteria range can be reused
 for several queries. A field is named by column header or by 1-based column number; for `DCOUNT`
-and `DCOUNTA` it may be omitted (or zero passed), and then records themselves are counted. `DGET`
-requires exactly one matching record: none — `#VALUE!`; several — `#NUM!`.
+and `DCOUNTA` it may be omitted, and then records themselves are counted. A field of 0 is
+`#VALUE!`. `DGET` requires exactly one value: none — `#VALUE!`; several — `#NUM!`. A matching record
+with nothing in the field does not count.
 
-Computed criteria (a formula under an empty or foreign header) are not supported: such a header is
-not found among table columns, and the query answers `#VALUE!`.
+The records end with the last row the sheet uses, however far the range goes on, so
+`DCOUNTA(A1:B1000,,E1:E2)` does not count the unused rest. Something written further down on the
+sheet, in any column, moves that end: blank rows above it are records and meet a criterion such as
+`"<>x"`.
+
+A text criterion finds everything that begins with it: `Al` finds Alpha and Albert, `="=Al"` only
+Al. `COUNTIF` and its kin want the whole text, or `Al*`.
+
+Computed criteria (a formula under an empty or foreign header) are not supported: Excel evaluates
+such a formula once per record, here the query answers `#VALUE!`. A constant in the same place
+works. It is a condition by itself, true or false for every record.
 
 `XNPV` and `XIRR` work on dates, not equal periods: a year is exactly 365 days, and everything is
 measured from the first date in the list, so an earlier date is `#NUM!`. `MIRR` is the only member
@@ -479,6 +583,12 @@ walking years: the balance falls geometrically until it hits salvage and stops. 
 `DDB(cost, salvage, 10*365, 1)` with life in days would cost three and a half thousand steps for
 one number. The `DB` rate is additionally rounded to three digits, so `DB` and `DDB` diverge even
 where their rates would otherwise match.
+
+`AMORLINC` and `AMORDEGRC` follow the French accounting rules, and no document describes them in a
+form that could be calculated from. The rules here were worked out from 5,882 answers of Excel and
+reproduce all of them. Three are easily missed. A purchase on the very day the first period ends
+gets a whole first year. `AMORDEGRC` refuses an asset that lives two years or less, and it charges
+half of the rest in the last period but one and all that is left in the last.
 
 ## Distributions
 
@@ -515,52 +625,45 @@ Three things worth knowing if the engine is used on large workbooks:
 - **Range subscription index.** Editing a cell must find formulas that read it through a range.
   Identical ranges are merged into one subscription; the rest are laid out by column with an
   interval tree on rows, so lookup does not depend on the number of formulas in the workbook.
-- **Exact-lookup index.** For a cached range of several hundred rows, `VLOOKUP`, `MATCH`, and
-  `XLOOKUP` with exact match use a hash table instead of scanning. Approximate lookup, `*`/`?`
-  patterns, and ranges with empty cells or errors stay on scan: their comparison does not reduce to
-  equality that can be hashed.
+- **Lookups do not scan.** From 64 rows on, `VLOOKUP`, `MATCH` and `XLOOKUP` with exact match ask a
+  hash table built once per range, and approximate ones halve the range. What still goes through it
+  row by row are `*`/`?` patterns, `MATCH(…,-1)` and the next smaller or larger item of `XLOOKUP`
+  without a binary search mode. Keep the formulas out of the table they look into: every result
+  written into a table makes the next formula read it anew.
 
 ## v1 limitations
 
-- **Dynamic arrays spill.** A formula that returns an array occupies its rectangle: the anchor shows
-  the first value, neighbors show the rest, `Cell.SpillRange` names the rectangle, `Cell.IsSpilled`
-  distinguishes a spilled cell. An occupied cell, foreign spill, or merge in the way yields `#SPILL!`
-  entirely — a truncated array would read as an answer. Reference `A1#` covers the whole rectangle
-  and follows it on recalculation; writing to a spilled cell breaks the spill, and the anchor answers
-  `#SPILL!` on the next recalculation. The edited value survives and the other output cells
-  clear. Removing the obstruction, including an overlapping merge, lets the next normal
-  calculation retry the anchor. On save the anchor goes out as an array formula
-  with `ref` and a `cm` index in metadata (`XLDAPR`), so Excel opens it as dynamic, and reload does
-  not turn it into a CSE relic. Limits: rectangles are known only after evaluation, so formulas
-  reading a spill may need an extra pass — the engine repeats over the readers of whatever changed
-  until nothing does, up to 32 rounds per `Calculate` call, and warns with `SpillDidNotSettle` if
-  arrays still have not settled. A bare range reference (`=A1:A3`) uses implicit intersection
-  unless the XLSX explicitly marks the formula as a dynamic array. A workbook that arrived
-  with its own metadata part gets the dynamic-array record added to that part; only when the
-  part cannot be read is a new spill written as a legacy array, with a `DynamicArrayAsLegacy`
-  warning.
-- **Scalar functions are not applied to a range element by element.** Operators are —
-  `A1:A3*2` spills three values — but `ABS(A1:A3)`, `TEXT(A1:A3,"0")`, `IF(A1:A3>1,B1:B3,0)`,
-  `ISNUMBER(A1:A3)` or `VLOOKUP(A1:A3,…)` take one value by implicit intersection where Excel
-  returns an array. A formula that is nothing but a reference to several cells — `=A1:A3`,
-  `=INDEX(range,0,2)`, `=OFFSET(A1,0,0,3)` — does not spill either. Of 98 formulas
-  whose storage Excel was asked about, the engine agrees on 75; the other 23 are all of this
-  kind and are listed, with Excel's answer, in
-  [excel-dynamic-formulas.jsonl](../tests/Cellwright.Formulas.Tests/excel-dynamic-formulas.jsonl).
-  `SUMPRODUCT`, `SUM` and the array functions are no exception: `SUMPRODUCT((A1:A3>0)*B1:B3)`
-  is right, `SUMPRODUCT(ABS(A1:A3))` takes one value.
+- **Spills settle by repetition.** Which cells an array fills is known only once it is computed, so
+  a formula reading a spill may need another pass. The engine goes over the readers of whatever
+  changed until nothing does, up to 32 rounds per `Calculate` call, and warns with
+  `SpillDidNotSettle` if arrays still have not settled.
+- **Arrays of more than 4,000,000 cells** are not built; the formula answers `#VALUE!`. The blank
+  rest of a whole column does not count.
+- A workbook that arrived with its own metadata part gets the mark of a dynamic array added to that
+  part. When the part cannot be read, a new spill is written as an array formula of the old kind,
+  with a `DynamicArrayAsLegacy` warning.
 - **`#` works behind one cell**, `A1#` or `Other!A1#`. Behind a name, a variable or a function
   (`Rate#`, `LET(x,A1,SUM(x#))`, `OFFSET(A1,0,0)#`) the formula is saved correctly and Excel
   calculates it, but here it is `#NAME?`.
-- A defined name with a sheet in front of it, `Other!Rate`, is `#NAME?`. So is a function passed
-  by its name, `BYROW(A1:C3,SUM)`: write `BYROW(A1:C3,LAMBDA(r,SUM(r)))`.
-- `ENCODEURL` is saved correctly but not calculated.
-- No R1C1 input.
+- A function cannot be passed by its name: `BYROW(A1:C3,SUM)` is `#VALUE!`. Write
+  `BYROW(A1:C3,LAMBDA(r,SUM(r)))`.
+- **Functions of Excel the engine does not have** are kept and saved as they should be, and answer
+  `#NAME?`: `SHEET`, `SHEETS`, `ISOWEEKNUM`, `UNICHAR`, `UNICODE`, `NUMBERVALUE`, `BASE`, `DECIMAL`,
+  `COMBINA`, `PERMUTATIONA`, `BINOM.DIST.RANGE`, `BITAND`, `BITOR`, `BITXOR`, `BITLSHIFT`,
+  `BITRSHIFT`, `MUNIT`, `RRI`, `PDURATION`, `IMSINH`, `IMCOSH`, `IMSEC`, `IMSECH`, `IMCSC`,
+  `IMCSCH`, `IMCOT`, the `FORECAST.ETS` family, `ENCODEURL`, `FILTERXML`, `WEBSERVICE`, `PY`, and
+  the functions of Japanese and Thai text.
+- The regular expressions of `XLOOKUP` and `XMATCH` (match mode 3) are `#VALUE!`. So is
+  `CELL("address")` without a reference: there is no active cell to ask about.
+- `FORMULATEXT` shows an old formula without the `@` Excel would put into it.
+- No R1C1 input. `INDIRECT(text,FALSE)` reads its text as A1, too.
 - `TEXT` uses invariant format codes by default. Set `CalculateOptions.FormatCulture` to the
   locale the format was typed in to read localized separators and, for Russian, localized date
   letters. See [localized formats](styles.md#localized-formats-in-text) for the rules and
   [number formats](styles.md#number-formats) for precision, fractions, elapsed times and
   conditions. Date letters of other languages are not translated.
+- **Text that reads as a date, a time or an amount** is not converted in arithmetic: `"1:30"*24` is
+  `#VALUE!`, while Excel answers 36. `VALUE("1:30")` works.
 - `CELL("width",…)` reports rounded characters. For a stored XLSX column width the
   conversion assumes a seven-pixel digit and five pixels of padding. A different default
   font, zoom or display environment can change the width shown by desktop Excel.
@@ -575,64 +678,74 @@ Three things worth knowing if the engine is used on large workbooks:
 - No user-defined functions.
 - A linked data type answers `FIELDVALUE` from the fields saved in the file and is `#VALUE!` in
   any other computation. Nothing is fetched: a field Excel would download is `#FIELD!`.
-- A reference to another workbook is evaluated from the `externalLink` cache — see above. From `.xls`
-  such a reference is read with the full workbook path (`'[C:\…\file.xls]Sheet1'!A1`), but the old
-  format does not give this library cached values, and the answer there remains `#NAME!` — see
-  [xls.md](xls.md).
+- A reference to another workbook is evaluated from the `externalLink` cache only,
+  [see above](#3-d-ranges-and-other-workbooks).
 
-Known Excel divergences the oracle sees that are not yet closed:
+Where the answer is known to differ from Excel's:
 
-- **`SUBTOTAL`** diverges where a filter that hid rows is no longer described in the file.
+| Formula | Excel | Here |
+| --- | --- | --- |
+| `0^0`, the operator; `POWER(0,0)` agrees | `#NUM!` | 1 |
+| `0^-1`, `POWER(0,-1)` | `#DIV/0!` | `#NUM!` |
+| `(-8)^(1/3)` | −2 | `#NUM!` |
+| `INT(4.35*100)`: Excel rounds the product to 15 digits first | 435 | 434 |
+| `MROUND(0.15,0.1)` | 0.2 | 0.1 |
+| `ACCRINT` with FALSE for its last argument | interest from the coupon date before the first interest date on | from the last coupon date before the settlement, or from the issue |
+| `ACCRINT` under basis 1 | measures the days left over against the coupon period that ends on the first interest date | against the period they lie in |
+| `DDB(1000,100,5,1.5)`, `DB(1000,100,5,0.5)`: parts of a period | 309.84, 369 | 120, `#NUM!` |
+| `SUBTOTAL` where the file no longer describes the filter that hid the rows | leaves the rows out | counts them |
 
-- **A workbook that iterates** is compared against a cache that is one recalculation behind.
-  `57535.xlsx` stores 1.33333326 in `E5`; Excel recalculates it on opening and shows 1.333333326,
-  which is also what the engine gives. The oracle compares with the stored number and counts
-  the cell as a mismatch.
-
-Three divergences from this list are closed. An error passed to `SUBTOTAL` and `AGGREGATE` as a whole
-argument propagates outward — `SUBTOTAL(2,#REF!)` answers `#REF!`, as any call would through which
-the evaluator would thread the error; `AGGREGATE` with the "ignore errors" option still ignores.
-A `TEXT` format typed for another locale — `# ##0,00` where comma is the decimal separator and
-space separates groups, `ДД.ММ.ГГГГ` for a date — reads correctly if you name the file locale in
-`CalculateOptions.FormatCulture`: format and output separators come from it, while parsing stays
-invariant by default. Circular references follow Excel in both modes — see above.
+A workbook that iterates is compared against a cache that is one recalculation behind. `57535.xlsx`
+stores 1.33333326 in `E5`; Excel recalculates it on opening and shows 1.333333326, which is also
+what the engine gives. The oracle below compares with the stored number and counts the cell as a
+mismatch.
 
 ## How correctness is verified
 
 - **Oracle on real files.** The [pinned XLSX baseline](../tests/Cellwright.Formulas.Tests/oracle-baseline.txt)
   covers the first 400 files in corpus order. The test read 399 and skipped one. Of 1,852
-  candidate results, 1,571 were comparable and 1,559 matched (99.2%). The other candidates
-  comprise 5 unsupported functions, 164 out-of-scope results and 112 uncomparable results.
+  candidate results, 1,574 were comparable and 1,561 matched (99.2%). The other candidates
+  comprise 2 unsupported functions, 164 out-of-scope results and 112 uncomparable results.
   The check compares cached values from the original files, which may be stale.
   For instance, Excel recalculates `SubtotalFilters.xlsx` at `Sheet1!N26` to 3 while
-  the two copies in this sample store 6. Both addresses stay in the baseline. The test only
-  snapshots cells already carrying formula text before calculation, so shared members
+  the two copies in this sample store 6. Both addresses stay in the baseline. A file saved by
+  LibreOffice has its answers, and the only `DCOUNT` in the list is one Excel would refuse. The
+  test only snapshots cells already carrying formula text before calculation, so shared members
   without their own formula text fall outside this sample. The percentage describes this
   sample and cannot measure full Excel compatibility.
-  The same oracle on the .xls corpus is two orders of magnitude wider — 54 thousand formulas, 98.2%
-  match — and is described in [xls.md](xls.md) together with formula-text comparison against NPOI.
-- **Excel's own answers.** Four files of results taken from a running Excel are checked on every
-  test run. [excel-text-survey.jsonl](../tests/Cellwright.Formulas.Tests/excel-text-survey.jsonl)
-  holds 2,446 `TEXT`, `ARRAYTOTEXT` and `VALUETOTEXT` calls: number formats under six separator
-  settings, Russian date formats, conditional sections, fractions, commas and padding. 2,275
-  must give Excel's text exactly; the other 171 record what the engine answers instead, so a
-  change in either direction fails the test — these are formats Excel rejects and the engine
-  reads on purpose (English letters under a Russian locale), plus a few exotic codes (`e`, `b`,
-  `g`, a decimal comma in an exponent). The second file pins which formulas Excel stores as
-  dynamic arrays. The third,
-  [excel-index-survey.jsonl](../tests/Cellwright.Formulas.Tests/excel-index-survey.jsonl),
-  holds 114 uses of `INDEX` — zero, omitted and single indexes over ranges and arrays, and what
-  aggregates, `SUMIF`, `ROW`, `CELL` and the range operator make of the result; 112 agree and
-  the other two are the bare references that do not spill. The fourth,
-  [excel-formula-spelling.jsonl](../tests/excel-formula-spelling.jsonl), pairs 393 formulas as
-  they are typed with the text Excel stored: `LET` names, spill references, `[@Column]`, and
-  every built-in function called under a variable of the same name. All 393 are written the way
-  Excel writes them. For 180 the value was recorded too; 158 agree, and the other 22, mostly `#`
-  behind something other than a cell, are marked with what the engine answers instead. Excel was
-  16.0 with a Russian regional format; nothing in the files depends on the machine the tests run
-  on.
+  The same check over `.xls` files covers 43 thousand formulas, 99.96% of which agree, and is
+  described in [xls.md](xls.md#how-it-is-verified) together with formula-text comparison against
+  NPOI.
+- **Excel's own answers** were collected by entering formulas into a running Excel 16.0 with a
+  Russian regional format. They lie beside the tests and are held on every run. Where the engine
+  knowingly answers something else, the line says so in `cellwright` and gives the reason in
+  `why`, and the test asserts that as well: a difference that disappears has to be struck from the
+  file on purpose. Nothing in the files depends on the machine the tests run on.
+
+  | File | What Excel was asked |
+  | --- | --- |
+  | [excel-array-formulas](../tests/Cellwright.Formulas.Tests/excel-array-formulas.jsonl) | 6,307 formulas, each typed as today, as before dynamic arrays and with Ctrl+Shift+Enter, and whether Excel puts an `@` into it; 139 differ somewhere |
+  | [excel-array-places](../tests/Cellwright.Formulas.Tests/excel-array-places.jsonl) | 125 formulas once more in five other rows, 1,023 answers: where one value of a range is taken, it depends on the row |
+  | [excel-array-arguments](../tests/Cellwright.Formulas.Tests/excel-array-arguments.jsonl) | what each of 1,087 arguments makes of a range, an array, text, a logical value or nothing: 15,201 answers |
+  | [excel-array-areas](../tests/Cellwright.Formulas.Tests/excel-array-areas.jsonl) | 153 array formulas over areas of another size than their result |
+  | [excel-lookup-searches](../tests/Cellwright.Formulas.Tests/excel-lookup-searches.jsonl) | 17,703 searches in 800 unsorted columns, which is where approximate lookups show how they search |
+  | [excel-text-order](../tests/Cellwright.Formulas.Tests/excel-text-order.jsonl) | the order of 2,468 texts |
+  | [excel-text-survey](../tests/Cellwright.Formulas.Tests/excel-text-survey.jsonl) | 2,446 `TEXT`, `ARRAYTOTEXT` and `VALUETOTEXT` calls under six separator settings; 165 differ, most of them formats with English letters, which Excel rejects under a Russian locale and the engine reads on purpose |
+  | [excel-depreciation](../tests/Cellwright.Formulas.Tests/excel-depreciation.jsonl) | 234 assets under `AMORLINC` and `AMORDEGRC`, with the amounts of all their periods |
+  | [excel-dynamic-formulas](../tests/Cellwright.Formulas.Tests/excel-dynamic-formulas.jsonl) | which of 120 formulas the file marks as dynamic arrays |
+  | [excel-index-survey](../tests/Cellwright.Formulas.Tests/excel-index-survey.jsonl) | 114 uses of `INDEX`: zero, omitted and single indexes, and what `SUMIF`, `ROW` or the range operator make of the result |
+  | [excel-formula-spelling](../tests/excel-formula-spelling.jsonl) | 393 formulas as they are typed and as the file spells them; for 180 the value too, and 16 of these differ |
+
+  6,217 of the formulas also went the whole way, in each of the three forms: saved by the library as
+  `.xlsx`, opened and recalculated by Excel. No workbook was refused. The answers were the
+  engine's, apart from the differences the files name, `XIRR` in the eighth digit, 26 criteria with
+  English words such as `"TRUE"`, which a Russian Excel does not know, and four old formulas that
+  give `SORT`, `SORTBY` or `UNIQUE` an array of options. This check needs Excel and is no test.
+
 - **Iteration and cycles** were measured on 39 purpose-built workbooks — cell order, sheet order,
   the stopping rule, text and errors inside a cycle — and the rules they showed are tests.
+- **Extreme arguments**: every function is called with counts in the billions, dates past the year
+  9999 and numbers at both ends of the range of a double, against a time limit.
 - **Parser corpus**: the same files, ~1560 formulas — parse without crashes, `parse → render → parse`
   is stable.
 - **Fuzz**: 20,000 random strings; the only allowed exception is `FormulaParseException`.

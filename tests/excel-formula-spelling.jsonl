@@ -23,7 +23,7 @@
 {"formula": "LET(x,1,\"x\"&x)", "file": "_xlfn.LET(_xlpm.x,1,\"x\"&_xlpm.x)", "value": "x1"}
 {"formula": "LET(x,1,x!A1+x)", "file": "_xlfn.LET(_xlpm.x,1,x!A1+_xlpm.x)", "value": "8"}
 {"formula": "LET(x,1,'My Sheet'!A1+x)", "file": "_xlfn.LET(_xlpm.x,1,'My Sheet'!A1+_xlpm.x)", "value": "10"}
-{"formula": "LET(Rate,1,Other!Rate+Rate)", "file": "_xlfn.LET(_xlpm.Rate,1,Other!Rate+_xlpm.Rate)", "value": "1.5", "cellwright": "#NAME?"}
+{"formula": "LET(Rate,1,Other!Rate+Rate)", "file": "_xlfn.LET(_xlpm.Rate,1,Other!Rate+_xlpm.Rate)", "value": "1.5"}
 {"formula": "LET(my_name,1,my_name+1)", "file": "_xlfn.LET(_xlpm.my_name,1,_xlpm.my_name+1)", "value": "2"}
 {"formula": "LET(имя,1,имя+1)", "file": "_xlfn.LET(_xlpm.имя,1,_xlpm.имя+1)", "value": "2"}
 {"formula": "LET(\\x,1,\\x+1)", "file": "_xlfn.LET(_xlpm.\\x,1,_xlpm.\\x+1)", "value": "2"}
@@ -37,7 +37,7 @@
 {"formula": "LET(x,1,y,2,x&\"x\"&y)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.y,2,_xlpm.x&\"x\"&_xlpm.y)", "value": "1x2"}
 {"formula": "LET(x,L1#,SUM(x))", "file": "_xlfn.LET(_xlpm.x,_xlfn.ANCHORARRAY(L1),SUM(_xlpm.x))", "value": "6"}
 {"formula": "SUM(L1#)", "file": "SUM(_xlfn.ANCHORARRAY(L1))", "value": "6"}
-{"formula": "L1#", "file": "_xlfn.ANCHORARRAY(L1)", "value": "1", "cellwright": "#VALUE!"}
+{"formula": "L1#", "file": "_xlfn.ANCHORARRAY(L1)", "value": "1"}
 {"formula": "SUM(Other!C1#)", "file": "SUM(_xlfn.ANCHORARRAY(Other!C1))", "value": "10"}
 {"formula": "LET(x,1,FILTER(A1:A3,A1:A3>x))", "file": "_xlfn.LET(_xlpm.x,1,_xlfn._xlws.FILTER(A1:A3,A1:A3>_xlpm.x))", "value": "2"}
 {"formula": "LET(filter,5,FILTER(A1:A3,A1:A3>0))", "file": "_xlfn.LET(_xlpm.filter,5,_xlfn._xlws.FILTER(A1:A3,A1:A3>0))", "value": "1"}
@@ -46,7 +46,7 @@
 {"formula": "LET(x,1,-x)", "file": "_xlfn.LET(_xlpm.x,1,-_xlpm.x)", "value": "-1"}
 {"formula": "LET(x,2,x^2)", "file": "_xlfn.LET(_xlpm.x,2,_xlpm.x^2)", "value": "4"}
 {"formula": "LET(x,A1:B3,INDEX(x,2,1))", "file": "_xlfn.LET(_xlpm.x,A1:B3,INDEX(_xlpm.x,2,1))", "value": "2"}
-{"formula": "LET(x,A1:A3,x A2:A5)", "file": "_xlfn.LET(_xlpm.x,A1:A3,_xlpm.x A2:A5)", "value": "2", "cellwright": "#VALUE!"}
+{"formula": "LET(x,A1:A3,x A2:A5)", "file": "_xlfn.LET(_xlpm.x,A1:A3,_xlpm.x A2:A5)", "value": "2"}
 {"formula": "LET(e,1,1000+e)", "file": "_xlfn.LET(_xlpm.e,1,1000+_xlpm.e)", "value": "1001"}
 {"formula": "LET(x,1,x+1)&LET(x,2,x+1)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.x+1)&_xlfn.LET(_xlpm.x,2,_xlpm.x+1)", "value": "23"}
 {"formula": "LET(Owner,1,COUNTA(Sales[Owner''s])+Owner)", "file": "_xlfn.LET(_xlpm.Owner,1,COUNTA(Sales[Owner''s])+_xlpm.Owner)", "value": "4"}
@@ -83,7 +83,7 @@
 {"formula": "INDEX(L1#,2)", "file": "INDEX(_xlfn.ANCHORARRAY(L1),2)", "value": "2"}
 {"formula": "SUM(L1#*2)", "file": "SUM(_xlfn.ANCHORARRAY(L1)*2)", "value": "12"}
 {"formula": "SUM(L1# A1:M5)", "file": "SUM(_xlfn.ANCHORARRAY(L1) A1:M5)", "value": "6"}
-{"formula": "IF(L1#>1,#N/A,L1#)", "file": "IF(_xlfn.ANCHORARRAY(L1)>1,#N/A,_xlfn.ANCHORARRAY(L1))", "value": "1", "cellwright": "#VALUE!"}
+{"formula": "IF(L1#>1,#N/A,L1#)", "file": "IF(_xlfn.ANCHORARRAY(L1)>1,#N/A,_xlfn.ANCHORARRAY(L1))", "value": "1"}
 {"formula": "SUM(INDIRECT(\"L1#\"))", "file": "SUM(INDIRECT(\"L1#\"))", "value": "6"}
 {"formula": "SUM(INDIRECT(\"L1\")#)", "file": "SUM(_xlfn.ANCHORARRAY(INDIRECT(\"L1\")))", "value": "6", "cellwright": "#NAME?"}
 {"formula": "SUM(XLOOKUP(1,A1:A3,A1:A3)#)", "file": "SUM(_xlfn.ANCHORARRAY(_xlfn.XLOOKUP(1,A1:A3,A1:A3)))", "value": "#REF!", "cellwright": "#NAME?"}
@@ -102,7 +102,7 @@
 {"formula": "LET(x,1,x+$A1+A$2)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.x+$A1+A$2)", "value": "4"}
 {"formula": "LET(sales,1,sales+SUM(Sales[[#All],[Amount]]))", "file": "_xlfn.LET(_xlpm.sales,1,_xlpm.sales+SUM(Sales[[#All],[Amount]]))", "value": "91"}
 {"formula": "LET(xfe1,1,xfe1+1)", "file": "_xlfn.LET(_xlpm.xfe1,1,_xlpm.xfe1+1)", "value": "2"}
-{"formula": "LET(x,A1,OFFSET(x,1,0):A3)", "file": "_xlfn.LET(_xlpm.x,A1,OFFSET(_xlpm.x,1,0):A3)", "value": "2", "cellwright": "#VALUE!"}
+{"formula": "LET(x,A1,OFFSET(x,1,0):A3)", "file": "_xlfn.LET(_xlpm.x,A1,OFFSET(_xlpm.x,1,0):A3)", "value": "2"}
 {"formula": "LET(x,1,(x))", "file": "_xlfn.LET(_xlpm.x,1,(_xlpm.x))", "value": "1"}
 {"formula": "LET(x,1,IF(1,x,x))", "file": "_xlfn.LET(_xlpm.x,1,IF(1,_xlpm.x,_xlpm.x))", "value": "1"}
 {"formula": "LET(x,1,y,LET(z,x,z+1),x+y)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.y,_xlfn.LET(_xlpm.z,_xlpm.x,_xlpm.z+1),_xlpm.x+_xlpm.y)", "value": "3"}
@@ -129,7 +129,7 @@
 {"formula": "LET(e,2,1500*e)", "file": "_xlfn.LET(_xlpm.e,2,1500*_xlpm.e)", "value": "3000"}
 {"formula": "LET(x,1,x+x)", "file": "_xlfn.LET(_xlpm.x,1,_xlpm.x+_xlpm.x)", "value": "2"}
 {"formula": "LET(Ставка,Rate,Ставка*Ставка)", "file": "_xlfn.LET(_xlpm.Ставка,Rate,_xlpm.Ставка*_xlpm.Ставка)", "value": "4.0000000000000008E-2"}
-{"formula": "LET(rate,Rate,rate+Other!Rate)", "file": "_xlfn.LET(_xlpm.rate,Rate,_xlpm.rate+Other!Rate)", "value": "0.7", "cellwright": "#NAME?"}
+{"formula": "LET(rate,Rate,rate+Other!Rate)", "file": "_xlfn.LET(_xlpm.rate,Rate,_xlpm.rate+Other!Rate)", "value": "0.7"}
 {"formula": "LET(x,A1:A3,y,B1:B3,COUNTA(x)&COUNTA(y))", "file": "_xlfn.LET(_xlpm.x,A1:A3,_xlpm.y,B1:B3,COUNTA(_xlpm.x)&COUNTA(_xlpm.y))", "value": "33"}
 {"formula": "LET(d,Data!B2:B4,SUM(d)/COUNT(d))", "file": "_xlfn.LET(_xlpm.d,Data!B2:B4,SUM(_xlpm.d)/COUNT(_xlpm.d))", "value": "30"}
 {"formula": "IFERROR(LET(x,1/0,x),\"none\")", "file": "IFERROR(_xlfn.LET(_xlpm.x,1/0,_xlpm.x),\"none\")", "value": "none"}

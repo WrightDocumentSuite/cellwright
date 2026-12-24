@@ -7,23 +7,17 @@ namespace Cellwright.Formulas;
 /// </summary>
 internal static class Wildcard
 {
-    /// <summary>Whether the pattern contains an unescaped wildcard.</summary>
-    public static bool ContainsWildcards(ReadOnlySpan<char> pattern)
-    {
-        for (int i = 0; i < pattern.Length; i++)
-        {
-            if (pattern[i] == '~')
-            {
-                i++;
-                continue;
-            }
+    /// <summary>
+    /// Whether <c>MATCH</c>, <c>VLOOKUP</c> and <c>SEARCH</c> take the text for a pattern. To them a
+    /// tilde alone makes it one: <c>"a~b"</c> finds <c>ab</c>, and only <c>"a~~b"</c> finds <c>a~b</c>.
+    /// </summary>
+    public static bool IsPattern(ReadOnlySpan<char> text) => text.ContainsAny('*', '?', '~');
 
-            if (pattern[i] is '*' or '?')
-                return true;
-        }
-
-        return false;
-    }
+    /// <summary>
+    /// Whether a criterion of <c>COUNTIF</c> and the like is a pattern. It takes a star or a
+    /// question mark, escaped or not; without one a tilde is a character like any other.
+    /// </summary>
+    public static bool IsCriterionPattern(ReadOnlySpan<char> text) => text.ContainsAny('*', '?');
 
     /// <summary>Whether the whole text matches the pattern.</summary>
     public static bool IsMatch(ReadOnlySpan<char> text, ReadOnlySpan<char> pattern)
@@ -56,8 +50,12 @@ internal static class Wildcard
             textIndex = ++starText;
         }
 
-        while (patternIndex < pattern.Length && pattern[patternIndex] == '*')
+        // A tilde at the very end escapes nothing and is as good as not there.
+        while (patternIndex < pattern.Length &&
+            (pattern[patternIndex] == '*' || (pattern[patternIndex] == '~' && patternIndex == pattern.Length - 1)))
+        {
             patternIndex++;
+        }
 
         return patternIndex == pattern.Length;
     }
@@ -90,10 +88,14 @@ internal static class Wildcard
             return true;
         }
 
-        if (patternChar == '~' && patternIndex + 1 < pattern.Length)
+        if (patternChar == '~')
         {
-            if (char.ToUpperInvariant(pattern[patternIndex + 1]) != char.ToUpperInvariant(text[textIndex]))
+            if (patternIndex + 1 == pattern.Length ||
+                char.ToUpperInvariant(pattern[patternIndex + 1]) != char.ToUpperInvariant(text[textIndex]))
+            {
                 return false;
+            }
+
             patternIndex += 2;
             return true;
         }

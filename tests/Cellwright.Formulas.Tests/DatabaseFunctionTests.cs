@@ -86,8 +86,10 @@ public sealed class DatabaseFunctionTests
         // Apple or pear, whatever the height: five of the six.
         Assert.Equal(5.0, Eval("DCOUNT(A4:E10,\"Age\",A1:A3)").GetNumber());
 
-        // Nothing but a heading states no condition, so every record is in.
-        Assert.Equal(6.0, Eval("DCOUNT(A4:E10,\"Age\",A1:A1)").GetNumber());
+        // A row of conditions left empty asks for nothing, so every record is in. A heading with
+        // no row under it is no table of conditions at all.
+        Assert.Equal(6.0, Eval("DCOUNT(A4:E10,\"Age\",B1:B3)").GetNumber());
+        Assert.Equal(ExcelError.Value, Eval("DCOUNT(A4:E10,\"Age\",A1:A1)").GetError());
     }
 
     /// <summary>A field is named or numbered, and the position counts from one.</summary>
@@ -123,9 +125,117 @@ public sealed class DatabaseFunctionTests
         Assert.Equal(5.0, Eval("DCOUNTA(A4:E10,,A1:A3)").GetNumber());
         Assert.Equal(1.0, Eval("DCOUNT(A4:E10,,A1:F2)").GetNumber());
 
-        // There being no zeroth column, a field of zero says the same as leaving it out.
-        Assert.Equal(5.0, Eval("DCOUNT(A4:E10,0,A1:A3)").GetNumber());
-        Assert.Equal(5.0, Eval("DCOUNTA(A4:E10,0,A1:A3)").GetNumber());
+        // A field of zero is not the same as leaving it out: there is no such column.
+        Assert.Equal(ExcelError.Value, Eval("DCOUNT(A4:E10,0,A1:A3)").GetError());
+        Assert.Equal(ExcelError.Value, Eval("DCOUNTA(A4:E10,0,A1:A3)").GetError());
+    }
+
+    /// <summary>
+    /// A condition under a heading the records do not have cannot be about a column. A constant
+    /// there decides for every record alike. Excel works a formula out anew for each record, and
+    /// this engine says that it does not.
+    /// </summary>
+    [Fact]
+    public void AConditionUnderAnUnknownHeadingDecidesForEveryRecord()
+    {
+        Worksheet sheet = Orchard();
+        sheet["H5"] = "Weather";
+
+        sheet["H6"] = true;
+        Assert.Equal(6.0, sheet.Evaluate("DCOUNT(A4:E10,\"Age\",H5:H6)", "J1").GetNumber());
+        sheet["H6"] = 0;
+        Assert.Equal(0.0, sheet.Evaluate("DCOUNT(A4:E10,\"Age\",H5:H6)", "J1").GetNumber());
+        sheet["H6"] = "sunny";
+        Assert.Equal(0.0, sheet.Evaluate("DCOUNT(A4:E10,\"Age\",H5:H6)", "J1").GetNumber());
+
+        sheet.Cell("H6").SetFormula("B5>10");
+        sheet.Workbook.Calculate();
+        Assert.Equal(ExcelError.Value, sheet.Evaluate("DCOUNT(A4:E10,\"Age\",H5:H6)", "J1").GetError());
+    }
+
+    /// <summary>The one record that fits has nothing in the field asked for.</summary>
+    [Fact]
+    public void GettingAnEmptyFieldIsAnError()
+    {
+        Worksheet sheet = Orchard();
+        sheet["D8"] = CellValue.Blank;
+        Assert.Equal(ExcelError.Value, sheet.Evaluate("DGET(A4:E10,\"Yield\",A1:F2)", "J1").GetError());
+    }
+
+    /// <summary>
+    /// Excel's answers where records that fit have an empty field: <c>DGET</c> passes over them
+    /// and takes the one value there is. Text of no length is a value.
+    /// </summary>
+    [Theory]
+    [InlineData("one number", "3")]
+    [InlineData("nothing", "#VALUE!")]
+    [InlineData("two numbers", "#NUM!")]
+    [InlineData("one text", "x")]
+    [InlineData("no length", "")]
+    [InlineData("text of no length and a number", "#NUM!")]
+    [InlineData("an error first", "#DIV/0!")]
+    [InlineData("an error last", "#DIV/0!")]
+    [InlineData("no record", "#VALUE!")]
+    public void EmptyFieldsAreNotFound(string item, string expected)
+    {
+        Worksheet sheet = Workbook.Create().Sheets.Add("S");
+        (string Item, object? Field)[] records =
+        [
+            ("one number", null), ("one number", 3), ("one number", null), ("nothing", null), ("nothing", null),
+            ("two numbers", 7), ("two numbers", 8), ("two numbers", null), ("one text", "x"), ("one text", null),
+            ("no length", "=\"\""), ("no length", null),
+            ("text of no length and a number", "=\"\""), ("text of no length and a number", 4),
+            ("an error first", "=1/0"), ("an error first", null), ("an error last", null), ("an error last", "=1/0"),
+        ];
+        sheet["A1"] = "Item";
+        sheet["B1"] = "Field";
+        for (int i = 0; i < records.Length; i++)
+        {
+            sheet[i + 2, 1] = records[i].Item;
+            if (records[i].Field is string text && text.StartsWith('='))
+                sheet.Cell(i + 2, 2).SetFormula(text[1..]);
+            else if (records[i].Field is { } field)
+                sheet[i + 2, 2] = field is int number ? number : (string)field;
+        }
+
+        sheet["D1"] = "Item";
+        sheet["D2"] = item;
+        sheet.Workbook.Calculate();
+        Assert.Equal(expected, sheet.Evaluate("DGET(A1:B19,\"Field\",D1:D2)", "F1").ToString());
+    }
+
+    /// <summary>
+    /// The records end with the last row the sheet uses, however far the range goes on: Excel's
+    /// answers with the formula itself in that row.
+    /// </summary>
+    [Theory]
+    [InlineData("T2", 4, 2, 1, 2)]
+    [InlineData("T9", 8, 6, 5, 4)]
+    [InlineData("T30", 19, 17, 16, 4)]
+    public void RecordsEndWithTheRowsInUse(string cell, int all, int otherThanA, int empty, int upToRowSeven)
+    {
+        Assert.Equal(all, Count("H1:I20", "E1:E2"));
+        Assert.Equal(otherThanA, Count("H1:I20", "P1:P2"));
+        Assert.Equal(empty, Count("H1:I20", "Q1:Q2"));
+        Assert.Equal(upToRowSeven, Count("H1:I7", "P1:P2"));
+
+        double Count(string database, string conditions)
+        {
+            Worksheet sheet = Workbook.Create().Sheets.Add("S");
+            sheet["A5"] = 5;
+            sheet["H1"] = "Item";
+            sheet["I1"] = "Qty";
+            sheet["H2"] = "a";
+            sheet["H3"] = "b";
+            sheet["H4"] = "a";
+            sheet["P1"] = "Item";
+            sheet["P2"] = "<>a";
+            sheet["Q1"] = "Item";
+            sheet["Q2"] = "=";
+            sheet.Cell(cell).SetFormula($"DCOUNTA({database},,{conditions})");
+            sheet.Workbook.Calculate();
+            return sheet[cell].GetNumber();
+        }
     }
 
     /// <summary>Conditions nothing fits leave the aggregates with nothing to add up.</summary>

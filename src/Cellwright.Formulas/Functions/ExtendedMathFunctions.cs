@@ -49,19 +49,27 @@ internal static class ExtendedMathFunctions
 
         double n = Math.Truncate(nRaw);
         double k = Math.Truncate(kRaw);
-        if (n < 0 || k < 0 || n < k)
+        if (n is < 0 or > int.MaxValue || k < 0 || n < k)
             return FormulaValue.Error(ExcelError.Number);
 
-        return FormulaValue.Number(Choose(n, k));
+        double count = Choose(n, k);
+        return double.IsFinite(count) ? FormulaValue.Number(count) : FormulaValue.Error(ExcelError.Number);
     }
 
-    /// <summary>Binomial coefficient by the smaller side, shared with the statistics catalog.</summary>
+    /// <summary>
+    /// Binomial coefficient by the smaller side, shared with the statistics catalog. Every factor
+    /// at least doubles the product, so it is out of range long before a large side is through.
+    /// </summary>
     internal static double Choose(double n, double k)
     {
         k = Math.Min(k, n - k);
         double result = 1;
-        for (int i = 1; i <= k; i++)
-            result = result * (n - k + i) / i;
+        for (int i = 1; i <= k && double.IsFinite(result); i++)
+        {
+            double factor = n - k + i;
+            result = result <= double.MaxValue / factor ? result * factor / i : result / i * factor;
+        }
+
         return Math.Round(result);
     }
 
@@ -75,13 +83,13 @@ internal static class ExtendedMathFunctions
 
         double n = Math.Truncate(nRaw);
         double k = Math.Truncate(kRaw);
-        if (n < 0 || k < 0 || n < k)
+        if (n is < 0 or > int.MaxValue || k < 0 || n < k)
             return FormulaValue.Error(ExcelError.Number);
 
         double result = 1;
-        for (double i = n - k + 1; i <= n; i++)
+        for (double i = n - k + 1; i <= n && double.IsFinite(result); i++)
             result *= i;
-        return FormulaValue.Number(result);
+        return double.IsFinite(result) ? FormulaValue.Number(result) : FormulaValue.Error(ExcelError.Number);
     }
 
     /// <summary>
@@ -114,7 +122,7 @@ internal static class ExtendedMathFunctions
             return FormulaValue.Error(ExcelError.Number);
 
         double result = 1;
-        for (double i = n; i > 1; i -= 2)
+        for (double i = n; i > 1 && double.IsFinite(result); i -= 2)
             result *= i;
         return double.IsInfinity(result) ? FormulaValue.Error(ExcelError.Number) : FormulaValue.Number(result);
     }
@@ -126,34 +134,28 @@ internal static class ExtendedMathFunctions
     /// </summary>
     private static FormulaValue Multinomial(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
+        if (!MathFunctions.TryWholeNumbers(context, args, out List<double> counts, out CellValue error))
+            return FormulaValue.Scalar(error);
+
+        // Excel goes through the factorial of the sum, and there is none above that of 170.
+        if (counts.Sum() > 170)
+            return FormulaValue.Error(ExcelError.Number);
+
         double result = 1;
         double runningSum = 0;
-        foreach (ref readonly FormulaValue arg in args)
+        foreach (double count in counts)
         {
-            foreach (CellValue value in new ArgumentValues(arg, context))
-            {
-                if (!Aggregates.TryNumeric(value, arg.Kind != FormulaValueKind.Scalar, context, out double number, out CellValue error))
-                {
-                    if (error.IsError)
-                        return FormulaValue.Scalar(error);
-                    continue;
-                }
-
-                double count = Math.Truncate(number);
-                if (count < 0)
-                    return FormulaValue.Error(ExcelError.Number);
-
-                runningSum += count;
-                result *= Choose(runningSum, count);
-            }
+            runningSum += count;
+            result *= Choose(runningSum, count);
         }
 
-        return double.IsInfinity(result) ? FormulaValue.Error(ExcelError.Number) : FormulaValue.Number(result);
+        return FormulaValue.Number(result);
     }
 
     /// <summary>
     /// <c>SERIESSUM(x, n, m, coefficients)</c> — the power series
-    /// <c>a₁xⁿ + a₂xⁿ⁺ᵐ + a₃xⁿ⁺²ᵐ + …</c> with the coefficients in reading order.
+    /// <c>a₁xⁿ + a₂xⁿ⁺ᵐ + a₃xⁿ⁺²ᵐ + …</c> with the coefficients in reading order. Empty cells
+    /// among them take no power, and zero to the power of zero is no number.
     /// </summary>
     private static FormulaValue SeriesSum(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
@@ -166,17 +168,20 @@ internal static class ExtendedMathFunctions
 
         double total = 0;
         int index = 0;
-        foreach (CellValue value in new ArgumentValues(args[3], context))
+        var values = new ArgumentValues(args[3], context);
+        while (values.MoveNext())
         {
-            if (!Aggregates.TryNumeric(value, args[3].Kind != FormulaValueKind.Scalar, context, out double coefficient, out CellValue bad))
-            {
-                if (bad.IsError)
-                    return FormulaValue.Scalar(bad);
+            if (values.Current.IsBlank)
                 continue;
-            }
+            if (!Aggregates.TryToolPakNumber(values.Current, readsText: !values.FromRange, context, out double coefficient, out error))
+                return FormulaValue.Scalar(error);
 
-            total += coefficient * Math.Pow(x, n + (index * m));
-            index++;
+            for (int left = coefficient == 0 ? 1 : values.Weight; left > 0; left--)
+            {
+                double power = n + (index * m);
+                total += x == 0 && power == 0 ? double.NaN : coefficient * Math.Pow(x, power);
+                index++;
+            }
         }
 
         return double.IsNaN(total) || double.IsInfinity(total)
@@ -189,16 +194,17 @@ internal static class ExtendedMathFunctions
         double total = 0;
         foreach (ref readonly FormulaValue arg in args)
         {
-            foreach (CellValue value in new ArgumentValues(arg, context))
+            var values = new ArgumentValues(arg, context);
+            while (values.MoveNext())
             {
-                if (!Aggregates.TryNumeric(value, arg.Kind != FormulaValueKind.Scalar, context, out double number, out CellValue error))
+                if (!Aggregates.TryNumeric(values.Current, values.FromRange, context, out double number, out CellValue error))
                 {
                     if (error.IsError)
                         return FormulaValue.Scalar(error);
                     continue;
                 }
 
-                total += number * number;
+                total += number * number * values.Weight;
             }
         }
 
@@ -207,32 +213,29 @@ internal static class ExtendedMathFunctions
 
     /// <summary>
     /// The three paired-array sums. The arrays must agree in size; a pair where either side is
-    /// not a number contributes nothing, which is how Excel skips text and blanks in them.
+    /// not a number contributes nothing, which is how Excel skips text and blanks in them. An error
+    /// anywhere in the first array comes before one in the second.
     /// </summary>
     private static FormulaValue PairedSum(
         EvalContext context, ReadOnlySpan<FormulaValue> args, Func<double, double, double> term)
     {
-        if (!Operators.TryGetArray(args[0], context, out ArrayValue first) ||
-            !Operators.TryGetArray(args[1], context, out ArrayValue second))
-        {
+        if (!Operators.TryGetArrays(args[0], args[1], context, out ArrayValue first, out ArrayValue second))
             return FormulaValue.Error(ExcelError.Value);
-        }
 
-        if (first.Count != second.Count)
+        if (first.FullCount != second.FullCount)
             return FormulaValue.Error(ExcelError.NotAvailable);
+        if ((first.FirstError ?? second.FirstError) is { } error)
+            return FormulaValue.Error(error);
 
         double total = 0;
         bool hasPair = false;
         for (int i = 0; i < first.Count; i++)
         {
-            bool hasX = Aggregates.TryNumeric(first.Values[i], fromRange: true, context, out double x, out CellValue error);
-            if (error.IsError)
-                return FormulaValue.Scalar(error);
-            bool hasY = Aggregates.TryNumeric(second.Values[i], fromRange: true, context, out double y, out error);
-            if (error.IsError)
-                return FormulaValue.Scalar(error);
-            if (!hasX || !hasY)
+            if (!Aggregates.TryNumeric(first.Values[i], fromRange: true, context, out double x, out _) ||
+                !Aggregates.TryNumeric(second.Values[i], fromRange: true, context, out double y, out _))
+            {
                 continue;
+            }
 
             hasPair = true;
             total += term(x, y);

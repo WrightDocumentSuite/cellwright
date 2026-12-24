@@ -310,10 +310,9 @@ public sealed class SpillTests
         sheet["A1"] = 1d;
         sheet["A2"] = 2d;
 
-        // A CSE group read from a file: the master keeps its ref and does not spill.
+        // An array formula read from a file fills the cells it was entered over and no others.
         sheet.Cell("C1").SetFormula("SEQUENCE(3)");
-        sheet.FormulaGroups.Add(new FormulaGroup(
-            FormulaGroupKind.Array, CellRef.Parse("C1"), RangeRef.Parse("C1"), "SEQUENCE(3)"));
+        sheet.ArrayFormulas[CellRef.Parse("C1")] = RangeRef.Parse("C1");
 
         book.Calculate();
 

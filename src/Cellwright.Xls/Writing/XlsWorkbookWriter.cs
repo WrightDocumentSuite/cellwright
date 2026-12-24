@@ -29,6 +29,9 @@ internal static class XlsWorkbookWriter
             StyleTable = styles,
         };
 
+        // A formula points at a name by its position, and which names can be written decides that.
+        context.Names.Build();
+
         // The sheets are written first because the shared string table they fill has to be
         // complete before the global substream that carries it is emitted.
         using var sheetStream = new BiffWriter(1 << 18);

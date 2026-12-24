@@ -28,7 +28,7 @@ internal readonly record struct Weekend(int Days)
     {
         weekend = SaturdaySunday;
         error = CellValue.Blank;
-        if (value.IsBlank)
+        if (value.IsOmitted)
             return true;
 
         CellValue scalar = Operators.Dereference(value, context);

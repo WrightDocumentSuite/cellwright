@@ -334,11 +334,16 @@ internal static class DataValidationRecord
         string prompt = ReadUnicodeString(body, ref offset);
         string error = ReadUnicodeString(body, ref offset);
 
-        string? formula1 = ReadFormula(body, ref offset, decoder);
-        string? formula2 = ReadFormula(body, ref offset, decoder);
+        ReadOnlySpan<byte> first = ReadTokens(body, ref offset);
+        ReadOnlySpan<byte> second = ReadTokens(body, ref offset);
         IReadOnlyList<RangeRef> ranges = ReadRanges(body, ref offset);
         if (ranges.Count == 0)
             return;
+
+        // The formulas count from the corner of all the ranges together.
+        CellRef anchor = RangeRef.Around(ranges).Start;
+        string? formula1 = decoder.Decode(first, [], anchor, FormulaHome.Validation);
+        string? formula2 = decoder.Decode(second, [], anchor, FormulaHome.Validation);
 
         DataValidationType type = MapType((int)(flags & 0x0F));
         if (type == DataValidationType.List)
@@ -362,32 +367,31 @@ internal static class DataValidationRecord
             Error = Nullify(error),
         };
 
-        if (validation.Type == DataValidationType.Custom && formula1 is null)
-        {
-            warn(new WorkbookWarning(
-                "UndecodedValidation",
-                $"A custom validation rule on '{sink.Sheet.Name}' uses a formula this library cannot render and was dropped."));
-            return;
-        }
-
-        sink.OnDataValidation(validation);
+        if (IsUndecoded(validation, !first.IsEmpty, !second.IsEmpty))
+            warn(UndecodedRule(sink.Sheet));
+        else
+            sink.OnDataValidation(validation);
     }
 
-    private static string? ReadFormula(ReadOnlySpan<byte> body, ref int offset, PtgDecoder decoder)
+    /// <summary>Whether a formula of the rule was lost, and with it what the rule asks for.</summary>
+    public static bool IsUndecoded(DataValidation rule, bool hasFirst, bool hasSecond) =>
+        (rule.Formula1 is null && (hasFirst || rule.Type == DataValidationType.Custom)) ||
+        (rule.Formula2 is null && hasSecond);
+
+    public static WorkbookWarning UndecodedRule(Worksheet sheet) => new(
+        "UndecodedValidation",
+        $"A validation rule on '{sheet.Name}' uses a formula this library cannot render and was dropped.");
+
+    private static ReadOnlySpan<byte> ReadTokens(ReadOnlySpan<byte> body, ref int offset)
     {
         if (offset + 4 > body.Length)
-            return null;
+            return [];
 
         int length = BinaryPrimitives.ReadUInt16LittleEndian(body[offset..]);
         offset += 4; // The two bytes after the length are reserved.
-        length = Math.Min(length, Math.Max(0, body.Length - offset));
-        if (length == 0)
-            return null;
-
-        // A rule's formula is anchored at A1: it has no cell of its own to be relative to.
-        string? text = decoder.Decode(body.Slice(offset, length), new CellRef(1, 1), sheetIndex: 0);
-        offset += length;
-        return text;
+        ReadOnlySpan<byte> tokens = body.Slice(offset, Math.Min(length, body.Length - offset));
+        offset += tokens.Length;
+        return tokens;
     }
 
     private static IReadOnlyList<RangeRef> ReadRanges(ReadOnlySpan<byte> body, ref int offset)

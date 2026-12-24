@@ -158,7 +158,7 @@ public sealed class XlsReader : IAsyncDisposable
 
             // The record body is never held in a local: a span cannot survive the yield below.
             int offset = reader.RecordOffset;
-            ReadRecord(reader.RecordType, reader.Record.Span);
+            ReadRecord(reader.RecordType, reader.Record.Span, reader.ContinuationSizes);
 
             while (_block.TryTakeCompleted(lastRecordOfRow, offset, out RowData completed))
                 yield return completed;
@@ -215,12 +215,12 @@ public sealed class XlsReader : IAsyncDisposable
     }
 
     /// <summary>Adds one record's cells to the block being gathered.</summary>
-    private void ReadRecord(ushort recordType, ReadOnlySpan<byte> body)
+    private void ReadRecord(ushort recordType, ReadOnlySpan<byte> body, IReadOnlyList<int> pieces)
     {
         // A formula whose result is text keeps that text in the record that follows it.
         if (recordType == BiffRecordType.String)
         {
-            ReadPendingString(body);
+            ReadPendingString(body, pieces);
             return;
         }
 
@@ -313,14 +313,14 @@ public sealed class XlsReader : IAsyncDisposable
     }
 
     /// <summary>Fills in the text result of the formula that came just before.</summary>
-    private void ReadPendingString(ReadOnlySpan<byte> body)
+    private void ReadPendingString(ReadOnlySpan<byte> body, IReadOnlyList<int> pieces)
     {
         if (_pendingStringColumn < 0)
             return;
 
         int cursor = 0;
         string text = _globals.Version >= BiffVersion.Biff8
-            ? BiffStrings.ReadUnicodeString(body, ref cursor, _loadBudget)
+            ? new BiffStrings.SplitStringCursor(body, pieces, offset: 0, _loadBudget).ReadNext()
             : BiffStrings.ReadByteString(body, ref cursor, _globals.Encoding, lengthBytes: 2);
         AccountText(text);
         _block.Place(_pendingStringRow, _pendingStringColumn, CellValue.Text(text));

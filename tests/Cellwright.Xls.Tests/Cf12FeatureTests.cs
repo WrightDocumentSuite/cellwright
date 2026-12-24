@@ -53,8 +53,7 @@ public sealed class Cf12FeatureTests
         collector.OnCondFmt(Group(), isVersion12: true);
         collector.OnCf12(
             Rule(0x04, parameters, activityFormula: null, flags: 0),
-            new PtgDecoder(globals, ["Sheet1"]),
-            sheetIndex: 0);
+            new PtgDecoder(globals, ["Sheet1"]));
 
         var warnings = new List<WorkbookWarning>();
         Worksheet sheet = Workbook.Create().Sheets.Add("Sheet1");
@@ -210,8 +209,7 @@ public sealed class Cf12FeatureTests
         collector.OnCondFmt(Group(), isVersion12: true);
         collector.OnCf12(
             Rule(0x04, parameters, activityFormula: null, flags: 0),
-            new PtgDecoder(globals, ["Sheet1"]),
-            sheetIndex: 0);
+            new PtgDecoder(globals, ["Sheet1"]));
 
         var warnings = new List<WorkbookWarning>();
         Worksheet sheet = Workbook.Create().Sheets.Add("Sheet1");
@@ -230,8 +228,7 @@ public sealed class Cf12FeatureTests
         collector.OnCondFmt(Group(), isVersion12: true);
         collector.OnCf12(
             Rule(type, parameters, activityFormula, flags),
-            new PtgDecoder(globals, ["Sheet1"]),
-            sheetIndex: 0);
+            new PtgDecoder(globals, ["Sheet1"]));
 
         Worksheet sheet = Workbook.Create().Sheets.Add("Sheet1");
         collector.Finish(sheet, _ => { });

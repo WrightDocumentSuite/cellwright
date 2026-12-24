@@ -33,7 +33,7 @@ internal static class FormulaRenderer
                 Push(stack, program.LocalNames[instruction.Operand]);
                 return;
             case OpCode.StoreLocal:
-                bindings!.Add((program.LocalNames[instruction.Operand], Pop(stack).Text));
+                bindings!.Add((program.LocalNames[instruction.Operand], Argument(Pop(stack))));
                 return;
             case OpCode.Let:
                 RenderLet(stack, bindings!, instruction.ArgCount);
@@ -88,6 +88,9 @@ internal static class FormulaRenderer
             case OpCode.Percent:
                 RenderUnary(stack, "%", prefix: false);
                 break;
+            case OpCode.Union:
+                RenderUnion(stack);
+                break;
             default:
                 RenderBinary(stack, instruction.Code);
                 break;
@@ -107,7 +110,7 @@ internal static class FormulaRenderer
             builder.Append(bindings[i].Name).Append(',').Append(bindings[i].Value).Append(',');
 
         bindings.RemoveRange(first, count);
-        Push(stack, builder.Append(calculation.Text).Append(')').ToString());
+        Push(stack, builder.Append(Argument(calculation)).Append(')').ToString());
     }
 
     private static void RenderLambda(FormulaProgram program, List<Fragment> stack, int lambdaIndex)
@@ -128,7 +131,7 @@ internal static class FormulaRenderer
             builder.Append(name).Append(',');
         }
 
-        Push(stack, builder.Append(body.Text).Append(')').ToString());
+        Push(stack, builder.Append(Argument(body)).Append(')').ToString());
     }
 
     private static void RenderInvoke(Instruction instruction, List<Fragment> stack)
@@ -140,7 +143,7 @@ internal static class FormulaRenderer
         {
             if (i > 0)
                 argsBuilder.Append(',');
-            argsBuilder.Append(stack[first + i].Text);
+            argsBuilder.Append(Argument(stack[first + i]));
         }
 
         stack.RemoveRange(first, argCount);
@@ -158,7 +161,7 @@ internal static class FormulaRenderer
         {
             if (i > 0)
                 builder.Append(',');
-            builder.Append(stack[first + i].Text);
+            builder.Append(Argument(stack[first + i]));
         }
 
         stack.RemoveRange(first, argCount);
@@ -180,11 +183,21 @@ internal static class FormulaRenderer
         Fragment right = Pop(stack);
         Fragment left = Pop(stack);
         int precedence = RenderPrecedence.Of(code);
-        string op = OperatorText(code);
-        string text = code == OpCode.Union
-            ? $"({left.Text},{right.Text})"
-            : $"{Wrap(left, precedence)}{op}{Wrap(right, precedence + 1)}";
-        Push(stack, text, code == OpCode.Union ? RenderPrecedence.Atom : precedence);
+        Push(stack, $"{Wrap(left, precedence)}{OperatorText(code)}{Wrap(right, precedence + 1)}", precedence);
+    }
+
+    /// <summary>
+    /// Joins areas by commas. A list goes on as it stands, and stands in brackets everywhere else:
+    /// among the arguments of a call its commas would be theirs.
+    /// </summary>
+    private static void RenderUnion(List<Fragment> stack)
+    {
+        Fragment right = Pop(stack);
+        Fragment left = Pop(stack);
+        string areas = left.Precedence == RenderPrecedence.Union
+            ? left.Text
+            : Wrap(left, RenderPrecedence.Of(OpCode.Intersect));
+        Push(stack, $"{areas},{Wrap(right, RenderPrecedence.Of(OpCode.Intersect))}", RenderPrecedence.Union);
     }
 
     private static string RenderReference(
@@ -299,6 +312,9 @@ internal static class FormulaRenderer
         _ => throw new InvalidOperationException($"{code} has no operator text."),
     };
 
+    /// <summary>What stands between two commas of a call.</summary>
+    private static string Argument(Fragment fragment) => Wrap(fragment, RenderPrecedence.Union + 1);
+
     private static string Wrap(Fragment fragment, int parentPrecedence) =>
         fragment.Precedence < parentPrecedence ? $"({fragment.Text})" : fragment.Text;
 
@@ -321,6 +337,7 @@ internal static class FormulaRenderer
         public const int Atom = 100;
         public const int Percent = 7;
         public const int Unary = 6;
+        public const int Union = 0;
 
         public static int Of(OpCode code) => code switch
         {
@@ -330,7 +347,8 @@ internal static class FormulaRenderer
             OpCode.Add or OpCode.Subtract => 3,
             OpCode.Multiply or OpCode.Divide => 4,
             OpCode.Power => 5,
-            OpCode.Range or OpCode.Intersect or OpCode.Union => 8,
+            OpCode.Intersect => 8,
+            OpCode.Range => 9,
             _ => Atom,
         };
     }

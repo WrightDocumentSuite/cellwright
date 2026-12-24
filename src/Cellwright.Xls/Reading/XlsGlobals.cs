@@ -28,27 +28,38 @@ internal readonly record struct XlsSheetEntry(string Name, int Offset, SheetVisi
 /// Three things wear the same record. Most files carry one standing for the workbook itself,
 /// whose sheet indexes are local. A second kind names another workbook on disk. A third stands
 /// for the add-ins, and holds no sheets at all — only the names of the functions the workbook
-/// borrows from them, which is how EOMONTH and its relatives reach a formula.
+/// borrows from them, which is how EOMONTH and its relatives reach a formula. Excel 5 has a
+/// record for every single sheet instead, of this workbook and of others.
 /// </remarks>
 internal sealed class XlsSupBook
 {
+    /// <summary>Stands for the number of this workbook where a file gives it none.</summary>
+    public const int OwnBook = -1;
+
     /// <summary>
     /// Display path of the other workbook, or <see langword="null"/> when the record stands for
     /// this workbook or for the add-ins.
     /// </summary>
     public string? Path { get; init; }
 
-    /// <summary>Tab names of the other workbook, which its sheet indexes count.</summary>
+    /// <summary>
+    /// The tabs its sheet indexes count, where they are not the tabs of this workbook: those of
+    /// the other one, or the single sheet a record of Excel 5 is for.
+    /// </summary>
     public IReadOnlyList<string> SheetNames { get; init; } = [];
 
     /// <summary>Whether the record stands for the add-ins rather than a workbook.</summary>
     public bool IsAddin { get; init; }
 
+    /// <summary>Whether what is linked is no workbook but another program that hands over data.</summary>
+    public bool IsExchange { get; init; }
+
     /// <summary>
-    /// Names borrowed from this book, in the order of the ExternName records that follow it.
-    /// A PtgNameX indexes into this list, one-based.
+    /// Names borrowed from this book, in the order of the ExternName records that follow it, and
+    /// the tab each one belongs to when it is local to one. A PtgNameX indexes into this list,
+    /// one-based.
     /// </summary>
-    public List<string> Names { get; } = [];
+    public List<(string Name, string? Sheet)> Names { get; } = [];
 
     /// <summary>Whether the record points somewhere other than the workbook holding it.</summary>
     public bool IsExternal => Path is not null;
@@ -56,12 +67,13 @@ internal sealed class XlsSupBook
 
 /// <summary>A defined name as the Lbl record states it.</summary>
 /// <param name="Name">Name as used in formulas.</param>
-/// <param name="Rgce">The encoded expression it stands for.</param>
+/// <param name="Tokens">The encoded expression it stands for.</param>
+/// <param name="Constants">The array constants of the expression, which are kept apart from it.</param>
 /// <param name="SheetIndex">One-based sheet the name is local to, or 0 for the whole workbook.</param>
 /// <param name="IsHidden">Whether the name manager hides it.</param>
 /// <param name="IsBuiltIn">Whether the name is one of Excel's own, whose name is a single byte code.</param>
 internal readonly record struct XlsDefinedName(
-    string Name, byte[] Rgce, int SheetIndex, bool IsHidden, bool IsBuiltIn);
+    string Name, byte[] Tokens, byte[] Constants, int SheetIndex, bool IsHidden, bool IsBuiltIn);
 
 /// <summary>
 /// Everything the global substream of a workbook says: the sheet list, the shared strings, the
@@ -88,6 +100,12 @@ internal sealed class XlsGlobals
 
     /// <summary>The change below which iteration stops.</summary>
     public double IterationDelta { get; set; } = IterationSettings.DefaultMaxChange;
+
+    /// <summary>
+    /// The numbers of cell metadata that mark an array formula as a dynamic one. Only the binary
+    /// package has them. Older files know no such formulas.
+    /// </summary>
+    public IReadOnlySet<int> DynamicArrays { get; set; } = new HashSet<int>();
 
     /// <summary>Encoding of the byte strings of BIFF2-5.</summary>
     public Encoding Encoding { get; set; } = Encoding.Latin1;

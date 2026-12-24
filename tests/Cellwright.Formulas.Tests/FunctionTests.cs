@@ -107,6 +107,10 @@ public sealed class FunctionTests
     [InlineData("FIXED(1234.5678,1)", "1,234.6")]
     [InlineData("FIXED(1234.5678,1,TRUE)", "1234.6")]
     [InlineData("FIXED(12345.6,-2)", "12,300")]
+    [InlineData("FIXED(-49,-2)", "0")]
+    [InlineData("FIXED(-0.001)", "0.00")]
+    [InlineData("FIXED(-0.4,0)", "0")]
+    [InlineData("FIXED(-0.006)", "-0.01")]
     [InlineData("FIXED(0.5,0)", "1")]
     public void TextFunctions(string formula, string expected)
     {
@@ -267,7 +271,7 @@ public sealed class FunctionTests
     /// <summary>
     /// An error handed to the dispatching aggregates as a whole argument propagates, the way
     /// the evaluator would have propagated it into any other function. AGGREGATE told to
-    /// ignore errors is the documented exception.
+    /// ignore errors passes over those in the cells, not over one that stands for the cells.
     /// </summary>
     [Fact]
     public void SubtotalCarriesOutAnErrorHandedInWhole()
@@ -276,7 +280,7 @@ public sealed class FunctionTests
         Assert.Equal(ExcelError.Reference, Eval("SUBTOTAL(9,#REF!)").GetError());
         Assert.Equal(ExcelError.DivisionByZero, Eval("SUBTOTAL(9,A1:A2,3/0)").GetError());
         Assert.Equal(ExcelError.Reference, Eval("AGGREGATE(9,4,#REF!)").GetError());
-        Assert.Equal(0.0, Eval("AGGREGATE(9,6,#REF!)").GetNumber());
+        Assert.Equal(ExcelError.Reference, Eval("AGGREGATE(9,6,#REF!)").GetError());
     }
 
     /// <summary>
@@ -347,13 +351,15 @@ public sealed class FunctionTests
     /// <summary>
     /// The A-suffixed aggregates count what the plain ones skip: text as zero and logicals as
     /// one or nothing. A logical written into an array constant is the exception — even these
-    /// pass it over, which is why the average below divides by four rather than five.
+    /// pass it over, which is why the average below divides by four rather than five. The least
+    /// and the greatest pass over the text in one as well.
     /// </summary>
     [Fact]
     public void TheASuffixedAggregatesCountTextButNotLogicalsInAnArray()
     {
         Assert.Equal(1.75, Eval("AVERAGEA({1;2;4;\"Text\";TRUE})").GetNumber(), precision: 8);
-        Assert.Equal(0.0, Eval("MINA({1;2;4;\"Text\";TRUE})").GetNumber(), precision: 8);
+        Assert.Equal(1.0, Eval("MINA({1;2;4;\"Text\";TRUE})").GetNumber(), precision: 8);
+        Assert.Equal(-1.0, Eval("MAXA({-1;\"Text\"})").GetNumber(), precision: 8);
 
         // Straight in the formula, and in a range, they count as they always did.
         Assert.Equal(1.0, Eval("AVERAGEA(TRUE)").GetNumber(), precision: 8);
@@ -389,6 +395,36 @@ public sealed class FunctionTests
         Assert.Equal(100.0, sheet.Evaluate("SUBTOTAL(9,A1:A4)", "Z1").GetNumber());
         Assert.Equal(80.0, sheet.Evaluate("SUBTOTAL(109,A1:A4)", "Z1").GetNumber());
         Assert.Equal(3.0, sheet.Evaluate("SUBTOTAL(102,A1:A4)", "Z1").GetNumber());
+    }
+
+    /// <summary>
+    /// A subtotal leaves out the cells that hold one themselves, so that a grand total counts
+    /// nothing twice. Excel only looks whether the formula calls for one: a branch that is not
+    /// taken is enough, a name that stands for one is not. Only some of the ways of
+    /// <c>AGGREGATE</c> do the same.
+    /// </summary>
+    [Theory]
+    [InlineData("100", 100, 1, 100)]
+    [InlineData("1+SUBTOTAL(9,H1)", 0, 0, 2)]
+    [InlineData("IF(FALSE,SUBTOTAL(9,H1),5)", 0, 0, 5)]
+    [InlineData("LET(x,SUBTOTAL(9,H1),7)", 0, 0, 7)]
+    [InlineData("AGGREGATE(9,4,H1)*2", 0, 0, 2)]
+    [InlineData("\"SUBTOTAL(9,H1)\"&\"\"", 0, 1, 0)]
+    [InlineData("LEN(\"SUBTOTAL(\")", 9, 1, 9)]
+    [InlineData("Total*3", 3, 1, 3)]
+    public void ASubtotalLeavesOutCellsThatHoldOne(string formula, double sum, double count, double withNested)
+    {
+        Workbook book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("S");
+        sheet["H1"] = 1;
+        book.Names.Add("Total", "=SUBTOTAL(9,S!$H$1)");
+        sheet.Cell("A1").SetFormula(formula);
+        string[] asked = ["SUBTOTAL(9,A1)", "SUBTOTAL(3,A1)", "AGGREGATE(9,0,A1)", "AGGREGATE(9,4,A1)"];
+        for (int i = 0; i < asked.Length; i++)
+            sheet.Cell(1, i + 2).SetFormula(asked[i]);
+        book.Calculate();
+
+        Assert.Equal([sum, count, sum, withNested], asked.Select((_, i) => sheet[1, i + 2].GetNumber()));
     }
 
     [Fact]

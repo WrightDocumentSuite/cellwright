@@ -18,15 +18,14 @@ internal sealed class FormulaProgramBuilder
     private readonly List<string> _functionNames = [];
     private readonly List<string> _localNames = [];
     private readonly List<LambdaDefinition> _lambdas = [];
+    private readonly List<int> _brackets = [];
     private readonly Dictionary<string, int> _stringIndex = new(StringComparer.Ordinal);
 
     public bool IsVolatile { get; private set; }
 
     public bool DependsOnVisibility { get; private set; }
 
-    public void Emit(OpCode code) => _instructions.Add(new Instruction(code));
-
-    public void EmitOperator(OpCode code, bool arrayContext)
+    public void Emit(OpCode code)
     {
         // A range written out, A1:B5, is one reference and never gets here. What does is a
         // range whose corners are computed or named — First:Last, A1:INDEX(B:B,n),
@@ -37,10 +36,31 @@ internal sealed class FormulaProgramBuilder
         if (code == OpCode.Range)
             IsVolatile = true;
 
-        _instructions.Add(new Instruction(code, 0, arrayContext, 0));
+        _instructions.Add(new Instruction(code));
     }
 
     public void Emit(OpCode code, int operand) => _instructions.Add(new Instruction(code, operand));
+
+    /// <summary>Whether the expression just emitted may be a reference, as far as its last instruction tells.</summary>
+    public bool EndsInReference
+    {
+        get
+        {
+            Instruction last = _instructions[^1];
+            return last.Code switch
+            {
+                OpCode.PushReference or OpCode.PushTableReference or OpCode.PushName or OpCode.PushLocal or
+                    OpCode.Range or OpCode.Union or OpCode.Intersect or OpCode.Let or OpCode.Invoke => true,
+                OpCode.PushError => (ExcelError)last.Operand == ExcelError.Reference,
+                OpCode.Call => _functions[last.Operand] is not { } function || function.Name == "SINGLE" ||
+                    function.Signature.Result is ResultKind.Reference or ResultKind.Array,
+                _ => false,
+            };
+        }
+    }
+
+    /// <summary>Notes that the expression just emitted was written in brackets.</summary>
+    public void CloseBracket() => _brackets.Add(_instructions.Count - 1);
 
     /// <summary>Reserves a slot for a <c>LET</c> binding and returns its index.</summary>
     public int DeclareLocal(string name)
@@ -159,6 +179,7 @@ internal sealed class FormulaProgramBuilder
         [.. _functionNames],
         [.. _localNames],
         [.. _lambdas],
+        [.. _brackets],
         IsVolatile,
         DependsOnVisibility);
 }

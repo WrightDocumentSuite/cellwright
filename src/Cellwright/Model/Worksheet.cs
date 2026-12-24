@@ -359,15 +359,62 @@ public sealed class Worksheet
         return null;
     }
 
+    /// <summary>
+    /// Takes an array formula read from a file for a dynamic one. Files state both kinds the same
+    /// way and tell them apart by a mark on the cell that holds the formula.
+    /// </summary>
+    internal void TakeAsDynamic(CellRef anchor)
+    {
+        if (!ArrayFormulas.TryGetValue(anchor, out RangeRef range))
+            return;
+
+        ArrayFormulas.Remove(anchor);
+        if (range.CellCount == 1)
+            DynamicAnchors.Add(anchor);
+        else
+            SpillTable[anchor] = range;
+        if (FormulaOriginOverrides is { } origins)
+            origins[anchor] = FormulaOrigin.ImportedDynamicArray;
+    }
+
+    /// <summary>
+    /// Whether a dynamic array formula occupies only its own cell: it still has its formula, and
+    /// no spill is recorded for it.
+    /// </summary>
+    internal bool IsLoneDynamicAnchor(CellRef anchor) =>
+        !SpillTable.ContainsKey(anchor) && Formulas.Get(anchor.Row, anchor.Column) is not null;
+
+    /// <summary>
+    /// The cells that every formula a file states as an array formula fills, by the cell that
+    /// holds it: those entered with Ctrl+Shift+Enter and the dynamic ones, spilled or not.
+    /// </summary>
+    internal Dictionary<CellRef, RangeRef>? CollectArrayRanges()
+    {
+        Dictionary<CellRef, RangeRef>? ranges = null;
+        foreach ((CellRef anchor, RangeRef range) in SpillTable)
+            (ranges ??= [])[anchor] = range;
+        foreach (CellRef anchor in DynamicAnchors)
+        {
+            if (IsLoneDynamicAnchor(anchor))
+                (ranges ??= [])[anchor] = new RangeRef(anchor);
+        }
+
+        foreach ((CellRef first, RangeRef range) in ArrayFormulas)
+            (ranges ??= [])[first] = range;
+        return ranges;
+    }
+
     /// <summary>Content of the sheet part the model does not represent, replayed on save.</summary>
     internal WorksheetMarkup? Markup { get; set; }
 
     /// <summary>
-    /// Shared and array formula groups read from the file. Shared groups disappear once the
-    /// calculation engine expands them into per-cell formulas; array groups are preserved so
-    /// the master keeps its <c>ref</c> attribute on save.
+    /// Shared formula groups read from the file. They disappear once they are expanded into
+    /// per-cell formulas.
     /// </summary>
     internal List<FormulaGroup> FormulaGroups { get; } = [];
+
+    /// <inheritdoc cref="ArrayFormulaTable"/>
+    internal ArrayFormulaTable ArrayFormulas { get; } = new();
 
     /// <summary>
     /// Resolve members while the master still describes their original positions. After an
@@ -380,9 +427,6 @@ public sealed class Worksheet
 
         foreach (FormulaGroup group in FormulaGroups)
         {
-            if (group.Kind != FormulaGroupKind.Shared)
-                continue;
-
             foreach (CellRef member in group.Members)
             {
                 if (Formulas.Get(member.Row, member.Column) is null)
@@ -390,7 +434,7 @@ public sealed class Worksheet
             }
         }
 
-        FormulaGroups.RemoveAll(static group => group.Kind == FormulaGroupKind.Shared);
+        FormulaGroups.Clear();
     }
 
     /// <summary>
@@ -459,15 +503,38 @@ public sealed class Worksheet
         // the workbook was loaded and no calculation engine has been attached yet.
         if (SpillAnchorCovering(cell) is { } anchor && SpillTable.Remove(anchor, out RangeRef spill))
         {
-            foreach ((int row, int column, _) in Values.EnumerateOccupied(spill))
-            {
-                if (row != cell.Row || column != cell.Column)
-                    Values.Set(row, column, CellValue.Blank);
-            }
+            Vacate(spill, cell, cell);
             structural = true;
         }
+
+        // The same goes for an array formula, a part of which Excel would not let anybody change.
+        // In its first cell the edit replaces the formula; anywhere else it leaves the formula
+        // that first cell and no other.
+        if (ArrayFormulas.Count > 0 && ArrayFormulas.FirstCellOver(cell) is { } first)
+        {
+            RangeRef filled = ArrayFormulas[first];
+            if (first == cell)
+                ArrayFormulas.Remove(first);
+            else
+                ArrayFormulas[first] = new RangeRef(first);
+
+            Vacate(filled, cell, first);
+            structural = true;
+        }
+
         Workbook.IsFullyCalculated = false;
         Workbook.CellChanged?.Invoke(this, cell, structural);
+    }
+
+    /// <summary>Blanks the cells a formula had filled, except for two of them.</summary>
+    private void Vacate(RangeRef filled, CellRef kept, CellRef alsoKept)
+    {
+        foreach ((int row, int column, _) in Values.EnumerateOccupied(filled))
+        {
+            var cell = new CellRef(row, column);
+            if (cell != kept && cell != alsoKept)
+                Values.Set(row, column, CellValue.Blank);
+        }
     }
 
     /// <summary>

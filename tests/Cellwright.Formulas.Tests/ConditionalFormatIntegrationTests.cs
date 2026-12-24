@@ -24,6 +24,32 @@ public sealed class ConditionalFormatIntegrationTests
         Assert.Empty(evaluator.Unsupported);
     }
 
+    /// <summary>
+    /// Excel writes the formula of such a rule for the corner of the rectangle around all its
+    /// ranges, here B2, which need not be a cell of any of them.
+    /// </summary>
+    [Fact]
+    public void TheFormulaOfARuleOverSeveralRangesCountsFromTheCornerAroundThem()
+    {
+        Worksheet sheet = Workbook.Create().Sheets.Add("Report");
+        sheet["E2"] = 1;
+        sheet["C6"] = 1;
+        sheet.ConditionalFormats.Add(
+            ConditionalFormatRule.Expression("D2:D3 B5:B6", "C2=1", DifferentialStyle.Good));
+
+        var evaluator = new ConditionalFormatEvaluator(
+            sheet,
+            evaluateRelative: (formula, anchor, cell) => sheet.EvaluateCopied(formula, anchor, cell));
+        var translated = new ConditionalFormatEvaluator(sheet, (formula, cell) => sheet.Evaluate(formula, cell.ToString()));
+
+        foreach (string cell in (string[])["D2", "D3", "B5", "B6"])
+        {
+            DifferentialStyle? expected = cell is "D2" or "B6" ? DifferentialStyle.Good : null;
+            Assert.Equal(expected, evaluator.Of(CellRef.Parse(cell)).Style);
+            Assert.Equal(expected, translated.Of(CellRef.Parse(cell)).Style);
+        }
+    }
+
     [Fact]
     public void ARelativeRuleKeepsOneCompiledProgramAcrossManyTargets()
     {

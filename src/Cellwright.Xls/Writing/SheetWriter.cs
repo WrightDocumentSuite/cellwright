@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+using Cellwright.Formulas.Parsing;
 using Cellwright.Xls.Biff;
 using Cellwright.Xls.Formulas;
 
@@ -18,10 +20,9 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
     /// <summary>Rows per index block (MS-XLS 2.2.1).</summary>
     private const int RowsPerBlock = 32;
 
-    /// <summary>The grid of the old format: 65536 rows by 256 columns.</summary>
-    private const int MaxRow = 65536;
+    private const int MaxRow = XlsGrid.Rows;
 
-    private const int MaxColumn = 256;
+    private const int MaxColumn = XlsGrid.Columns;
 
     /// <summary>Excel's default column width in characters, which the model does not carry.</summary>
     private const double DefaultColumnWidth = 8.43;
@@ -31,18 +32,29 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
 
     private readonly PtgEncoder _encoder = new(context);
 
+    /// <summary>The cells every array formula fills, as far as the grid goes, by the cell that holds it.</summary>
+    private readonly Dictionary<CellRef, RangeRef> _arrays = [];
+
+    /// <summary>The array formulas over several cells that are written and reach the current row.</summary>
+    private readonly List<RangeRef> _openArrays = [];
+
+    /// <summary>The first and the last column in use of every row the file has.</summary>
+    private readonly Dictionary<int, (int First, int Last)> _spans = [];
+
+    private int _lastColumn;
+
     /// <summary>Writes the whole substream, in the order the format's grammar prescribes.</summary>
     public void Write(BiffWriter writer)
     {
         WriteBof(writer);
         WriteCalculationSettings(writer);
 
-        List<int> rows = OccupiedRows(out int maxColumn);
+        List<int> rows = OccupiedRows();
         PrintSettingsWriter.WriteGlobals(writer, sheet.PageSetup);
         PrintSettingsWriter.WritePageSetup(writer, sheet.PageSetup);
         WriteProtection(writer);
         WriteColumns(writer);
-        WriteDimensions(writer, rows, maxColumn);
+        WriteDimensions(writer, rows);
         WriteCellTable(writer, rows);
         WriteNotes(writer);
         WriteWindow(writer);
@@ -101,10 +113,8 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
     /// 65536 or a column past 256 simply cannot be written, and dropping it silently would be
     /// worse than saying so.
     /// </summary>
-    private List<int> OccupiedRows(out int maxColumn)
+    private List<int> OccupiedRows()
     {
-        var seen = new SortedSet<int>();
-        maxColumn = 0;
         bool clipped = false;
 
         foreach ((int row, int column, _) in sheet.Values.EnumerateOccupied())
@@ -115,8 +125,7 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
                 continue;
             }
 
-            seen.Add(row);
-            maxColumn = Math.Max(maxColumn, column);
+            Occupy(row, column, column);
         }
 
         foreach ((int row, int column, string? formula) in sheet.Formulas.EnumerateOccupied())
@@ -129,8 +138,18 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
                 continue;
             }
 
-            seen.Add(row);
-            maxColumn = Math.Max(maxColumn, column);
+            Occupy(row, column, column);
+        }
+
+        // Every cell of an array formula has a record of its own, also where the result is empty.
+        foreach ((CellRef first, RangeRef range) in sheet.CollectArrayRanges() ?? [])
+        {
+            if (sheet.Formulas.Get(first.Row, first.Column) is null || XlsGrid.Clip(range) is not { } filled)
+                continue;
+
+            _arrays[first] = filled;
+            for (int row = filled.Start.Row; row <= filled.End.Row; row++)
+                Occupy(row, filled.Start.Column, filled.End.Column);
         }
 
         foreach ((int row, int column, int style) in sheet.StyleIndexes.EnumerateOccupied())
@@ -143,14 +162,13 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
                 continue;
             }
 
-            seen.Add(row);
-            maxColumn = Math.Max(maxColumn, column);
+            Occupy(row, column, column);
         }
 
         foreach (int row in sheet.RowTable.Keys)
         {
             if (row <= MaxRow)
-                seen.Add(row);
+                _spans.TryAdd(row, default);
         }
 
         if (clipped)
@@ -161,10 +179,17 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
                 ".xls grid goes; that content is not in the file."));
         }
 
-        return [.. seen];
+        return [.. _spans.Keys.Order()];
     }
 
-    private void WriteDimensions(BiffWriter writer, List<int> rows, int maxColumn)
+    private void Occupy(int row, int first, int last)
+    {
+        ref (int First, int Last) span = ref CollectionsMarshal.GetValueRefOrAddDefault(_spans, row, out bool isKnown);
+        span = isKnown ? (Math.Min(span.First, first), Math.Max(span.Last, last)) : (first, last);
+        _lastColumn = Math.Max(_lastColumn, last);
+    }
+
+    private void WriteDimensions(BiffWriter writer, List<int> rows)
     {
         int firstRow = rows.Count > 0 ? rows[0] : 1;
         int lastRow = rows.Count > 0 ? rows[^1] : 1;
@@ -173,7 +198,7 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
         writer.AppendUInt32((uint)(firstRow - 1));
         writer.AppendUInt32((uint)lastRow);       // Exclusive.
         writer.AppendUInt16(0);
-        writer.AppendUInt16(maxColumn);           // Exclusive.
+        writer.AppendUInt16(_lastColumn);         // Exclusive.
         writer.AppendUInt16(0);                   // Reserved.
         writer.EndRecord(start);
     }
@@ -262,10 +287,13 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
     {
         sheet.RowTable.TryGetValue(row, out RowProperties properties);
 
+        // Excel goes by these columns when a formula runs down a whole one: were they wider than
+        // the row is, it would look for a cell in every row there is.
+        (int first, int last) = _spans[row];
         int start = writer.BeginRecord(BiffRecordType.Row);
         writer.AppendUInt16(row - 1);
-        writer.AppendUInt16(0);                                   // First column, filled below.
-        writer.AppendUInt16(MaxColumn);                           // Last column, exclusive.
+        writer.AppendUInt16(Math.Max(first - 1, 0));
+        writer.AppendUInt16(last);                                // Exclusive.
         writer.AppendUInt16(properties.Height is { } height
             ? (int)Math.Round(height * 20)
             : (int)Math.Round(DefaultRowHeight * 20) | 0x8000);
@@ -297,26 +325,21 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
 
     private void WriteRowCells(BiffWriter writer, int row)
     {
-        int maxColumn = Math.Min(Math.Max(sheet.Values.MaxColumn, sheet.Formulas.MaxColumn), MaxColumn);
-        maxColumn = Math.Max(maxColumn, Math.Min(sheet.StyleIndexes.MaxColumn, MaxColumn));
-
-        for (int column = 1; column <= maxColumn; column++)
+        _openArrays.RemoveAll(range => range.End.Row < row);
+        (int first, int last) = _spans[row];
+        for (int column = Math.Max(first, 1); column <= last; column++)
         {
             CellValue value = sheet.Values.Get(row, column);
             string? formula = sheet.Formulas.Get(row, column);
             int styleIndex = sheet.StyleIndexes.Get(row, column);
-            if (value.IsBlank && formula is null && styleIndex == 0)
-                continue;
-
             var cell = new CellRef(row, column);
             int xf = context.XfFor(styleIndex);
             if (formula is not null)
-            {
                 WriteFormulaCell(writer, cell, xf, formula, value);
-                continue;
-            }
-
-            WriteValueCell(writer, cell, xf, value);
+            else if (_openArrays.Count > 0 && _openArrays.FindIndex(range => range.Contains(cell)) is >= 0 and var array)
+                WriteFormulaRecords(writer, cell, xf, value, PointerTo(_openArrays[array].Start));
+            else if (!value.IsBlank || styleIndex != 0)
+                WriteValueCell(writer, cell, xf, value);
         }
     }
 
@@ -416,8 +439,9 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
 
     private void WriteFormulaCell(BiffWriter writer, CellRef cell, int xf, string formula, in CellValue value)
     {
-        byte[]? rgce = _encoder.Encode(formula, cell);
-        if (rgce is null)
+        RangeRef? array = _arrays.TryGetValue(cell, out RangeRef filled) ? filled : null;
+        var place = new FormulaPlace(sheet, cell, array is null ? FormulaUse.Cell : FormulaUse.Array);
+        if (_encoder.Encode(formula, place) is not { } encoded)
         {
             context.Warn(new WorkbookWarning(
                 "UnwritableFormula",
@@ -427,25 +451,79 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
             return;
         }
 
-        int start = writer.BeginRecord(BiffRecordType.Formula);
-        AppendCellHeader(writer, cell, xf);
+        if (!encoded.IsArray)
+        {
+            WriteFormulaRecords(writer, cell, xf, value, encoded);
+            return;
+        }
+
+        // One that has not been calculated yet does not say how far it spills.
+        RangeRef range = array ?? new RangeRef(cell);
+        WriteFormulaRecords(writer, cell, xf, value, PointerTo(cell), range, encoded);
+        if (!range.IsSingleCell)
+            _openArrays.Add(range);
+    }
+
+    /// <summary>What a cell of an array formula has in place of a formula: where the first cell is.</summary>
+    private static EncodedFormula PointerTo(CellRef first)
+    {
+        (int row, int column) = (first.Row - 1, first.Column - 1);
+        return new EncodedFormula([0x01, (byte)row, (byte)(row >> 8), (byte)column, (byte)(column >> 8)]);
+    }
+
+    /// <summary>
+    /// Writes a formula with its last value and, behind the first cell of an array formula, the
+    /// record with the text of it and the cells it fills.
+    /// </summary>
+    private void WriteFormulaRecords(
+        BiffWriter writer, CellRef cell, int xf, in CellValue value, EncodedFormula formula,
+        RangeRef array = default, EncodedFormula? arrayFormula = null)
+    {
+        using var body = new BiffWriter(64);
+        AppendCellHeader(body, cell, xf);
 
         Span<byte> cached = stackalloc byte[8];
         BiffValues.WriteCachedValue(cached, value, context.Workbook.DateSystem);
-        writer.Append(cached);
+        body.Append(cached);
 
-        writer.AppendUInt16(0x0002);            // Calculate on load.
-        writer.AppendUInt32(0);                 // Reserved.
-        writer.AppendUInt16(rgce.Length);
-        writer.Append(rgce);
-        writer.EndRecord(start);
+        body.AppendUInt16(0x0002);              // Calculate on load.
+        body.AppendUInt32(0);                   // Reserved.
+        body.AppendUInt16(formula.Tokens.Length);
+        writer.WriteFormulaRecord(BiffRecordType.Formula, body, formula);
+
+        if (arrayFormula is not null)
+        {
+            using var arrayBody = new BiffWriter(64);
+            arrayBody.AppendUInt16(array.Start.Row - 1);
+            arrayBody.AppendUInt16(array.End.Row - 1);
+            arrayBody.AppendByte((byte)(array.Start.Column - 1));
+            arrayBody.AppendByte((byte)(array.End.Column - 1));
+            arrayBody.AppendUInt16(0x0002);     // Calculate on load.
+            arrayBody.AppendUInt32(0);          // Reserved.
+            arrayBody.AppendUInt16(arrayFormula.Tokens.Length);
+            writer.WriteFormulaRecord(BiffRecordType.Array, arrayBody, arrayFormula);
+        }
 
         // A formula whose result is text carries the text in the record that follows it.
         if (value.Kind == CellValueKind.Text && value.GetText().Length > 0)
+            WriteCachedText(writer, value.GetText());
+    }
+
+    /// <summary>
+    /// Writes the text a formula came to. A long one goes on in further records, each of which
+    /// says again whether its characters take one byte or two.
+    /// </summary>
+    private static void WriteCachedText(BiffWriter writer, string text)
+    {
+        int room = (BiffReader.MaxRecordSize - 3) / (BiffWriter.IsCompressible(text) ? 1 : 2);
+        bool isWide = !BiffWriter.IsCompressible(text);
+        for (int written = 0; written < text.Length; written += room)
         {
-            int stringStart = writer.BeginRecord(BiffRecordType.String);
-            writer.AppendUnicodeString(value.GetText());
-            writer.EndRecord(stringStart);
+            int start = writer.BeginRecord(written == 0 ? BiffRecordType.String : BiffRecordType.Continue);
+            if (written == 0)
+                writer.AppendUInt16(text.Length);
+            writer.AppendCharacters(text.Substring(written, Math.Min(room, text.Length - written)), isWide);
+            writer.EndRecord(start);
         }
     }
 
@@ -530,7 +608,7 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
     private void WriteMerges(BiffWriter writer)
     {
         const int PerRecord = 1027;
-        IReadOnlyList<RangeRef> merges = sheet.MergedRanges;
+        List<RangeRef> merges = [.. sheet.MergedRanges.Select(XlsGrid.Clip).OfType<RangeRef>()];
         for (int offset = 0; offset < merges.Count; offset += PerRecord)
         {
             int count = Math.Min(PerRecord, merges.Count - offset);
@@ -539,10 +617,10 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
             for (int i = 0; i < count; i++)
             {
                 RangeRef range = merges[offset + i];
-                writer.AppendUInt16(Math.Min(range.Start.Row, MaxRow) - 1);
-                writer.AppendUInt16(Math.Min(range.End.Row, MaxRow) - 1);
-                writer.AppendUInt16(Math.Min(range.Start.Column, MaxColumn) - 1);
-                writer.AppendUInt16(Math.Min(range.End.Column, MaxColumn) - 1);
+                writer.AppendUInt16(range.Start.Row - 1);
+                writer.AppendUInt16(range.End.Row - 1);
+                writer.AppendUInt16(range.Start.Column - 1);
+                writer.AppendUInt16(range.End.Column - 1);
             }
 
             writer.EndRecord(start);

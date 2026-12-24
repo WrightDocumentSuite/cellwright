@@ -1,3 +1,4 @@
+using System.Buffers;
 using Cellwright.IO;
 using Cellwright.Streaming;
 
@@ -37,13 +38,14 @@ internal static class WorkbookSaver
             writer.LoadedRichValues = workbook.RichValues;
             ReserveSheetLayout(workbook, writer);
             AssignTableIds(workbook);
+            SearchValues<string>? tableNames = TableNamesOf(workbook);
             int nextDrawingIndex = 1;
             foreach (Worksheet sheet in workbook.Sheets)
             {
                 SheetPlan plan = PlanSheet(sheet, writer, Warn, ref nextDrawingIndex);
                 XlsxSheetWriter target = await writer.BeginSheetAsync(sheet.Name, plan.Options, cancellationToken)
                     .ConfigureAwait(false);
-                await WriteRowsAsync(sheet, target, cancellationToken).ConfigureAwait(false);
+                await WriteRowsAsync(sheet, target, tableNames, cancellationToken).ConfigureAwait(false);
                 foreach (RangeRef merge in sheet.MergedRanges)
                     target.Merge(merge);
 
@@ -56,7 +58,7 @@ internal static class WorkbookSaver
             }
 
             await WritePeopleAsync(workbook, writer, cancellationToken).ConfigureAwait(false);
-            WriteDefinedNames(workbook, writer);
+            WriteDefinedNames(workbook, writer, tableNames);
         }
     }
 
@@ -243,7 +245,7 @@ internal static class WorkbookSaver
         if (sheet.SpillTable.Count > 0 || sheet.DynamicAnchors.Count > 0)
         {
             int dynamicIndex = richData.DynamicArrayIndex();
-            foreach (CellRef anchor in sheet.SpillTable.Keys.Concat(sheet.DynamicAnchors.Where(IsLoneAnchor)))
+            foreach (CellRef anchor in sheet.SpillTable.Keys.Concat(sheet.DynamicAnchors.Where(sheet.IsLoneDynamicAnchor)))
             {
                 if (dynamicIndex > 0)
                 {
@@ -289,40 +291,16 @@ internal static class WorkbookSaver
         bool HasAttribute(CellRef cell, string name) =>
             markup.TryGetValue(cell, out List<KeyValuePair<string, string>>? attributes) &&
             attributes.Exists(attribute => attribute.Key == name);
-
-        bool IsLoneAnchor(CellRef anchor) => IsLoneDynamicAnchor(sheet, anchor);
     }
-
-    /// <summary>
-    /// Whether a dynamic array formula occupies only its own cell: it still has its formula,
-    /// and no spill is recorded for it.
-    /// </summary>
-    private static bool IsLoneDynamicAnchor(Worksheet sheet, CellRef anchor) =>
-        !sheet.SpillTable.ContainsKey(anchor) && sheet.Formulas.Get(anchor.Row, anchor.Column) is not null;
 
     private static SheetPlan PlanSheet(
         Worksheet sheet, XlsxWriter writer, Action<WorkbookWarning> warn, ref int nextDrawingIndex)
     {
-        Dictionary<CellRef, RangeRef>? arrayRanges = null;
-
         // A spill anchor is written the way the format spells a dynamic array: an array formula
         // over its rectangle, plus the cm index that says it is dynamic rather than CSE.
+        Dictionary<CellRef, RangeRef>? arrayRanges = sheet.CollectArrayRanges();
         Dictionary<CellRef, List<KeyValuePair<string, string>>>? cellMarkup =
             PlanCellMarkup(sheet, writer.RichData, warn);
-
-        foreach ((CellRef anchor, RangeRef range) in sheet.SpillTable)
-            (arrayRanges ??= [])[anchor] = range;
-        foreach (CellRef anchor in sheet.DynamicAnchors)
-        {
-            if (IsLoneDynamicAnchor(sheet, anchor))
-                (arrayRanges ??= [])[anchor] = new RangeRef(anchor, anchor);
-        }
-
-        foreach (FormulaGroup group in sheet.FormulaGroups)
-        {
-            if (group.Kind == FormulaGroupKind.Array)
-                (arrayRanges ??= [])[group.Master] = group.Range;
-        }
 
         string partPath = sheet.SourcePartPath ?? writer.ClaimPartPath(XlsxSchema.WorksheetPart);
         List<OpcRelationship> relationships = [.. sheet.SourceRelationships];
@@ -730,7 +708,33 @@ internal static class WorkbookSaver
         return written;
     }
 
-    private static void WriteDefinedNames(Workbook workbook, XlsxWriter writer)
+    private static SearchValues<string>? TableNamesOf(Workbook workbook)
+    {
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (ExcelTable table in workbook.Sheets.SelectMany(static sheet => sheet.Tables))
+        {
+            names.Add(table.Name);
+            names.Add(table.DisplayName ?? table.Name);
+        }
+
+        return names.Count == 0 ? null : SearchValues.Create([.. names], StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Puts the brackets behind a table that is named as a whole: <c>SUM(Sales)</c> goes to the
+    /// file as <c>SUM(Sales[])</c>. Excel takes the bare name from a keyboard only. In a cell of a
+    /// file it reads <c>#NAME?</c>, and over one in a defined name it refuses the workbook.
+    /// </summary>
+    /// <remarks>
+    /// Rules are left alone. Excel accepts no table in them, whichever way it is spelled.
+    /// </remarks>
+    private static string SpellTables(string formula, Workbook workbook, Worksheet? scope, SearchValues<string> tableNames) =>
+        formula.AsSpan().ContainsAny(tableNames)
+            ? FormulaText.RespellTables(formula, word =>
+                workbook.Names.Resolve(word, scope) is null && workbook.LocateTable(word) is not null ? $"{word}[]" : null)
+            : formula;
+
+    private static void WriteDefinedNames(Workbook workbook, XlsxWriter writer, SearchValues<string>? tableNames)
     {
         foreach (DefinedName name in workbook.Names)
         {
@@ -743,7 +747,8 @@ internal static class WorkbookSaver
                 scopeIndex = index;
             }
 
-            writer.AddDefinedName(name.Name, name.RefersTo, scopeIndex, name.IsHidden, name.Markup);
+            string refersTo = tableNames is null ? name.RefersTo : SpellTables(name.RefersTo, workbook, name.Scope, tableNames);
+            writer.AddDefinedName(name.Name, refersTo, scopeIndex, name.IsHidden, name.Markup);
         }
     }
 
@@ -758,7 +763,8 @@ internal static class WorkbookSaver
         return -1;
     }
 
-    private static async ValueTask WriteRowsAsync(Worksheet sheet, XlsxSheetWriter target, CancellationToken cancellationToken)
+    private static async ValueTask WriteRowsAsync(
+        Worksheet sheet, XlsxSheetWriter target, SearchValues<string>? tableNames, CancellationToken cancellationToken)
     {
         int maxRow = sheet.UsedRange?.End.Row ?? 0;
         foreach (int configured in sheet.RowTable.Keys)
@@ -787,6 +793,12 @@ internal static class WorkbookSaver
             int count = maxColumn;
             while (count > 0 && values[count - 1].IsBlank && styles[count - 1] == 0 && formulas[count - 1] is null)
                 count--;
+
+            for (int i = 0; tableNames is not null && i < count; i++)
+            {
+                if (formulas[i] is { } formula)
+                    formulas[i] = SpellTables(formula, sheet.Workbook, sheet, tableNames);
+            }
 
             target.WriteRowAt(row, values.AsSpan(0, count), styles.AsSpan(0, count), formulas.AsSpan(0, count));
             await target.FlushIfNeededAsync(cancellationToken).ConfigureAwait(false);

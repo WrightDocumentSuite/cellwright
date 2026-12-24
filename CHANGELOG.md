@@ -6,7 +6,183 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 While the major version is zero, breaking changes may land in minor releases: the public surface
 is not frozen yet.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-25
+
+Formulas over whole ranges. `SUM(IF(A1:A9>0,B1:B9))` and `SUMPRODUCT((MONTH(A1:A9)=7)*B1:B9)` took
+one value out of a range and gave a wrong number without a warning. The engine now goes through the
+range, as Excel does. The rules were read off a running Excel, and so were most corrections below:
+more than 50 thousand of its answers are now tests. No public member was added, changed or removed,
+but results do change. Read *Changed* before upgrading.
+
+### Changed
+
+- **A function made for one value is run for every value of a range**, at any depth:
+  `SUM(LEN(A1:A9))`, `MEDIAN(IF(…))`, `SUM(VLOOKUP(A1:A3,…))`. A result of several values fills
+  cells, so `SetFormula("LEN(A1:A9)")` and `SetFormula("A1:A9")` now fill nine of them instead of
+  showing one value. Write `@A1:A9` for one value. See
+  [formulas.md](docs/formulas.md#how-a-formula-reads-a-range).
+- **Formulas of files keep the meaning they had when they were written**: one value where one
+  belongs, unless the file stores an array formula. `.xls` and `.xlsb` books are now read this way
+  too. What always went through whole ranges in Excel does so here: arguments of `SUMPRODUCT`, and
+  `LOOKUP(2,1/(A1:A9="x"),B1:B9)`. `TRANSPOSE`, `FREQUENCY` and other old array functions no longer
+  spill from a plain formula of a file. `cell.SetFormula(cell.Formula)` enters a formula anew and
+  can change its result.
+- **Calls of VBA functions in `.xls` files** are read as formulas and answer `#NAME?` once the
+  workbook is calculated, as in `.xlsx`. They used to come in as values.
+- **Whole columns count to the end of the sheet**: `SUM((A:A="")*1)`, `COUNTBLANK(A:A)`,
+  `MAX(ROW(A:A))`. A result as long as the sheet, such as that of `A:A*2`, fits only into row 1 and
+  is `#SPILL!` below it.
+- **`Evaluate`** answers with the first value of a range, not with the one beside the origin cell.
+- **An empty cell given for an optional argument** is 0 and no longer an argument left out:
+  `FLOOR.MATH(7,E1)` is 0. An argument left out between commas counts where Excel counts it:
+  `COUNT(1,)` is 2 and `AVERAGE(4,)` is 2.
+- **A value where a function wants cells** is `#VALUE!`: `COUNTIF({1,2},1)`, `RANK(1,{1,2})`. So is
+  a reference to several areas or a 3-D range where Excel takes neither: `(A1:A2,C1:C2)*2`,
+  `COUNTIF(Jan:Mar!A1,1)`.
+- **Functions of the Analysis ToolPak** (`EDATE`, `YEARFRAC`, `DEC2BIN`, `CONVERT` and their kin)
+  refuse a range where one value belongs, and logical values: `EDATE(A1:A3,1)` is `#VALUE!`. An
+  array computed from the range is taken value by value: `EDATE(A1:A3+0,1)`.
+- **Text is compared in the order of words**, not of character codes: `"é"<"f"`, and `co-op` stands
+  between `coop` and `cop`. This moves results of `SORT`, `<` and lookups that go by order.
+- **Numbers are compared by 15 digits**: `0.1+0.2=0.3` is TRUE. The same goes for `SWITCH` and
+  criteria.
+- **Criteria** of `COUNTIF`, `SUMIFS` and their kin find values of their own type only, except that
+  a number also finds text that reads as it. `COUNTIF(A1:A9,0)` no longer counts blank cells. An
+  error among the cells to be summed is the result.
+- **Text conditions of `DSUM` and its kin** find what begins with them, `Al` finds Alpha. A
+  criteria range of headings only, and field 0 of `DCOUNT`, are `#VALUE!`.
+- **Approximate lookups search as Excel does**, halving the range, which shows in data that is not
+  sorted.
+- **`MAP`, `BYROW` and `BYCOL` hand cells to their `LAMBDA`**, so `ROW(x)` and `SUM(x:C3)` work in
+  it. `MAP` does not repeat a single value for a longer array: `MAP(A1:A3,5,…)` is `#VALUE!`. So is
+  a `LAMBDA` with more parameters than it is given. `REDUCE` and `SCAN` need all three arguments;
+  the first may be empty.
+- `WRAPROWS` and `WRAPCOLS` are never wider or taller than the data. `VSTACK`, `HSTACK`, `EXPAND`
+  and `TOCOL` keep blank cells blank. `TAKE` and `DROP` over a range return a reference.
+- Text over 32,767 characters from `CONCAT` and `TEXTJOIN` is `#CALC!`. `TEXT` answers `#VALUE!`
+  when its result would be longer than 255.
+- Dates are taken as Excel takes them near midnight and near 1900: `HOUR(0.4999999)` is 12, `DATE`
+  reads at most 32,767 days, `EDATE(31,-1)` is `#NUM!`.
+
+### Added
+
+- The search mode of `XLOOKUP` and `XMATCH`: last to first, and binary. A call with it was `#NAME?`.
+- `INDEX` over several areas, with the number of the area as its fourth argument.
+- `WEEKDAY` types 11 to 17, and heights and widths below zero in `OFFSET`.
+- Names seen from another sheet (`Sheet1!Rate`), names of the workbook written `[0]!Rate`, and names
+  that stand for several areas. All three were `#NAME?`.
+
+### Fixed
+
+Formulas:
+
+- `VALUE("1:30")` added the date of today. `WEEKNUM` ignored its second argument, so
+  `WEEKNUM(date,21)` was not the ISO week. `DATEDIF` with `"MD"` and `"YD"` and `YEARFRAC` were off
+  by a day or more around the end of February.
+- A time without a date lost its last digits in a cell. `A1=TIME(8,30,0)` was FALSE for 08:30, and
+  `MATCH`, `VLOOKUP` and `COUNTIF` found only a third of the minutes of a day.
+- `TIME` with a negative result or a part above 32,767 is `#NUM!`. It used to be another time.
+- `XLOOKUP` with the next smaller or larger item answered 0, and `XMATCH` `#N/A`, when nothing
+  matched exactly. A pattern with `~*` found nothing in `MATCH` and `VLOOKUP`.
+- `PMT`, `IPMT` and `PPMT` lost digits at rates close to zero and overflowed over long terms. A
+  payment type other than 0 and 1 gave wrong amounts in all annuity functions. `CUMIPMT` and
+  `CUMPRINC` counted a period too many for limits that are not whole.
+- `VDB` was wrong over parts of a period and for a life that is not whole. `AMORDEGRC` and
+  `AMORLINC` follow Excel in every one of 5,882 answers. See
+  [formulas.md](docs/formulas.md#finance-and-database).
+- `BESSELJ`, `BESSELY` and `BESSELK` gave numbers without meaning for arguments above 12 with an
+  order close to them or higher: `BESSELJ(13,13)` was 1.27 instead of 0.19. `BESSELI` lost the sign
+  of a negative argument under an odd order.
+- `HYPGEOM.DIST` answers for impossible counts and is exact for large populations. `TREND` and
+  `GROWTH` over a row answer with a row. `LINEST` drops columns that depend on others.
+- `SUBTOTAL` and `AGGREGATE` leave out every cell whose formula calls one of them, not only those
+  that begin with it. `IMSUM` and `IMPRODUCT` took one cell of a range.
+- `:` binds tighter than the space that intersects, and a comma between references tighter than
+  arithmetic. `SUM(A1:C3 B2:D4:E5)` and `SUM((A1:A3,C1:C3) A2:C2)` were wrong, `SUM(#REF! #REF!)`
+  was `#NAME?`.
+- `Sales[[#Totals],[Qty]]` of a table without a totals row was the last value of its data, and
+  `Sales[@Qty]` beside the headings a heading. They are `#REF!` and `#VALUE!`.
+- `DCOUNT` and `DCOUNTA` without a field counted the unused rows of `A1:B1000` as records. `DGET`
+  was `#NUM!` when a second matching record had nothing in the field.
+- `SWITCH` hands on an error it meets. `LARGE(A1:A5,1.5)` is the second largest value, not the
+  first. `PERCENTILE` of nothing is `#NUM!`. `ADDRESS(2,3,)` was `#VALUE!` instead of `$C$2`.
+- A formula over a whole column kept its old result after a write below the last row in use.
+- Array formulas entered with Ctrl+Shift+Enter became plain ones when rows or columns were inserted
+  or deleted. `FORMULATEXT` and `ISFORMULA` know them in every cell they fill.
+- Relative references of a conditional format or validation over several ranges were counted from
+  the first range instead of the top left corner of all. This also moved colors in PDF export.
+
+Calculations that stopped or did not end:
+
+- One formula with a date past the year 9999 or a count in the billions ended the calculation of the
+  whole workbook with an exception. 65 of 878 workbooks saved by Microsoft 365 could not be
+  calculated for such reasons, now all can.
+- `VDB`, `AMORLINC`, `AMORDEGRC`, `CUMIPMT`, `CUMPRINC` and `HYPGEOM.DIST` with very large arguments
+  ran for minutes or without end.
+- A number past the year 9999 in a cell with a date format stopped CSV, Markdown and PDF export, and
+  an `.xlsx` with such a number under `[h]:mm` could not be loaded. It stays a number.
+
+Number formats, in `TEXT` and in CSV, Markdown and PDF export:
+
+- A currency sign in brackets, `[$€-407]`, was left out.
+- A month right behind a bracket came out as minutes, `[$-409]mmmm yyyy`, and minutes behind a
+  literal as the month, `h" h "mm`.
+- A negative number lost its minus under `0;@` and `#,##0.00;@`. A number that no section claims is
+  `#####`, in `TEXT` `#VALUE!`.
+- Formats with a German mark, `_-* #,##0.00 _D_M_-`, were taken for dates, so amounts were loaded as
+  dates.
+- `General" kg"` printed the word, `[Magenta]` counted as minutes, and dates below zero were shown
+  as the year 1. See [styles.md](docs/styles.md#number-formats).
+
+Saving `.xls`, where Excel recalculated many formulas of earlier releases into errors or other
+numbers. See [xls.md](docs/xls.md#how-formulas-are-stored):
+
+- Formulas over ranges showed `#VALUE!`, 93 functions of the Analysis ToolPak `#N/A`, and
+  `SUM(Jan:Mar!A1)` counted its first sheet only. Brackets and array constants were damaged.
+- Formulas with defined names were stored as their last value. Names of the same spelling on several
+  sheets were mixed up, and one name that could not be written shifted the ones behind it.
+- References past row 65,536 or column IV silently pointed elsewhere. They are now stored as their
+  last value, with a warning.
+- Array formulas, print areas and titles, the priority of conditional formats and "stop if true" are
+  written as such. A name or conditional format with a relative reference too long for the format is
+  left out with a warning.
+- A formula, text or list too long for one record damaged the sheet or crashed Excel.
+
+Reading `.xls` and `.xlsb`:
+
+- Formulas of Excel 5.0/95 files, array constants, calls with more than 127 arguments, and filled
+  formulas whose first cell was overwritten were lost or misread.
+- Names that belong to another sheet or another workbook became `#REF!`. Functions of the Analysis
+  ToolPak saved by a Russian Excel were not recognized. A link to a workbook in another folder was
+  spelled so that Excel refused the `.xlsx` saved from it.
+- Conditional formats of `.xlsb` were misread in every release. Its array formulas were copied into
+  each of their cells, many references to tables were lost, and print areas and filters ignored.
+- Relative references of validations were counted from A1. The text result of a formula longer than
+  one record was damaged.
+
+Saving `.xlsx`:
+
+- Excel refused a workbook whose formulas refer to a sheet named `R2D2`, `TRUE` or `«Итоги»`: the
+  name was written without the apostrophes it needs.
+- A table named without brackets, `SUM(Sales)`, showed `#NAME?` in a cell and made Excel refuse the
+  file in a defined name. Such a formula also follows the copy of a sheet to the table there.
+- A headerless table damaged by 0.2.0 stayed unreadable after saving it again.
+- Renaming a sheet also renamed sheets of other workbooks in links.
+
+### Performance
+
+- Approximate `VLOOKUP`, `HLOOKUP` and `MATCH` no longer copy and scan the table for every formula:
+  over long tables they are about a hundred times faster. `SUMPRODUCT` over plain ranges takes a
+  twentieth of the time. Short formulas take up to 1.3 times as long as before, exact lookups and
+  `SORT` up to 1.4 times.
+
+### Documentation
+
+- [formulas.md](docs/formulas.md#v1-limitations) lists the answers known to differ from Excel's,
+  [conformance.md](docs/conformance.md#what-only-excel-could-say) what no document says and only
+  Excel itself could answer.
+- [worksheet.md](docs/worksheet.md#data-validation) shows how a validation refers to a table: Excel
+  refuses the reference itself, but accepts a defined name for it.
 
 ## [0.2.2] - 2026-12-23
 
@@ -408,7 +584,8 @@ silence. The main ones as of this release:
 
 The full lists are in [docs/](docs/).
 
-[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.1.5...v0.2.0

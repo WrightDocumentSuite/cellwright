@@ -69,7 +69,7 @@ Rules:
 - `RowData` is a view over a reused buffer: process or copy (`ToArray()`) before the next iteration.
 - Empty rows are skipped — use `RowData.RowNumber` for position.
 - Serial numbers with date formats arrive as `CellValueKind.DateTime`; duration formats (`[h]:mm:ss`)
-  as `TimeSpan`; the 1904 date system is honored.
+  as `TimeSpan`; the 1904 date system is honored. A number too large for either stays a number.
 - Recoverable problems do not throw: subscribe to `XlsxReaderOptions.OnWarning` — codes like
   `BadNumber`, `BadSharedStringIndex` will arrive.
 - The reader is not thread-safe; enumerate sheets sequentially.

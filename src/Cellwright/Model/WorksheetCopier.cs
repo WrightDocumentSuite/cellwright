@@ -71,7 +71,7 @@ internal static class WorksheetCopier
             target.Formulas.Set(row, column, formula);
 
         // Members of a shared group carry no text of their own, so the group is what says what
-        // they compute; an array group is what keeps the master's ref attribute on save.
+        // they compute.
         foreach (FormulaGroup group in source.FormulaGroups)
         {
             string text = options.RetargetSelfReferences
@@ -81,6 +81,9 @@ internal static class WorksheetCopier
             copy.Members.AddRange(group.Members);
             target.FormulaGroups.Add(copy);
         }
+
+        foreach ((CellRef first, RangeRef range) in source.ArrayFormulas)
+            target.ArrayFormulas[first] = range;
 
         foreach ((CellRef cell, FormulaMarkup markup) in source.FormulaMarkupTable)
             target.FormulaMarkupTable[cell] = new FormulaMarkup([.. markup.Attributes], markup.WritesOwnElement);

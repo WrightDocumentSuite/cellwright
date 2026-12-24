@@ -41,16 +41,13 @@ internal static class ComplexFunctions
             return FormulaValue.Scalar(error);
         }
 
-        char suffix = 'i';
-        if (args.Length > 2 && !args[2].IsBlank)
-        {
-            string text = Args.Text(context, args[2]);
-            if (text is not ("i" or "j"))
-                return FormulaValue.Error(ExcelError.Value);
-            suffix = text[0];
-        }
+        if (args.Length > 2 && args[2].IsError)
+            return args[2];
 
-        return FormulaValue.Text(Render(new Complex(real, imaginary), suffix));
+        string suffix = Args.Text(context, Args.At(args, 2));
+        return suffix is "" or "i" or "j"
+            ? FormulaValue.Text(Render(new Complex(real, imaginary), suffix.Length > 0 ? suffix[0] : 'i'))
+            : FormulaValue.Error(ExcelError.Value);
     }
 
     private static FormulaValue Part(EvalContext context, ReadOnlySpan<FormulaValue> args, Func<Complex, double> part)
@@ -89,6 +86,7 @@ internal static class ComplexFunctions
         return Wrap(map(z), suffix);
     }
 
+    /// <summary><c>IMSUM</c> and <c>IMPRODUCT</c>. An empty cell is a zero, an argument left out is nothing.</summary>
     private static FormulaValue Fold(
         EvalContext context, ReadOnlySpan<FormulaValue> args, Func<Complex, Complex, Complex> fold)
     {
@@ -96,18 +94,24 @@ internal static class ComplexFunctions
         char suffix = '\0';
         foreach (ref readonly FormulaValue arg in args)
         {
-            foreach (CellValue value in new ArgumentValues(arg, context))
+            if (arg.IsOmitted)
+                continue;
+
+            var values = new ArgumentValues(arg, context);
+            while (values.MoveNext())
             {
+                CellValue value = values.Current;
                 if (value.IsError)
                     return FormulaValue.Scalar(value);
-                if (value.IsBlank)
-                    continue;
+                if (value.IsBoolean)
+                    return FormulaValue.Error(ExcelError.Value);
                 if (!TryParseValue(value, out Complex z, out char seen))
                     return FormulaValue.Error(ExcelError.Number);
                 if (!Blend(ref suffix, seen))
                     return FormulaValue.Error(ExcelError.Value);
 
-                accumulated = accumulated is { } sum ? fold(sum, z) : z;
+                for (int left = z == Complex.Zero ? 1 : values.Weight; left > 0; left--)
+                    accumulated = accumulated is { } sum ? fold(sum, z) : z;
             }
         }
 
@@ -125,7 +129,7 @@ internal static class ComplexFunctions
 
         char suffix = '\0';
         if (!Blend(ref suffix, first) || !Blend(ref suffix, second))
-            return FormulaValue.Error(ExcelError.Value);
+            return FormulaValue.Error(ExcelError.Number);
 
         return Wrap(combine(x, y), suffix);
     }
@@ -300,5 +304,6 @@ internal static class ComplexFunctions
         return real + sign + imaginary + suffix;
     }
 
-    private static string Number(double value) => value.ToString("G15", CultureInfo.InvariantCulture);
+    /// <summary>One part of a complex number. Adding zero takes off the sign a product can leave on one.</summary>
+    private static string Number(double value) => (value + 0.0).ToString("G15", CultureInfo.InvariantCulture);
 }

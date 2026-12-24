@@ -96,6 +96,11 @@ internal ref struct FormulaLexer
     {
         if (TryScanReference(out FormulaToken reference))
             return reference;
+
+        // [0]!Rate is the name of the workbook, also where the sheet has one of its own.
+        const string ThisBook = "[0]!";
+        if (_text[_position..].StartsWith(ThisBook) && TryScanName(_position + ThisBook.Length, out FormulaToken name))
+            return name;
         return ScanTableReference(_position);
     }
 
@@ -202,9 +207,16 @@ internal ref struct FormulaLexer
 
         FormulaToken error = Emit(TokenKind.Error, start, i - start);
 
-        // Deleting the cell A1# hangs on leaves #REF!#, which is the same error once more.
-        if (_position < _text.Length && _text[_position] == '#' && error.Text.Equals("#REF!", StringComparison.OrdinalIgnoreCase))
-            _position++;
+        // Deleting the cell A1# hangs on leaves #REF!#, and deleting the sheet of Sheet2!A1
+        // leaves #REF!A1: the same error once more.
+        if (error.Text.Equals("#REF!", StringComparison.OrdinalIgnoreCase) && _position < _text.Length)
+        {
+            if (_text[_position] == '#')
+                _position++;
+            else if (FormulaText.TryScanReference(_text, ref i, out FormulaText.ReferenceToken deleted) && deleted.SheetName is null)
+                _position = i;
+        }
+
         return error;
     }
 
@@ -323,8 +335,9 @@ internal ref struct FormulaLexer
             }
         }
 
+        bool canBeName = sheet is not null && spanEnd is null && externalBook == 0;
         if (!ReferenceScanner.TryScanPart(_text, ref i, out RefPart start))
-            return false;
+            return canBeName && TryScanName(probe, out token);
 
         RefPart end = default;
         if (i < _text.Length && _text[i] == ':')
@@ -339,7 +352,7 @@ internal ref struct FormulaLexer
 
         // A bare column or row is only a reference as part of a range.
         if (start.Kind != RefPartKind.Cell && end.Kind == RefPartKind.None)
-            return false;
+            return canBeName && TryScanName(probe, out token);
 
         // An identifier followed by '(' is a function call, not a cell.
         if (sheet is null && end.Kind == RefPartKind.None && i < _text.Length && _text[i] == '(')
@@ -367,6 +380,23 @@ internal ref struct FormulaLexer
         return true;
     }
 
+    /// <summary>
+    /// Reads the name behind a prefix, <c>Sheet1!Rate</c>, together with it: the prefix says from
+    /// where the name is seen.
+    /// </summary>
+    private bool TryScanName(int start, out FormulaToken token)
+    {
+        token = default;
+        int end = start;
+        while (end < _text.Length && ReferenceScanner.IsNameChar(_text[end], end == start))
+            end++;
+        if (end == start || (end < _text.Length && _text[end] == '('))
+            return false;
+
+        token = Emit(TokenKind.Name, _position, end - _position);
+        return true;
+    }
+
     private bool SkipWhitespace()
     {
         int start = _position;
@@ -375,11 +405,14 @@ internal ref struct FormulaLexer
         return _position > start;
     }
 
+    // An error may stand on either side: deleting the cells of SUM(A1:B2 B2:C3) leaves
+    // SUM(#REF! #REF!).
     private static bool CouldEndOperand(TokenKind kind) =>
-        kind is TokenKind.Reference or TokenKind.Name or TokenKind.CloseParen or TokenKind.Number;
+        kind is TokenKind.Reference or TokenKind.TableReference or TokenKind.Name or TokenKind.CloseParen or TokenKind.Number
+            or TokenKind.Error;
 
     private static bool CouldStartOperand(char c) =>
-        char.IsAsciiLetterOrDigit(c) || c is '$' or '(' or '\'' or '_';
+        char.IsAsciiLetterOrDigit(c) || c is '$' or '(' or '\'' or '_' or '[' or '#';
 
     private FormulaToken Emit(TokenKind kind, int start, int length)
     {

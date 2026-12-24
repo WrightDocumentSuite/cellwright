@@ -202,7 +202,7 @@
 {"decimal": ".", "group": ",", "formula": "TEXT(0.5,\"Основной\")", "excel": "0.5"}
 {"decimal": ".", "group": ",", "formula": "TEXT(0,\"Основной\")", "excel": "0"}
 {"decimal": ".", "group": ",", "formula": "TEXT(1234567.891,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "2tan15ar15"}
-{"decimal": ".", "group": ",", "formula": "TEXT(-1234.5,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan1ar1"}
+{"decimal": ".", "group": ",", "formula": "TEXT(-1234.5,\"Standard\")", "excel": "#VALUE!", "error": true}
 {"decimal": ".", "group": ",", "formula": "TEXT(0.5,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan0ar0"}
 {"decimal": ".", "group": ",", "formula": "TEXT(0,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan0ar0"}
 {"decimal": ".", "group": ",", "formula": "TEXT(1234567.891,\"0,0 \"\"шт.\"\"\")", "excel": "1,234,568 шт."}
@@ -398,7 +398,7 @@
 {"decimal": ",", "group": " ", "formula": "TEXT(0.5,\"Основной\")", "excel": "0,5"}
 {"decimal": ",", "group": " ", "formula": "TEXT(0,\"Основной\")", "excel": "0"}
 {"decimal": ",", "group": " ", "formula": "TEXT(1234567.891,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "2tan15ar15"}
-{"decimal": ",", "group": " ", "formula": "TEXT(-1234.5,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan1ar1"}
+{"decimal": ",", "group": " ", "formula": "TEXT(-1234.5,\"Standard\")", "excel": "#VALUE!", "error": true}
 {"decimal": ",", "group": " ", "formula": "TEXT(0.5,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan0ar0"}
 {"decimal": ",", "group": " ", "formula": "TEXT(0,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan0ar0"}
 {"decimal": ",", "group": " ", "formula": "TEXT(1234567.891,\"0,0 \"\"шт.\"\"\")", "excel": "1234,6шт."}
@@ -594,7 +594,7 @@
 {"decimal": ",", "group": " ", "formula": "TEXT(0.5,\"Основной\")", "excel": "0,5"}
 {"decimal": ",", "group": " ", "formula": "TEXT(0,\"Основной\")", "excel": "0"}
 {"decimal": ",", "group": " ", "formula": "TEXT(1234567.891,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "2tan15ar15"}
-{"decimal": ",", "group": " ", "formula": "TEXT(-1234.5,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan1ar1"}
+{"decimal": ",", "group": " ", "formula": "TEXT(-1234.5,\"Standard\")", "excel": "#VALUE!", "error": true}
 {"decimal": ",", "group": " ", "formula": "TEXT(0.5,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan0ar0"}
 {"decimal": ",", "group": " ", "formula": "TEXT(0,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan0ar0"}
 {"decimal": ",", "group": " ", "formula": "TEXT(1234567.891,\"0,0 \"\"шт.\"\"\")", "excel": "1234,6шт."}
@@ -790,7 +790,7 @@
 {"decimal": ",", "group": ".", "formula": "TEXT(0.5,\"Основной\")", "excel": "0,5"}
 {"decimal": ",", "group": ".", "formula": "TEXT(0,\"Основной\")", "excel": "0"}
 {"decimal": ",", "group": ".", "formula": "TEXT(1234567.891,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "2tan15ar15"}
-{"decimal": ",", "group": ".", "formula": "TEXT(-1234.5,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan1ar1"}
+{"decimal": ",", "group": ".", "formula": "TEXT(-1234.5,\"Standard\")", "excel": "#VALUE!", "error": true}
 {"decimal": ",", "group": ".", "formula": "TEXT(0.5,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan0ar0"}
 {"decimal": ",", "group": ".", "formula": "TEXT(0,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan0ar0"}
 {"decimal": ",", "group": ".", "formula": "TEXT(1234567.891,\"0,0 \"\"шт.\"\"\")", "excel": "1234567,9 шт."}
@@ -986,7 +986,7 @@
 {"decimal": ".", "group": "'", "formula": "TEXT(0.5,\"Основной\")", "excel": "0.5"}
 {"decimal": ".", "group": "'", "formula": "TEXT(0,\"Основной\")", "excel": "0"}
 {"decimal": ".", "group": "'", "formula": "TEXT(1234567.891,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "2tan15ar15"}
-{"decimal": ".", "group": "'", "formula": "TEXT(-1234.5,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan1ar1"}
+{"decimal": ".", "group": "'", "formula": "TEXT(-1234.5,\"Standard\")", "excel": "#VALUE!", "error": true}
 {"decimal": ".", "group": "'", "formula": "TEXT(0.5,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan0ar0"}
 {"decimal": ".", "group": "'", "formula": "TEXT(0,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan0ar0"}
 {"decimal": ".", "group": "'", "formula": "TEXT(1234567.891,\"0,0 \"\"шт.\"\"\")", "excel": "123456,8 шт."}
@@ -1182,7 +1182,7 @@
 {"decimal": ".", "group": " ", "formula": "TEXT(0.5,\"Основной\")", "excel": "0.5"}
 {"decimal": ".", "group": " ", "formula": "TEXT(0,\"Основной\")", "excel": "0"}
 {"decimal": ".", "group": " ", "formula": "TEXT(1234567.891,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "2tan15ar15"}
-{"decimal": ".", "group": " ", "formula": "TEXT(-1234.5,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan1ar1"}
+{"decimal": ".", "group": " ", "formula": "TEXT(-1234.5,\"Standard\")", "excel": "#VALUE!", "error": true}
 {"decimal": ".", "group": " ", "formula": "TEXT(0.5,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan0ar0"}
 {"decimal": ".", "group": " ", "formula": "TEXT(0,\"Standard\")", "excel": "#VALUE!", "error": true, "cellwright": "0tan0ar0"}
 {"decimal": ".", "group": " ", "formula": "TEXT(1234567.891,\"0,0 \"\"шт.\"\"\")", "excel": "123,5шт."}
@@ -1398,15 +1398,15 @@
 {"decimal": ".", "group": ",", "formula": "TEXT(45000.53125,\"yyyyy\")", "excel": "yyyyy", "cellwright": "2023"}
 {"decimal": ".", "group": ",", "formula": "TEXT(1.75,\"yyyyy\")", "excel": "yyyyy", "cellwright": "1900"}
 {"decimal": ".", "group": ",", "formula": "TEXT(45291.999994,\"yyyyy\")", "excel": "yyyyy", "cellwright": "2023"}
-{"decimal": ".", "group": ",", "formula": "TEXT(45000.53125,\"[$-409]mmmm\")", "excel": "mmmm", "cellwright": "45"}
-{"decimal": ".", "group": ",", "formula": "TEXT(1.75,\"[$-409]mmmm\")", "excel": "mmmm", "cellwright": "00"}
-{"decimal": ".", "group": ",", "formula": "TEXT(45291.999994,\"[$-409]mmmm\")", "excel": "mmmm", "cellwright": "59"}
-{"decimal": ".", "group": ",", "formula": "TEXT(45000.53125,\"[$-419]mmmm\")", "excel": "mmmm", "cellwright": "45"}
-{"decimal": ".", "group": ",", "formula": "TEXT(1.75,\"[$-419]mmmm\")", "excel": "mmmm", "cellwright": "00"}
-{"decimal": ".", "group": ",", "formula": "TEXT(45291.999994,\"[$-419]mmmm\")", "excel": "mmmm", "cellwright": "59"}
-{"decimal": ".", "group": ",", "formula": "TEXT(45000.53125,\"[$-FC19]mmmm\")", "excel": "mmmm", "cellwright": "45"}
-{"decimal": ".", "group": ",", "formula": "TEXT(1.75,\"[$-FC19]mmmm\")", "excel": "mmmm", "cellwright": "00"}
-{"decimal": ".", "group": ",", "formula": "TEXT(45291.999994,\"[$-FC19]mmmm\")", "excel": "mmmm", "cellwright": "59"}
+{"decimal": ".", "group": ",", "formula": "TEXT(45000.53125,\"[$-409]mmmm\")", "excel": "mmmm", "cellwright": "Март"}
+{"decimal": ".", "group": ",", "formula": "TEXT(1.75,\"[$-409]mmmm\")", "excel": "mmmm", "cellwright": "Январь"}
+{"decimal": ".", "group": ",", "formula": "TEXT(45291.999994,\"[$-409]mmmm\")", "excel": "mmmm", "cellwright": "Декабрь"}
+{"decimal": ".", "group": ",", "formula": "TEXT(45000.53125,\"[$-419]mmmm\")", "excel": "mmmm", "cellwright": "Март"}
+{"decimal": ".", "group": ",", "formula": "TEXT(1.75,\"[$-419]mmmm\")", "excel": "mmmm", "cellwright": "Январь"}
+{"decimal": ".", "group": ",", "formula": "TEXT(45291.999994,\"[$-419]mmmm\")", "excel": "mmmm", "cellwright": "Декабрь"}
+{"decimal": ".", "group": ",", "formula": "TEXT(45000.53125,\"[$-FC19]mmmm\")", "excel": "mmmm", "cellwright": "Март"}
+{"decimal": ".", "group": ",", "formula": "TEXT(1.75,\"[$-FC19]mmmm\")", "excel": "mmmm", "cellwright": "Январь"}
+{"decimal": ".", "group": ",", "formula": "TEXT(45291.999994,\"[$-FC19]mmmm\")", "excel": "mmmm", "cellwright": "Декабрь"}
 {"decimal": ".", "group": ",", "formula": "TEXT(45000.53125,\"[$-F800]dddd, mmmm dd, yyyy\")", "excel": "15 марта 2023 г.", "cellwright": "среда, Март 15, 2023"}
 {"decimal": ".", "group": ",", "formula": "TEXT(1.75,\"[$-F800]dddd, mmmm dd, yyyy\")", "excel": "1 января 1900 г.", "cellwright": "воскресенье, Январь 01, 1900"}
 {"decimal": ".", "group": ",", "formula": "TEXT(45291.999994,\"[$-F800]dddd, mmmm dd, yyyy\")", "excel": "31 декабря 2023 г.", "cellwright": "воскресенье, Декабрь 31, 2023"}

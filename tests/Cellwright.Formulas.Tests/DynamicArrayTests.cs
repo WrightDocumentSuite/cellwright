@@ -189,6 +189,34 @@ public sealed class DynamicArrayTests
         Assert.Equal(expected, Eval(formula).ToString());
     }
 
+    /// <summary>
+    /// Delimiters given together are searched together: the first one found counts, and of two at
+    /// the same place the longer. Which mistakes are none is Excel's own choice as well.
+    /// </summary>
+    [Theory]
+    [InlineData("TEXTBEFORE(\"p=1;q\",{\";\",\"=\"})", "p")]
+    [InlineData("TEXTBEFORE(\"p=1;q\",{\";\",\"=\"},2)", "p=1")]
+    [InlineData("TEXTAFTER(\"p--q\",{\"-\",\"--\"})", "q")]
+    [InlineData("TEXTBEFORE(\"p--q\",{\"-\",\"--\"},-1)", "p-")]
+    [InlineData("TEXTBEFORE(\"p--q\",{\"-\",\"--\"},-2)", "p")]
+    [InlineData("TEXTBEFORE(\"papap\",\"pap\",2)", "#N/A")]
+    [InlineData("TEXTAFTER(\"p-q\",{\"=\",\"\",\"-\"})", "p-q")]
+    [InlineData("TEXTAFTER(\"p-q\",{\"=\",\"\",\"-\"},-1)", "")]
+    [InlineData("TEXTBEFORE(\"\",\"-\")", "#N/A")]
+    [InlineData("TEXTBEFORE(\"\",\"-\",1)", "#VALUE!")]
+    [InlineData("TEXTBEFORE(\"pqr\",\"-\",5,0,1,\"none\")", "#VALUE!")]
+    [InlineData("TEXTBEFORE(\"pqr\",\"wxyz\",,0,1,\"none\")", "none")]
+    [InlineData("TEXTBEFORE(\"pqr\",\"wxyz\",1,0,1,\"none\")", "#VALUE!")]
+    [InlineData("TEXTBEFORE(\"p-q\",\"-\",1,0,0,NA())", "p")]
+    [InlineData("TEXTJOIN(\"|\",FALSE,TEXTSPLIT(\"p=q;r\",\"=\",\";\",,,\"-\"))", "p|q|r|-")]
+    [InlineData("ISNA(INDEX(TEXTSPLIT(\"p=q;r\",\"=\",\";\"),2,2))", "TRUE")]
+    [InlineData("TEXTJOIN(\"|\",FALSE,TEXTSPLIT(\"pXqxr\",\"x\",,,1))", "p|q|r")]
+    [InlineData("ERROR.TYPE(TEXTSPLIT(\";;\",\";\",,TRUE))", "14")]
+    [InlineData("TEXTSPLIT(\"\",\";\")", "#VALUE!")]
+    [InlineData("TEXTSPLIT(\"p;q\",{\"\",\";\"})", "#VALUE!")]
+    public void DelimitersAreFoundWhereExcelFindsThem(string formula, string expected) =>
+        Assert.Equal(expected, Eval(formula).ToString());
+
     [Theory]
     [InlineData("ROWS(VSTACK(A1:B2,A3:B4))", 4.0)]
     [InlineData("COLUMNS(HSTACK(A1:A4,B1:B4))", 2.0)]

@@ -25,6 +25,8 @@ internal static class NumberFormatRenderer
     /// </summary>
     internal const char ExplicitMinute = '\uE000';
 
+    private const string GeneralName = "General";
+
     /// <summary>Formats a value with a number format code.</summary>
     /// <param name="value">Value to render; blank renders as an empty string.</param>
     /// <param name="code">Format code, e.g. <c>#,##0.00;[Red]-#,##0.00</c>.</param>
@@ -34,14 +36,17 @@ internal static class NumberFormatRenderer
         in CellValue value, string code, CultureInfo culture, ExcelDateSystem dateSystem = ExcelDateSystem.Date1900) =>
         FormatCore(value, code, culture, dateSystem, forText: false) ?? "#####";
 
-    /// <summary>TEXT uses a fixed General width. An unmatched pair of conditions returns #VALUE!.</summary>
+    /// <summary>
+    /// TEXT uses a fixed General width. An unmatched pair of conditions and a date no calendar has
+    /// return #VALUE!.
+    /// </summary>
     internal static string? FormatForText(in CellValue value, string code, CultureInfo culture, ExcelDateSystem dateSystem) =>
         FormatCore(value, code, culture, dateSystem, forText: true);
 
     private static string? FormatCore(
         in CellValue value, string code, CultureInfo culture, ExcelDateSystem dateSystem, bool forText)
     {
-        if (string.IsNullOrEmpty(code) || code.Equals("General", StringComparison.OrdinalIgnoreCase))
+        if (string.IsNullOrEmpty(code) || code.Equals(GeneralName, StringComparison.OrdinalIgnoreCase))
             return forText && (value.IsNumber || value.IsDateTime || value.IsTimeSpan)
                 ? GeneralText(value.ToSerialNumber(dateSystem), culture)
                 : General(value, culture);
@@ -53,8 +58,8 @@ internal static class NumberFormatRenderer
             // says where the text goes. Without either the text passes through.
             string text = value.ToString();
             if (sections.Count >= 4)
-                return RenderText(sections[3], text);
-            return HasTextPlaceholder(sections[^1]) ? RenderText(sections[^1], text) : text;
+                return RenderText(sections[3], text, forText);
+            return IndexOf(sections[^1], "@") >= 0 ? RenderText(sections[^1], text, forText) : text;
         }
 
         if (value.IsBlank)
@@ -73,20 +78,44 @@ internal static class NumberFormatRenderer
 
         // A section for text shows a number the way no format at all would. Mixed with digit
         // placeholders it is not a format Excel accepts.
-        if (HasTextPlaceholder(section))
+        if (IndexOf(section, "@") >= 0)
         {
             if (FormatPlan.Analyze(section) is { IsTemporal: false, HasDigits: true })
                 return null;
-            section = "General";
+            section = GeneralName;
         }
 
-        if (section.Equals("General", StringComparison.OrdinalIgnoreCase))
-            return forText ? GeneralText(number, culture) : number.ToString("G15", culture);
-        return Render(section, number, culture, dateSystem, ownSign, forText);
+        int general = IndexOf(section, GeneralName);
+        return general < 0
+            ? Render(section, number, culture, dateSystem, ownSign, forText)
+            : RenderGeneral(section, general, number, culture, forText);
     }
 
-    /// <summary>Whether a section has an <c>@</c> outside its literals.</summary>
-    private static bool HasTextPlaceholder(string section)
+    /// <summary>
+    /// Renders a section with the word General in it, which stands for the number as it is: a unit
+    /// may follow it and a colour or brackets go round it. The minus comes before all of them.
+    /// Nothing else in the section may show the number a second time.
+    /// </summary>
+    private static string? RenderGeneral(string section, int position, double number, CultureInfo culture, bool forText)
+    {
+        string before = section[..position];
+        string behind = section[(position + GeneralName.Length)..];
+        foreach (string rest in (string[])[before, behind])
+        {
+            if (FormatPlan.Analyze(rest) is { IsTemporal: true } or { HasDigits: true } ||
+                IndexOf(rest, GeneralName) >= 0)
+            {
+                return null;
+            }
+        }
+
+        double magnitude = Math.Abs(number);
+        string digits = forText ? GeneralText(magnitude, culture) : magnitude.ToString("G15", culture);
+        return (number < 0 ? culture.NumberFormat.NegativeSign : "") + RenderText($"{before}@{behind}", digits, forText);
+    }
+
+    /// <summary>Where a section has a word or a sign outside its literals and brackets, or −1.</summary>
+    private static int IndexOf(string section, string part)
     {
         for (int i = 0; i < section.Length; i++)
         {
@@ -101,14 +130,14 @@ internal static class NumberFormatRenderer
                 case '\\' or '_' or '*':
                     i++;
                     break;
-                case '@':
-                    return true;
                 default:
+                    if (section.AsSpan(i).StartsWith(part, StringComparison.OrdinalIgnoreCase))
+                        return i;
                     break;
             }
         }
 
-        return false;
+        return -1;
     }
 
     // TEXT with General uses up to eleven places including the decimal point.
@@ -171,7 +200,8 @@ internal static class NumberFormatRenderer
     /// section for zero. A condition in the first or second section replaces that section's
     /// usual share, and what no condition claims goes to the next section — the second when
     /// there are two, the third otherwise. A lone conditional section that does not apply
-    /// leaves the number to the General format.
+    /// leaves the number to the General format. A section for text does not count: beside it
+    /// <c>0;@</c> has one section for numbers, and <c>[&gt;9]0;@</c> has none for a five.
     /// <para>
     /// The sign is the subtle part, and the rules here are Excel's, read off a grid of
     /// conditions and values. A section with a condition drops the minus only when nothing but
@@ -183,13 +213,15 @@ internal static class NumberFormatRenderer
     /// </remarks>
     private static string? SelectSection(List<string> sections, double number, out bool dropsSign)
     {
+        bool isBesideText = sections.Count >= 4 || (sections.Count > 1 && IndexOf(sections[^1], "@") >= 0);
+        int count = isBesideText ? Math.Min(sections.Count - 1, 3) : sections.Count;
         NumberCondition? first = NumberCondition.Parse(sections[0]);
-        NumberCondition? second = sections.Count > 1 ? NumberCondition.Parse(sections[1]) : null;
+        NumberCondition? second = count > 1 ? NumberCondition.Parse(sections[1]) : null;
         dropsSign = false;
         if (first is null && second is null)
         {
-            dropsSign = sections.Count >= 2;
-            return sections.Count switch
+            dropsSign = count >= 2;
+            return count switch
             {
                 1 => sections[0],
                 2 => number < 0 ? sections[1] : sections[0],
@@ -197,19 +229,20 @@ internal static class NumberFormatRenderer
             };
         }
 
-        // Without a condition of its own the first section keeps its usual share.
-        if (first?.Holds(number) ?? (sections.Count >= 3 ? number > 0 : number >= 0))
+        // Without a condition of its own the first section keeps its usual share, and zero is not
+        // part of it once the second section has a condition.
+        if (first?.Holds(number) ?? number > 0)
         {
-            dropsSign = first is { IsNegativeOnly: true };
+            dropsSign = first is { IsNegativeOnly: true } && (count > 1 || !isBesideText);
             return sections[0];
         }
 
         bool restDropsSign = first is not { } leading ||
             !(leading.Operator == "=" || (leading.Operator is ">" or ">=" && leading.Limit > 0));
-        if (sections.Count == 1)
+        if (count == 1)
         {
             dropsSign = restDropsSign;
-            return "General";
+            return isBesideText ? null : GeneralName;
         }
 
         if (second is { } condition)
@@ -220,13 +253,13 @@ internal static class NumberFormatRenderer
                 return sections[1];
             }
         }
-        else if (sections.Count == 2 || number < 0)
+        else if (count == 2 || number < 0)
         {
-            dropsSign = sections.Count >= 3 || restDropsSign;
+            dropsSign = count >= 3 || restDropsSign;
             return sections[1];
         }
 
-        return sections.Count > 2 ? sections[2] : null;
+        return count > 2 ? sections[2] : null;
     }
 
     /// <summary>A comparison written in brackets at the head of a section, such as <c>[&gt;=100]</c>.</summary>
@@ -272,7 +305,7 @@ internal static class NumberFormatRenderer
         }
     }
 
-    private static string RenderText(string section, string text)
+    private static string RenderText(string section, string text, bool forText)
     {
         var builder = new StringBuilder();
         for (int i = 0; i < section.Length; i++)
@@ -289,12 +322,14 @@ internal static class NumberFormatRenderer
                     i = end;
                     break;
                 case '[':
-                    i = SkipBracket(section, i);
+                    i = AppendBracket(builder, section, i);
                     break;
                 case '\\' when i + 1 < section.Length:
                     builder.Append(section[++i]);
                     break;
                 case '*' or '_' when i + 1 < section.Length:
+                    if (c == '_' && forText)
+                        builder.Append(' ');
                     i++;
                     break;
                 default:
@@ -311,7 +346,7 @@ internal static class NumberFormatRenderer
     {
         var plan = FormatPlan.Analyze(section);
         if (plan.IsTemporal)
-            return DateTimeSectionRenderer.Render(section, number, plan, culture, dateSystem);
+            return DateTimeSectionRenderer.Render(section, number, plan, culture, dateSystem, sectionSpellsOutSign, forText);
 
         return plan.IsFraction
             ? FractionSectionRenderer.Render(section, number, culture, sectionSpellsOutSign, forText)
@@ -330,5 +365,24 @@ internal static class NumberFormatRenderer
     {
         int end = code.IndexOf(']', position + 1);
         return end < 0 ? code.Length - 1 : end;
+    }
+
+    /// <summary>
+    /// Writes what a part in brackets shows and returns the index of its closing bracket. Only the
+    /// currency of <c>[$€-407]</c> is there to be seen: the characters between the dollar sign and
+    /// the first hyphen, all of them literals. The mark of a language behind the hyphen, a colour
+    /// and a condition show nothing.
+    /// </summary>
+    internal static int AppendBracket(StringBuilder builder, string section, int position)
+    {
+        int end = SkipBracket(section, position);
+        ReadOnlySpan<char> body = section.AsSpan(position + 1, Math.Max(0, end - position - 1));
+        if (body.StartsWith("$"))
+        {
+            int hyphen = body.IndexOf('-');
+            builder.Append(hyphen < 0 ? body[1..] : body[1..hyphen]);
+        }
+
+        return end;
     }
 }

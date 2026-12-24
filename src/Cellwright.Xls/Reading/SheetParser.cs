@@ -13,7 +13,6 @@ namespace Cellwright.Xls.Reading;
 /// <param name="reader">Reader positioned just past the sheet's opening BOF.</param>
 /// <param name="globals">What the workbook's global substream said.</param>
 /// <param name="decoder">Renders the sheet's formulas.</param>
-/// <param name="sheetIndex">Position of the sheet among those the file declares.</param>
 /// <param name="substreamEnd">
 /// Where the next substream begins, which is as far as this one can possibly run. A sheet may
 /// hold substreams of its own — an embedded chart is one — and telling those apart from the
@@ -26,7 +25,6 @@ internal sealed class SheetParser(
     BiffReader reader,
     XlsGlobals globals,
     PtgDecoder decoder,
-    int sheetIndex,
     int substreamEnd,
     Action<WorkbookWarning> warn,
     DocumentLoadBudgetState? loadBudget = null,
@@ -36,13 +34,23 @@ internal sealed class SheetParser(
     private CellRef _pendingStringCell;
     private bool _hasPendingString;
 
-    /// <summary>Shared formula masters by their top-left cell, which PtgExp points at.</summary>
+    /// <summary>
+    /// Formulas that several cells share, by the cell that states them. It is the first of the
+    /// cells and not always the corner of their range, which may have been overwritten since.
+    /// </summary>
     private readonly Dictionary<CellRef, byte[]> _sharedFormulas = [];
 
-    /// <summary>Cells that hold a shared formula, resolved once the master turns up.</summary>
-    private readonly List<(CellRef Cell, CellRef Master)> _sharedMembers = [];
+    /// <summary>The first cells of the array formulas, whose text has been taken care of.</summary>
+    private readonly HashSet<CellRef> _arrayFormulas = [];
 
-    private readonly List<(CellRef Cell, byte[] Rgce)> _deferredFormulas = [];
+    /// <summary>
+    /// Cells that hold no formula but the cell that states it, with PtgExp. The formula comes
+    /// after the first of them.
+    /// </summary>
+    private readonly List<(CellRef Cell, CellRef Master)> _members = [];
+
+    /// <summary>What the sheet's formulas link to. Only Excel 5 says so in every sheet.</summary>
+    private readonly List<XlsSupBook> _links = [];
 
     /// <summary>
     /// Collects the notes of the sheet, or <see langword="null"/> before BIFF8: the older Note
@@ -74,6 +82,9 @@ internal sealed class SheetParser(
         int frozenRows = 0;
         int frozenColumns = 0;
         bool hasFrozenPane = false;
+        bool isBiff5 = globals.Version < BiffVersion.Biff8;
+        if (isBiff5)
+            decoder.Books = _links;
 
         while (reader.Read())
         {
@@ -147,7 +158,15 @@ internal sealed class SheetParser(
                     break;
 
                 case BiffRecordType.String:
-                    ReadPendingString(sink, body);
+                    ReadPendingString(sink, body, reader.ContinuationSizes);
+                    break;
+
+                case BiffRecordType.ExternSheet when isBiff5:
+                    _links.Add(GlobalsParser.ReadSheetLink(body, globals.Encoding));
+                    break;
+
+                case BiffRecordType.ExternName when isBiff5:
+                    GlobalsParser.ReadExternName(_links, body, globals);
                     break;
 
                 case BiffRecordType.ShrFmla:
@@ -269,11 +288,11 @@ internal sealed class SheetParser(
                     break;
 
                 case BiffRecordType.Cf:
-                    _conditionalFormats.OnCf(body, decoder, sheetIndex);
+                    _conditionalFormats.OnCf(body, decoder);
                     break;
 
                 case BiffRecordType.Cf12:
-                    _conditionalFormats.OnCf12(body, decoder, sheetIndex);
+                    _conditionalFormats.OnCf12(body, decoder);
                     break;
 
                 case BiffRecordType.CfEx:
@@ -536,39 +555,37 @@ internal sealed class SheetParser(
         if (value.Kind == CellValueKind.Number)
             value = MakeNumeric(value.GetNumber(), xf);
 
-        int rgceLength = BinaryPrimitives.ReadUInt16LittleEndian(body[20..]);
-        rgceLength = Math.Min(rgceLength, Math.Max(0, body.Length - 22));
-        ReadOnlySpan<byte> rgce = body.Slice(22, rgceLength);
+        ReadOnlySpan<byte> formula = body[22..];
+        int length = Math.Min(BinaryPrimitives.ReadUInt16LittleEndian(body[20..]), formula.Length);
+        ReadOnlySpan<byte> tokens = formula[..length];
+        string? text = null;
 
         // A cell that only repeats a formula stated elsewhere points at the master with PtgExp;
         // the master may not have been read yet, so the link is resolved at the end.
-        if (rgceLength >= 5 && rgce[0] == 0x01)
+        if (length >= 5 && tokens[0] == 0x01)
         {
-            var master = new CellRef(
-                BinaryPrimitives.ReadUInt16LittleEndian(rgce[1..]) + 1,
-                BinaryPrimitives.ReadUInt16LittleEndian(rgce[3..]) + 1);
-            _sharedMembers.Add((cell, master));
-            SetCell(sink, cell, value, xf);
-            if (needsString)
-                MarkPendingString(cell);
-            return;
+            _members.Add((cell, new CellRef(
+                BinaryPrimitives.ReadUInt16LittleEndian(tokens[1..]) + 1,
+                BinaryPrimitives.ReadUInt16LittleEndian(tokens[3..]) + 1)));
+        }
+        else if (length > 0)
+        {
+            text = decoder.Decode(tokens, formula[length..], cell);
+            if (text is null)
+                WarnUndecoded(sink, cell);
+            else
+                loadBudget?.AddCellText(text);
         }
 
-        string? formula = decoder.Decode(rgce, cell, sheetIndex);
-        if (formula is not null)
-            loadBudget?.AddCellText(formula);
-        if (formula is null && rgceLength > 0)
-        {
-            warn(new WorkbookWarning(
-                "UndecodedFormula",
-                $"A formula in '{sink.Sheet.Name}' uses a construct this library cannot render; its last value was kept instead.",
-                cell));
-        }
-
-        SetCell(sink, cell, value, xf, formula);
+        SetCell(sink, cell, value, xf, text);
         if (needsString)
             MarkPendingString(cell);
     }
+
+    private void WarnUndecoded(WorksheetContentSink sink, CellRef cell) => warn(new WorkbookWarning(
+        "UndecodedFormula",
+        $"A formula in '{sink.Sheet.Name}' uses a construct this library cannot render; its last value was kept instead.",
+        cell));
 
     private void MarkPendingString(CellRef cell)
     {
@@ -576,14 +593,14 @@ internal sealed class SheetParser(
         _hasPendingString = true;
     }
 
-    private void ReadPendingString(WorksheetContentSink sink, ReadOnlySpan<byte> body)
+    private void ReadPendingString(WorksheetContentSink sink, ReadOnlySpan<byte> body, IReadOnlyList<int> pieces)
     {
         if (!_hasPendingString)
             return;
 
         int cursor = 0;
         string text = globals.Version >= BiffVersion.Biff8
-            ? BiffStrings.ReadUnicodeString(body, ref cursor, loadBudget)
+            ? new BiffStrings.SplitStringCursor(body, pieces, offset: 0, loadBudget).ReadNext()
             : BiffStrings.ReadByteString(body, ref cursor, globals.Encoding, lengthBytes: 2);
         sink.Sheet.Values.Set(
             _pendingStringCell.Row, _pendingStringCell.Column, MakeText(text, _pendingStringCell, sink));
@@ -595,12 +612,13 @@ internal sealed class SheetParser(
         if (body.Length < 10)
             return;
 
-        var master = new CellRef(
-            BinaryPrimitives.ReadUInt16LittleEndian(body) + 1,
-            body[4] + 1);
-        int rgceLength = BinaryPrimitives.ReadUInt16LittleEndian(body[8..]);
-        rgceLength = Math.Min(rgceLength, Math.Max(0, body.Length - 10));
-        _sharedFormulas[master] = body.Slice(10, rgceLength).ToArray();
+        int length = Math.Min(BinaryPrimitives.ReadUInt16LittleEndian(body[8..]), body.Length - 10);
+        byte[] tokens = body.Slice(10, length).ToArray();
+        if (_members.Count > 0)
+            _sharedFormulas[_members[^1].Master] = tokens;
+
+        // In case a file by another program points at the corner of the range regardless.
+        _sharedFormulas.TryAdd(new CellRef(BinaryPrimitives.ReadUInt16LittleEndian(body) + 1, body[4] + 1), tokens);
     }
 
     private void ReadArrayFormula(WorksheetContentSink sink, ReadOnlySpan<byte> body)
@@ -611,49 +629,44 @@ internal sealed class SheetParser(
         var range = new RangeRef(
             new CellRef(BinaryPrimitives.ReadUInt16LittleEndian(body) + 1, body[4] + 1),
             new CellRef(BinaryPrimitives.ReadUInt16LittleEndian(body[2..]) + 1, body[5] + 1));
-        int rgceLength = BinaryPrimitives.ReadUInt16LittleEndian(body[12..]);
-        rgceLength = Math.Min(rgceLength, Math.Max(0, body.Length - 14));
+        ReadOnlySpan<byte> formula = body[14..];
+        int length = Math.Min(BinaryPrimitives.ReadUInt16LittleEndian(body[12..]), formula.Length);
+        _arrayFormulas.Add(range.Start);
 
-        string? formula = decoder.Decode(body.Slice(14, rgceLength), range.Start, sheetIndex);
-        if (formula is null)
+        string? text = decoder.Decode(formula[..length], formula[length..], range.Start);
+        if (text is null)
+        {
+            WarnUndecoded(sink, range.Start);
             return;
+        }
 
-        loadBudget?.AddCellText(formula);
-        sink.OnFormulaGroup(new FormulaGroup(FormulaGroupKind.Array, range.Start, range, formula), sharedIndex: null);
-        sink.Sheet.Formulas.Set(range.Start.Row, range.Start.Column, formula);
+        loadBudget?.AddCellText(text);
+        sink.OnFormulaGroup(new FormulaGroup(FormulaGroupKind.Array, range.Start, range, text), sharedIndex: null);
+        sink.Sheet.Formulas.Set(range.Start.Row, range.Start.Column, text);
     }
 
     /// <summary>
-    /// Resolves the cells that pointed at a shared master. The master's expression is written
-    /// against its own position, so each member re-decodes it from where that member sits.
+    /// Resolves the cells that pointed at another. The relative references of a shared formula
+    /// are distances, so each cell decodes it from where it stands. The cells of an array formula
+    /// keep their values only: its text belongs to the first.
     /// </summary>
     private void FinishFormulas(WorksheetContentSink sink)
     {
-        foreach ((CellRef cell, CellRef master) in _sharedMembers)
+        foreach ((CellRef cell, CellRef master) in _members)
         {
-            if (!_sharedFormulas.TryGetValue(master, out byte[]? rgce))
+            if (_arrayFormulas.Contains(master))
                 continue;
 
-            string? formula = decoder.Decode(rgce, cell, sheetIndex);
-            if (formula is not null)
+            string? text = _sharedFormulas.TryGetValue(master, out byte[]? tokens) ? decoder.Decode(tokens, [], cell) : null;
+            if (text is null)
             {
-                loadBudget?.AddCellText(formula);
-                sink.Sheet.Formulas.Set(cell.Row, cell.Column, formula);
+                WarnUndecoded(sink, cell);
+                continue;
             }
-        }
 
-        foreach ((CellRef cell, byte[] rgce) in _deferredFormulas)
-        {
-            string? formula = decoder.Decode(rgce, cell, sheetIndex);
-            if (formula is not null)
-            {
-                loadBudget?.AddCellText(formula);
-                sink.Sheet.Formulas.Set(cell.Row, cell.Column, formula);
-            }
+            loadBudget?.AddCellText(text);
+            sink.Sheet.Formulas.Set(cell.Row, cell.Column, text);
         }
-
-        _sharedMembers.Clear();
-        _deferredFormulas.Clear();
     }
 
     private void ReadColumnInfo(WorksheetContentSink sink, ReadOnlySpan<byte> body)

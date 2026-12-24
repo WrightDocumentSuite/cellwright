@@ -65,8 +65,9 @@ public sealed class ConformanceTests
     [InlineData("VAR(A1)", ExcelError.DivisionByZero)]
     // 2.1.887 AVERAGEIF: the standard does not say what matching nothing does.
     [InlineData("AVERAGEIF(A1:A4,\">100\")", ExcelError.DivisionByZero)]
-    // 2.1.1016 PMT: the standard places no restriction on a term of zero periods.
-    [InlineData("PMT(0.05,0,1000)", ExcelError.DivisionByZero)]
+    // 2.1.1016 PMT: the standard places no restriction on a term of zero periods. The notes say
+    // #DIV/0!; Excel 16.0 answers #NUM!.
+    [InlineData("PMT(0.05,0,1000)", ExcelError.Number)]
     // 2.1.1071 XNPV: the standard places no restriction on the rate.
     [InlineData("XNPV(-0.1,{-100;120},{1;40})", ExcelError.Number)]
     // 2.1.1026 RANK: the standard does not say what ranking an absent value does.
@@ -157,13 +158,14 @@ public sealed class ConformanceTests
     }
 
     /// <summary>
-    /// 2.1.1014 PERCENTILE. The standard leaves an empty array undefined, which is the one
-    /// answer a spreadsheet cannot give.
+    /// 2.1.1014 PERCENTILE. The standard leaves an empty array undefined; Excel answers with an
+    /// error.
     /// </summary>
     [Fact]
-    public void APercentileOfNothingIsZero()
+    public void APercentileOfNothingIsANumberError()
     {
-        Assert.Equal(0, Eval("PERCENTILE(D1:D4,0.5)").GetNumber());
+        Assert.Equal(ExcelError.Number, ErrorOf("PERCENTILE(D1:D4,0.5)"));
+        Assert.Equal(ExcelError.Number, ErrorOf("PERCENTILE.INC(D1:D4,0.5)"));
     }
 
     /// <summary>

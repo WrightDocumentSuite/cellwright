@@ -82,6 +82,36 @@ public sealed class SharedFormulaPersistenceTests
         Assert.Equal("A3*2", sheet.Cell("B3").Formula);
     }
 
+    /// <summary>
+    /// A filled formula is written out for every cell it was filled into, whatever it is made of:
+    /// a list of areas keeps its brackets, and what is bracketed only by habit loses them.
+    /// </summary>
+    [Theory]
+    [InlineData("SUM((A1,A2))", "SUM((A3,A4))", 3)]
+    [InlineData("SUM((A1,A2,A1:A3),1)", "SUM((A3,A4,A3:A5),1)", 7)]
+    [InlineData("SUM((A1:A2,A3) A1:A1)+1", "SUM((A3:A4,A5) A3:A3)+1", 4)]
+    [InlineData("SUM(A1:(A2) A1)", "SUM(A3:A4 A3)", 3)]
+    [InlineData("INDEX((A1,$A$2),1,1,2)*2", "INDEX((A3,$A$2),1,1,2)*2", 4)]
+    [InlineData("-A1^2%", "-A3^2%", 0)]
+    [InlineData("LET(x,(A1,$A$1),SUM(x))", "LET(x,(A3,$A$1),SUM(x))", 4)]
+    public async Task AFilledFormulaComesOutInEveryCell(string first, string last, double expected)
+    {
+        using MemoryStream package = await PackageWithRowsAsync(SharedColumn.Replace("A1*2", first, StringComparison.Ordinal));
+        Workbook book = await LoadAsync(package);
+        book.Calculate();
+
+        Worksheet sheet = book.Sheets[0];
+        Assert.Equal(first, sheet.Cell("B1").Formula);
+        Assert.Equal(last, sheet.Cell("B3").Formula);
+        if (expected != 0)
+            Assert.Equal(expected, sheet["B3"].GetNumber());
+
+        Workbook saved = await SaveAndReloadAsync(book);
+        saved.Calculate();
+        Assert.Equal(last, saved.Sheets[0].Cell("B3").Formula);
+        Assert.Equal(sheet["B3"], saved.Sheets[0]["B3"]);
+    }
+
     [Fact]
     public async Task ClearingAMemberAndChangingItsMasterDoNotRecreateTheMember()
     {

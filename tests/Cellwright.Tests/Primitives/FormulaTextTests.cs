@@ -24,6 +24,7 @@ public sealed class FormulaTextTests
     [InlineData("Other!A1")]
     [InlineData("\"Data!A1\"")]
     [InlineData("DataRate*2")]
+    [InlineData("[1]Data!Rate*2")]
     [InlineData("SUM(A1:A9)")]
     public void RenameSheet_LeavesUnrelatedTextAlone(string formula)
     {
@@ -162,6 +163,7 @@ public sealed class FormulaTextTests
 
         Assert.Same("SUM(net:gross)", FormulaText.Shift("SUM(net:gross)", shift, "S"));
         Assert.Same("SUM(net:tax_total)", FormulaText.Shift("SUM(net:tax_total)", shift, "S"));
+        Assert.Same("\\B2+1", FormulaText.Shift("\\B2+1", shift, "S"));
         Assert.Equal("SUM(B:C)", FormulaText.Shift("SUM(A:B)", shift, "S"));
     }
 
@@ -208,6 +210,36 @@ public sealed class FormulaTextTests
     [InlineData("[@Qty")]
     public void ExpandThisRow_LeavesEverythingElseAlone(string formula) =>
         Assert.Same(formula, FormulaText.ExpandThisRow(formula));
+
+    /// <summary>
+    /// The name of a table on its own is a word like any other. Which words can be one depends on
+    /// what stands around them.
+    /// </summary>
+    [Theory]
+    [InlineData("SUM(Sales)", "SUM(<Sales>)")]
+    [InlineData("sales", "<sales>")]
+    [InlineData("VLOOKUP(A1,Sales,2,FALSE)+ROWS(Sales:Sales)", "VLOOKUP(A1,<Sales>,2,FALSE)+ROWS(<Sales>:<Sales>)")]
+    [InlineData("SUM(Sales Sales[Qty])", "SUM(<Sales> Sales[Qty])")]
+    [InlineData("LET(Sales,1,Sales+1)+SUM(Sales)", "LET(Sales,1,Sales+1)+SUM(<Sales>)")]
+    [InlineData("LET(x,Sales,x)", "LET(x,<Sales>,x)")]
+    public void RespellTables_FindsTablesNamedAsAWhole(string formula, string expected) =>
+        Assert.Equal(expected, FormulaText.RespellTables(formula, Marked));
+
+    [Theory]
+    [InlineData("SUM(Sales[Qty])+SUM(Sales[])")]
+    [InlineData("Sales(1)")]
+    [InlineData("Sales!A1+Sales!Rate+SUM(Sales:Data!A1)")]
+    [InlineData("Data!Sales")]
+    [InlineData("[1]Data!Sales+[1]!Sales")]
+    [InlineData("'Other Book.xlsx'!Sales")]
+    [InlineData("\"Sales\"&'Sales'!A1")]
+    [InlineData("\\Sales+Sales.x+_Sales+Sales_2")]
+    [InlineData("Other[Sales]+Other[[#All],[Sales]]")]
+    public void RespellTables_LeavesEverythingElseAlone(string formula) =>
+        Assert.Same(formula, FormulaText.RespellTables(formula, Marked));
+
+    private static string? Marked(string word) =>
+        word.Equals("Sales", StringComparison.OrdinalIgnoreCase) ? $"<{word}>" : null;
 
     [Fact]
     public void Translate_TurnsReferencesCopiedOutsideTheGridIntoRefErrors()

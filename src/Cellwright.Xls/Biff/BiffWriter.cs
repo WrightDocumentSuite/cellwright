@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Text;
+using Cellwright.Xls.Formulas;
 
 namespace Cellwright.Xls.Biff;
 
@@ -47,6 +48,39 @@ internal sealed class BiffWriter : IDisposable
             Append(body.Slice(written, take));
             written += take;
         }
+    }
+
+    /// <summary>
+    /// Writes a record that ends in a formula: its tokens and, behind them, the values of its
+    /// array constants. Values that do not fit go on in further records, each of which has to
+    /// begin with a whole one: Excel crashes over a value that is torn in two.
+    /// </summary>
+    /// <param name="type">The type of the record.</param>
+    /// <param name="head">What the record says before the tokens. The formula is added to it.</param>
+    /// <param name="formula">The formula, whose tokens fit the first record.</param>
+    public void WriteFormulaRecord(ushort type, BiffWriter head, EncodedFormula formula)
+    {
+        head.Append(formula.Tokens);
+        int constants = head.Length;
+        head.Append(formula.Constants);
+
+        ReadOnlySpan<byte> body = head.Written.Span;
+        int written = 0;
+        int end = constants;
+        for (int i = 0; i <= formula.Breaks.Length; i++)
+        {
+            int next = i < formula.Breaks.Length ? constants + formula.Breaks[i] : body.Length;
+            if (next - written > BiffReader.MaxRecordSize)
+            {
+                WriteRecord(type, body[written..end]);
+                type = BiffRecordType.Continue;
+                written = end;
+            }
+
+            end = next;
+        }
+
+        WriteRecord(type, body[written..]);
     }
 
     /// <summary>Writes a record with no body, such as EOF.</summary>
@@ -116,6 +150,19 @@ internal sealed class BiffWriter : IDisposable
         _length += count;
     }
 
+    /// <summary>Puts bytes in front of something already written, which moves along.</summary>
+    public void Insert(int offset, ReadOnlySpan<byte> bytes)
+    {
+        EnsureCapacity(bytes.Length);
+        _buffer.AsSpan(offset, _length - offset).CopyTo(_buffer.AsSpan(offset + bytes.Length));
+        bytes.CopyTo(_buffer.AsSpan(offset));
+        _length += bytes.Length;
+    }
+
+    /// <summary>Overwrites a 16-bit value already written.</summary>
+    public void PatchUInt16(int offset, int value) =>
+        BinaryPrimitives.WriteUInt16LittleEndian(_buffer.AsSpan(offset), (ushort)value);
+
     /// <summary>Overwrites a 32-bit value already written, for a field fixed up later.</summary>
     public void PatchUInt32(int offset, uint value) =>
         BinaryPrimitives.WriteUInt32LittleEndian(_buffer.AsSpan(offset), value);
@@ -146,9 +193,15 @@ internal sealed class BiffWriter : IDisposable
         AppendCharacters(clipped);
     }
 
-    private void AppendCharacters(string text)
+    /// <summary>
+    /// Writes the characters of a string whose count stands elsewhere: a flags byte, then the
+    /// text, one byte to the character unless one of them needs two.
+    /// </summary>
+    /// <param name="text">The characters.</param>
+    /// <param name="isWide">Whether to write two bytes to the character in any case.</param>
+    public void AppendCharacters(string text, bool isWide = false)
     {
-        bool compressible = IsCompressible(text);
+        bool compressible = !isWide && IsCompressible(text);
         AppendByte(compressible ? (byte)0x00 : (byte)0x01);
         if (compressible)
         {

@@ -78,9 +78,6 @@ public sealed class ExcelSurveyTests
     /// into a rectangle, <c>#REF!</c> from a range and a row from an array. And what it is
     /// like to be handed the result: over a range it is a reference, so an aggregate skips
     /// the text in it, <c>A1:INDEX(…)</c> is a range and <c>ROW</c> knows where it points.
-    /// The two known differences are a formula that is nothing but such a reference, which
-    /// Excel spills and this engine reads by implicit intersection, as it does a bare
-    /// <c>=A1:A3</c>.
     /// </summary>
     [Fact]
     public void IndexAnswersAsExcelDid()
@@ -123,15 +120,13 @@ public sealed class ExcelSurveyTests
                 failures.Add($"{formula}: expected '{expected}', got '{shown}'{(differs ? $" (Excel: '{excel}')" : "")}");
         }
 
-        Assert.True(agreed >= 110, $"Only {agreed} cases are expected to agree with Excel; the survey file looks wrong.");
+        Assert.True(agreed >= 114, $"Only {agreed} cases are expected to agree with Excel; the survey file looks wrong.");
         Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 
     /// <summary>
     /// Which formulas are stored as dynamic arrays. Excel decides when the formula is entered;
-    /// here the calculation decides, from what the formula did. The two agree wherever this
-    /// engine evaluates a formula over a whole range at all — the known differences in the file
-    /// are the functions it does not yet apply element by element.
+    /// here the calculation decides, from what the formula did.
     /// </summary>
     [Fact]
     public async Task FormulasAreStoredAsDynamicArraysWhereExcelStoresThemSo()
@@ -178,7 +173,7 @@ public sealed class ExcelSurveyTests
                 failures.Add($"{formula}: expected {expected}, got {actual} (Excel: {excel})");
         }
 
-        Assert.True(agreed >= 75, $"Only {agreed} formulas are expected to agree with Excel; the survey file looks wrong.");
+        Assert.True(agreed >= 120, $"Only {agreed} formulas are expected to agree with Excel; the survey file looks wrong.");
         Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 

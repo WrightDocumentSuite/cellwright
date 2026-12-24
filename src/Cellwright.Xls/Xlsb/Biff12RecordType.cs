@@ -26,6 +26,10 @@ internal static class Biff12RecordType
     public const int FmlaError = 11;
     public const int CellRString = 62;
 
+    // What a cell carries besides its content, in front of its own record.
+    public const int CellMeta = 49;
+    public const int ValueMeta = 50;
+
     // Shared strings.
     public const int SstItem = 19;
     public const int BeginSst = 159;
@@ -70,9 +74,24 @@ internal static class Biff12RecordType
     public const int SupBookSrc = 355;
     public const int SupSelf = 357;
     public const int SupSame = 358;
-    public const int SupTabs = 359;
     public const int ExternSheet = 362;
     public const int SupAddin = 667;
+
+    // The part that describes one linked workbook.
+    public const int SupTabs = 359;
+    public const int BeginSupBook = 360;
+    public const int SupNameStart = 577;
+
+    // The metadata part, which the numbers in CellMeta count into.
+    public const int Mdb = 51;
+    public const int BeginFmd = 52;
+    public const int EndFmd = 53;
+    public const int Mdtinfo = 335;
+    public const int BeginEsmdb = 337;
+    public const int EndEsmdb = 338;
+    public const int BeginEsfmd = 339;
+    public const int EndEsfmd = 340;
+    public const int DynamicArrayPr = 4097;
 
     // Worksheet structure.
     public const int BeginSheet = 129;

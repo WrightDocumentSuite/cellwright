@@ -53,6 +53,10 @@ Deleting rows or columns beyond the stored data leaves earlier cells in the save
 A validation, conditional format or editable exception with several target ranges keeps its
 surviving ranges. The rule disappears when its last target is deleted.
 
+An array formula of a loaded file, one entered with Ctrl+Shift+Enter, stretches over the rows and
+columns inserted into it. When its first row or column is deleted, the next cell takes the formula
+over. Excel refuses both edits.
+
 ```csharp
 // Was: C1 = SUM(B1:B5), D1 = B3*2
 sheet.InsertRows(2);       // C1 = SUM(B1:B6), D1 = B4*2
@@ -219,7 +223,8 @@ Assigning a nonblank text value to a header renames that column and updates its 
 references in cells and defined names. A conflicting column name raises `ArgumentException`
 before the cell changes. Table names and display names must be unique across sheets.
 Structured references (`Table[Column]`, `Table[[#Headers],[Column]]`, `Table[[#Totals],[Column]]`,
-`Table[@Column]`) are evaluated by `Cellwright.Formulas`.
+`Table[@Column]`) are evaluated by `Cellwright.Formulas`, and so is the name of a table alone,
+`ROWS(Sales)`, unless a defined name has the same letters.
 
 ### Totals and header rows
 
@@ -275,6 +280,15 @@ sheet.Validations.Add(new DataValidation
 
 Extended Excel rules (`x14`, lists from another sheet) live in the sheet’s `extLst` and survive
 load-save while rules are unchanged.
+
+**Neither a validation nor a conditional format can refer to a table.** Excel refuses to open a
+workbook in which one says `Lookup[Code]`, in this spelling or any other, and the library writes
+what it is given. Put the reference into a defined name, which may hold it:
+
+```csharp
+book.Names.Add("Codes", "Lookup[Code]");
+sheet.Validations.Add(DataValidation.List("E2:E100", "Codes"));
+```
 
 ## Charts
 
@@ -339,8 +353,8 @@ sheet.ConditionalFormats.Add(ConditionalFormatRule.Containing("C2:C99", "urgent"
 sheet.ConditionalFormats.Add(ConditionalFormatRule.Duplicates("D2:D99", DifferentialStyle.Bad));
 sheet.ConditionalFormats.Add(ConditionalFormatRule.Top("B2:B99", 3, DifferentialStyle.Good));
 
-// Write the formula as it would be read in the top-left cell of the range:
-// highlight the whole row from one column’s value
+// Write the formula as it would be read in the top-left cell of the range (with several ranges,
+// of the rectangle around them): highlight the whole row from one column’s value
 sheet.ConditionalFormats.Add(
     ConditionalFormatRule.Expression("A2:F99", "$D2>100", DifferentialStyle.Good));
 
@@ -468,10 +482,11 @@ are retargeted too: a formula, validation/conditional-format formula, internal h
 series containing `January!A1` becomes `February!A1`. References to other workbooks such as
 `[1]January!A1` stay external. Set `RetargetSelfReferences = false` only when intentionally keeping
 the historical point-back-to-source behaviour. Table names are workbook-unique, so a copied table
-gets its own name, for example `Sales2`. With the default options, `SUM(Sales[Amount])` on
-the copy becomes `SUM(Sales2[Amount])`. The copy also gets independent sheet-scoped names
-and editable ranges. Workbook-scoped names keep their original definitions. The same
-fidelity diagnostic reports table-only raw features that cannot be regenerated.
+gets its own name, for example `Sales2`. With the default options, `SUM(Sales[Amount])` on the copy
+becomes `SUM(Sales2[Amount])` and `ROWS(Sales)` becomes `ROWS(Sales2)`. The copy also gets
+independent sheet-scoped names and editable ranges. Workbook-scoped names keep their original
+definitions. The same fidelity diagnostic reports table-only raw features that cannot be
+regenerated.
 
 Removing a worksheet turns direct A1 references to its cells into `#REF!` and removes names
 local to that sheet. A 3-D span shrinks when an endpoint disappears. Adding a new worksheet

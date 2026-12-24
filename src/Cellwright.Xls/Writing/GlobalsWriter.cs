@@ -31,11 +31,8 @@ internal sealed class GlobalsWriter(XlsWriteContext context, StyleTable styles)
         WritePalette(writer);
         WriteBoundSheets(writer);
 
-        // The names are encoded before the supporting-link table is written because encoding
-        // one may add an entry to it, and the format puts that table first.
-        List<(DefinedName Name, byte[] Rgce)> names = EncodeDefinedNames();
         WriteSupportingLinks(writer);
-        WriteDefinedNames(writer, names);
+        context.Names.Write(writer);
         EscherDrawingWriter.WriteDrawingGroup(writer, context);
         WriteSharedStrings(writer);
         writer.WriteRecord(BiffRecordType.Eof);
@@ -169,12 +166,11 @@ internal sealed class GlobalsWriter(XlsWriteContext context, StyleTable styles)
     /// <summary>
     /// Writes the supporting-link table that every sheet-qualified reference points into. A
     /// workbook that only refers to itself still needs one entry saying so, plus a row in the
-    /// reference table for each sheet named by a formula.
+    /// reference table for each run of sheets named by a formula.
     /// </summary>
     private void WriteSupportingLinks(BiffWriter writer)
     {
-        IReadOnlyList<int> targets = context.ExternSheetTargets;
-        if (targets.Count == 0)
+        if (context.Links.Count == 0)
             return;
 
         int supBook = writer.BeginRecord(BiffRecordType.SupBook);
@@ -182,92 +178,16 @@ internal sealed class GlobalsWriter(XlsWriteContext context, StyleTable styles)
         writer.AppendUInt16(0x0401);            // The link points at this workbook.
         writer.EndRecord(supBook);
 
-        int externSheet = writer.BeginRecord(BiffRecordType.ExternSheet);
-        writer.AppendUInt16(targets.Count);
-        foreach (int sheet in targets)
+        using var body = new BiffWriter(64);
+        body.AppendUInt16(context.Links.Count);
+        foreach ((int first, int last) in context.Links)
         {
-            writer.AppendUInt16(0);             // The only supporting link, written just above.
-            writer.AppendUInt16(sheet);
-            writer.AppendUInt16(sheet);
+            body.AppendUInt16(0);
+            body.AppendUInt16(first);
+            body.AppendUInt16(last);
         }
 
-        writer.EndRecord(externSheet);
-    }
-
-    /// <summary>Encodes every defined name, dropping the ones the format cannot carry.</summary>
-    private List<(DefinedName Name, byte[] Rgce)> EncodeDefinedNames()
-    {
-        var encoder = new PtgEncoder(context);
-        var encoded = new List<(DefinedName, byte[])>(context.Workbook.Names.Count);
-        int index = 0;
-
-        // The names have to be registered before any is encoded: one name may refer to another,
-        // and the reference is by position in this very table.
-        foreach (DefinedName name in context.Workbook.Names)
-            context.RegisterName(name.Name, index++);
-
-        foreach (DefinedName name in context.Workbook.Names)
-        {
-            byte[]? rgce = encoder.Encode(name.RefersTo, new CellRef(1, 1));
-            if (rgce is null)
-            {
-                context.Warn(new WorkbookWarning(
-                    "UnwritableName",
-                    $"Defined name '{name.Name}' refers to something the .xls format has no encoding for and was left out."));
-                continue;
-            }
-
-            encoded.Add((name, rgce));
-        }
-
-        return encoded;
-    }
-
-    private void WriteDefinedNames(BiffWriter writer, List<(DefinedName Name, byte[] Rgce)> names)
-    {
-        foreach ((DefinedName name, byte[] rgce) in names)
-        {
-            int start = writer.BeginRecord(BiffRecordType.Lbl);
-            writer.AppendUInt16(name.IsHidden ? 0x0001 : 0x0000);
-            writer.AppendByte(0);                                   // No keyboard shortcut.
-            writer.AppendByte((byte)Math.Min(name.Name.Length, 255));
-            writer.AppendUInt16(rgce.Length);
-            writer.AppendUInt16(0);                                 // Reserved.
-            writer.AppendUInt16(SheetScopeOf(name));
-            writer.AppendZeros(4);                                  // No help or status text.
-            writer.AppendByte(BiffWriter.IsCompressible(name.Name) ? (byte)0x00 : (byte)0x01);
-            AppendNameCharacters(writer, name.Name);
-            writer.Append(rgce);
-            writer.EndRecord(start);
-        }
-    }
-
-    private static void AppendNameCharacters(BiffWriter writer, string name)
-    {
-        if (BiffWriter.IsCompressible(name))
-        {
-            foreach (char c in name)
-                writer.AppendByte((byte)c);
-            return;
-        }
-
-        foreach (char c in name)
-            writer.AppendUInt16(c);
-    }
-
-    /// <summary>Returns the one-based sheet a name is local to, or 0 for a workbook-wide one.</summary>
-    private int SheetScopeOf(DefinedName name)
-    {
-        if (name.Scope is null)
-            return 0;
-
-        for (int i = 0; i < context.Workbook.Sheets.Count; i++)
-        {
-            if (ReferenceEquals(context.Workbook.Sheets[i], name.Scope))
-                return i + 1;
-        }
-
-        return 0;
+        writer.WriteRecord(BiffRecordType.ExternSheet, body.Written.Span);
     }
 
     /// <summary>

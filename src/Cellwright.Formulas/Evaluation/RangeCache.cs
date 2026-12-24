@@ -14,8 +14,8 @@ internal readonly record struct RangeKey(int SheetId, int FirstRow, int FirstCol
 /// </summary>
 internal sealed class CachedRange(RangeKey key, ArrayValue array)
 {
-    private readonly LookupIndex?[] _indexes = new LookupIndex?[3];
-    private readonly bool[] _attempted = new bool[3];
+    private readonly LookupIndex?[] _indexes = new LookupIndex?[2];
+    private readonly bool[] _attempted = new bool[2];
 
     public RangeKey Key { get; } = key;
 

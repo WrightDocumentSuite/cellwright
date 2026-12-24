@@ -1,3 +1,4 @@
+using Cellwright.Formulas.Parsing;
 using Cellwright.Xls.Biff;
 using Cellwright.Xls.Formulas;
 
@@ -9,34 +10,49 @@ namespace Cellwright.Xls.Writing;
 /// </summary>
 internal static class DataValidationWriter
 {
+    /// <summary>The bytes one range takes.</summary>
+    private const int RangeSize = 8;
+
     /// <summary>Writes the whole block, or nothing when the sheet has no rules.</summary>
     public static void Write(BiffWriter writer, Worksheet sheet, PtgEncoder encoder, Action<WorkbookWarning> warn)
     {
         if (sheet.Validations.Count == 0)
             return;
 
-        // Each rule is encoded first: one that cannot be written must not be counted in the
-        // header, and the header comes before them all.
-        var encoded = new List<(DataValidation Rule, byte[]? First, byte[]? Second)>(sheet.Validations.Count);
+        // The header comes before all the rules and says how many there are, so the records are
+        // made first.
+        var records = new List<byte[]>(sheet.Validations.Count);
         foreach (DataValidation rule in sheet.Validations)
         {
-            if (rule.Ranges.Count == 0)
+            List<RangeRef> ranges = [.. rule.Ranges.Select(XlsGrid.Clip).OfType<RangeRef>()];
+            if (ranges.Count == 0)
                 continue;
 
-            byte[]? first = EncodeFormula(rule, rule.Formula1, encoder, warn, sheet);
-            if (rule.Formula1 is { Length: > 0 } && first is null)
+            byte[]? first = EncodeFormula(rule, rule.Formula1, encoder, sheet);
+            byte[]? second = EncodeFormula(rule, rule.Formula2, encoder, sheet);
+            using BiffWriter head = StartRule(rule, first, second);
+            int room = (BiffReader.MaxRecordSize - head.Length - 2) / RangeSize;
+            if ((first is null && !string.IsNullOrEmpty(rule.Formula1)) ||
+                (second is null && !string.IsNullOrEmpty(rule.Formula2)) || room <= 0)
+            {
+                warn(new WorkbookWarning(
+                    "UnwritableFormula",
+                    $"A validation rule on '{sheet.Name}' uses a formula with no encoding in the .xls format; " +
+                    "the rule was left out."));
                 continue;
+            }
 
-            byte[]? second = EncodeFormula(rule, rule.Formula2, encoder, warn, sheet);
-            encoded.Add((rule, first, second));
+            // A rule over more ranges than one record holds is stated again for the others.
+            foreach (RangeRef[] part in ranges.Chunk(room))
+                records.Add(FinishRule(head, part));
         }
 
-        if (encoded.Count == 0)
+        if (records.Count == 0)
             return;
 
-        WriteHeader(writer, encoded.Count);
-        foreach ((DataValidation rule, byte[]? first, byte[]? second) in encoded)
-            WriteRule(writer, rule, first, second);
+        WriteHeader(writer, records.Count);
+        foreach (byte[] record in records)
+            writer.WriteRecord(BiffRecordType.Dv, record);
     }
 
     /// <summary>Writes the DVal record: where the dropdown object is, and how many rules follow.</summary>
@@ -51,7 +67,8 @@ internal static class DataValidationWriter
         writer.EndRecord(start);
     }
 
-    private static void WriteRule(BiffWriter writer, DataValidation rule, byte[]? first, byte[]? second)
+    /// <summary>Everything the record of a rule says before the ranges.</summary>
+    private static BiffWriter StartRule(DataValidation rule, byte[]? first, byte[]? second)
     {
         uint flags = (uint)MapType(rule.Type);
         flags |= (uint)MapErrorStyle(rule.ErrorStyle) << 4;
@@ -70,7 +87,7 @@ internal static class DataValidationWriter
         if (rule.ShowErrorMessage)
             flags |= 0x00080000;
 
-        int start = writer.BeginRecord(BiffRecordType.Dv);
+        var writer = new BiffWriter(256);
         writer.AppendUInt32(flags);
         WriteMessage(writer, rule.PromptTitle);
         WriteMessage(writer, rule.ErrorTitle);
@@ -78,67 +95,62 @@ internal static class DataValidationWriter
         WriteMessage(writer, rule.Error);
         WriteFormula(writer, first);
         WriteFormula(writer, second);
+        return writer;
+    }
 
-        writer.AppendUInt16(rule.Ranges.Count);
-        foreach (RangeRef range in rule.Ranges)
+    private static byte[] FinishRule(BiffWriter head, RangeRef[] ranges)
+    {
+        using var record = new BiffWriter(head.Length + 2 + (ranges.Length * RangeSize));
+        record.Append(head.Written.Span);
+        record.AppendUInt16(ranges.Length);
+        foreach (RangeRef range in ranges)
         {
-            writer.AppendUInt16(Math.Min(range.Start.Row, 65536) - 1);
-            writer.AppendUInt16(Math.Min(range.End.Row, 65536) - 1);
-            writer.AppendUInt16(Math.Min(range.Start.Column, 256) - 1);
-            writer.AppendUInt16(Math.Min(range.End.Column, 256) - 1);
+            record.AppendUInt16(range.Start.Row - 1);
+            record.AppendUInt16(range.End.Row - 1);
+            record.AppendUInt16(range.Start.Column - 1);
+            record.AppendUInt16(range.End.Column - 1);
         }
 
-        writer.EndRecord(start);
+        return record.ToArray();
     }
 
     /// <summary>
     /// Encodes one of a rule's formulas. A literal list — <c>"Yes,No"</c> — is not a formula at
     /// all in this format: it is a single string with the choices separated by NUL.
     /// </summary>
-    private static byte[]? EncodeFormula(
-        DataValidation rule, string? text, PtgEncoder encoder, Action<WorkbookWarning> warn, Worksheet sheet)
+    private static byte[]? EncodeFormula(DataValidation rule, string? text, PtgEncoder encoder, Worksheet sheet)
     {
         if (string.IsNullOrEmpty(text))
             return null;
 
-        if (rule.Type == DataValidationType.List && IsLiteralList(text))
+        bool isList = rule.Type == DataValidationType.List;
+        if (isList && IsLiteralList(text))
             return EncodeLiteralList(text);
 
-        byte[]? encoded = encoder.Encode(text, rule.Ranges[0].Start);
-        if (encoded is null)
-        {
-            warn(new WorkbookWarning(
-                "UnwritableFormula",
-                $"A validation rule on '{sheet.Name}' uses a formula with no encoding in the .xls format; " +
-                "the rule was left out."));
-        }
-
-        return encoded;
+        // The source of a list may be a range; any other formula comes to one value, computed as
+        // an array formula is. The record has no room for the values of an array constant.
+        var place = new FormulaPlace(
+            sheet, RangeRef.Around(rule.Ranges).Start, isList ? FormulaUse.Name : FormulaUse.Array, FormulaHome.Validation);
+        return encoder.Encode(text, place) is { Constants.Length: 0 } encoded ? encoded.Tokens : null;
     }
 
     /// <summary>Whether a list source is a quoted set of choices rather than a reference.</summary>
     private static bool IsLiteralList(string? formula) =>
         formula is { Length: >= 2 } text && text[0] == '"' && text[^1] == '"';
 
-    /// <summary>Packs the choices of a literal list into the one string token the format uses.</summary>
-    private static byte[] EncodeLiteralList(string quoted)
+    /// <summary>
+    /// Packs the choices of a literal list into the one string token the format uses, which holds
+    /// 255 characters.
+    /// </summary>
+    private static byte[]? EncodeLiteralList(string quoted)
     {
-        string choices = quoted[1..^1].Replace(',', '\0');
+        string choices = quoted[1..^1].Replace("\"\"", "\"", StringComparison.Ordinal).Replace(',', '\0');
+        if (choices.Length > 255)
+            return null;
+
         using var tokens = new BiffWriter(64);
         tokens.AppendByte(0x17);                // PtgStr.
-        tokens.AppendByte((byte)Math.Min(choices.Length, 255));
-        tokens.AppendByte(BiffWriter.IsCompressible(choices) ? (byte)0x00 : (byte)0x01);
-        if (BiffWriter.IsCompressible(choices))
-        {
-            foreach (char c in choices)
-                tokens.AppendByte((byte)c);
-        }
-        else
-        {
-            foreach (char c in choices)
-                tokens.AppendUInt16(c);
-        }
-
+        tokens.AppendShortUnicodeString(choices);
         return tokens.ToArray();
     }
 

@@ -18,6 +18,15 @@ internal static class SpecialFunctions
     private const int MaxIterations = 300;
 
     /// <summary>
+    /// <c>ln(1 + x)</c>. Forming <c>1 + x</c> first would cut the digits of a small
+    /// <paramref name="x"/>.
+    /// </summary>
+    public static double LogOnePlus(double x) => Math.Abs(x) < 0.5 ? 2 * Math.Atanh(x / (2 + x)) : Math.Log(1 + x);
+
+    /// <summary><c>e^x − 1</c>, with all its digits where the two nearly cancel.</summary>
+    public static double ExpMinusOne(double x) => Math.Tanh(x / 2) * (Math.Exp(x) + 1);
+
+    /// <summary>
     /// Natural logarithm of the gamma function, by the Lanczos approximation. The logarithm
     /// rather than the value itself because the value overflows a double past about 170, while
     /// every use of it here is a ratio that stays small.

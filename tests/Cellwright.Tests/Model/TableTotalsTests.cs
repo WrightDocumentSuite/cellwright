@@ -345,6 +345,25 @@ public sealed class TableTotalsTests
         Assert.DoesNotContain("autoFilter", part, StringComparison.Ordinal);
     }
 
+    /// <summary>Such files came out of Cellwright 0.2.0 as well, and Excel refuses them.</summary>
+    [Fact]
+    public async Task ATableWithoutAHeaderLosesTheFilterAnEarlierVersionGaveIt()
+    {
+        const string Part = """<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="1" name="Sales" displayName="Sales" ref="A2:E4" headerRowCount="0" totalsRowShown="0">FILTER<tableColumns count="5"><tableColumn id="1" name="Region"/><tableColumn id="2" name="Qty"/><tableColumn id="3" name="Price"/><tableColumn id="4" name="Amount"/><tableColumn id="5" name="Note"/></tableColumns></table>""";
+        Workbook broken = await LoadedFromExcelAsync(static archive =>
+            Replace(archive, "xl/tables/table1.xml", static _ =>
+                Part.Replace("FILTER", """<autoFilter ref="A2:E4"/>""", StringComparison.Ordinal)));
+        Workbook sound = await LoadedFromExcelAsync(static archive =>
+            Replace(archive, "xl/tables/table1.xml", static _ =>
+                Part.Replace("FILTER", "", StringComparison.Ordinal)));
+
+        string? repaired = await TablePartAsync(broken);
+
+        Assert.Contains("headerRowCount=\"0\"", repaired, StringComparison.Ordinal);
+        Assert.DoesNotContain("autoFilter", repaired, StringComparison.Ordinal);
+        Assert.Equal(Part.Replace("FILTER", "", StringComparison.Ordinal), await TablePartAsync(sound));
+    }
+
     private static void Put(Cell cell, object? content)
     {
         switch (content)

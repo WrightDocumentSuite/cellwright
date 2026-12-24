@@ -86,6 +86,39 @@ internal static class Biff12Values
     }
 
     /// <summary>
+    /// Reads a formula: a count of bytes and the tokens, then another count and the data some of
+    /// the tokens keep behind the stream, such as the values of an array constant. Returns whether
+    /// both fit the record as written. When they do not, nothing behind them can be read either.
+    /// </summary>
+    public static bool TryReadFormula(
+        ReadOnlySpan<byte> body, ref int offset, out ReadOnlySpan<byte> tokens, out ReadOnlySpan<byte> constants)
+    {
+        constants = default;
+        if (TryReadBytes(body, ref offset, out tokens) && TryReadBytes(body, ref offset, out constants))
+            return true;
+
+        tokens = default;
+        offset = body.Length;
+        return false;
+    }
+
+    private static bool TryReadBytes(ReadOnlySpan<byte> body, ref int offset, out ReadOnlySpan<byte> bytes)
+    {
+        bytes = default;
+        if (offset + 4 > body.Length)
+            return false;
+
+        uint count = BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
+        offset += 4;
+        if (count > body.Length - offset)
+            return false;
+
+        bytes = body.Slice(offset, (int)count);
+        offset += (int)count;
+        return true;
+    }
+
+    /// <summary>
     /// Reads the <c>Cell</c> structure every cell record opens with (MS-XLSB 2.5.10): the
     /// column, and the index of the format that styles it. The row is not in it — that came
     /// from the <c>BrtRowHdr</c> the cells of a row follow.

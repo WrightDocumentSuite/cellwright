@@ -44,7 +44,8 @@ internal static class Coercion
 
     /// <summary>
     /// Compares two values with Excel's ordering: numbers sort before text, which sorts before
-    /// logicals. A blank takes the type of the value it is compared with.
+    /// logicals. A blank takes the type of the value it is compared with. Numbers are the same
+    /// when their first fifteen digits are, see <see cref="CompareNumbers"/>.
     /// </summary>
     public static int Compare(in CellValue left, in CellValue right, ExcelDateSystem dateSystem)
     {
@@ -55,10 +56,41 @@ internal static class Coercion
 
         return leftRank switch
         {
-            0 => ToNumberOrZero(left, dateSystem).CompareTo(ToNumberOrZero(right, dateSystem)),
-            1 => string.Compare(TextOrEmpty(left), TextOrEmpty(right), StringComparison.OrdinalIgnoreCase),
+            0 => CompareNumbers(ToNumberOrZero(left, dateSystem), ToNumberOrZero(right, dateSystem)),
+            1 => TextOrder.Compare(TextOrEmpty(left), TextOrEmpty(right)),
             _ => BooleanOrFalse(left).CompareTo(BooleanOrFalse(right)),
         };
+    }
+
+    /// <summary>
+    /// Compares two numbers by their first fifteen digits, which makes <c>0.1+0.2=0.3</c> true.
+    /// Excel does so for its comparison operators, <c>SWITCH</c> and the criteria of
+    /// <c>COUNTIF</c>. Lookups, sorting and <c>DELTA</c> compare the numbers as they are.
+    /// </summary>
+    public static int CompareNumbers(double left, double right)
+    {
+        // Two numbers that are written the same are no further apart than one in the last digit.
+        int order = left.CompareTo(right);
+        bool isClose = Math.Abs(left - right) <= Math.Min(Math.Abs(left), Math.Abs(right)) * 1.1e-14;
+        return order != 0 && isClose && FirstDigits(left) == FirstDigits(right) ? 0 : order;
+    }
+
+    /// <summary>
+    /// The first fifteen digits of a number and its power of ten. Exactly half of the last digit
+    /// counts as a whole one: <c>2^52+9</c> ends with 510, not with 500.
+    /// </summary>
+    private static (long Digits, int Power) FirstDigits(double value)
+    {
+        // Written out this far, a number just below the half cannot pass for the half.
+        Span<char> text = stackalloc char[48];
+        Math.Abs(value).TryFormat(text, out int length, "E40", CultureInfo.InvariantCulture);
+        ReadOnlySpan<char> written = text[..length];
+        long digits = ((written[0] - '0') * 100_000_000_000_000L) +
+            long.Parse(written[2..16], NumberStyles.None, CultureInfo.InvariantCulture);
+        int power = int.Parse(written[43..], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+        if (written[16] >= '5')
+            digits++;
+        return digits < 1_000_000_000_000_000 ? (digits, power) : (digits / 10, power + 1);
     }
 
     /// <summary>Whether the value counts as text for comparison purposes.</summary>
@@ -92,8 +124,9 @@ internal static class Coercion
     public static CellValue ParseNumber(string text)
     {
         ReadOnlySpan<char> span = text.AsSpan().Trim();
-        // A missing cell becomes zero in ToNumber. Text must contain a numeric value.
-        if (span.IsEmpty)
+        // A missing cell becomes zero in ToNumber. Text must contain a numeric value. Most text
+        // begins with a letter, and all letters come after the digits.
+        if (span.IsEmpty || span[0] > '9')
             return CellValue.Error(ExcelError.Value);
 
         bool percent = span[^1] == '%';
@@ -101,7 +134,7 @@ internal static class Coercion
             span = span[..^1].TrimEnd();
 
         const NumberStyles Styles = NumberStyles.Float | NumberStyles.AllowThousands;
-        if (!double.TryParse(span, Styles, CultureInfo.InvariantCulture, out double number))
+        if (!double.TryParse(span, Styles, CultureInfo.InvariantCulture, out double number) || !double.IsFinite(number))
             return CellValue.Error(ExcelError.Value);
 
         return CellValue.Number(percent ? number / 100 : number);

@@ -32,15 +32,16 @@ internal static class StatisticalFunctions
 
     private static FormulaValue Count(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        int count = 0;
+        long count = 0;
         foreach (ref readonly FormulaValue arg in args)
         {
-            bool fromRange = arg.Kind != FormulaValueKind.Scalar;
-            foreach (CellValue value in new ArgumentValues(arg, context))
+            var values = new ArgumentValues(arg, context);
+            while (values.MoveNext())
             {
+                CellValue value = values.Current;
                 if (value.IsNumber || value.IsDateTime || value.IsTimeSpan)
-                    count++;
-                else if (!fromRange && !value.IsError && !value.IsBlank && Coercion.ToNumber(value, context.DateSystem).IsNumber)
+                    count += values.Weight;
+                else if (!values.FromRange && !value.IsError && Coercion.ToNumber(value, context.DateSystem).IsNumber)
                     count++;
             }
         }
@@ -50,13 +51,17 @@ internal static class StatisticalFunctions
 
     private static FormulaValue CountA(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        int count = 0;
+        long count = 0;
         foreach (ref readonly FormulaValue arg in args)
         {
-            foreach (CellValue value in new ArgumentValues(arg, context))
+            // An empty cell is not counted, but an empty value is one: COUNTA(1,) is two, and so
+            // is COUNTA(TRANSPOSE(A1:A2)) over two empty cells.
+            bool countsEmpty = arg.IsScalar || arg is { IsArray: true, AsArray.IsRange: false };
+            var values = new ArgumentValues(arg, context);
+            while (values.MoveNext())
             {
-                if (!value.IsBlank)
-                    count++;
+                if (countsEmpty || !values.Current.IsBlank)
+                    count += values.Weight;
             }
         }
 
@@ -65,11 +70,20 @@ internal static class StatisticalFunctions
 
     private static FormulaValue CountBlank(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        int count = 0;
+        // Only cells are counted. Whole columns are empty all the way down from where they are
+        // read to.
+        long count;
+        if (args[0].IsReference)
+            count = (long)args[0].AsReference.FullRows * args[0].AsReference.FullColumns;
+        else if (args[0] is { IsArray: true, AsArray.IsRange: true })
+            count = args[0].AsArray.FullCount;
+        else
+            return FormulaValue.Error(ExcelError.Value);
+
         foreach (CellValue value in new ArgumentValues(args[0], context))
         {
-            if (value.IsBlank || (value.IsText && value.GetText().Length == 0))
-                count++;
+            if (!value.IsBlank && !(value.IsText && value.GetText().Length == 0))
+                count--;
         }
 
         return FormulaValue.Number(count);
@@ -113,29 +127,28 @@ internal static class StatisticalFunctions
 
     private static FormulaValue Mode(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        var counts = new Dictionary<double, int>();
+        var counts = new Dictionary<double, long>();
         var order = new List<double>();
         foreach (ref readonly FormulaValue arg in args)
         {
-            foreach (CellValue value in new ArgumentValues(arg, context))
+            var values = new ArgumentValues(arg, context);
+            while (values.MoveNext())
             {
-                if (value.IsBlank && arg.IsReference && arg.AsReference.IsSingleCell)
-                    return FormulaValue.Error(ExcelError.Value);
-                if (!Aggregates.TryNumeric(value, fromRange: true, context, out double number, out CellValue error))
+                if (!Aggregates.TryNumeric(values.Current, fromRange: true, context, out double number, out CellValue error))
                 {
                     if (error.IsError)
                         return FormulaValue.Scalar(error);
                     continue;
                 }
-                if (!counts.TryGetValue(number, out int count))
+                if (!counts.TryGetValue(number, out long count))
                     order.Add(number);
-                counts[number] = count + 1;
+                counts[number] = count + values.Weight;
             }
         }
 
         // Resolve ties by first occurrence, even if a different value repeated earlier.
         double best = 0;
-        int bestCount = 1;
+        long bestCount = 1;
         foreach (double number in order)
         {
             if (counts[number] > bestCount)
@@ -148,37 +161,41 @@ internal static class StatisticalFunctions
         return bestCount > 1 ? FormulaValue.Number(best) : FormulaValue.Error(ExcelError.NotAvailable);
     }
 
+    /// <summary>
+    /// <c>LARGE</c> and <c>SMALL</c>. A position between two whole numbers is rounded towards the
+    /// smaller value by both, as if LARGE counted from the bottom of the sorted list. One before
+    /// the first or after the last is refused before that.
+    /// </summary>
     private static FormulaValue Nth(EvalContext context, ReadOnlySpan<FormulaValue> args, bool largest)
     {
-        List<double> numbers = Collect(context, args[..1], out CellValue error);
+        if (!Args.TryNumber(context, args[1], out double k, out CellValue error))
+            return FormulaValue.Scalar(error);
+
+        List<double> numbers = Collect(context, args[..1], out error);
         if (error.IsError)
             return FormulaValue.Scalar(error);
-        if (!Args.TryInteger(context, args[1], out int k, out error))
-            return FormulaValue.Scalar(error);
-        if (k < 1 || k > numbers.Count)
+
+        if (!(k >= 1 && k <= numbers.Count))
             return FormulaValue.Error(ExcelError.Number);
 
         numbers.Sort();
-        return FormulaValue.Number(largest ? numbers[^k] : numbers[k - 1]);
+        return FormulaValue.Number(largest ? numbers[^(int)Math.Ceiling(k)] : numbers[(int)k - 1]);
     }
 
     private static FormulaValue Rank(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        if (!Args.TryNumber(context, args[0], out double target, out CellValue error))
+        double order = 0;
+        if (!Args.TryNumber(context, args[0], out double target, out CellValue error) ||
+            (args.Length > 2 && !Args.TryNumber(context, args[2], out order, out error)))
+        {
             return FormulaValue.Scalar(error);
+        }
 
         List<double> numbers = Collect(context, args[1..2], out error);
         if (error.IsError)
             return FormulaValue.Scalar(error);
 
-        bool ascending = false;
-        if (args.Length > 2)
-        {
-            if (!Args.TryNumber(context, args[2], out double order, out error))
-                return FormulaValue.Scalar(error);
-            ascending = order != 0;
-        }
-
+        bool ascending = order != 0;
         int rank = 1;
         bool found = false;
         foreach (double number in numbers)
@@ -273,10 +290,9 @@ internal static class StatisticalFunctions
         if (error.IsError)
             return FormulaValue.Scalar(error);
 
-        // The standard leaves an empty array undefined; Excel answers zero (MS-OI29500
-        // 2.1.1014). The exclusive form below has no such rule and still refuses.
+        // MS-OI29500 2.1.1014 has Excel answer zero here, and it did not when it was asked.
         if (numbers.Count == 0)
-            return FormulaValue.Number(0);
+            return FormulaValue.Error(ExcelError.Number);
 
         numbers.Sort();
         double position = fraction * (numbers.Count - 1);
@@ -319,12 +335,16 @@ internal static class StatisticalFunctions
         error = CellValue.Blank;
         foreach (ref readonly FormulaValue arg in args)
         {
-            bool fromRange = arg.Kind != FormulaValueKind.Scalar;
-            foreach (CellValue value in new ArgumentValues(arg, context))
+            var values = new ArgumentValues(arg, context);
+            while (values.MoveNext())
             {
-                if (Aggregates.TryNumeric(value, fromRange, context, out double number, out CellValue failure))
-                    numbers.Add(number);
-                else if (failure.IsError)
+                if (Aggregates.TryNumeric(values.Current, values.FromRange, context, out double number, out CellValue failure) &&
+                    !numbers.TryAdd(number, values.Weight))
+                {
+                    failure = CellValue.Error(ExcelError.Number);
+                }
+
+                if (failure.IsError)
                 {
                     error = failure;
                     return numbers;

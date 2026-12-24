@@ -90,14 +90,14 @@ internal static class LogicalFunctions
 
     private static FormulaValue Xor(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        int trueCount = 0;
+        long trueCount = 0;
         bool sawValue = false;
         foreach (ref readonly FormulaValue arg in args)
         {
-            bool fromRange = arg.Kind != FormulaValueKind.Scalar;
-            foreach (CellValue value in new ArgumentValues(arg, context))
+            var values = new ArgumentValues(arg, context);
+            while (values.MoveNext())
             {
-                if (!TryLogical(value, fromRange, out bool logical, out CellValue error))
+                if (!TryLogical(values.Current, values.FromRange, out bool logical, out CellValue error))
                 {
                     if (error.IsError)
                         return FormulaValue.Scalar(error);
@@ -106,7 +106,7 @@ internal static class LogicalFunctions
 
                 sawValue = true;
                 if (logical)
-                    trueCount++;
+                    trueCount += values.Weight;
             }
         }
 
@@ -121,10 +121,15 @@ internal static class LogicalFunctions
     private static FormulaValue Switch(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
         CellValue subject = Operators.Dereference(args[0], context);
+        if (subject.IsError)
+            return FormulaValue.Scalar(subject);
+
         int pairs = (args.Length - 1) / 2;
         for (int i = 0; i < pairs; i++)
         {
             CellValue candidate = Operators.Dereference(args[1 + (i * 2)], context);
+            if (candidate.IsError)
+                return FormulaValue.Scalar(candidate);
             if (Coercion.Compare(subject, candidate, context.DateSystem) == 0)
                 return args[2 + (i * 2)];
         }
@@ -133,7 +138,10 @@ internal static class LogicalFunctions
         return args.Length % 2 == 0 ? args[^1] : FormulaValue.Error(ExcelError.NotAvailable);
     }
 
-    /// <summary>Logical coercion for AND/OR: text and blanks inside ranges are ignored.</summary>
+    /// <summary>
+    /// Logical coercion for AND/OR. Text that is no logical is ignored wherever it stands, and so
+    /// are the empty cells of a range; an empty value is FALSE.
+    /// </summary>
     private static bool TryLogical(in CellValue value, bool fromRange, out bool logical, out CellValue error)
     {
         logical = false;
@@ -146,20 +154,17 @@ internal static class LogicalFunctions
             case CellValueKind.Number:
                 logical = value.GetNumber() != 0;
                 return true;
+            case CellValueKind.DateTime or CellValueKind.TimeSpan:
+                logical = value.ToSerialNumber() != 0;
+                return true;
             case CellValueKind.Error:
                 error = value;
                 return false;
             case CellValueKind.Blank:
-                return false;
+                return !fromRange;
             default:
-                if (fromRange)
+                if (fromRange || Coercion.ToBoolean(value) is not { IsBoolean: true } converted)
                     return false;
-                CellValue converted = Coercion.ToBoolean(value);
-                if (converted.IsError)
-                {
-                    error = converted;
-                    return false;
-                }
 
                 logical = converted.GetBoolean();
                 return true;

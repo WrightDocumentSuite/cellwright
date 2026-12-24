@@ -4,6 +4,10 @@ namespace Cellwright.Formulas.Functions;
 /// The engineering catalog of §18.17.7: number bases in two's complement, the step functions,
 /// and <c>CONVERT</c> with its unit table.
 /// </summary>
+/// <remarks>
+/// All but <c>CONVERT</c> read their last argument first, and stop at the first one that is
+/// wrong: <c>DEC2BIN("x",11)</c> is <c>#NUM!</c> for the eleven places.
+/// </remarks>
 internal static class EngineeringFunctions
 {
     public static void Register(FunctionRegistryBuilder builder)
@@ -25,6 +29,9 @@ internal static class EngineeringFunctions
         builder.Add("CONVERT", 3, 3, UnitConversions.Convert);
     }
 
+    /// <summary>The digits a number has at most.</summary>
+    private const int Digits = 10;
+
     /// <summary>Bits of the fixed two's-complement window each base works in.</summary>
     private static int Bits(int radix) => radix switch
     {
@@ -41,30 +48,51 @@ internal static class EngineeringFunctions
         return FormulaValue.Number(value);
     }
 
-    private static FormulaValue ToBase(EvalContext context, ReadOnlySpan<FormulaValue> args, int radix)
-    {
-        if (!Args.TryNumber(context, args[0], out double raw, out CellValue error))
-            return FormulaValue.Scalar(error);
+    private static FormulaValue ToBase(EvalContext context, ReadOnlySpan<FormulaValue> args, int radix) =>
+        TryPlaces(context, args, out int places, out CellValue error) &&
+        Args.TryNumber(context, args[0], out double number, out error)
+            ? Render(Math.Truncate(number), places, radix)
+            : FormulaValue.Scalar(error);
 
-        long value = (long)Math.Truncate(raw);
-        return Render(context, args, value, radix);
+    private static FormulaValue Rebase(EvalContext context, ReadOnlySpan<FormulaValue> args, int from, int to) =>
+        TryPlaces(context, args, out int places, out CellValue error) &&
+        TryParse(context, args[0], from, out long value, out error)
+            ? Render(value, places, to)
+            : FormulaValue.Scalar(error);
+
+    /// <summary>
+    /// Reads how many digits to write at least, zero when that was not said. It has to be a
+    /// number of them there can be, even where it changes nothing.
+    /// </summary>
+    private static bool TryPlaces(EvalContext context, ReadOnlySpan<FormulaValue> args, out int places, out CellValue error)
+    {
+        places = 0;
+        error = CellValue.Blank;
+        if (!Args.IsGiven(args, 1))
+            return true;
+        if (!Args.TryNumber(context, args[1], out double number, out error))
+            return false;
+
+        number = Math.Truncate(number);
+        places = number is >= 1 and <= Digits ? (int)number : 0;
+        error = CellValue.Error(ExcelError.Number);
+        return places > 0;
     }
 
-    private static FormulaValue Rebase(EvalContext context, ReadOnlySpan<FormulaValue> args, int from, int to)
-    {
-        if (!TryParse(context, args[0], from, out long value, out CellValue error))
-            return FormulaValue.Scalar(error);
-
-        return Render(context, args, value, to);
-    }
-
-    /// <summary>Reads a based number of up to ten digits, the top bit carrying the sign.</summary>
+    /// <summary>
+    /// Reads a based number of up to ten digits, the top bit carrying the sign. Empty text is a
+    /// zero, and spaces are no digits.
+    /// </summary>
     private static bool TryParse(EvalContext context, in FormulaValue argument, int radix, out long value, out CellValue error)
     {
         value = 0;
-        string text = Args.Text(context, argument).Trim();
+        error = Operators.Dereference(argument, context);
+        if (error.IsError)
+            return false;
+
+        string text = Coercion.ToText(error, context.DateSystem);
         error = CellValue.Error(ExcelError.Number);
-        if (text.Length is 0 or > 10)
+        if (text.Length > Digits)
             return false;
 
         long magnitude = 0;
@@ -89,31 +117,21 @@ internal static class EngineeringFunctions
         return true;
     }
 
-    /// <summary>Writes a number in the base's ten-digit window, padded when places asks.</summary>
-    private static FormulaValue Render(EvalContext context, ReadOnlySpan<FormulaValue> args, long value, int radix)
+    /// <summary>Writes a whole number in the base's ten-digit window.</summary>
+    private static FormulaValue Render(double value, int places, int radix)
     {
         long window = 1L << Bits(radix);
         if (value < -(window / 2) || value >= window / 2)
             return FormulaValue.Error(ExcelError.Number);
 
-        // A negative number fills the whole window: places is ignored, as in Excel.
-        string digits = ToDigits(value < 0 ? value + window : value, radix);
+        // A negative number fills the whole window, however many places were asked for.
         if (value < 0)
-            return FormulaValue.Text(digits.PadLeft(10, '0'));
+            return FormulaValue.Text(ToDigits((long)value + window, radix).PadLeft(Digits, '0'));
 
-        if (args.Length > 1 && !args[1].IsBlank)
-        {
-            if (!Args.TryInteger(context, args[1], out int places, out CellValue error))
-                return FormulaValue.Scalar(error);
-            if (places < 0)
-                return FormulaValue.Error(ExcelError.Number);
-            if (digits.Length > places || places > 10)
-                return FormulaValue.Error(ExcelError.Number);
-
-            digits = digits.PadLeft(places, '0');
-        }
-
-        return FormulaValue.Text(digits);
+        string digits = ToDigits((long)value, radix);
+        return places > 0 && places < digits.Length
+            ? FormulaValue.Error(ExcelError.Number)
+            : FormulaValue.Text(digits.PadLeft(places, '0'));
     }
 
     private static string ToDigits(long value, int radix)
@@ -135,26 +153,26 @@ internal static class EngineeringFunctions
 
     private static FormulaValue Delta(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        if (!Args.TryNumber(context, args[0], out double first, out CellValue error))
-            return FormulaValue.Scalar(error);
-
         double second = 0;
-        if (args.Length > 1 && !args[1].IsBlank && !Args.TryNumber(context, args[1], out second, out error))
+        CellValue error = CellValue.Blank;
+        if (Args.IsGiven(args, 1) && !Args.TryNumber(context, args[1], out second, out error))
             return FormulaValue.Scalar(error);
 
-        return FormulaValue.Number(first == second ? 1 : 0);
+        return Args.TryNumber(context, args[0], out double first, out error)
+            ? FormulaValue.Number(first == second ? 1 : 0)
+            : FormulaValue.Scalar(error);
     }
 
     private static FormulaValue GeStep(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        if (!Args.TryNumber(context, args[0], out double number, out CellValue error))
-            return FormulaValue.Scalar(error);
-
         double step = 0;
-        if (args.Length > 1 && !args[1].IsBlank && !Args.TryNumber(context, args[1], out step, out error))
+        CellValue error = CellValue.Blank;
+        if (Args.IsGiven(args, 1) && !Args.TryNumber(context, args[1], out step, out error))
             return FormulaValue.Scalar(error);
 
-        return FormulaValue.Number(number >= step ? 1 : 0);
+        return Args.TryNumber(context, args[0], out double number, out error)
+            ? FormulaValue.Number(number >= step ? 1 : 0)
+            : FormulaValue.Scalar(error);
     }
 }
 
@@ -187,6 +205,8 @@ internal static class UnitConversions
     {
         if (!Args.TryNumber(context, args[0], out double number, out CellValue error))
             return FormulaValue.Scalar(error);
+        if (args[1].IsError || args[2].IsError)
+            return args[1].IsError ? args[1] : args[2];
 
         string fromText = Args.Text(context, args[1]);
         string toText = Args.Text(context, args[2]);

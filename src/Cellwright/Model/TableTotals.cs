@@ -94,7 +94,7 @@ internal sealed class TableTotals
 
         foreach (FormulaGroup group in sheet.FormulaGroups)
         {
-            if (group.Kind == FormulaGroupKind.Shared && group.Members.Contains(cell))
+            if (group.Members.Contains(cell))
                 return FormulaText.Translate(group.Text, group.Master, cell);
         }
 

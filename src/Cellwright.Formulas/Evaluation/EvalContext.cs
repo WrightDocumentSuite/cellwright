@@ -37,6 +37,15 @@ internal sealed class EvalContext
     /// <summary>Cell holding the formula under evaluation.</summary>
     public CellRef Cell { get; private set; }
 
+    /// <summary>How the formula under evaluation takes ranges and arrays.</summary>
+    public FormulaReading Reading { get; private set; }
+
+    /// <summary>
+    /// The cells the formula is evaluated for at once: its own, or every cell of the range it was
+    /// entered into with Ctrl+Shift+Enter.
+    /// </summary>
+    public RangeRef Area { get; private set; }
+
     /// <summary>Date system of the workbook.</summary>
     public ExcelDateSystem DateSystem => Workbook.DateSystem;
 
@@ -164,7 +173,7 @@ internal sealed class EvalContext
         Evaluator evaluator = _spareEvaluators.Count > 0 ? _spareEvaluators.Pop() : new Evaluator();
         try
         {
-            return evaluator.Evaluate(program, this);
+            return evaluator.EvaluateNested(program, this);
         }
         finally
         {
@@ -196,10 +205,17 @@ internal sealed class EvalContext
     }
 
     /// <summary>Points the context at the next formula to evaluate.</summary>
-    public void MoveTo(Worksheet sheet, CellRef cell)
+    /// <param name="sheet">The sheet the formula is on.</param>
+    /// <param name="cell">Its cell.</param>
+    /// <param name="reading">How it takes ranges and arrays.</param>
+    /// <param name="area">The cells it fills, when it was entered into several at once.</param>
+    public void MoveTo(
+        Worksheet sheet, CellRef cell, FormulaReading reading = FormulaReading.Dynamic, RangeRef? area = null)
     {
         Sheet = sheet;
         Cell = cell;
+        Reading = reading;
+        Area = area ?? new RangeRef(cell, cell);
     }
 
     /// <summary>Restarts the frozen timestamp at the beginning of a calculation pass.</summary>
@@ -212,9 +228,8 @@ internal sealed class EvalContext
     public void Warn(string code, string message) => OnWarning?.Invoke(new WorkbookWarning(code, message, Cell));
 
     /// <summary>
-    /// Turns a compiled reference into a concrete area. Whole-column and whole-row references
-    /// are clamped to the used range so that <c>SUM(A:A)</c> does not walk a million rows.
-    /// A 3-D span becomes a chain of areas, one per sheet between its endpoints in tab order.
+    /// Turns a compiled reference into a concrete area. A 3-D span becomes a chain of areas, one
+    /// per sheet between its endpoints in tab order.
     /// </summary>
     public ReferenceValue? Resolve(in FormulaRef reference)
     {
@@ -244,15 +259,11 @@ internal sealed class EvalContext
         return ResolveOnSheet(reference, sheet);
     }
 
-    private ReferenceValue? ResolveOnSheet(in FormulaRef reference, Worksheet sheet)
+    private static ReferenceValue? ResolveOnSheet(in FormulaRef reference, Worksheet sheet)
     {
-        RangeRef? used = sheet.UsedRange;
-        int lastUsedRow = used?.End.Row ?? 1;
-        int lastUsedColumn = used?.End.Column ?? 1;
-
-        (int firstRow, int firstColumn) = Corner(reference.Start, lastUsedRow, lastUsedColumn, start: true);
+        (int firstRow, int firstColumn) = Corner(reference.Start, start: true);
         (int lastRow, int lastColumn) = reference.IsRange
-            ? Corner(reference.End, lastUsedRow, lastUsedColumn, start: false)
+            ? Corner(reference.End, start: false)
             : (firstRow, firstColumn);
 
         if (!SheetLimits.IsValidRow(firstRow) || !SheetLimits.IsValidRow(lastRow) ||
@@ -261,17 +272,12 @@ internal sealed class EvalContext
             return null;
         }
 
-        return new ReferenceValue(sheet, firstRow, firstColumn, lastRow, lastColumn)
-        {
-            SpansAllRows = reference.IsWholeColumn,
-            SpansAllColumns = reference.IsWholeRow,
-        };
+        return new ReferenceValue(sheet, firstRow, firstColumn, lastRow, lastColumn);
     }
 
     /// <summary>
     /// The areas of a 3-D reference: every sheet from the first endpoint to the second in tab
-    /// order, endpoints included, whichever way round they were written. Each sheet clamps
-    /// whole columns to its own used range.
+    /// order, endpoints included, whichever way round they were written.
     /// </summary>
     private ReferenceValue? ResolveSpan(in FormulaRef reference, Worksheet firstSheet)
     {
@@ -319,7 +325,9 @@ internal sealed class EvalContext
     /// carried. The cache is all there is: the engine never opens the other file, exactly like
     /// Excel with the source closed.
     /// </summary>
-    public FormulaValue ResolveExternal(in FormulaRef reference)
+    /// <param name="reference">The reference to read.</param>
+    /// <param name="intersecting">Whether only the cell in line with the formula's own is wanted.</param>
+    public FormulaValue ResolveExternal(in FormulaRef reference, bool intersecting = false)
     {
         IReadOnlyList<ExternalBook> books = Workbook.ExternalBooks;
         if (reference.ExternalBook > books.Count || reference.SheetNameIndex < 0)
@@ -331,111 +339,27 @@ internal sealed class EvalContext
             return FormulaValue.Error(ExcelError.Reference);
 
         ExternalBook book = books[reference.ExternalBook - 1];
-        return ExternalReader.Read(book, reference, this);
+        return ExternalReader.Read(book, reference, intersecting ? Cell : null);
     }
 
     /// <summary>
     /// Turns a structured reference into a concrete area. Unlike an A1 reference this happens
     /// against the table's current shape, so a table that gained rows moves the reference with
-    /// it. An unknown table or column, or a <c>[@…]</c> outside the table, yields nothing.
+    /// it. What the table does not have, or a <c>[@…]</c> beside its data, yields nothing.
     /// </summary>
-    public ReferenceValue? Resolve(in TableRef reference)
-    {
-        if (LocateTable(reference.TableName) is not var (sheet, table))
-            return null;
+    public ReferenceValue? Resolve(in TableRef reference) =>
+        reference.Locate(Workbook, Sheet, Cell) is var (sheet, range)
+            ? new ReferenceValue(sheet, range.Start.Row, range.Start.Column, range.End.Row, range.End.Column)
+            : null;
 
-        if (!TryRows(reference.Area, table, out int firstRow, out int lastRow))
-            return null;
-        if (!TryColumns(reference, table, out int firstColumn, out int lastColumn))
-            return null;
+    /// <summary>What the bare name of a table stands for, its data, or nothing when there is no such table.</summary>
+    public ReferenceValue? ResolveTable(string name) => Resolve(new TableRef(name, null, null, TableArea.None, name));
 
-        return new ReferenceValue(sheet, firstRow, firstColumn, lastRow, lastColumn);
-    }
-
-    /// <summary>Finds a table by name, or the one holding the current cell when no name was given.</summary>
-    private (Worksheet Sheet, ExcelTable Table)? LocateTable(string? name)
-    {
-        if (name is not null)
-            return Workbook.LocateTable(name);
-
-        foreach (ExcelTable table in Sheet.Tables)
-        {
-            if (table.Range.Contains(Cell))
-                return (Sheet, table);
-        }
-
-        return null;
-    }
-
-    private bool TryRows(TableArea area, ExcelTable table, out int firstRow, out int lastRow)
-    {
-        int top = table.Range.Start.Row;
-        int bottom = table.Range.End.Row;
-        int dataFirst = table.HasHeaderRow ? top + 1 : top;
-        int dataLast = table.HasTotalsRow ? bottom - 1 : bottom;
-
-        if (area.HasFlag(TableArea.ThisRow))
-        {
-            firstRow = lastRow = Cell.Row;
-            return Cell.Row >= top && Cell.Row <= bottom;
-        }
-
-        // Naming no band at all means the data, which is what Table[Column] is shorthand for.
-        if (area == TableArea.None)
-            area = TableArea.Data;
-
-        firstRow = area.HasFlag(TableArea.Headers) && table.HasHeaderRow ? top : dataFirst;
-        lastRow = area.HasFlag(TableArea.Totals) && table.HasTotalsRow ? bottom : dataLast;
-        if (area == TableArea.Headers)
-            (firstRow, lastRow) = (top, top);
-        else if (area == TableArea.Totals)
-            (firstRow, lastRow) = (bottom, bottom);
-
-        return firstRow <= lastRow;
-    }
-
-    private static bool TryColumns(in TableRef reference, ExcelTable table, out int firstColumn, out int lastColumn)
-    {
-        firstColumn = table.Range.Start.Column;
-        lastColumn = table.Range.End.Column;
-        if (reference.FirstColumn is not { } first)
-            return true;
-
-        int offset = IndexOfColumn(table, first);
-        if (offset < 0)
-            return false;
-
-        firstColumn = table.Range.Start.Column + offset;
-        lastColumn = firstColumn;
-        if (reference.LastColumn is not { } last)
-            return true;
-
-        int lastOffset = IndexOfColumn(table, last);
-        if (lastOffset < 0)
-            return false;
-
-        lastColumn = table.Range.Start.Column + lastOffset;
-        if (lastColumn < firstColumn)
-            (firstColumn, lastColumn) = (lastColumn, firstColumn);
-        return true;
-    }
-
-    private static int IndexOfColumn(ExcelTable table, string name)
-    {
-        for (int i = 0; i < table.Columns.Count; i++)
-        {
-            if (string.Equals(table.Columns[i], name, StringComparison.OrdinalIgnoreCase))
-                return i;
-        }
-
-        return -1;
-    }
-
-    private static (int Row, int Column) Corner(RefPart part, int lastUsedRow, int lastUsedColumn, bool start) => part.Kind switch
+    private static (int Row, int Column) Corner(RefPart part, bool start) => part.Kind switch
     {
         RefPartKind.Cell => (part.Row, part.Column),
-        RefPartKind.Column => (start ? 1 : lastUsedRow, part.Column),
-        RefPartKind.Row => (part.Row, start ? 1 : lastUsedColumn),
+        RefPartKind.Column => (start ? 1 : SheetLimits.MaxRow, part.Column),
+        RefPartKind.Row => (part.Row, start ? 1 : SheetLimits.MaxColumn),
         _ => (0, 0),
     };
 }

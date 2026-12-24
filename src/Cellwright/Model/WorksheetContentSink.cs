@@ -203,6 +203,12 @@ internal sealed class WorksheetContentSink(
 
     public void OnFormulaGroup(FormulaGroup group, int? sharedIndex)
     {
+        if (group.Kind == FormulaGroupKind.Array)
+        {
+            sheet.ArrayFormulas[group.Master] = group.Range;
+            return;
+        }
+
         sheet.FormulaGroups.Add(group);
         if (sharedIndex is { } index)
             _sharedGroups[index] = group;

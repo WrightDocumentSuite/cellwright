@@ -971,6 +971,25 @@ public sealed class ConditionalFormatTests
         Assert.Equal(Enumerable.Range(1, 9), loaded.ConditionalFormats.Select(static rule => rule.Priority));
     }
 
+    /// <summary>
+    /// The formula Excel evaluates a text rule through is written for the corner of the rectangle
+    /// around all ranges of the rule, whichever of them is named first.
+    /// </summary>
+    [Theory]
+    [InlineData("B3:B10", "B3")]
+    [InlineData("D2:D4 B5:B6", "B2")]
+    [InlineData("B5:B6 D2:D4", "B2")]
+    public async Task ATextRuleIsWrittenForTheCornerAroundItsRanges(string ranges, string corner)
+    {
+        Workbook book = Sample();
+        book.Sheets[0].ConditionalFormats.Add(ConditionalFormatRule.Containing(ranges, "item-3", DifferentialStyle.Bad));
+
+        ConditionalFormatRule rule = Assert.Single((await SaveAndReloadAsync(book)).Sheets[0].ConditionalFormats);
+
+        Assert.Equal($"NOT(ISERROR(SEARCH(\"item-3\",{corner})))", Assert.Single(rule.Formulas));
+        Assert.Equal(ranges, string.Join(' ', rule.Ranges));
+    }
+
     [Fact]
     public async Task ComparisonRuleKeepsItsOperatorBoundsAndRanges()
     {

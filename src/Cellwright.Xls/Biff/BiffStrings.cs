@@ -9,10 +9,10 @@ namespace Cellwright.Xls.Biff;
 /// on where in the format it appears.
 /// </summary>
 /// <remarks>
-/// The awkward part is the shared-string table. A string there may straddle a <c>Continue</c>
-/// boundary, and the flags byte is repeated at the start of each piece, so the halves can be
-/// encoded differently. <see cref="SstCursor"/> exists for that one case; everywhere else a
-/// string is wholly inside its record.
+/// The awkward part is a string that straddles a <c>Continue</c> boundary, in the shared-string
+/// table or as the text a formula gave. The flags byte is repeated at the start of each piece, so
+/// the halves can be encoded differently. <see cref="SplitStringCursor"/> exists for those two;
+/// everywhere else a string is wholly inside its record.
 /// </remarks>
 internal static class BiffStrings
 {
@@ -134,11 +134,11 @@ internal static class BiffStrings
         wide ? Encoding.Unicode.GetString(bytes) : Encoding.Latin1.GetString(bytes);
 
     /// <summary>
-    /// Walks the strings of a shared-string table, which is the one place a string may be split
-    /// across records. Each piece restates whether it is wide, so the two halves of one string
-    /// can be encoded differently — hence a cursor rather than a plain offset.
+    /// Walks strings that may be split across records. Each piece restates whether it is wide, so
+    /// the two halves of one string can be encoded differently — hence a cursor rather than a
+    /// plain offset.
     /// </summary>
-    public ref struct SstCursor
+    public ref struct SplitStringCursor
     {
         private readonly ReadOnlySpan<byte> _body;
         private readonly IReadOnlyList<int> _pieces;
@@ -147,12 +147,12 @@ internal static class BiffStrings
         private int _piece;
         private int _pieceEnd;
 
-        /// <summary>Creates a cursor over an assembled SST record.</summary>
+        /// <summary>Creates a cursor over an assembled record.</summary>
         /// <param name="body">The joined record body.</param>
         /// <param name="pieceSizes">Sizes of the pieces it arrived in, in order.</param>
         /// <param name="offset">Where to start reading, past the record's own header fields.</param>
         /// <param name="loadBudget">Shared counters used to reject oversized strings before decoding.</param>
-        public SstCursor(
+        public SplitStringCursor(
             ReadOnlySpan<byte> body,
             IReadOnlyList<int> pieceSizes,
             int offset,
@@ -171,10 +171,10 @@ internal static class BiffStrings
         /// <summary>Whether anything is left to read.</summary>
         public readonly bool HasMore => _offset < _body.Length;
 
-        /// <summary>Reads the next string of the table.</summary>
+        /// <summary>Reads the next string.</summary>
         public string ReadNext() => ReadNext(out _);
 
-        /// <summary>Reads the next string of the table and any character-formatting runs attached to it.</summary>
+        /// <summary>Reads the next string and any character-formatting runs attached to it.</summary>
         public string ReadNext(out (int CharPos, int FontIndex)[]? runs)
         {
             runs = null;

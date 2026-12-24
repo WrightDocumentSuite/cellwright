@@ -52,6 +52,25 @@ public readonly record struct RangeRef : ISpanParsable<RangeRef>, ISpanFormattab
         Start.Row <= other.End.Row && End.Row >= other.Start.Row &&
         Start.Column <= other.End.Column && End.Column >= other.Start.Column;
 
+    /// <summary>
+    /// The smallest range around one or more others. Its top left cell is where Excel reads the
+    /// relative references of a conditional format or a validation from, whichever of the rule's
+    /// ranges comes first.
+    /// </summary>
+    internal static RangeRef Around(IReadOnlyList<RangeRef> ranges)
+    {
+        RangeRef all = ranges[0];
+        for (int i = 1; i < ranges.Count; i++)
+        {
+            (CellRef start, CellRef end) = (ranges[i].Start, ranges[i].End);
+            all = new RangeRef(
+                new CellRef(Math.Min(all.Start.Row, start.Row), Math.Min(all.Start.Column, start.Column)),
+                new CellRef(Math.Max(all.End.Row, end.Row), Math.Max(all.End.Column, end.Column)));
+        }
+
+        return all;
+    }
+
     /// <summary>Parses <c>A1:C5</c> or a single-cell form like <c>B2</c>.</summary>
     /// <exception cref="FormatException">The text is not a valid range reference.</exception>
     public static RangeRef Parse(ReadOnlySpan<char> s, IFormatProvider? provider = null)

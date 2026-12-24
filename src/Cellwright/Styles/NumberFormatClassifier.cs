@@ -39,8 +39,8 @@ internal static class NumberFormatClassifier
     }
 
     /// <summary>
-    /// Classifies a custom format code by scanning for date/time tokens outside quoted
-    /// literals, escapes and bracket sections. <c>[h]</c>/<c>[m]</c>/<c>[s]</c> mark durations.
+    /// Classifies a custom format code by scanning for date/time tokens outside quoted literals,
+    /// escapes, reserved widths and bracket sections. <c>[h]</c>/<c>[m]</c>/<c>[s]</c> mark durations.
     /// </summary>
     public static TemporalKind ClassifyCode(ReadOnlySpan<char> code)
     {
@@ -57,7 +57,9 @@ internal static class NumberFormatClassifier
                     i += closing + 1;
                     break;
 
-                case '\\':
+                // The character behind an underscore is a width and the one behind an asterisk a
+                // filling: the D and the M of "#,##0 _D_M_-" are no day and no month.
+                case '\\' or '_' or '*':
                     i++;
                     break;
 
@@ -65,8 +67,7 @@ internal static class NumberFormatClassifier
                     int end = code[(i + 1)..].IndexOf(']');
                     if (end < 0)
                         return sawDateToken ? TemporalKind.Date : TemporalKind.None;
-                    ReadOnlySpan<char> section = code.Slice(i + 1, end);
-                    if (!section.IsEmpty && section[0] is 'h' or 'H' or 'm' or 'M' or 's' or 'S')
+                    if (FormatPlan.ElapsedUnitIn(code.Slice(i + 1, end)) != '\0')
                         return TemporalKind.Duration;
                     i += end + 1;
                     break;

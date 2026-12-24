@@ -45,6 +45,7 @@ public sealed class CalculationParityTests
     [InlineData("F.DIST(1,10000000001,2,1)", ExcelError.Number)]
     [InlineData("F.INV(0.5,1E11,2)", ExcelError.Number)]
     [InlineData("ADDRESS(1,16384,4,FALSE)", ExcelError.Value)]
+    [InlineData("AGGREGATE(13,0,{77,28,28,77})", ExcelError.Value)]
     public void Errors_FollowExcelPrecedence(string formula, ExcelError expected) =>
         Assert.Equal(expected, Evaluate(formula).GetError());
 
@@ -53,7 +54,7 @@ public sealed class CalculationParityTests
     [InlineData("MODE(77,28,28,77)", 77)]
     [InlineData("MODE(2,2,B3:B7)", 2)]
     [InlineData("MODE(2,2,\"abc\")", 2)]
-    [InlineData("AGGREGATE(13,0,{77,28,28,77})", 77)]
+    [InlineData("AGGREGATE(13,0,B1:B4)", 2)]
     [InlineData("AVERAGEA(\"2\",1)", 1.5)]
     [InlineData("AVERAGEA(B3:B4)", 0.5)]
     [InlineData("MINA(\"-23\",B3,4)", -23)]

@@ -5,8 +5,9 @@ namespace Cellwright.Xls.Reading;
 
 /// <summary>
 /// Turns the workbook's Lbl records into defined names. Some of them are not names a person
-/// wrote: Excel's own <c>Print_Area</c>, <c>Print_Titles</c> and <c>_FilterDatabase</c> are how
-/// the format states settings that the model keeps elsewhere, so they are applied as well.
+/// wrote. <c>_FilterDatabase</c> is how the format states a setting that the model keeps
+/// elsewhere, and a function the format has no number for is called by a name that stands for
+/// nothing.
 /// </summary>
 internal static class DefinedNameLoader
 {
@@ -16,10 +17,14 @@ internal static class DefinedNameLoader
         // The name's sheet index counts the sheets the file declares, including the chart and
         // macro ones the loader skipped, so the two orders have to be reconciled.
         int[] sheetMap = BuildSheetMap(workbook, globals);
+        decoder.Books = globals.SupBooks;
 
         foreach (XlsDefinedName name in globals.Names)
         {
-            string? refersTo = decoder.Decode(name.Rgce, new CellRef(1, 1), sheetIndex: 0);
+            if (IsPlaceholder(name))
+                continue;
+
+            string? refersTo = decoder.Decode(name.Tokens, name.Constants, new CellRef(1, 1), FormulaHome.Name);
             if (refersTo is null)
             {
                 warn(new WorkbookWarning(
@@ -32,8 +37,11 @@ internal static class DefinedNameLoader
             if (name.SheetIndex > 0 && scope is null)
                 continue;
 
-            if (ApplyBuiltIn(name, refersTo, scope))
+            if (name is { IsBuiltIn: true, Name: "_xlnm._FilterDatabase" } && scope is not null)
+            {
+                SetFilter(scope, refersTo);
                 continue;
+            }
 
             try
             {
@@ -50,40 +58,24 @@ internal static class DefinedNameLoader
     }
 
     /// <summary>
-    /// Applies one of Excel's own names to the model instead of adding it as a name. Returns
-    /// whether it was handled.
+    /// Whether a name stands for nothing but itself, so that formulas can say what the format has
+    /// no number for: a function of a macro, a later one such as <c>_xlfn.IFERROR</c>, a variable
+    /// of LET. Excel gives those of the last two kinds the formula <c>#NAME?</c> and hides them.
     /// </summary>
-    private static bool ApplyBuiltIn(in XlsDefinedName name, string refersTo, Worksheet? scope)
+    private static bool IsPlaceholder(in XlsDefinedName name) =>
+        name.Tokens.Length == 0 ||
+        name is { IsHidden: true, Tokens: [0x1C, 0x1D] } ||
+        name.Name.StartsWith("_xlfn.", StringComparison.OrdinalIgnoreCase) ||
+        name.Name.StartsWith("_xlpm.", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Takes over the range an auto filter covers.</summary>
+    private static void SetFilter(Worksheet sheet, string reference)
     {
-        if (!name.IsBuiltIn || scope is null)
-            return false;
+        if (!RangeRef.TryParse(reference.AsSpan(reference.LastIndexOf('!') + 1), null, out RangeRef range))
+            return;
 
-        switch (name.Name)
-        {
-            case "_xlnm.Print_Area":
-                if (RangeRef.TryParse(StripSheet(refersTo), null, out RangeRef area))
-                    scope.PrintArea = area;
-                return true;
-
-            case "_xlnm._FilterDatabase":
-                if (RangeRef.TryParse(StripSheet(refersTo), null, out RangeRef range))
-                {
-                    scope.AutoFilterRange = range;
-                    scope.AutoFilterIsActive = true;
-                }
-
-                return true;
-
-            default:
-                return false;
-        }
-    }
-
-    /// <summary>Drops the sheet prefix of a reference, leaving the range on its own.</summary>
-    private static string StripSheet(string reference)
-    {
-        int bang = reference.LastIndexOf('!');
-        return bang < 0 ? reference : reference[(bang + 1)..];
+        sheet.AutoFilterRange = range;
+        sheet.AutoFilterIsActive = true;
     }
 
     private static Worksheet? ResolveScope(Workbook workbook, int[] sheetMap, int oneBasedSheetIndex)

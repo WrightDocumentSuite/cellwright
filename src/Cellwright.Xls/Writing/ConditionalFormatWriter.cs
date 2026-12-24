@@ -1,3 +1,4 @@
+using Cellwright.Formulas.Parsing;
 using Cellwright.Styles;
 using Cellwright.Xls.Biff;
 using Cellwright.Xls.Formulas;
@@ -6,8 +7,9 @@ namespace Cellwright.Xls.Writing;
 
 /// <summary>
 /// Writes a sheet's conditional formatting as the classic BIFF8 records: a
-/// <see cref="BiffRecordType.CondFmt"/> heading each group of rules, and a
-/// <see cref="BiffRecordType.Cf"/> for each rule in it (MS-XLS 2.4.42 and 2.4.41).
+/// <see cref="BiffRecordType.CondFmt"/> heading each group of rules, a
+/// <see cref="BiffRecordType.Cf"/> for each rule in it (MS-XLS 2.4.42 and 2.4.41), and behind all
+/// groups a <see cref="BiffRecordType.CfEx"/> for each rule with its turn.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -49,6 +51,7 @@ internal static class ConditionalFormatWriter
 
         int skipped = 0;
         int identifier = 1;
+        var written = new List<WrittenRule>();
 
         foreach (List<ConditionalFormatRule> group in Group(sheet, ref skipped, context))
         {
@@ -59,29 +62,39 @@ internal static class ConditionalFormatWriter
                 List<ConditionalFormatRule> batch =
                     group.GetRange(start, Math.Min(MaxRulesPerGroup, group.Count - start));
 
+                List<RangeRef> ranges = [.. batch[0].Ranges.Select(XlsGrid.Clip).OfType<RangeRef>()];
                 var bodies = new List<byte[]>(batch.Count);
                 foreach (ConditionalFormatRule rule in batch)
                 {
-                    if (Encode(rule, encoder, context) is { } body)
+                    if (ranges.Count > 0 && Encode(rule, sheet, encoder, context) is { } body)
+                    {
+                        written.Add(new WrittenRule(rule, identifier, bodies.Count, RangeRef.Around(ranges)));
                         bodies.Add(body);
+                    }
                     else
+                    {
                         skipped++;
+                    }
                 }
 
                 if (bodies.Count == 0)
                     continue;
 
-                WriteGroup(writer, batch[0].Ranges, bodies, identifier++);
+                WriteGroup(writer, ranges, bodies, identifier++);
             }
         }
+
+        WriteTurns(writer, written);
 
         if (skipped > 0)
         {
             context.Warn(new WorkbookWarning(
                 "ConditionalFormatsNotWritten",
-                $"'{sheet.Name}' has {skipped} conditional formatting rule(s) of a kind the .xls format " +
-                "keeps in records this library does not write — colour scales, data bars, icon sets, ranks, " +
-                "averages, duplicates and date periods among them. They are not in the file; the rest are."));
+                $"'{sheet.Name}' has {skipped} conditional formatting rule(s) that are not in the file; the rest " +
+                "are. The .xls format keeps colour scales, data bars, icon sets, ranks, averages, duplicates and " +
+                "date periods in records this library does not write, and it has no way to state a formula with " +
+                "an array constant, with a relative reference to another sheet, or with one to a cell more than " +
+                "127 columns or 32767 rows away."));
         }
     }
 
@@ -136,12 +149,11 @@ internal static class ConditionalFormatWriter
         using var body = new BiffWriter(64);
         body.AppendUInt16(rules.Count);
 
-        // The identifier is what a CFEx record would use to name this group; the tough-recalc
-        // bit is a redraw hint that costs nothing to leave clear.
-        body.AppendUInt16(identifier & 0x7FFF);
+        // The identifier is what a CFEx record names this group by. The lowest bit is
+        // not part of it: it says that the rules take some working out.
+        body.AppendUInt16((identifier << 1) | 0x0001);
 
-        RangeRef bounds = Bounds(ranges);
-        AppendRef(body, bounds);
+        AppendRef(body, RangeRef.Around(ranges));
 
         body.AppendUInt16(ranges.Count);
         foreach (RangeRef range in ranges)
@@ -153,24 +165,42 @@ internal static class ConditionalFormatWriter
             writer.WriteRecord(BiffRecordType.Cf, rule);
     }
 
-    /// <summary>The smallest rectangle covering every range of a group.</summary>
-    private static RangeRef Bounds(IReadOnlyList<RangeRef> ranges)
+    /// <summary>
+    /// Writes which rule is tried when, and whether it ends the matter when it holds. The classic
+    /// records have no field for either. Left to them, Excel tries the rules in the order of the
+    /// file and stops at the first that holds, as the versions of that time did.
+    /// </summary>
+    private static void WriteTurns(BiffWriter writer, List<WrittenRule> rules)
     {
-        int firstRow = int.MaxValue;
-        int lastRow = 0;
-        int firstColumn = int.MaxValue;
-        int lastColumn = 0;
+        List<WrittenRule> inOrder = [.. rules.OrderBy(static rule => rule.Rule.Priority)];
+        var turns = new Dictionary<WrittenRule, int>(rules.Count);
+        for (int i = 0; i < inOrder.Count; i++)
+            turns[inOrder[i]] = i + 1;
 
-        foreach (RangeRef range in ranges)
+        foreach (WrittenRule written in rules)
         {
-            firstRow = Math.Min(firstRow, range.Start.Row);
-            lastRow = Math.Max(lastRow, range.End.Row);
-            firstColumn = Math.Min(firstColumn, range.Start.Column);
-            lastColumn = Math.Max(lastColumn, range.End.Column);
-        }
+            bool isComparison = written.Rule.Type == ConditionalFormatType.CellIs;
 
-        return new RangeRef(new CellRef(firstRow, firstColumn), new CellRef(lastRow, lastColumn));
+            using var body = new BiffWriter(48);
+            body.AppendUInt16(BiffRecordType.CfEx);
+            body.AppendUInt16(0x0001);              // The rectangle comes next.
+            AppendRef(body, written.Area);
+            body.AppendUInt32(0);                   // What is extended is a classic rule.
+            body.AppendUInt16(written.Group);
+            body.AppendUInt16(written.Index);
+            body.AppendByte(isComparison ? (byte)written.Rule.Operator : (byte)0);
+            body.AppendByte(isComparison ? (byte)0 : (byte)1);
+            body.AppendUInt16(turns[written]);
+            body.AppendByte(written.Rule.StopIfTrue ? (byte)0x03 : (byte)0x01);
+            body.AppendByte(0);                     // The rule's own record has all of its format.
+            body.AppendByte(16);                    // Parameters of a template, which it has none of.
+            body.AppendZeros(16);
+            writer.WriteRecord(BiffRecordType.CfEx, body.Written.Span);
+        }
     }
+
+    /// <summary>A rule that has its record, and where that is: the group and the number in it.</summary>
+    private readonly record struct WrittenRule(ConditionalFormatRule Rule, int Group, int Index, RangeRef Area);
 
     /// <summary>Writes a Ref8U: the rows and columns of a rectangle, each zero-based.</summary>
     private static void AppendRef(BiffWriter body, RangeRef range)
@@ -184,10 +214,10 @@ internal static class ConditionalFormatWriter
     /// <summary>
     /// One rule as a CF record body, or null when the format has nowhere to put it.
     /// </summary>
-    private static byte[]? Encode(ConditionalFormatRule rule, PtgEncoder encoder, XlsWriteContext context)
+    private static byte[]? Encode(ConditionalFormatRule rule, Worksheet sheet, PtgEncoder encoder, XlsWriteContext context)
     {
-        // A rule's relative references read as they do in the top-left cell of its first range.
-        CellRef anchor = rule.Ranges[0].Start;
+        CellRef anchor = RangeRef.Around(rule.Ranges).Start;
+        var place = new FormulaPlace(sheet, anchor, FormulaUse.Array, FormulaHome.ConditionalFormat);
 
         byte condition;
         byte comparison;
@@ -201,7 +231,7 @@ internal static class ConditionalFormatWriter
             if (comparison is < 0x01 or > 0x08 || rule.Formulas.Count == 0)
                 return null;
 
-            first = encoder.Encode(rule.Formulas[0], anchor);
+            first = Tokens(rule.Formulas[0]);
             if (first is null)
                 return null;
 
@@ -212,7 +242,7 @@ internal static class ConditionalFormatWriter
                 if (rule.Formulas.Count < 2)
                     return null;
 
-                second = encoder.Encode(rule.Formulas[1], anchor);
+                second = Tokens(rule.Formulas[1]);
                 if (second is null)
                     return null;
             }
@@ -221,7 +251,7 @@ internal static class ConditionalFormatWriter
         {
             condition = ConditionFormula;
             comparison = 0;
-            first = encoder.Encode(expression, anchor);
+            first = Tokens(expression);
             if (first is null)
                 return null;
         }
@@ -242,7 +272,11 @@ internal static class ConditionalFormatWriter
         if (second is not null)
             body.Append(second);
 
-        return body.ToArray();
+        return body.Length <= BiffReader.MaxRecordSize ? body.ToArray() : null;
+
+        // The record has no room for the values of an array constant.
+        byte[]? Tokens(string formula) =>
+            encoder.Encode(formula, place) is { Constants.Length: 0 } encoded ? encoded.Tokens : null;
     }
 
     /// <summary>

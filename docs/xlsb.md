@@ -53,14 +53,15 @@ binary form.
 | Dates | Both epochs, 1900 and 1904, from bit `f1904`; value type inferred from number format |
 | Styles | Number formats, fonts, fills, borders, and the `cellXfs` table — into the shared `StylePool` |
 | Formulas | Text decoded from Ptg tokens; cached value comes in the cell record itself |
-| Shared and array formulas | `BrtShrFmla` and `BrtArrFmla`: group members take the master expression and expand it from their own position |
-| Names | Defined names for book and sheet, with their expressions |
+| Shared and array formulas | `BrtShrFmla`: group members take the master expression and expand it from their own position. `BrtArrFmla`: one formula over its cells, a dynamic array where the metadata of the cell says so |
+| Names | Defined names for book and sheet, with their expressions. Print areas, print titles and the range of a filter are applied to the sheet |
+| Links | References to cells and names of other workbooks, with the path of the workbook |
 | Calculation | `BrtCalcProp`: iterative calculation on or off, round count and threshold → `Workbook.Iteration` |
 | 3-D references | Link table `BrtSupSelf`/`BrtExternSheet` with `Xti` structures |
 | Sheet structure | Rows (height, hidden, outline, style), columns, merged cells, hyperlinks |
 | Data validation | `BrtDVal`: ranges, type, operator, both condition formulas, input and error messages |
 | Notes | Separate part by relationship: author list and text of each note |
-| Conditional formatting | `BrtBeginCFRule`: value comparison, expression, text, blanks, errors, duplicates, average, top/bottom; graded activity formulas; color scales, data bars (including length limits), and icon sets (including `fGTE` thresholds) from their own records (`BrtBeginColorScale`/`BrtBeginDatabar`/`BrtBeginIconSet` + formula-aware `BrtCFVO`/`BrtColor`). `BrtDXF` properties are decoded into `DifferentialStyle` (font, fill, borders, and number format), attached by `dxfId`, and retained when converting `.xlsb` to `.xlsx`. |
+| Conditional formatting | `BrtBeginCFRule`: value comparison, expression, text, blanks, errors, duplicates, average, top/bottom, date periods, priority and "stop if true"; graded activity formulas; color scales, data bars (including length limits), and icon sets (including `fGTE` thresholds) from their own records (`BrtBeginColorScale`/`BrtBeginDatabar`/`BrtBeginIconSet` + formula-aware `BrtCFVO`/`BrtColor`). `BrtDXF` properties are decoded into `DifferentialStyle` (font, fill, borders, and number format), attached by `dxfId`, and retained when converting `.xlsb` to `.xlsx`. |
 | Tables | Table parts by relationship: name, range, header, totals, and column names |
 | Structured references | `PtgList` rendered as `Table[Column]`, including `[#Data]`, `[#Headers]`, `[@]`, and column ranges |
 | Pictures | Drawing part by relationship — the same DrawingML as xlsx; see [pictures.md](pictures.md) |
@@ -109,12 +110,16 @@ Loading is recovery-oriented, as elsewhere: recoverable issues become `WorkbookW
 | `EncryptedWorkbook` | File was encrypted; decrypted for reading |
 | `SkippedSheet` | Chart, macro, or dialog sheet — this package does not model them |
 | `UndecodedFormula` | Formula contains something that cannot be rendered; value kept |
+| `UndecodedName`, `BadDefinedName` | The same for a defined name, or its name is not a valid one; the name is dropped |
 | `UndecodedValidation` | Rule with a formula that could not be rendered; rule dropped |
 | `CfRule12Skipped` | Conditional formatting rule of a kind the model does not know |
 | `CommentTextMissing` | Note has no text record; left empty |
 | `TextTooLong` | Text longer than 32,767 characters truncated |
 
-Across the whole corpus `UndecodedFormula` does not occur once now: 11,696 formulas decode fully.
+Across the whole corpus `UndecodedFormula` does not occur once. It does occur in files of Excel
+where several areas are given to a place that takes one value, `F.TEST((A1:A2,C1:C3),D1:D5)`: Excel
+stores the name of the function behind the first argument there, and shows a broken formula itself
+when it opens the file again.
 
 ## Deliberate limitations
 
@@ -127,6 +132,9 @@ Across the whole corpus `UndecodedFormula` does not occur once now: 11,696 formu
   reported as `CfRule12Skipped`, not turned into a rule without a scale.
 - **Cross-workbook table references are not rendered.** A `PtgList` token with the `nonresident`
   flag points outside the file; the text of such a formula is not reconstructed.
+- **References to other workbooks are read but not evaluated**, and names a sheet of another
+  workbook has for itself are read without that sheet; see
+  [xls.md](xls.md#known-limitations).
 
 ## How it is verified
 
@@ -141,16 +149,21 @@ Across the whole corpus `UndecodedFormula` does not occur once now: 11,696 formu
   before this check found it.
 - **Formula oracle**: there is no external decoder of formula text for this format — the library
   serving as the value oracle does not parse formulas at all. So verification is indirect: decode,
-  recalculate with the engine, compare to the cached value from the file. 11,339 formulas, full
+  recalculate with the engine, compare to the cached value from the file. 11,695 formulas, full
   match. The check is weaker than a direct one — two different expressions can yield the same
   result — but a misread token stream is caught immediately: a reference shifted by one row does not
   land on the same number.
-- **Cross-format oracle**: 64 corpus books also exist as `.xls` or `.xlsx`, the only way to read the
-  same book twice by independent paths. Compared are sheet names, values (296 thousand cells),
+- **Cross-format oracle**: 51 corpus books also exist as `.xls` or `.xlsx`, a way to read the
+  same book twice by independent paths. Compared are sheet names, values (232 thousand cells),
   **formula texts** (11,694), merges, hyperlinks, notes, data validation rules, conditional formats,
-  and tables. This comparison found everything fixed in this phase: missing data validation on 13
-  sheets, a lost note, and a divergent `PtgStr`. Pairs with different content under the same name
-  (four of them) are filtered by sheet list mismatch and counted separately.
+  and tables. This comparison found missing data validation on 13 sheets, a lost note, and a
+  divergent `PtgStr`. Pairs with different content under the same name (two of them) are filtered by
+  sheet list mismatch and counted separately.
+- **Books saved by Excel** in all formats at once are in
+  [Fixtures/Excel](../tests/Cellwright.Xls.Tests/Fixtures/Excel/). They hold what the corpus lacks:
+  tables and references to them, conditional formats of every kind, dynamic and other array
+  formulas, links, names of every scope. Read from `.xlsb`, each has to equal its `.xlsx`, but for
+  the differences the test names one by one.
 - **Encrypted workbooks**: ExcelDataReader matrix — standard scheme with 128, 192, and 256-bit keys
   and agile with all hashes; each checks content, not just absence of exception. Files on DES, 3DES,
   and RC2 are rejected with the algorithm name, as for xlsx.
@@ -160,13 +173,13 @@ Across the whole corpus `UndecodedFormula` does not occur once now: 11,696 formu
 
 ### Where coverage is synthetic only
 
-This deserves to be stated plainly because a green run does not show it. **There is no conditional
-formatting or tables in any of the 66 corpus files** — nor hyperlinks, for that matter.
-Those readers — including color scales, data bars, and icon sets — are verified by fixtures built
-byte-by-byte in tests from MS-XLSB, and that only shows the code agrees with the spec reading
-baked into the same test. The `BrtDXF` property bytes were additionally checked against files
-created by Excel 16, but the committed regression is still synthetic; neither check replaces a
-real conditional-formatting file in the corpus.
+This deserves to be stated plainly because a green run does not show it. **There are no hyperlinks,
+conditional formats or tables in any of the 66 corpus files.** The last two are covered by the
+books saved by Excel, color scales and icon sets with their thresholds included. Hyperlinks, data
+bars and the properties of `BrtDXF` are verified by fixtures built byte by byte in tests from
+MS-XLSB, and that only shows the code agrees with the spec reading baked into the same test. How
+much this is worth was seen with the rules themselves: every release before the first book of Excel
+was tried misread them, with all such tests green.
 
 By contrast: values, formulas, notes, and data validation are touched by the corpus, and the
 cross-format oracle works there — independent reading of the same content by different code.

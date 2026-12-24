@@ -70,7 +70,7 @@ internal static class DepreciationFunctions
         }
 
         double factor = 2;
-        if (args.Length > 4 && !args[4].IsBlank && !Args.TryNumber(context, args[4], out factor, out error))
+        if (args.Length > 4 && !Args.TryNumber(context, args[4], out factor, out error))
             return FormulaValue.Scalar(error);
 
         if (cost < 0 || salvage < 0 || life <= 0 || period < 1 || period > life || factor <= 0)
@@ -102,7 +102,7 @@ internal static class DepreciationFunctions
         }
 
         double month = 12;
-        if (args.Length > 4 && !args[4].IsBlank && !Args.TryNumber(context, args[4], out month, out error))
+        if (args.Length > 4 && !Args.TryNumber(context, args[4], out month, out error))
             return FormulaValue.Scalar(error);
 
         month = Math.Floor(month);

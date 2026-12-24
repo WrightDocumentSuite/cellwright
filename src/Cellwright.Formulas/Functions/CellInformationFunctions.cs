@@ -9,19 +9,22 @@ internal static class CellInformationFunctions
 {
     public static void Register(FunctionRegistryBuilder builder)
     {
-        builder.Add("CELL", 1, 2, Cell, isVolatile: true, wantsRawReferences: true);
+        builder.Add("CELL", 1, 2, Cell, isVolatile: true, wantsRawReferences: true, acceptsErrors: true);
         builder.Add("INFO", 1, 1, Info, isVolatile: true);
     }
 
     private static FormulaValue Cell(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        string infoType = Args.Text(context, args[0]).ToLowerInvariant();
+        CellValue asked = Operators.Dereference(args[0], context);
+        if (asked.IsError)
+            return FormulaValue.Scalar(asked);
 
         // Without a reference Excel reports on the last-changed cell; an engine that
         // recalculates in graph order has no such notion, so the reference is required.
-        if (args.Length < 2 || args[1].Kind != FormulaValueKind.Reference)
-            return FormulaValue.Error(ExcelError.Value);
+        if (args.Length < 2 || !args[1].IsReference)
+            return args.Length > 1 && args[1].IsError ? args[1] : FormulaValue.Error(ExcelError.Value);
 
+        string infoType = Coercion.ToText(asked, context.DateSystem).ToLowerInvariant();
         ReferenceValue reference = args[1].AsReference;
         Worksheet sheet = reference.Sheet;
         var cell = new CellRef(reference.FirstRow, reference.FirstColumn);
@@ -30,7 +33,7 @@ internal static class CellInformationFunctions
         switch (infoType)
         {
             case "address":
-                return FormulaValue.Text($"${ColumnName.Format(cell.Column)}${cell.Row}");
+                return FormulaValue.Text(AddressOf(reference, cell));
             case "col":
                 return FormulaValue.Number(cell.Column);
             case "row":
@@ -84,6 +87,22 @@ internal static class CellInformationFunctions
             default:
                 return FormulaValue.Error(ExcelError.Value);
         }
+    }
+
+    /// <summary>The first cell of a reference, followed by all of the other areas when there are several.</summary>
+    private static string AddressOf(ReferenceValue reference, CellRef cell)
+    {
+        string address = Absolute(cell);
+        for (ReferenceValue? area = reference.Next; area is not null; area = area.Next)
+        {
+            address += "," + Absolute(new CellRef(area.FirstRow, area.FirstColumn));
+            if (!area.Alone.IsSingleCell)
+                address += ":" + Absolute(new CellRef(area.EndRow, area.EndColumn));
+        }
+
+        return address;
+
+        static string Absolute(CellRef cell) => $"${ColumnName.Format(cell.Column)}${cell.Row}";
     }
 
     /// <summary>Whether the negative section colors or parenthesizes, as CELL reports them.</summary>

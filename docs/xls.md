@@ -147,8 +147,8 @@ that would touch every record `BiffWriter` writes.
 | Container | MS-CFB v3/v4: FAT, DIFAT, miniFAT, directory; streams `Workbook` (BIFF8) and `Book` (BIFF5) |
 | Values | RK, MulRk, Number, BoolErr, Blank, MulBlank, LabelSst, Label, RString (with per-run rich text formatting) |
 | Strings | SST with `Continue` stitching (including strings split mid-character and rich-text formatting runs) |
-| Formulas | Rgce → text: all operators and operands, 3-D references, arrays, shared formulas via PtgExp |
-| Link table | SupBook/ExternSheet/ExternName: references to another workbook with its path and sheet names, add-in function names (Analysis ToolPak's `EOMONTH` and the like) |
+| Formulas | Tokens → text, those of Excel 5.0/95 too: all operators and operands, 3-D references, array constants, shared and array formulas |
+| Link table | SupBook/ExternSheet/ExternName: cells and names of another workbook with its path, names local to a sheet (`Sheet1!Rate`), add-in function names (Analysis ToolPak's `EOMONTH` and the like, also under their Russian names) |
 | Styles | Font, Format, XF, Style, Palette → `CellStyle` in the workbook's shared pool |
 | Sheet | Row, ColInfo, MergeCells, Window2, Pane, Scl, HLink, HLinkTooltip, DV, SheetExt, Protect |
 | Hyperlinks | OLE monikers per MS-OSHARED 2.3.7: URL, file, composite, anti-, item; target stored as string; tooltip from a separate record |
@@ -156,15 +156,21 @@ that would touch every record `BiffWriter` writes.
 | Nested substreams | Embedded chart — substream inside a sheet: skipped entirely; records after it (comments, window, merges) are read as part of the sheet |
 | Comments | Note + Obj (ftCmo) + TxO: anchor, author, and text from Continue fragments → `Worksheet.Comments` |
 | Print | Setup, margins, Header/Footer (+ HeaderFooter 0x089C), HCenter/VCenter, PrintGrid/PrintRowCol, WsBool, page breaks |
-| Conditional formatting | CondFmt/CF (comparison and formula, DXFN → `DifferentialStyle`), CondFmt12/CF12 (activity and CFVO formulas, theme colors with tint, color scales, data bars including minimum/maximum lengths, icon sets including strict/inclusive thresholds) |
+| Conditional formatting | CondFmt/CF (comparison and formula, DXFN → `DifferentialStyle`) with CFEx (priority, "stop if true"), CondFmt12/CF12 (activity and CFVO formulas, theme colors with tint, color scales, data bars including minimum/maximum lengths, icon sets including strict/inclusive thresholds) |
 | Workbook | BoundSheet8 (names, three visibility states), Date1904, CodePage, Lbl, SupBook/ExternSheet |
 | Calculation | CalcIter, CalcCount, CalcDelta → `Workbook.Iteration`. The format repeats them in every sheet; when sheets disagree, the last one is taken, as Excel does |
 | Encryption | FilePass: XOR, RC4, RC4 CryptoAPI; and encrypted xlsx package in the same container |
 | Macros | VBA project from `_VBA_PROJECT_CUR` storage — separate API, not through the model ([vba.md](vba.md)) |
 
 Dates and durations are recovered the same way as in xlsx: a number becomes `DateTime` or
-`TimeSpan` when its number format is date or `[h]:mm`. Cached formula values go through the same
-classification.
+`TimeSpan` when its number format is date or `[h]:mm`, and stays a number when it is too large for
+either. Cached formula values go through the same classification.
+
+A formula is calculated the way it was meant, which in an old workbook is often one value out of a
+range: see [How a formula reads a range](formulas.md#how-a-formula-reads-a-range). Dynamic arrays
+come back as array formulas over the cells they filled, because that is how Excel saves them here.
+Names that have become cell addresses since the grid grew, such as `TAX2010`, get an underscore in
+front, as in Excel.
 
 Built-in Excel names are applied to the model, not left as names: `_xlnm.Print_Area` becomes the
 sheet's print area, `_xlnm._FilterDatabase` the auto-filter range (and sets `AutoFilterIsActive`,
@@ -200,12 +206,12 @@ yielded only when nothing more will be added to it.
 ### BIFF5 and BIFF2–4
 
 BIFF5 (Excel 5.0/95) is read the same way: same container, stream named `Book`, single-byte strings
-in the declared code page. BIFF2–4 is a file without a container at all — a bare record stream with
-one sheet; values and basic number formats are read.
+in the declared code page, formulas with narrower fields. BIFF2–4 is a file without a container at
+all — a bare record stream with one sheet; values and basic number formats are read.
 
-Formulas from those generations are not decoded: their encoding differs, and the cached result is
-already in the file, so the cell keeps the last displayed value. Loading reports this with a
-`LegacyBiff` warning.
+Formulas of BIFF2–4 are not decoded: their encoding differs, and the cached result is already in
+the file, so the cell keeps the last displayed value. Loading reports this with a `LegacyBiff`
+warning.
 
 ### Code pages
 
@@ -225,19 +231,54 @@ Without registration, text is read as Windows-1252 and a `UnknownCodePage` warni
 names, then sheets in 32-row blocks with `DBCell` index, all in a minimal CFB container.
 
 Numbers are written as RK when four bytes hold them exactly, and as `Number` otherwise. Formulas
-are encoded back to Ptg through the `Cellwright.Formulas` parser; what has no token in this format
-is written as the last value with a warning.
+are encoded back to tokens through the `Cellwright.Formulas` parser; what has none in this format
+is written as the last value with a warning. Calculate the workbook first, so that there is one.
 
 | Area | Details |
 | --- | --- |
 | Values | RK/Number, LabelSst with shared string table (including rich-text formatting runs), BoolErr, Blank; dates as numbers with their format |
-| Formulas | Ptg via `Cellwright.Formulas` parser, including 3-D references (SupBook + ExternSheet) |
+| Formulas | [As Excel stores them](#how-formulas-are-stored), with 3-D references, array constants and array formulas |
+| Names | Those of the workbook and of its sheets, print areas and titles, the range of a filter |
 | Styles | Font, Format, XF, Style, 56-slot palette with color quantization |
 | Sheet | ColInfo, Row, MergeCells, Window2/Pane/Scl, HLink, Protect |
 | Print | WsBool, Setup, margins, headers/footers (including even and first page), breaks |
 | Data validation | DVal + DV: types, operators, messages, lists — both by reference and literal enumeration |
+| Conditional formatting | CondFmt/CF with CFEx for priority and "stop if true"; which rules, see [Known limitations](#known-limitations) |
 | Comments | Drawing layer: MsoDrawingGroup in workbook, MsoDrawing/Obj/TxO and Note on sheet |
 | Calculation | CalcMode, CalcCount, CalcRefMode, CalcIter, CalcDelta, CalcSaveRecalc at the head of every sheet, from `Workbook.Iteration` |
+
+### How formulas are stored
+
+Excel computes a formula of this format from its tokens alone and does not look at the meaning
+again. An operand asked for in the wrong way opens without complaint and shows another number.
+So the writer stores what Excel derives when a person types the formula:
+
+- **The class of every operand**: a reference, one value, or an array. Releases before this one
+  asked for values everywhere, and Excel showed `#VALUE!` for most of their formulas over ranges.
+- **Array formulas.** One that goes on with several values the way it is entered today,
+  `SUM(IF(A1:A9>0,B1:B9))`, is stored as an array formula, which is how Excel saves it here. An
+  older Excel shows braces around it and computes the same.
+- **Functions that came after the format** are called by name, `_xlfn.SUMIFS`. Excel 2007 and later
+  know them. So are the 93 functions of the Analysis ToolPak, such as `EOMONTH`. Excel itself saves
+  those under the names they have in its own language and shows `#NAME?` for the names of another;
+  this spelling works in every one. LibreOffice does not know it for the ToolPak functions and
+  shows the stored values until it recalculates.
+- **What does not fit is stored as its last value**, with `UnwritableFormula`: a reference past row
+  65,536 or column IV, `LET` and `LAMBDA`, a function this library does not know, a reference to
+  another workbook, a formula longer than one record (8,224 bytes; array constants may go on in
+  further ones, except in array formulas). Table references are stored as the cells they stand for.
+- **Relative references of names and conditional formats** reach 127 columns and 32,767 rows. Excel
+  reads a longer one as the way round the other edge of the sheet, so the name or the rule is left
+  out instead, with `UnwritableName` or `ConditionalFormatsNotWritten`. Formulas that use the name
+  keep their values.
+
+The rules were read out of files in which Excel 16.0 had saved about 48 thousand formulas, entered
+as today, as before dynamic arrays and with Ctrl+Shift+Enter. 2,929 of them, picked so that together
+they have every pair of neighbouring tokens, are kept in
+[formula-tokens.jsonl](../tests/Cellwright.Xls.Tests/Fixtures/Excel/formula-tokens.jsonl) and held on
+every test run. 25 are known to be stored in another way that computes the same.
+
+### Settings and comments
 
 The calculation settings are workbook settings, but BIFF8 states them in each sheet's substream,
 and Excel reads them only there. The same records in the global substream are ignored: a file that
@@ -263,7 +304,9 @@ broken. Codes specific to the binary format:
 | `MissingEof` | Substream has no end marker; next substream's start used as boundary |
 | `BadSheetOffset` | Sheet offset in BoundSheet8 is wrong; sheet found nearby or read empty |
 | `SkippedSheet` | Chart, macro, or dialog sheet — this package does not model them |
-| `UndecodedFormula` | Formula has a construct with no renderer; value kept |
+| `UndecodedFormula` | Formula has a construct with no renderer, such as a call of a function in another workbook; value kept |
+| `UndecodedName`, `BadDefinedName` | The same for a defined name, or its name is not a valid one; the name is dropped |
+| `UndecodedValidation` | The same for a validation; the rule is dropped |
 | `UnknownCodePage` | Declared code page unavailable; text read as Windows-1252 |
 | `TruncatedSst` | String table promises more strings than it contains |
 | `UnknownHyperlinkTarget` | Link described by an unparseable moniker; display text kept |
@@ -272,8 +315,9 @@ broken. Codes specific to the binary format:
 | `CfRule12Skipped` | Conditional formatting rule with no place in the model was not read |
 | `GridTooLarge` | On write: content beyond 65536×256 does not fit the legacy grid |
 | `TextTooLong` | Text longer than 32767 characters was truncated |
-| `UnwritableFormula` | On write: formula or validation rule has no BIFF encoding |
-| `ConditionalFormatsNotWritten` | On write: rule type with no classic record (scale, data bar, icons, rank, average, duplicates, period) |
+| `UnwritableFormula` | On write: a formula has no encoding and its last value is written, or a validation has none and is left out |
+| `UnwritableName` | On write: a defined name has no encoding and is left out |
+| `ConditionalFormatsNotWritten` | On write: rule type with no classic record (scale, data bar, icons, rank, average, duplicates, period), or a formula the record cannot hold |
 | `ThreadedCommentsNotWritten` | On write: threaded comments have no representation in the legacy format; convert them to classic comments to retain their text |
 
 ## Known limitations
@@ -319,19 +363,21 @@ broken. Codes specific to the binary format:
   A `CondFmt` group counts its rules as a field allowing one to three, so a fourth rule over the
   same range goes in a separate group, not lost. Rules are grouped by matching range sets — there
   is no alternative: one record names one cell set for all rules beneath it.
-- **CFEx records** (Excel 2007 extensions on classic groups) are not parsed: priority and "stop if
-  true" for such rules come from order in the file.
-- **BIFF5 and BIFF2–4**: values and basic formats only; formulas as cached value. Streaming is not
+
+  Without a CFEx record behind them, rules take the order of the file for their priority and each
+  of them stops the ones after it. That is how Excel reads files of its versions before 2007.
+- **BIFF2–4**: values and basic formats only; formulas as cached value. Streaming is not
   available for them: without a sheet table there is nothing to seek to.
-- **Ptg operand classes** on write are set to the value class. Excel rebuilds them on first
-  recalculation, and every tested reader tolerates that, but a formula whose meaning depends on
-  class difference may evaluate differently in Excel until the first recalc.
-- **External workbook references are read but not evaluated.** Formula text names the workbook, its
-  path, and sheet — `'[C:\Reports\LastYear.xls]Sheet1'!$D:$I` — so you can see where it points, but
-  the engine does not leave the current workbook and returns `#NAME?`. A name defined in another
-  workbook becomes `#REF!`: Excel caches exactly that in such a formula when the file is no longer
-  there. Add-in functions are a separate case and resolve to their own name: Analysis ToolPak's
-  `EOMONTH` is stored the same way but means a function, not a reference.
+- **There are no tables.** Excel does not save them to this format, and a reference such as
+  `Sales[Qty]` comes back as the cells it stood for.
+- **References to other workbooks are read but not evaluated.** The formula names the workbook with
+  its path, `'C:\Reports\[LastYear.xls]Sheet1'!$D:$I`, or for a name `'LastYear.xls'!Rate`. The cell
+  shows the value from the file until the workbook is calculated, and `#REF!` or `#NAME?` from then
+  on. A path is given as the file has it, relative to the folder of the file where Excel saved it
+  that way. Excel accepts both spellings in an `.xlsx` as well, but looks for a relative path in its
+  own current folder: update the links there once.
+- **Functions of a VBA project** in the same workbook are read by their names and answer `#NAME?`
+  once the workbook is calculated, as in `.xlsx`.
 - **`.xls` is always written unencrypted**, even if the source was encrypted: BIFF encrypts record
   bodies selectively, and that would touch every record the writer emits. Password-protected xlsx, by
   contrast, is both read and written — `SaveEncryptedAsync`.
@@ -344,9 +390,18 @@ broken. Codes specific to the binary format:
   49.8M comparisons, 27 mismatches (0.00005%), and in each this package is more accurate: wrong
   values the oracle returns as blank, and array formula cache it does not reach.
 - **Formula oracle**: decoded expression is evaluated by the engine and compared to cached result
-  from the file — 98.2% match on 54k formulas. The remainder is concentrated in 21 of 293
-  workbooks, two of which account for most of it; volatile functions and `#REF!` references are
-  excluded from the sample — their cache is not reproducible by definition.
+  from the file, over the first 150 workbooks of the corpus: 43,341 of 43,358 formulas agree, and
+  the other 17 are in 4 files. Volatile functions and `#REF!` references are excluded from the
+  sample — their cache is not reproducible by definition.
+- **Books saved by Excel**: the same content saved as `.xlsx`, `.xls`, `.xlsb` and, where it can be
+  told, Excel 5.0/95 is in
+  [Fixtures/Excel](../tests/Cellwright.Xls.Tests/Fixtures/Excel/) — array formulas, names, links,
+  conditional formats, validations, references over the edge of the old grid and to deleted sheets.
+  All of them have to come out alike, but for the differences a test names one by one.
+- **Written formulas in Excel**: 46 thousand formulas saved by this package were recalculated by
+  Excel 16.0 next to its own file of the same formulas. This is what showed that agreement of
+  readers proves nothing about a formula: files earlier releases had written passed every external
+  library and were wrong in Excel.
 - **Formula text oracle**: the same corpus is decoded in parallel with NPOI and the two texts
   compared expression by expression — 99.1% match, differences in 3 of 119 files. Comparison with
   an external decoder catches what neither round-trip nor the value oracle sees: a "reader and

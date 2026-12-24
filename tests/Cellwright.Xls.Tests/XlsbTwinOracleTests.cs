@@ -50,6 +50,9 @@ public sealed class XlsbTwinOracleTests
             Compare(left, right, Path.GetFileName(binary), report);
         }
 
+        TestContext.Current.TestOutputHelper?.WriteLine(
+            $"Oracle: {report.Pairs} pairs, {report.Divergent} of them with other sheets; {report.Mismatched} of {report.Compared} cells " +
+            $"and {report.FormulaGaps} of {report.Formulas} formulas differ.");
         Assert.True(report.Pairs > 40, $"Only {report.Pairs} pairs could be opened; coverage has dropped.");
         Assert.True(report.Compared > 200_000, $"Only {report.Compared} cells were comparable; coverage has dropped.");
 

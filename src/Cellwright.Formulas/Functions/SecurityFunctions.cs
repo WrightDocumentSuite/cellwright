@@ -180,7 +180,7 @@ internal static class SecurityFunctions
         if (settlement >= maturity || first <= 0 || second <= 0 || basis is < 0 or > 4)
             return FormulaValue.Error(ExcelError.Number);
 
-        double fraction = DayCountFunctions.YearFraction(settlement.Date, maturity.Date, basis);
+        double fraction = DayCountFunctions.YearFraction(settlement.Date, maturity.Date, basis, context.DateSystem);
         double result = combine(first, second, fraction);
         return double.IsNaN(result) || double.IsInfinity(result) || result < 0
             ? FormulaValue.Error(ExcelError.Number)
@@ -196,9 +196,9 @@ internal static class SecurityFunctions
             return FormulaValue.Scalar(error);
         }
 
-        double issueToMaturity = DayCountFunctions.YearFraction(issue, maturity, basis);
-        double issueToSettlement = DayCountFunctions.YearFraction(issue, settlement, basis);
-        double settlementToMaturity = DayCountFunctions.YearFraction(settlement, maturity, basis);
+        double issueToMaturity = DayCountFunctions.YearFraction(issue, maturity, basis, context.DateSystem);
+        double issueToSettlement = DayCountFunctions.YearFraction(issue, settlement, basis, context.DateSystem);
+        double settlementToMaturity = DayCountFunctions.YearFraction(settlement, maturity, basis, context.DateSystem);
 
         double price = ((100 + (issueToMaturity * rate * 100)) / (1 + (settlementToMaturity * second))) -
             (issueToSettlement * rate * 100);
@@ -217,9 +217,9 @@ internal static class SecurityFunctions
         if (price <= 0)
             return FormulaValue.Error(ExcelError.Number);
 
-        double issueToMaturity = DayCountFunctions.YearFraction(issue, maturity, basis);
-        double issueToSettlement = DayCountFunctions.YearFraction(issue, settlement, basis);
-        double settlementToMaturity = DayCountFunctions.YearFraction(settlement, maturity, basis);
+        double issueToMaturity = DayCountFunctions.YearFraction(issue, maturity, basis, context.DateSystem);
+        double issueToSettlement = DayCountFunctions.YearFraction(issue, settlement, basis, context.DateSystem);
+        double settlementToMaturity = DayCountFunctions.YearFraction(settlement, maturity, basis, context.DateSystem);
 
         double invested = (price / 100) + (issueToSettlement * rate);
         double yield = ((1 + (issueToMaturity * rate)) - invested) / invested / settlementToMaturity;
@@ -306,7 +306,7 @@ internal static class SecurityFunctions
             !DateTimeFunctions.TryDate(context, args[1], out DateTime firstInterest, out error) ||
             !DateTimeFunctions.TryDate(context, args[2], out DateTime settlement, out error) ||
             !Args.TryNumber(context, args[3], out double rate, out error) ||
-            !Args.TryNumber(context, args[4], out double par, out error) ||
+            !TryPar(context, args[4], out double par, out error) ||
             !Args.TryInteger(context, args[5], out int frequency, out error))
         {
             return FormulaValue.Scalar(error);
@@ -317,7 +317,7 @@ internal static class SecurityFunctions
             return FormulaValue.Scalar(error);
 
         bool fromIssue = true;
-        if (args.Length > 7 && !args[7].IsBlank && !Args.TryBoolean(context, args[7], out fromIssue, out error))
+        if (args.Length > 7 && !args[7].IsOmitted && !Args.TryBoolean(context, args[7], out fromIssue, out error))
             return FormulaValue.Scalar(error);
 
         issue = issue.Date;
@@ -389,7 +389,7 @@ internal static class SecurityFunctions
         if (!DateTimeFunctions.TryDate(context, args[0], out DateTime issue, out CellValue error) ||
             !DateTimeFunctions.TryDate(context, args[1], out DateTime settlement, out error) ||
             !Args.TryNumber(context, args[2], out double rate, out error) ||
-            !Args.TryNumber(context, args[3], out double par, out error))
+            !TryPar(context, args[3], out double par, out error))
         {
             return FormulaValue.Scalar(error);
         }
@@ -401,7 +401,18 @@ internal static class SecurityFunctions
         if (rate <= 0 || par <= 0 || basis is < 0 or > 4 || issue.Date >= settlement.Date)
             return FormulaValue.Error(ExcelError.Number);
 
-        return FormulaValue.Number(par * rate * DayCountFunctions.YearFraction(issue.Date, settlement.Date, basis));
+        return FormulaValue.Number(par * rate * DayCountFunctions.YearFraction(issue.Date, settlement.Date, basis, context.DateSystem));
+    }
+
+    /// <summary>The par value of a security, which is a thousand when its place is left empty.</summary>
+    private static bool TryPar(EvalContext context, in FormulaValue value, out double par, out CellValue error)
+    {
+        if (!value.IsOmitted)
+            return Args.TryNumber(context, value, out par, out error);
+
+        par = 1000;
+        error = CellValue.Blank;
+        return true;
     }
 
     /// <summary>settlement, maturity, rate, yield-or-price, redemption, frequency, [basis].</summary>

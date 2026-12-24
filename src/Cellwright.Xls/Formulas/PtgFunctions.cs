@@ -124,7 +124,7 @@ internal static class PtgFunctions
         (372, "THAINUMSOUND", 1), (373, "THAINUMSTRING", 1), (374, "THAISTRINGLENGTH", 1), (375, "ISTHAIDIGIT", 1),
         (376, "ROUNDBAHTDOWN", 1), (377, "ROUNDBAHTUP", 1), (378, "THAIYEAR", 1), (379, "RTD", VariableArgumentCount),
         (380, "CUBEVALUE", VariableArgumentCount), (381, "CUBEMEMBER", VariableArgumentCount),
-        (382, "CUBEMEMBERPROPERTY", VariableArgumentCount), (383, "CUBERANKEDMEMBER", VariableArgumentCount),
+        (382, "CUBEMEMBERPROPERTY", 3), (383, "CUBERANKEDMEMBER", VariableArgumentCount),
         (384, "HEX2BIN", VariableArgumentCount), (385, "HEX2DEC", 1), (386, "HEX2OCT", VariableArgumentCount),
         (387, "DEC2BIN", VariableArgumentCount), (388, "DEC2HEX", VariableArgumentCount), (389, "DEC2OCT", VariableArgumentCount),
         (390, "OCT2BIN", VariableArgumentCount), (391, "OCT2HEX", VariableArgumentCount), (392, "OCT2DEC", 1),

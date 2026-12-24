@@ -131,6 +131,7 @@ internal static class XlsWorkbookReader
 
             Worksheet sheet = WorkbookLoader.AddSheetSafe(workbook, entry.Name, warn);
             sheet.Visibility = entry.Visibility;
+            sheet.FormulaOriginOverrides = [];
 
             int offset = entry.Offset;
             if (reader.PeekTypeAt(offset) is not BiffRecordType.Bof)
@@ -163,7 +164,6 @@ internal static class XlsWorkbookReader
                     reader,
                     globals,
                     decoder,
-                    index,
                     NextSubstreamStart(reader, globals, offset),
                     warn,
                     loadBudget,

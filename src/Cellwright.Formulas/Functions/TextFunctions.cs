@@ -37,6 +37,12 @@ internal static class TextFunctions
         builder.Add("FIXED", 1, 3, Fixed);
     }
 
+    /// <summary>The most decimals <c>FIXED</c> and <c>DOLLAR</c> write.</summary>
+    internal const int MostDecimals = 127;
+
+    /// <summary>The longest text a number format gives in a formula, and the longest format <c>TEXT</c> reads.</summary>
+    internal const int LongestFormatted = 255;
+
     /// <summary>
     /// <c>FIXED(number, [decimals], [no_commas])</c> rounds a number and returns it as text.
     /// Negative decimals round to the left of the point, so <c>FIXED(12345.6,-2)</c> is 12,300.
@@ -47,7 +53,7 @@ internal static class TextFunctions
             return FormulaValue.Scalar(error);
 
         int decimals = 2;
-        if (args.Length > 1)
+        if (Args.IsGiven(args, 1))
         {
             if (!Args.TryNumber(context, args[1], out double requested, out error))
                 return FormulaValue.Scalar(error);
@@ -62,16 +68,23 @@ internal static class TextFunctions
             grouped = !suppress;
         }
 
+        if (decimals > MostDecimals)
+            return FormulaValue.Error(ExcelError.Value);
+
         if (decimals < 0)
         {
-            double scale = Math.Pow(10, -decimals);
-            number = Math.Round(number / scale, MidpointRounding.AwayFromZero) * scale;
+            number = Args.Round(number, decimals);
             decimals = 0;
         }
 
-        decimals = Math.Min(decimals, 127);
         string format = (grouped ? "#,##0" : "0") + (decimals > 0 ? "." + new string('0', decimals) : "");
-        return Wrap(number.ToString(format, CultureInfo.InvariantCulture));
+        string text = number.ToString(format, CultureInfo.InvariantCulture);
+
+        // What rounds to nothing has no sign in Excel: −0.001 is 0.00.
+        if (text[0] == '-' && !text.AsSpan(1).ContainsAnyExcept("0,."))
+            text = text[1..];
+
+        return text.Length > LongestFormatted ? FormulaValue.Error(ExcelError.Value) : FormulaValue.Text(text);
     }
 
     /// <summary>
@@ -86,6 +99,9 @@ internal static class TextFunctions
             return FormulaValue.Scalar(value);
 
         string code = Args.Text(context, args[1]);
+        if (code.Length > LongestFormatted)
+            return FormulaValue.Error(ExcelError.Value);
+
         CultureInfo culture = context.FormatCulture;
         if (!ReferenceEquals(culture, CultureInfo.InvariantCulture))
         {
@@ -98,7 +114,9 @@ internal static class TextFunctions
         }
 
         string? result = Cellwright.Styles.NumberFormatRenderer.FormatForText(value, code, culture, context.DateSystem);
-        return result is null ? FormulaValue.Error(ExcelError.Value) : Wrap(result);
+        return result is null || result.Length > LongestFormatted
+            ? FormulaValue.Error(ExcelError.Value)
+            : FormulaValue.Text(result);
     }
 
     private static FormulaValue Concat(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -106,15 +124,20 @@ internal static class TextFunctions
         var builder = new StringBuilder();
         foreach (ref readonly FormulaValue arg in args)
         {
-            foreach (CellValue value in new ArgumentValues(arg, context))
+            var values = new ArgumentValues(arg, context);
+            while (values.MoveNext())
             {
-                if (value.IsError)
-                    return FormulaValue.Scalar(value);
-                builder.Append(Coercion.ToText(value, context.DateSystem));
+                if (values.Current.IsError)
+                    return FormulaValue.Scalar(values.Current);
+
+                string text = Coercion.ToText(values.Current, context.DateSystem);
+                if ((long)text.Length * values.Weight > SheetLimits.MaxCellTextLength - builder.Length)
+                    return FormulaValue.Error(ExcelError.Calc);
+                builder.Insert(builder.Length, text, values.Weight);
             }
         }
 
-        return Wrap(builder.ToString());
+        return FormulaValue.Text(builder.ToString());
     }
 
     private static FormulaValue Concatenate(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -125,56 +148,76 @@ internal static class TextFunctions
         return Wrap(builder.ToString());
     }
 
+    /// <summary>
+    /// <c>TEXTJOIN(separator, ignore_empty, …)</c>. Several separators are put in one after the
+    /// other, starting over at the end: <c>TEXTJOIN({", ","; "},TRUE,A1:A9)</c> joins in pairs.
+    /// </summary>
     private static FormulaValue TextJoin(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        string separator = Args.Text(context, args[0]);
-        if (!Args.TryBoolean(context, args[1], out bool ignoreEmpty, out CellValue error))
+        if (!Operators.TryGetElements(args[0], context, out ArrayValue given))
+            return FormulaValue.Error(ExcelError.Value);
+
+        var separators = new string[given.Count];
+        for (int i = 0; i < separators.Length; i++)
+        {
+            if (given.Values[i].IsError)
+                return FormulaValue.Scalar(given.Values[i]);
+            separators[i] = Coercion.ToText(given.Values[i], context.DateSystem);
+        }
+
+        bool ignoreEmpty = true;
+        if (!args[1].IsOmitted && !Args.TryBoolean(context, args[1], out ignoreEmpty, out CellValue error))
             return FormulaValue.Scalar(error);
 
         var builder = new StringBuilder();
-        bool first = true;
+        int joined = 0;
         foreach (ref readonly FormulaValue arg in args[2..])
         {
-            foreach (CellValue value in new ArgumentValues(arg, context))
+            var values = new ArgumentValues(arg, context);
+            while (values.MoveNext())
             {
+                CellValue value = values.Current;
                 if (value.IsError)
                     return FormulaValue.Scalar(value);
                 if (ignoreEmpty && (value.IsBlank || (value.IsText && value.GetText().Length == 0)))
                     continue;
 
-                if (!first)
-                    builder.Append(separator);
-                builder.Append(Coercion.ToText(value, context.DateSystem));
-                first = false;
+                string text = Coercion.ToText(value, context.DateSystem);
+                for (int left = values.Weight; left > 0; left--)
+                {
+                    if (joined > 0)
+                        builder.Append(separators[(joined - 1) % separators.Length]);
+                    builder.Append(text);
+                    joined++;
+                    if (builder.Length > SheetLimits.MaxCellTextLength)
+                        return FormulaValue.Error(ExcelError.Calc);
+                }
             }
         }
 
-        return Wrap(builder.ToString());
+        return FormulaValue.Text(builder.ToString());
     }
 
     private static FormulaValue Slice(EvalContext context, ReadOnlySpan<FormulaValue> args, bool fromLeft)
     {
         string text = Args.Text(context, args[0]);
-        int count = 1;
-        if (args.Length > 1 && !Args.TryInteger(context, args[1], out count, out CellValue error))
+        int count = Math.Min(text.Length, 1);
+        if (args.Length > 1 && !Args.TryCount(context, args[1], out count, out CellValue error, atMost: text.Length))
             return FormulaValue.Scalar(error);
-        if (count < 0)
-            return FormulaValue.Error(ExcelError.Value);
 
-        count = Math.Min(count, text.Length);
         return Wrap(fromLeft ? text[..count] : text[^count..]);
     }
 
     private static FormulaValue Mid(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
         string text = Args.Text(context, args[0]);
-        if (!Args.TryInteger(context, args[1], out int start, out CellValue error) ||
-            !Args.TryInteger(context, args[2], out int count, out error))
+        if (!Args.TryCount(context, args[1], out int start, out CellValue error) ||
+            !Args.TryCount(context, args[2], out int count, out error))
         {
             return FormulaValue.Scalar(error);
         }
 
-        if (start < 1 || count < 0)
+        if (start < 1)
             return FormulaValue.Error(ExcelError.Value);
         if (start > text.Length)
             return FormulaValue.Text("");
@@ -213,18 +256,18 @@ internal static class TextFunctions
     private static FormulaValue Replace(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
         string text = Args.Text(context, args[0]);
-        if (!Args.TryInteger(context, args[1], out int start, out CellValue error) ||
-            !Args.TryInteger(context, args[2], out int count, out error))
+        if (!Args.TryCount(context, args[1], out int start, out CellValue error) ||
+            !Args.TryCount(context, args[2], out int count, out error))
         {
             return FormulaValue.Scalar(error);
         }
 
         string replacement = Args.Text(context, args[3]);
-        if (start < 1 || count < 0)
+        if (start < 1)
             return FormulaValue.Error(ExcelError.Value);
 
         int prefix = Math.Min(start - 1, text.Length);
-        int suffixStart = Math.Min(prefix + count, text.Length);
+        int suffixStart = prefix + Math.Min(count, text.Length - prefix);
         return Wrap(string.Concat(text.AsSpan(0, prefix), replacement, text.AsSpan(suffixStart)));
     }
 
@@ -239,7 +282,7 @@ internal static class TextFunctions
         if (start < 1 || start > haystack.Length + 1)
             return FormulaValue.Error(ExcelError.Value);
 
-        int index = wildcards && Wildcard.ContainsWildcards(needle)
+        int index = wildcards && Wildcard.IsPattern(needle)
             ? Wildcard.IndexOf(haystack, needle, start - 1)
             : haystack.IndexOf(needle, start - 1, comparison);
 
@@ -249,10 +292,10 @@ internal static class TextFunctions
     private static FormulaValue Repeat(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
         string text = Args.Text(context, args[0]);
-        if (!Args.TryInteger(context, args[1], out int count, out CellValue error))
+        if (!Args.TryCount(context, args[1], out int count, out CellValue error))
             return FormulaValue.Scalar(error);
-        if (count < 0)
-            return FormulaValue.Error(ExcelError.Value);
+        if (text.Length == 0)
+            return FormulaValue.Text("");
         if ((long)text.Length * count > SheetLimits.MaxCellTextLength)
             return FormulaValue.Error(ExcelError.Value);
 
@@ -287,7 +330,7 @@ internal static class TextFunctions
         if (!number.IsError)
             return FormulaValue.Scalar(number);
 
-        return DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime date)
+        return DateTimeFunctions.TryParseDate(text, context.DateSystem, out DateTime date)
             ? FormulaValue.Number(ExcelSerialDate.FromDateTime(date, context.DateSystem))
             : FormulaValue.Error(ExcelError.Value);
     }

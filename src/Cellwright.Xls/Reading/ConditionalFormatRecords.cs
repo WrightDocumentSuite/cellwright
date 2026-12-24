@@ -15,10 +15,16 @@ internal sealed class ConditionalFormatCollector
 {
     private readonly List<ConditionalFormatRule> _rules = [];
 
-    /// <summary>Range lists by the group id that <c>CFEx</c> records point back at.</summary>
-    private readonly Dictionary<int, IReadOnlyList<RangeRef>> _groups = [];
+    /// <summary>The groups by the id that <c>CFEx</c> records point back at.</summary>
+    private readonly Dictionary<int, Group> _groups = [];
 
     private IReadOnlyList<RangeRef> _ranges = [];
+
+    /// <summary>
+    /// Where the classic rules of the group being read went in the list of all rules, or below
+    /// zero for one that was left out.
+    /// </summary>
+    private List<int> _places = [];
     private int _priority = 1;
     private int _unmodelled;
 
@@ -43,26 +49,73 @@ internal sealed class ConditionalFormatCollector
         int id = BinaryPrimitives.ReadUInt16LittleEndian(body[(offset + 2)..]) >> 1;
         offset += 12;
         _ranges = ReadRanges(body, offset);
-        _groups[id] = _ranges;
+        _places = [];
+        _groups[id] = new Group(_ranges, _places);
     }
 
     /// <summary>
-    /// Follows a <c>CFEx</c> record, which says that the rules after it belong to a group
-    /// stated earlier rather than to the one most recently read.
+    /// Follows a <c>CFEx</c> record. It adds to a classic rule what its own record has no room
+    /// for, or says that the newer rule after it belongs to a group stated earlier rather than to
+    /// the one most recently read.
     /// </summary>
     public void OnCfEx(ReadOnlySpan<byte> body)
     {
         // Twelve bytes of future-record header, a flag saying which kind of rule is extended,
         // then the id of the group.
+        const int KindOffset = 12;
         const int IdOffset = 16;
-        _ranges = IdOffset + 2 <= body.Length &&
-            _groups.TryGetValue(BinaryPrimitives.ReadUInt16LittleEndian(body[IdOffset..]), out IReadOnlyList<RangeRef>? group)
-                ? group
-                : [];
+        if (IdOffset + 2 > body.Length ||
+            !_groups.TryGetValue(BinaryPrimitives.ReadUInt16LittleEndian(body[IdOffset..]), out Group group))
+        {
+            _ranges = [];
+            return;
+        }
+
+        _ranges = group.Ranges;
+        if (BinaryPrimitives.ReadUInt32LittleEndian(body[KindOffset..]) == 0)
+            Extend(group.Places, body[(IdOffset + 2)..]);
+    }
+
+    /// <summary>
+    /// Reads the turn of a classic rule and whether it ends the matter when it holds.
+    /// </summary>
+    private void Extend(List<int> places, ReadOnlySpan<byte> body)
+    {
+        // The rule by its number in the group, its comparison and template, its turn, the flags.
+        if (body.Length < 7)
+            return;
+
+        int index = BinaryPrimitives.ReadUInt16LittleEndian(body);
+        if (index >= places.Count || places[index] < 0)
+            return;
+
+        ConditionalFormatRule rule = _rules[places[index]];
+        int priority = BinaryPrimitives.ReadUInt16LittleEndian(body[4..]);
+        _rules[places[index]] = new ConditionalFormatRule
+        {
+            Ranges = rule.Ranges,
+            Type = rule.Type,
+            Operator = rule.Operator,
+            Formulas = rule.Formulas,
+            Style = rule.Style,
+            StopIfTrue = (body[6] & 0x02) != 0,
+            Priority = priority > 0 ? priority : rule.Priority,
+        };
     }
 
     /// <summary>Reads a classic rule: a comparison or a formula, with the format to apply.</summary>
-    public void OnCf(ReadOnlySpan<byte> body, PtgDecoder decoder, int sheetIndex)
+    /// <remarks>
+    /// The versions that knew no other rules tried them in the order of the file and stopped at
+    /// the first that held. Excel still takes a rule that way when no <c>CFEx</c> says otherwise.
+    /// </remarks>
+    public void OnCf(ReadOnlySpan<byte> body, PtgDecoder decoder)
+    {
+        int count = _rules.Count;
+        ReadClassicRule(body, decoder);
+        _places.Add(_rules.Count > count ? count : -1);
+    }
+
+    private void ReadClassicRule(ReadOnlySpan<byte> body, PtgDecoder decoder)
     {
         if (body.Length < 6)
             return;
@@ -80,9 +133,9 @@ internal sealed class ConditionalFormatCollector
 
         int offset = 6;
         DifferentialStyle style = DifferentialFormat.Read(body, ref offset, _globals);
-        string?[] formulas = ReadFormulas(body, ref offset, cce1, cce2, decoder, sheetIndex);
+        string?[] formulas = ReadFormulas(body, ref offset, cce1, cce2, decoder);
 
-        AddComparisonRule(conditionType, comparison, formulas, style, stopIfTrue: false);
+        AddComparisonRule(conditionType, comparison, formulas, style, stopIfTrue: true);
     }
 
     /// <summary>
@@ -90,7 +143,7 @@ internal sealed class ConditionalFormatCollector
     /// format block; the graded types — color scales, data bars, icon sets — are new, and their
     /// parameters trail everything else in the record.
     /// </summary>
-    public void OnCf12(ReadOnlySpan<byte> body, PtgDecoder decoder, int sheetIndex)
+    public void OnCf12(ReadOnlySpan<byte> body, PtgDecoder decoder)
     {
         // 12 bytes of future-record header, then the same opening fields as CF.
         const int Prefix = 12;
@@ -110,13 +163,13 @@ internal sealed class ConditionalFormatCollector
 
         int offset = Prefix + 6;
         DifferentialStyle style = ReadExtendedFormat(body, ref offset);
-        string?[] formulas = ReadFormulas(body, ref offset, cce1, cce2, decoder, sheetIndex);
+        string?[] formulas = ReadFormulas(body, ref offset, cce1, cce2, decoder);
 
         // The activity formula, the flags, the priority and the template parameters sit between
         // the formulas and the graded parameters, all of them fixed width bar the first.
         bool hasActivityFormula = offset + 2 <= body.Length &&
             BinaryPrimitives.ReadUInt16LittleEndian(body[offset..]) != 0;
-        string? activityFormula = ReadParsedFormula(body, ref offset, decoder, sheetIndex);
+        string? activityFormula = ReadParsedFormula(body, ref offset, decoder);
         bool stopIfTrue = offset < body.Length && (body[offset] & 0x02) != 0;
         offset += 1;
         int priority = offset + 2 <= body.Length ? BinaryPrimitives.ReadUInt16LittleEndian(body[offset..]) : 0;
@@ -126,9 +179,9 @@ internal sealed class ConditionalFormatCollector
 
         ConditionalFormatRule? graded = conditionType switch
         {
-            0x03 => ReadColorScale(body, offset, decoder, sheetIndex),
-            0x04 => ReadDataBar(body, offset, decoder, sheetIndex),
-            0x06 => ReadIconSet(body, offset, decoder, sheetIndex),
+            0x03 => ReadColorScale(body, offset, decoder),
+            0x04 => ReadDataBar(body, offset, decoder),
+            0x06 => ReadIconSet(body, offset, decoder),
             _ => null,
         };
 
@@ -181,6 +234,7 @@ internal sealed class ConditionalFormatCollector
         _rules.Clear();
         _groups.Clear();
         _ranges = [];
+        _places = [];
         _unmodelled = 0;
     }
 
@@ -225,33 +279,30 @@ internal sealed class ConditionalFormatCollector
         });
     }
 
-    /// <summary>Reads the two rule formulas, each anchored at the top-left cell of the first range.</summary>
-    private string?[] ReadFormulas(
-        ReadOnlySpan<byte> body, ref int offset, int cce1, int cce2, PtgDecoder decoder, int sheetIndex)
-    {
-        CellRef anchor = _ranges.Count > 0 ? _ranges[0].Start : new CellRef(1, 1);
-        return
-        [
-            ReadFormula(body, ref offset, cce1, decoder, sheetIndex, anchor),
-            ReadFormula(body, ref offset, cce2, decoder, sheetIndex, anchor),
-        ];
-    }
+    /// <summary>Reads the two formulas of a rule.</summary>
+    private string?[] ReadFormulas(ReadOnlySpan<byte> body, ref int offset, int cce1, int cce2, PtgDecoder decoder) =>
+        [ReadFormula(body, ref offset, cce1, decoder), ReadFormula(body, ref offset, cce2, decoder)];
 
-    private static string? ReadFormula(
-        ReadOnlySpan<byte> body, ref int offset, int length, PtgDecoder decoder, int sheetIndex, CellRef anchor)
+    private string? ReadFormula(ReadOnlySpan<byte> body, ref int offset, int length, PtgDecoder decoder)
     {
         length = Math.Min(length, Math.Max(0, body.Length - offset));
         if (length <= 0)
             return null;
 
-        string? text = decoder.Decode(body.Slice(offset, length), anchor, sheetIndex);
+        string? text = Decode(body.Slice(offset, length), decoder);
         offset += length;
         return text;
     }
 
+    /// <summary>
+    /// Decodes a formula of the group. It counts from the corner of all its ranges together, and
+    /// has no array constants: Excel takes none in a rule.
+    /// </summary>
+    private string? Decode(ReadOnlySpan<byte> tokens, PtgDecoder decoder) =>
+        decoder.Decode(tokens, [], RangeRef.Around(_ranges).Start, FormulaHome.ConditionalFormat);
+
     /// <summary>Reads a formula that states its own length, which the graded rules use.</summary>
-    private string? ReadParsedFormula(
-        ReadOnlySpan<byte> body, ref int offset, PtgDecoder decoder, int sheetIndex)
+    private string? ReadParsedFormula(ReadOnlySpan<byte> body, ref int offset, PtgDecoder decoder)
     {
         if (offset + 2 > body.Length)
         {
@@ -262,12 +313,7 @@ internal sealed class ConditionalFormatCollector
         int length = BinaryPrimitives.ReadUInt16LittleEndian(body[offset..]);
         offset += 2;
         int available = Math.Min(length, Math.Max(0, body.Length - offset));
-        string? text = length > 0 && available == length
-            ? decoder.Decode(
-                body.Slice(offset, length),
-                _ranges.Count > 0 ? _ranges[0].Start : new CellRef(1, 1),
-                sheetIndex)
-            : null;
+        string? text = length > 0 && available == length ? Decode(body.Slice(offset, length), decoder) : null;
         offset += available;
         return text;
     }
@@ -295,8 +341,7 @@ internal sealed class ConditionalFormatCollector
         return style;
     }
 
-    private ConditionalFormatRule? ReadColorScale(
-        ReadOnlySpan<byte> body, int offset, PtgDecoder decoder, int sheetIndex)
+    private ConditionalFormatRule? ReadColorScale(ReadOnlySpan<byte> body, int offset, PtgDecoder decoder)
     {
         // Two counts of control points, then the value stops, then the colors.
         if (offset + 6 > body.Length)
@@ -310,7 +355,7 @@ internal sealed class ConditionalFormatCollector
         var values = new List<ConditionalValue>(stops);
         for (int i = 0; i < stops; i++)
         {
-            if (!TryReadValueObject(body, ref cursor, decoder, sheetIndex, out ConditionalValue value))
+            if (!TryReadValueObject(body, ref cursor, decoder, out ConditionalValue value))
                 return null;
 
             values.Add(value);
@@ -335,8 +380,7 @@ internal sealed class ConditionalFormatCollector
         };
     }
 
-    private ConditionalFormatRule? ReadDataBar(
-        ReadOnlySpan<byte> body, int offset, PtgDecoder decoder, int sheetIndex)
+    private ConditionalFormatRule? ReadDataBar(ReadOnlySpan<byte> body, int offset, PtgDecoder decoder)
     {
         // Flags, the two length percentages, then the bar color and the two value stops.
         if (offset + 22 > body.Length)
@@ -353,8 +397,8 @@ internal sealed class ConditionalFormatCollector
         ExcelColor color = ReadColor(body.Slice(offset + 6, 16));
 
         int cursor = offset + 22;
-        if (!TryReadValueObject(body, ref cursor, decoder, sheetIndex, out ConditionalValue minimum) ||
-            !TryReadValueObject(body, ref cursor, decoder, sheetIndex, out ConditionalValue maximum))
+        if (!TryReadValueObject(body, ref cursor, decoder, out ConditionalValue minimum) ||
+            !TryReadValueObject(body, ref cursor, decoder, out ConditionalValue maximum))
         {
             return null;
         }
@@ -375,8 +419,7 @@ internal sealed class ConditionalFormatCollector
         };
     }
 
-    private ConditionalFormatRule? ReadIconSet(
-        ReadOnlySpan<byte> body, int offset, PtgDecoder decoder, int sheetIndex)
+    private ConditionalFormatRule? ReadIconSet(ReadOnlySpan<byte> body, int offset, PtgDecoder decoder)
     {
         if (offset + 6 > body.Length)
             return null;
@@ -396,7 +439,7 @@ internal sealed class ConditionalFormatCollector
         var values = new List<ConditionalValue>(states);
         for (int i = 0; i < states; i++)
         {
-            if (!TryReadValueObject(body, ref cursor, decoder, sheetIndex, out ConditionalValue value))
+            if (!TryReadValueObject(body, ref cursor, decoder, out ConditionalValue value))
                 return null;
 
             if (cursor + 5 > body.Length)
@@ -428,7 +471,6 @@ internal sealed class ConditionalFormatCollector
         ReadOnlySpan<byte> body,
         ref int offset,
         PtgDecoder decoder,
-        int sheetIndex,
         out ConditionalValue value)
     {
         value = ConditionalValue.Minimum;
@@ -449,8 +491,7 @@ internal sealed class ConditionalFormatCollector
                 return false;
             }
 
-            CellRef anchor = _ranges.Count > 0 ? _ranges[0].Start : new CellRef(1, 1);
-            string? formula = decoder.Decode(body.Slice(offset, formulaLength), anchor, sheetIndex);
+            string? formula = Decode(body.Slice(offset, formulaLength), decoder);
             offset += formulaLength;
             if (formula is null)
                 return false;
@@ -582,6 +623,9 @@ internal sealed class ConditionalFormatCollector
             _ => null,
         };
     }
+
+    /// <summary>The cells the rules of a group cover, and where its classic rules went.</summary>
+    private readonly record struct Group(IReadOnlyList<RangeRef> Ranges, List<int> Places);
 
     /// <summary>Reads the range list that closes the group header.</summary>
     private static IReadOnlyList<RangeRef> ReadRanges(ReadOnlySpan<byte> body, int offset)

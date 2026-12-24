@@ -50,18 +50,17 @@ internal static class DatabaseFunctions
             return FormulaValue.Error(ExcelError.Value);
         }
 
-        if (!DatabaseQuery.TryBuild(database, criteria, context, out DatabaseQuery query))
+        ReferenceValue? source = args[0].IsReference ? args[0].AsReference : null;
+        ReferenceValue? conditions = args[2].IsReference ? args[2].AsReference : null;
+        if (!DatabaseQuery.TryBuild(database, source, criteria, conditions, context, out DatabaseQuery query))
             return FormulaValue.Error(ExcelError.Value);
 
         // Counting records needs no field at all, and that is the one case where the middle
         // argument may be left out: DCOUNTA(base,,conditions) asks how many records got through.
-        // A field of zero says the same thing, there being no zeroth column to have meant.
-        bool counting = reduction is Reduction.Count or Reduction.CountA;
-        CellValue field = Operators.Dereference(args[1], context);
-        if (counting && (args[1].IsBlank || (field.IsNumber && field.GetNumber() == 0)))
+        if (args[1].IsOmitted && reduction is Reduction.Count or Reduction.CountA)
             return FormulaValue.Number(Admitted(query, context));
 
-        if (!DatabaseQuery.TryResolveField(database, field, context, out int column))
+        if (!DatabaseQuery.TryResolveField(database, args[1].AsScalar, context, out int column))
             return FormulaValue.Error(ExcelError.Value);
 
         return Collect(query, column, reduction, context);
@@ -72,7 +71,7 @@ internal static class DatabaseFunctions
         int count = 0;
         for (int record = 0; record < query.Records; record++)
         {
-            if (query.Admits(record, context))
+            if (query.Admits(record))
                 count++;
         }
 
@@ -84,36 +83,37 @@ internal static class DatabaseFunctions
     {
         bool counting = reduction is Reduction.Count or Reduction.CountA;
         var numbers = new List<double>();
-        int nonEmpty = 0;
-        int admitted = 0;
+        int found = 0;
         CellValue first = CellValue.Blank;
 
         for (int record = 0; record < query.Records; record++)
         {
-            if (!query.Admits(record, context))
+            if (!query.Admits(record))
                 continue;
 
             CellValue value = query.Value(record, column);
             if (value.IsError && !counting)
                 return FormulaValue.Scalar(value);
 
-            if (admitted++ == 0)
+            // A record with an empty field holds nothing to find.
+            if (value.IsBlank)
+                continue;
+
+            if (found++ == 0)
                 first = value;
-            if (!value.IsBlank)
-                nonEmpty++;
             if (Aggregates.TryNumeric(value, fromRange: true, context, out double number, out _))
                 numbers.Add(number);
         }
 
-        return Reduce(reduction, numbers, nonEmpty, admitted, first);
+        return Reduce(reduction, numbers, found, first);
     }
 
     private static FormulaValue Reduce(
-        Reduction reduction, List<double> numbers, int nonEmpty, int admitted, in CellValue first) => reduction switch
+        Reduction reduction, List<double> numbers, int found, in CellValue first) => reduction switch
         {
             Reduction.Count => FormulaValue.Number(numbers.Count),
-            Reduction.CountA => FormulaValue.Number(nonEmpty),
-            Reduction.Get => Single(admitted, first),
+            Reduction.CountA => FormulaValue.Number(found),
+            Reduction.Get => Single(found, first),
             Reduction.Sum => FormulaValue.Number(numbers.Sum()),
             Reduction.Product => FormulaValue.Number(Product(numbers)),
             Reduction.Max => FormulaValue.Number(numbers.Count == 0 ? 0 : numbers.Max()),
@@ -125,11 +125,11 @@ internal static class DatabaseFunctions
         };
 
     /// <summary>
-    /// <c>DGET</c> asks for the one record that fits. Conditions that fit none are a mistake in
+    /// <c>DGET</c> asks for the one value that fits. Conditions that fit none are a mistake in
     /// the conditions, conditions that fit several are a mistake in the question, and Excel
     /// tells the two apart.
     /// </summary>
-    private static FormulaValue Single(int admitted, in CellValue first) => admitted switch
+    private static FormulaValue Single(int found, in CellValue first) => found switch
     {
         0 => FormulaValue.Error(ExcelError.Value),
         1 => FormulaValue.Scalar(first),

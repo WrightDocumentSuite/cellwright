@@ -95,6 +95,106 @@ internal readonly record struct TableRef(
         return new TableRef(tableName, first, last, area, text);
     }
 
+    /// <summary>
+    /// The cells the reference stands for, going by the shape the table has now. Nothing for an
+    /// unknown table or column, for headings or totals the table goes without, or for
+    /// <c>[@…]</c> beside anything but its data.
+    /// </summary>
+    /// <param name="workbook">The workbook whose tables are looked through.</param>
+    /// <param name="sheet">The sheet the formula stands on.</param>
+    /// <param name="cell">The cell of the formula.</param>
+    public (Worksheet Sheet, RangeRef Range)? Locate(Workbook workbook, Worksheet sheet, CellRef cell)
+    {
+        if ((TableName is null ? TableAround(sheet, cell) : workbook.LocateTable(TableName)) is not var (owner, table))
+            return null;
+
+        if (!TryRows(table, cell, out int firstRow, out int lastRow) ||
+            !TryColumns(table, out int firstColumn, out int lastColumn))
+        {
+            return null;
+        }
+
+        return (owner, new RangeRef(new CellRef(firstRow, firstColumn), new CellRef(lastRow, lastColumn)));
+    }
+
+    /// <summary>
+    /// The error a reference is that stands for no cells: <c>#VALUE!</c> when only the row of
+    /// <c>[@…]</c> is not one of the data, <c>#REF!</c> for all that the table does not have.
+    /// </summary>
+    /// <param name="workbook">The workbook whose tables are looked through.</param>
+    /// <param name="sheet">The sheet the formula stands on.</param>
+    /// <param name="cell">The cell of the formula.</param>
+    public ExcelError ErrorAt(Workbook workbook, Worksheet sheet, CellRef cell) =>
+        Area.HasFlag(TableArea.ThisRow) && (this with { Area = TableArea.All }).Locate(workbook, sheet, cell) is not null
+            ? ExcelError.Value
+            : ExcelError.Reference;
+
+    /// <summary>The table a formula sits in, which a reference without a name means.</summary>
+    private static (Worksheet Sheet, ExcelTable Table)? TableAround(Worksheet sheet, CellRef cell)
+    {
+        foreach (ExcelTable table in sheet.Tables)
+        {
+            if (table.Range.Contains(cell))
+                return (sheet, table);
+        }
+
+        return null;
+    }
+
+    private bool TryRows(ExcelTable table, CellRef cell, out int firstRow, out int lastRow)
+    {
+        int top = table.Range.Start.Row;
+        int bottom = table.Range.End.Row;
+        int dataFirst = table.HasHeaderRow ? top + 1 : top;
+        int dataLast = table.HasTotalsRow ? bottom - 1 : bottom;
+
+        if (Area.HasFlag(TableArea.ThisRow))
+        {
+            firstRow = lastRow = cell.Row;
+            return cell.Row >= dataFirst && cell.Row <= dataLast;
+        }
+
+        // Naming no band at all means the data, which is what Table[Column] is shorthand for.
+        TableArea area = Area == TableArea.None ? TableArea.Data : Area;
+        firstRow = area.HasFlag(TableArea.Headers) && table.HasHeaderRow ? top : dataFirst;
+        lastRow = area.HasFlag(TableArea.Totals) && table.HasTotalsRow ? bottom : dataLast;
+        if (area == TableArea.Headers)
+            lastRow = dataFirst - 1;
+        else if (area == TableArea.Totals)
+            firstRow = dataLast + 1;
+
+        // Headings and totals that are switched off end before they begin.
+        return firstRow <= lastRow;
+    }
+
+    private bool TryColumns(ExcelTable table, out int firstColumn, out int lastColumn)
+    {
+        firstColumn = table.Range.Start.Column;
+        lastColumn = table.Range.End.Column;
+        if (FirstColumn is null)
+            return true;
+
+        int first = IndexOfColumn(table, FirstColumn);
+        int last = LastColumn is null ? first : IndexOfColumn(table, LastColumn);
+        if (first < 0 || last < 0)
+            return false;
+
+        lastColumn = firstColumn + Math.Max(first, last);
+        firstColumn += Math.Min(first, last);
+        return true;
+    }
+
+    private static int IndexOfColumn(ExcelTable table, string name)
+    {
+        for (int i = 0; i < table.Columns.Count; i++)
+        {
+            if (string.Equals(table.Columns[i], name, StringComparison.OrdinalIgnoreCase))
+                return i;
+        }
+
+        return -1;
+    }
+
     /// <summary>Reads one item: a bracketed name or a bare run up to the next separator.</summary>
     private static string ReadItem(ReadOnlySpan<char> inner, ref int position)
     {

@@ -143,11 +143,12 @@ internal static class ExtendedStatisticalFunctions
     /// </summary>
     private static FormulaValue TrimMean(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
+        if (!Args.TryNumber(context, args[1], out double percent, out CellValue bad))
+            return FormulaValue.Scalar(bad);
+
         List<double> values = [];
         if (CollectNumbers(context, args[0], values) is { IsError: true } error)
             return FormulaValue.Scalar(error);
-        if (!Args.TryNumber(context, args[1], out double percent, out CellValue bad))
-            return FormulaValue.Scalar(bad);
 
         if (percent is < 0 or >= 1)
             return FormulaValue.Error(ExcelError.Number);
@@ -173,24 +174,22 @@ internal static class ExtendedStatisticalFunctions
     /// </summary>
     private static FormulaValue PercentRank(EvalContext context, ReadOnlySpan<FormulaValue> args, bool exclusive)
     {
+        int significance = 3;
+        if (!Args.TryNumber(context, args[1], out double x, out CellValue bad) ||
+            (Args.IsGiven(args, 2) && !Args.TryInteger(context, args[2], out significance, out bad)))
+        {
+            return FormulaValue.Scalar(bad);
+        }
+
         List<double> values = [];
         if (CollectNumbers(context, args[0], values) is { IsError: true } error)
             return FormulaValue.Scalar(error);
-        if (!Args.TryNumber(context, args[1], out double x, out CellValue bad))
-            return FormulaValue.Scalar(bad);
-
-        int significance = 3;
-        if (args.Length > 2 && !args[2].IsBlank && !Args.TryInteger(context, args[2], out significance, out bad))
-            return FormulaValue.Scalar(bad);
         if (significance < 1)
             return FormulaValue.Error(ExcelError.Number);
 
         int n = values.Count;
-        if (n == 0)
-            return FormulaValue.Error(ExcelError.Number);
-
         values.Sort();
-        if (x < values[0] || x > values[n - 1])
+        if (n == 0 || x < values[0] || x > values[n - 1])
             return FormulaValue.Error(ExcelError.NotAvailable);
 
         int below = 0;
@@ -219,39 +218,49 @@ internal static class ExtendedStatisticalFunctions
 
     /// <summary>
     /// <c>PROB(values, probabilities, lower, [upper])</c> — the probability mass between the
-    /// two bounds. The masses must each sit in (0, 1] and add up to one.
+    /// two bounds. Pairs without two numbers are passed over, and the masses of the others have to
+    /// add up to one, to fifteen digits. What each of them is does not matter: Excel takes a
+    /// negative one and one above one as well, which its documentation rules out.
     /// </summary>
     private static FormulaValue Probability(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        List<double> values = [];
-        List<double> masses = [];
-        if (CollectNumbers(context, args[0], values) is { IsError: true } error)
-            return FormulaValue.Scalar(error);
-        if (CollectNumbers(context, args[1], masses) is { IsError: true } massError)
-            return FormulaValue.Scalar(massError);
+        double? upper = null;
         if (!Args.TryNumber(context, args[2], out double lower, out CellValue bad))
             return FormulaValue.Scalar(bad);
+        if (Args.IsGiven(args, 3))
+        {
+            if (!Args.TryNumber(context, args[3], out double given, out bad))
+                return FormulaValue.Scalar(bad);
+            upper = given;
+        }
 
-        double upper = lower;
-        if (args.Length > 3 && !args[3].IsBlank && !Args.TryNumber(context, args[3], out upper, out bad))
-            return FormulaValue.Scalar(bad);
-
-        if (values.Count != masses.Count)
+        if (!Operators.TryGetArrays(args[0], args[1], context, out ArrayValue values, out ArrayValue masses))
+            return FormulaValue.Error(ExcelError.Value);
+        if (values.FullCount != masses.FullCount)
             return FormulaValue.Error(ExcelError.NotAvailable);
+        if ((values.FirstError ?? masses.FirstError) is { } error)
+            return FormulaValue.Error(error);
 
         double total = 0;
         double included = 0;
+        bool hasPair = false;
         for (int i = 0; i < values.Count; i++)
         {
-            double mass = masses[i];
-            if (mass <= 0 || mass > 1)
-                return FormulaValue.Error(ExcelError.Number);
+            if (!Aggregates.TryNumeric(values.Values[i], fromRange: true, context, out double value, out _) ||
+                !Aggregates.TryNumeric(masses.Values[i], fromRange: true, context, out double mass, out _))
+            {
+                continue;
+            }
+
+            hasPair = true;
             total += mass;
-            if (values[i] >= lower && values[i] <= upper)
+            if (value >= lower && value <= (upper ?? lower))
                 included += mass;
         }
 
-        return Math.Abs(total - 1) > 1e-9
+        if (!hasPair)
+            return FormulaValue.Error(ExcelError.DivisionByZero);
+        return Math.Abs(total - 1) > 5e-15
             ? FormulaValue.Error(ExcelError.Number)
             : FormulaValue.Number(included);
     }
@@ -265,7 +274,7 @@ internal static class ExtendedStatisticalFunctions
         List<double> values = [];
         foreach (ref readonly FormulaValue arg in args)
         {
-            if (CollectNumbers(context, arg, values) is { IsError: true } error)
+            if (CollectNumbers(context, arg, values, fromRange: true) is { IsError: true } error)
                 return FormulaValue.Scalar(error);
         }
 
@@ -299,21 +308,18 @@ internal static class ExtendedStatisticalFunctions
     /// </summary>
     private static FormulaValue RankAverage(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        if (!Args.TryNumber(context, args[0], out double x, out CellValue error))
+        double order = 0;
+        if (!Args.TryNumber(context, args[0], out double x, out CellValue error) ||
+            (args.Length > 2 && !Args.TryNumber(context, args[2], out order, out error)))
+        {
             return FormulaValue.Scalar(error);
+        }
 
         List<double> values = [];
         if (CollectNumbers(context, args[1], values) is { IsError: true } bad)
             return FormulaValue.Scalar(bad);
 
-        bool ascending = false;
-        if (args.Length > 2)
-        {
-            if (!Args.TryNumber(context, args[2], out double order, out CellValue orderError))
-                return FormulaValue.Scalar(orderError);
-            ascending = order != 0;
-        }
-
+        bool ascending = order != 0;
         int better = 0;
         int ties = 0;
         foreach (double value in values)
@@ -331,8 +337,8 @@ internal static class ExtendedStatisticalFunctions
     }
 
     /// <summary>
-    /// The "A" spreads: text counts as zero and logicals as their number, the way AVERAGEA
-    /// counts them, before the ordinary sample or population formulas apply.
+    /// The "A" spreads: text and logicals of a range count, as they do in MAXA, before the
+    /// ordinary sample or population formulas apply.
     /// </summary>
     private static FormulaValue CountingEverything(
         EvalContext context, ReadOnlySpan<FormulaValue> args, bool sample, bool root)
@@ -340,21 +346,17 @@ internal static class ExtendedStatisticalFunctions
         List<double> values = [];
         foreach (ref readonly FormulaValue arg in args)
         {
-            bool literalArray = arg.Kind == FormulaValueKind.Array;
-            foreach (CellValue value in new ArgumentValues(arg, context))
+            var items = new ArgumentValues(arg, context);
+            while (items.MoveNext())
             {
-                if (value.IsError)
-                    return FormulaValue.Scalar(value);
-                if (value.IsBlank || (literalArray && value.IsBoolean))
-                    continue;
-
-                values.Add(value.Kind switch
+                if (Aggregates.TryAnything(items.Current, arg, countsTextOfArrays: false, context, out double number, out CellValue error) &&
+                    !values.TryAdd(number, items.Weight))
                 {
-                    CellValueKind.Number => value.GetNumber(),
-                    CellValueKind.Boolean => value.GetBoolean() ? 1 : 0,
-                    CellValueKind.DateTime or CellValueKind.TimeSpan => value.ToSerialNumber(context.DateSystem),
-                    _ => 0,
-                });
+                    return FormulaValue.Error(ExcelError.Number);
+                }
+
+                if (error.IsError)
+                    return FormulaValue.Scalar(error);
             }
         }
 
@@ -378,36 +380,43 @@ internal static class ExtendedStatisticalFunctions
     /// <summary>
     /// <c>FREQUENCY(data, bins)</c> — one count per bin plus an overflow row. Each value lands
     /// in the bin with the smallest bound not below it, wherever that bin sits in the range:
-    /// Excel sorts the bounds internally but reports the counts in the bins' own order.
+    /// Excel sorts the bounds internally but reports the counts in the bins' own order. Of equal
+    /// bounds the first gets everything.
     /// </summary>
     private static FormulaValue Frequency(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
+        // Only numbers count, wherever they stand: text and logicals are passed over even when
+        // they are written straight into the formula. An error among the data is the answer, but
+        // one among the bounds is just no bound.
         List<double> data = [];
-        if (CollectNumbers(context, args[0], data) is { IsError: true } error)
+        if (CollectNumbers(context, args[0], data, fromRange: true) is { IsError: true } error)
             return FormulaValue.Scalar(error);
 
         List<double> bins = [];
-        if (CollectNumbers(context, args[1], bins) is { IsError: true } binError)
-            return FormulaValue.Scalar(binError);
+        var bounds = new ArgumentValues(args[1], context);
+        while (bounds.MoveNext())
+        {
+            if (Aggregates.TryNumeric(bounds.Current, fromRange: true, context, out double bound, out _) &&
+                !bins.TryAdd(bound, bounds.Weight))
+            {
+                return FormulaValue.Error(ExcelError.Number);
+            }
+        }
+
+        if (bins.Count == 0)
+            bins.Add(0);
+
+        // The bounds in sorted order, each remembering the row it reports at.
+        var sorted = new (double Bound, int Index)[bins.Count];
+        for (int i = 0; i < bins.Count; i++)
+            sorted[i] = (bins[i], i);
+        Array.Sort(sorted);
 
         var counts = new int[bins.Count + 1];
-        if (bins.Count == 0)
+        foreach (double value in data)
         {
-            counts[0] = data.Count;
-        }
-        else
-        {
-            // The bounds in sorted order, each remembering the row it reports at.
-            var sorted = new (double Bound, int Index)[bins.Count];
-            for (int i = 0; i < bins.Count; i++)
-                sorted[i] = (bins[i], i);
-            Array.Sort(sorted, static (a, b) => a.Bound.CompareTo(b.Bound));
-
-            foreach (double value in data)
-            {
-                int slot = FindBin(sorted, value);
-                counts[slot < 0 ? bins.Count : sorted[slot].Index]++;
-            }
+            int slot = FindBin(sorted, value);
+            counts[slot < 0 ? bins.Count : sorted[slot].Index]++;
         }
 
         var values = new CellValue[counts.Length];
@@ -443,18 +452,25 @@ internal static class ExtendedStatisticalFunctions
     /// Gathers the numbers of one argument, skipping what numeric aggregates skip. Returns the
     /// error that fails the whole function, or blank.
     /// </summary>
-    internal static CellValue CollectNumbers(EvalContext context, in FormulaValue argument, List<double> into)
+    internal static CellValue CollectNumbers(EvalContext context, in FormulaValue argument, List<double> into) =>
+        CollectNumbers(context, argument, into, fromRange: !argument.IsScalar);
+
+    /// <inheritdoc cref="CollectNumbers(EvalContext, in FormulaValue, List{double})"/>
+    internal static CellValue CollectNumbers(
+        EvalContext context, in FormulaValue argument, List<double> into, bool fromRange)
     {
-        foreach (CellValue value in new ArgumentValues(argument, context))
+        var values = new ArgumentValues(argument, context);
+        while (values.MoveNext())
         {
-            if (!Aggregates.TryNumeric(value, argument.Kind != FormulaValueKind.Scalar, context, out double number, out CellValue error))
+            if (!Aggregates.TryNumeric(values.Current, fromRange, context, out double number, out CellValue error))
             {
                 if (error.IsError)
                     return error;
                 continue;
             }
 
-            into.Add(number);
+            if (!into.TryAdd(number, values.Weight))
+                return CellValue.Error(ExcelError.Number);
         }
 
         return CellValue.Blank;

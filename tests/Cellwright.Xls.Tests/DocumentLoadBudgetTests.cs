@@ -308,7 +308,6 @@ public sealed class DocumentLoadBudgetTests
                 reader,
                 globals,
                 decoder,
-                sheetIndex: 0,
                 substreamEnd: int.MaxValue,
                 _ => { },
                 loadBudget)
@@ -350,7 +349,7 @@ public sealed class DocumentLoadBudgetTests
         var sink = new WorksheetContentSink(
             sheet, styleMap: [], relationships: [], preserveMarkup: false, _ => { }, loadBudget);
 
-        new XlsbSheetParser(globals, decoder, sheetIndex: 0, _ => { }, loadBudget).Parse(part, sink);
+        new XlsbSheetParser(globals, decoder, _ => { }, loadBudget).Parse(part, sink);
     }
 
     private static byte[] XlsbRow(int row)
@@ -362,15 +361,16 @@ public sealed class DocumentLoadBudgetTests
 
     private static byte[] XlsbFormulaMember()
     {
-        var body = new byte[27];
+        var body = new byte[35];
         BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(18), 5);
-        body[22] = 0x01; // PtgExp naming the A1 shared-formula master.
+        body[22] = 0x01; // PtgExp naming the A1 shared-formula master: the row here,
+        BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(27), 4); // the column in the data behind.
         return body;
     }
 
     private static byte[] XlsbSharedFormula()
     {
-        var body = new byte[23];
+        var body = new byte[27];
         BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(4), 1); // A1:A2.
         BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(16), 3);
         body[20] = 0x1E; // PtgInt 42.

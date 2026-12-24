@@ -60,8 +60,6 @@ public sealed class StatisticalPackTests
     [InlineData("PERCENTRANK({13,12,11,8,4,3,2,1,1,1},5)", 0.583)]
     [InlineData("PROB({0,1,2,3},{0.2,0.3,0.1,0.4},2)", 0.1)]
     [InlineData("PROB({0,1,2,3},{0.2,0.3,0.1,0.4},1,3)", 0.8)]
-    [InlineData("RANK.AVG(94,{89,88,92,101,94,97,95})", 4.0)]
-    [InlineData("RANK.AVG(2,{1,2,2,3})", 2.5)]
     [InlineData("STDEVA({1345,1301,1368,1322,1310,1370,1318,1350,1303,1299})", 27.46391572)]
     [InlineData("VARA({1345,1301,1368,1322,1310,1370,1318,1350,1303,1299})", 754.26666667)]
     [InlineData("STDEV.S({1345,1301,1368,1322,1310,1370,1318,1350,1303,1299})", 27.46391572)]
@@ -70,6 +68,24 @@ public sealed class StatisticalPackTests
     public void SingleSampleStatistics(string formula, double expected)
     {
         Assert.Equal(expected, Eval(formula).GetNumber(), precision: 7);
+    }
+
+    /// <summary>Numbers that tie share the mean of the places they take. The numbers have to be cells.</summary>
+    [Fact]
+    public void RankAvgSharesTheMeanPlace()
+    {
+        var book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("S");
+        double[] scores = [89, 88, 92, 101, 94, 97, 95];
+        for (int i = 0; i < scores.Length; i++)
+            sheet[i + 1, 1] = scores[i];
+        double[] ties = [1, 2, 2, 3];
+        for (int i = 0; i < ties.Length; i++)
+            sheet[i + 1, 2] = ties[i];
+
+        Assert.Equal(4.0, sheet.Evaluate("RANK.AVG(94,A1:A7)", "Z1").GetNumber());
+        Assert.Equal(2.5, sheet.Evaluate("RANK.AVG(2,B1:B4)", "Z1").GetNumber());
+        Assert.Equal(ExcelError.Value, Eval("RANK.AVG(2,{1,2,2,3})").GetError());
     }
 
     [Fact]

@@ -36,9 +36,13 @@ internal static class NumberTextFunctions
                 return FormulaValue.Scalar(error);
         }
 
-        int decimals = 2;
-        if (args.Length > 1 && !args[1].IsBlank && !Args.TryInteger(context, args[1], out decimals, out error))
+        double requested = 2;
+        if (Args.IsGiven(args, 1) && !Args.TryNumber(context, args[1], out requested, out error))
             return FormulaValue.Scalar(error);
+
+        int decimals = (int)Math.Truncate(requested);
+        if (decimals > TextFunctions.MostDecimals)
+            return FormulaValue.Error(ExcelError.Value);
 
         // Negative decimals round to the left of the point and print none.
         if (decimals < 0)
@@ -49,8 +53,9 @@ internal static class NumberTextFunctions
 
         string digits = decimals > 0 ? "." + new string('0', decimals) : "";
         string code = $"$#,##0{digits};($#,##0{digits})";
-        return FormulaValue.Text(Cellwright.Styles.NumberFormatRenderer.Format(
-            CellValue.Number(number), code, CultureInfo.InvariantCulture, context.DateSystem));
+        string shown = Cellwright.Styles.NumberFormatRenderer.Format(
+            CellValue.Number(number), code, CultureInfo.InvariantCulture, context.DateSystem);
+        return shown.Length > TextFunctions.LongestFormatted ? FormulaValue.Error(ExcelError.Value) : FormulaValue.Text(shown);
     }
 
     /// <summary>The letters of each form, largest first, subtractive pairs included.</summary>

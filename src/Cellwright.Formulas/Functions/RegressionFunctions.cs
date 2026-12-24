@@ -4,13 +4,23 @@ namespace Cellwright.Formulas.Functions;
 /// <c>LINEST</c>: the straight line, or plane, that comes closest to a set of observations.
 /// </summary>
 /// <remarks>
-/// The fit is solved through the normal equations rather than a decomposition. That is the less
-/// careful of the two methods on badly conditioned data, but it hands back the inverse of the
-/// cross-product matrix as a by-product, and the whole second row of the statistics block is
-/// read straight off its diagonal.
+/// A variable that says nothing the others do not say already is left out of the fit and
+/// reported with a coefficient of zero, as Excel does. That also takes care of fewer
+/// observations than there are terms to find. Which one goes follows from the order they are
+/// taken in, and that was worked out from Excel's answers, as was how close to nothing it has
+/// to come: a variable stays with two millionths of its own and goes with a fifth of one.
 /// </remarks>
 internal static class RegressionFunctions
 {
+    /// <summary>The part of a variable that has to be its own for it to be in the fit.</summary>
+    private const double Negligible = 1e-6;
+
+    /// <summary>How close two variables have to be to have the same left of them.</summary>
+    private const double Alike = 1e-9;
+
+    /// <summary>A change this small beside the values is what rounding leaves of a constant.</summary>
+    private const double Rounding = 1e-14;
+
     public static void Register(FunctionRegistryBuilder builder) =>
         builder.Add("LINEST", 1, 4, Linest, wantsRawReferences: true);
 
@@ -19,40 +29,41 @@ internal static class RegressionFunctions
         if (!Operators.TryGetArray(args[0], context, out ArrayValue observed))
             return FormulaValue.Error(ExcelError.Value);
 
-        if (!TryReadDesign(context, args, observed, out double[] y, out double[,] x, out CellValue rejected))
+        if (!TryReadDesign(context, args, observed, out RegressionDesign design, out CellValue rejected))
             return FormulaValue.Scalar(rejected);
 
         bool intercept = true;
-        if (args.Length > 2 && !args[2].IsBlank &&
+        if (args.Length > 2 && !args[2].IsOmitted &&
             !Args.TryBoolean(context, args[2], out intercept, out CellValue error))
         {
             return FormulaValue.Scalar(error);
         }
 
         bool statistics = false;
-        if (args.Length > 3 && !args[3].IsBlank &&
-            !Args.TryBoolean(context, args[3], out statistics, out CellValue failure))
+        if (args.Length > 3 && !Args.TryBoolean(context, args[3], out statistics, out CellValue failure))
         {
             return FormulaValue.Scalar(failure);
         }
 
-        return Fit(y, x, intercept, statistics);
+        return FormulaValue.Array(Fit(design.Y, design.X, intercept, statistics));
     }
 
     /// <summary>
     /// Reads the observations and the columns that explain them. The pair may be written either
     /// way up — a column of observations beside columns of variables, or a row beside rows — and
-    /// which it is follows from the shape of the observations. Shared with TREND and GROWTH,
-    /// whose designs read the same way.
+    /// which it is follows from the shape of the observations. In several rows and columns they
+    /// go with one variable of the same shape. Shared with TREND and GROWTH, whose designs read
+    /// the same way.
     /// </summary>
     internal static bool TryReadDesign(
         EvalContext context, ReadOnlySpan<FormulaValue> args, ArrayValue observed,
-        out double[] y, out double[,] x, out CellValue rejected)
+        out RegressionDesign design, out CellValue rejected)
     {
-        x = new double[0, 0];
         rejected = CellValue.Error(ExcelError.Reference);
         int n = observed.Count;
-        y = new double[n];
+        var y = new double[n];
+        double[,] x = new double[0, 0];
+        design = new RegressionDesign(y, x, observed.Rows, observed.Columns);
         for (int i = 0; i < n; i++)
         {
             if (!Numeric(observed.Values[i], context, out y[i]))
@@ -67,41 +78,51 @@ internal static class RegressionFunctions
 
         // Left out, the variable is simply the position of each observation, which is what makes
         // LINEST(y) a trend over time.
-        if (args.Length < 2 || args[1].IsBlank)
+        if (!Args.IsGiven(args, 1))
         {
             x = new double[n, 1];
             for (int i = 0; i < n; i++)
                 x[i, 0] = i + 1;
+            design = design with { X = x };
             return true;
         }
 
         if (!Operators.TryGetArray(args[1], context, out ArrayValue explanatory))
             return false;
 
-        bool down = observed.Rows >= observed.Columns;
-        int variables = explanatory.Count == n ? 1 : down ? explanatory.Columns : explanatory.Rows;
-        int rows = explanatory.Count == n ? n : down ? explanatory.Rows : explanatory.Columns;
-        if (rows != n || variables < 1)
+        bool fits = design.IsRow ? explanatory.FullColumns == n
+            : design.IsColumn ? explanatory.FullRows == n
+            : explanatory.FullRows == design.Rows && explanatory.FullColumns == design.Columns;
+        if (!fits)
             return false;
 
-        return TryFill(context, explanatory, n, variables, down, ref x, ref rejected);
+        int variables = design.IsRow ? explanatory.FullRows : design.IsColumn ? explanatory.FullColumns : 1;
+        if (explanatory.IsCut || !TryReadPoints(context, explanatory, n, variables, across: design.IsRow, out x))
+        {
+            rejected = CellValue.Error(ExcelError.Value);
+            return false;
+        }
+
+        design = design with { X = x };
+        return true;
     }
 
-    private static bool TryFill(
-        EvalContext context, ArrayValue explanatory, int n, int variables, bool down,
-        ref double[,] x, ref CellValue rejected)
+    /// <summary>
+    /// Reads the values of the variables at a number of points: one variable from an array of any
+    /// shape, several from the columns of an array or, going across, from its rows.
+    /// </summary>
+    /// <returns>False when one of the elements is no number.</returns>
+    internal static bool TryReadPoints(
+        EvalContext context, ArrayValue array, int points, int variables, bool across, out double[,] x)
     {
-        x = new double[n, variables];
-        for (int i = 0; i < n; i++)
+        x = new double[points, variables];
+        for (int i = 0; i < points; i++)
         {
             for (int j = 0; j < variables; j++)
             {
-                CellValue cell = variables == 1 ? explanatory.Values[i] : down ? explanatory[i, j] : explanatory[j, i];
+                CellValue cell = variables == 1 ? array.Values[i] : across ? array[j, i] : array[i, j];
                 if (!Numeric(cell, context, out x[i, j]))
-                {
-                    rejected = CellValue.Error(ExcelError.Value);
                     return false;
-                }
             }
         }
 
@@ -111,56 +132,155 @@ internal static class RegressionFunctions
     private static bool Numeric(in CellValue value, EvalContext context, out double number) =>
         Aggregates.TryNumeric(value, fromRange: true, context, out number, out _);
 
-    private static FormulaValue Fit(double[] y, double[,] x, bool intercept, bool statistics)
+    /// <summary>The answer of <c>LINEST</c>, which <c>LOGEST</c> asks for as well.</summary>
+    internal static ArrayValue Fit(double[] y, double[,] x, bool intercept, bool statistics)
     {
-        if (!TrySolve(y, x, intercept, out double[] coefficients, out double[,] inverse))
-            return FormulaValue.Error(ExcelError.Number);
-
-        int variables = x.GetLength(1);
-        return FormulaValue.Array(statistics
-            ? WithStatistics(y, x, coefficients, inverse, intercept)
-            : Coefficients(coefficients, variables, intercept));
+        double[] coefficients = Solve(y, x, intercept, out double[,] inverse, out int terms);
+        return statistics
+            ? WithStatistics(y, x, coefficients, inverse, intercept, terms)
+            : Coefficients(coefficients, x.GetLength(1), intercept);
     }
 
     /// <summary>
-    /// Solves the least-squares fit through the normal equations. The coefficients arrive in
-    /// term order — the variables first, then the constant when asked for one.
+    /// Solves the least-squares fit. The coefficients arrive in term order — the variables first,
+    /// then the constant when asked for one — with a zero for each variable that was left out,
+    /// and so do the rows and columns of the inverse.
     /// </summary>
-    internal static bool TrySolve(
-        double[] y, double[,] x, bool intercept, out double[] coefficients, out double[,] inverse)
+    /// <param name="y">The observations.</param>
+    /// <param name="x">The variables, one per column.</param>
+    /// <param name="intercept">Whether there is a constant to be found as well.</param>
+    /// <param name="inverse">The inverse of the cross-product matrix.</param>
+    /// <param name="found">How many terms were found and not left out.</param>
+    internal static double[] Solve(double[] y, double[,] x, bool intercept, out double[,] inverse, out int found)
     {
-        int n = y.Length;
         int variables = x.GetLength(1);
         int terms = variables + (intercept ? 1 : 0);
-        coefficients = [];
-        inverse = new double[0, 0];
-        if (n < terms)
-            return false;
+        var coefficients = new double[terms];
+        inverse = new double[terms, terms];
 
-        var normal = new double[terms, terms];
-        var moment = new double[terms];
-        for (int i = 0; i < n; i++)
+        (List<int> taken, List<Direction> directions, double[,] shares) = Decompose(x, terms);
+        found = taken.Count;
+
+        // How far the observations go in each direction, whatever is left of them going to the next.
+        double[] rest = [.. y];
+        var moments = new double[found];
+        for (int k = 0; k < found; k++)
+            moments[k] = directions[k].TakeOutOf(rest);
+
+        // From the last direction back, what a term adds and the row it has in the inverse of the
+        // triangle are found the same way.
+        var solved = new double[found, found];
+        for (int a = found - 1; a >= 0; a--)
         {
-            for (int a = 0; a < terms; a++)
+            double sum = moments[a];
+            for (int b = a + 1; b < found; b++)
+                sum -= shares[a, taken[b]] * coefficients[taken[b]];
+            coefficients[taken[a]] = sum;
+
+            for (int k = a; k < found; k++)
             {
-                double left = Term(x, i, a, variables);
-                moment[a] += left * y[i];
-                for (int b = 0; b < terms; b++)
-                    normal[a, b] += left * Term(x, i, b, variables);
+                double part = k == a ? 1 : 0;
+                for (int b = a + 1; b <= k; b++)
+                    part -= shares[a, taken[b]] * solved[b, k];
+                solved[a, k] = part;
             }
         }
 
-        if (!Matrix.TryInvert(normal, out inverse))
-            return false;
-
-        coefficients = new double[terms];
-        for (int a = 0; a < terms; a++)
+        for (int a = 0; a < found; a++)
         {
-            for (int b = 0; b < terms; b++)
-                coefficients[a] += inverse[a, b] * moment[b];
+            for (int b = 0; b < found; b++)
+            {
+                for (int k = Math.Max(a, b); k < found; k++)
+                    inverse[taken[a], taken[b]] += solved[a, k] * solved[b, k] / directions[k].Square;
+            }
         }
 
-        return true;
+        return coefficients;
+    }
+
+    /// <summary>
+    /// Splits the terms into directions at right angles to each other. The constant is taken
+    /// first, and then each time the variable that has most left once the directions before it are
+    /// out of it, the later one of two that have the same.
+    /// </summary>
+    /// <returns>
+    /// The terms in the order they were taken, their directions, and for each direction how often
+    /// it is in every term.
+    /// </returns>
+    private static (List<int> Taken, List<Direction> Directions, double[,] Shares) Decompose(double[,] x, int terms)
+    {
+        int n = x.GetLength(0);
+        int variables = x.GetLength(1);
+        var taken = new List<int>();
+        var directions = new List<Direction>();
+        var shares = new double[terms, terms];
+        var columns = new double[]?[terms];
+        for (int term = 0; term < terms; term++)
+        {
+            var column = new double[n];
+            for (int i = 0; i < n; i++)
+                column[i] = Term(x, i, term, variables);
+            columns[term] = column;
+        }
+
+        double[] whole = [.. columns.Select(static column => Length(column!))];
+        if (terms > variables)
+        {
+            Take(variables);
+
+            // What counts is how a variable changes, not how large it is.
+            for (int j = 0; j < variables; j++)
+            {
+                double change = Length(columns[j]!);
+                whole[j] = change <= whole[j] * Rounding ? double.PositiveInfinity : change;
+            }
+        }
+
+        while (true)
+        {
+            int next = -1;
+            double most = 0;
+            for (int j = variables - 1; j >= 0; j--)
+            {
+                double left = columns[j] is { } column ? Length(column) : 0;
+                if (left > whole[j] * Negligible && left > most * (1 + Alike))
+                    (next, most) = (j, left);
+            }
+
+            if (next < 0)
+                return (taken, directions, shares);
+            Take(next);
+        }
+
+        void Take(int term)
+        {
+            // Again, since taking out the directions one by one leaves some of them behind.
+            double[] left = columns[term]!;
+            int place = taken.Count;
+            for (int k = 0; k < place; k++)
+                shares[k, term] += directions[k].TakeOutOf(left);
+
+            var direction = new Direction(left, Square(left));
+            shares[place, term] = 1;
+            columns[term] = null;
+            taken.Add(term);
+            directions.Add(direction);
+            for (int j = 0; j < variables; j++)
+            {
+                if (columns[j] is { } column)
+                    shares[place, j] = direction.TakeOutOf(column);
+            }
+        }
+    }
+
+    private static double Length(double[] column) => Math.Sqrt(Square(column));
+
+    private static double Square(double[] column)
+    {
+        double sum = 0;
+        foreach (double value in column)
+            sum += value * value;
+        return sum;
     }
 
     /// <summary>One term of the fit at one observation; the last term is the constant.</summary>
@@ -187,14 +307,17 @@ internal static class RegressionFunctions
     /// over are <c>#N/A</c>, which is how Excel fills them too.
     /// </summary>
     private static ArrayValue WithStatistics(
-        double[] y, double[,] x, double[] coefficients, double[,] inverse, bool intercept)
+        double[] y, double[,] x, double[] coefficients, double[,] inverse, bool intercept, int terms)
     {
         int variables = x.GetLength(1);
         int columns = variables + 1;
         (double residual, double total) = Spread(y, x, coefficients, intercept);
-        int freedom = y.Length - coefficients.Length;
+        int freedom = y.Length - terms;
+        int explaining = terms - (intercept ? 1 : 0);
         double regression = total - residual;
-        double deviation = freedom > 0 ? Math.Sqrt(residual / freedom) : double.NaN;
+
+        // A fit that goes through every point it was given leaves nothing uncertain.
+        double deviation = freedom > 0 ? Math.Sqrt(residual / freedom) : 0;
 
         var cells = new CellValue[5 * columns];
         Array.Fill(cells, CellValue.Error(ExcelError.NotAvailable));
@@ -210,9 +333,10 @@ internal static class RegressionFunctions
                 : Statistic(deviation * Math.Sqrt(inverse[term, term]));
         }
 
-        cells[(2 * columns) + 0] = Statistic(total == 0 ? double.NaN : regression / total);
+        cells[(2 * columns) + 0] = Statistic(total == 0 ? 1 : regression / total);
         cells[(2 * columns) + 1] = Statistic(deviation);
-        cells[(3 * columns) + 0] = Statistic(residual == 0 ? double.NaN : regression / variables / (residual / freedom));
+        cells[(3 * columns) + 0] = Statistic(
+            residual == 0 || freedom == 0 ? double.NaN : regression / explaining / (residual / freedom));
         cells[(3 * columns) + 1] = CellValue.Number(freedom);
         cells[(4 * columns) + 0] = CellValue.Number(regression);
         cells[(4 * columns) + 1] = CellValue.Number(residual);
@@ -254,4 +378,40 @@ internal static class RegressionFunctions
         double.IsNaN(value) || double.IsInfinity(value)
             ? CellValue.Error(ExcelError.Number)
             : CellValue.Number(value);
+
+    /// <summary>
+    /// One of the directions at right angles the terms were split into. It keeps the length it
+    /// came with: made one long, the constant would no longer take out the exact mean.
+    /// </summary>
+    /// <param name="Values">How far it goes at each observation.</param>
+    /// <param name="Square">The square of its length.</param>
+    private readonly record struct Direction(double[] Values, double Square)
+    {
+        /// <summary>Takes this direction out of a column, and tells how often it was in there.</summary>
+        public double TakeOutOf(double[] column)
+        {
+            double product = 0;
+            for (int i = 0; i < column.Length; i++)
+                product += column[i] * Values[i];
+
+            double times = product / Square;
+            for (int i = 0; i < column.Length; i++)
+                column[i] -= times * Values[i];
+            return times;
+        }
+    }
+}
+
+/// <summary>What a fit is made from.</summary>
+/// <param name="Y">The observations, row by row.</param>
+/// <param name="X">The variables, one per column.</param>
+/// <param name="Rows">How many rows the observations were written in.</param>
+/// <param name="Columns">How many columns they were written in.</param>
+internal readonly record struct RegressionDesign(double[] Y, double[,] X, int Rows, int Columns)
+{
+    /// <summary>Whether the observations are a single row, and each variable is one too.</summary>
+    public bool IsRow => Rows == 1 && Columns > 1;
+
+    /// <summary>Whether the observations are a single column, or just one.</summary>
+    public bool IsColumn => Columns == 1;
 }

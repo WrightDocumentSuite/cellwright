@@ -1,0 +1,341 @@
+{"formula": "MATCH(2,A1:A5,A1:A2)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,A1:A2)", "cell": "T5", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,Nums)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,Nums)", "cell": "T5", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2.5,A1:A5,K1:K5)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH(2.5,A1:A5,K1:K5)", "cell": "T5", "now": 2, "before": 2, "array": "#N/A"}
+{"formula": "MATCH(2.5,A1:A5,K1:K5)", "cell": "T1", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "MATCH(2.5,A1:A5,K1:K5)", "cell": "T4", "now": 2, "before": 2, "array": "#N/A"}
+{"formula": "MATCH(2.5,A1:A5,@K1:K5)", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "MATCH(2.5,A1:A5,@K1:K5)", "cell": "T5", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,-A1:A2)", "cell": "T14", "now": [["#N/A"], ["#N/A"]], "before": "#VALUE!", "array": "#N/A"}
+{"formula": "MATCH(2,A1:A5,-A1:A2)", "cell": "T5", "now": [["#N/A"], ["#N/A"]], "before": "#VALUE!", "array": "#N/A"}
+{"formula": "MATCH(2,A1:A5,A1:C1)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,A1:C1)", "cell": "T5", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,A1:C2)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,A1:C2)", "cell": "T5", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,E1:E5)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,E1:E5)", "cell": "T5", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,E1:E5)", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,E1:E5)", "cell": "T4", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH({2,3},A1:A5,A1:A2)", "cell": "T14", "now": [[2, 3]], "before": "#REF!", "array": 2}
+{"formula": "MATCH({2,3},A1:A5,A1:A2)", "cell": "T5", "now": [[2, 3]], "before": "#REF!", "array": 2}
+{"formula": "MATCH(A1:A3,A1:A5,A1:A2)", "cell": "T14", "now": [[1], [2], [3]], "before": "#VALUE!", "array": 1}
+{"formula": "MATCH(A1:A3,A1:A5,A1:A2)", "cell": "T5", "now": [[1], [2], [3]], "before": "#VALUE!", "array": 1}
+{"formula": "MATCH(2,A1:A5,M1:M5)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,M1:M5)", "cell": "T5", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,M1:M5)", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,M1:M5)", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "VLOOKUP(2,A1:C5,3,A1:A2)", "cell": "T14", "now": [[20], [20]], "before": "#VALUE!", "array": 20}
+{"formula": "VLOOKUP(2,A1:C5,3,A1:A2)", "cell": "T5", "now": [[20], [20]], "before": "#VALUE!", "array": 20}
+{"formula": "VLOOKUP(2,A1:C5,A2:A3,0)", "cell": "T14", "now": [["t2"], [20]], "before": "#VALUE!", "array": "t2"}
+{"formula": "VLOOKUP(2,A1:C5,A2:A3,0)", "cell": "T5", "now": [["t2"], [20]], "before": "#VALUE!", "array": "t2"}
+{"formula": "HLOOKUP(2,A1:C5,1,A1:A2)", "cell": "T14", "now": [[1], [1]], "before": "#VALUE!", "array": 1}
+{"formula": "HLOOKUP(2,A1:C5,1,A1:A2)", "cell": "T5", "now": [[1], [1]], "before": "#VALUE!", "array": 1}
+{"formula": "LOOKUP(2,A1:A5,C1:C5)", "cell": "T14", "now": 20, "before": 20, "array": 20}
+{"formula": "LOOKUP(2,A1:A5,C1:C5)", "cell": "T5", "now": 20, "before": 20, "array": 20}
+{"formula": "Sales[@Qty]", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "Sales[@Qty]", "cell": "T5", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "Sales[@]", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "Sales[@]", "cell": "T5", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "SUM(Sales[@])", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "SUM(Sales[@])", "cell": "T5", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "Sales[@Qty]*2", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "Sales[@Qty]*2", "cell": "T5", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "SUM(Sales[@Qty])", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "SUM(Sales[@Qty])", "cell": "T5", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "IFERROR(Sales[@Qty],7)", "cell": "T14", "now": 7, "before": 7, "array": 7}
+{"formula": "IFERROR(Sales[@Qty],7)", "cell": "T5", "now": 7, "before": 7, "array": 7}
+{"formula": "ERROR.TYPE(Sales[@Qty])", "cell": "T14", "now": 3, "before": 3, "array": 3}
+{"formula": "ERROR.TYPE(Sales[@Qty])", "cell": "T5", "now": 3, "before": 3, "array": 3}
+{"formula": "ISREF(Sales[@Qty])", "cell": "T14", "now": false, "before": false, "array": false}
+{"formula": "ISREF(Sales[@Qty])", "cell": "T5", "now": false, "before": false, "array": false}
+{"formula": "ROW(Sales[@Qty])", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "ROW(Sales[@Qty])", "cell": "T5", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "INDEX(Sales[@Qty],1)", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "INDEX(Sales[@Qty],1)", "cell": "T5", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "COUNT(Sales[@Qty])", "cell": "T14", "now": 0, "before": 0, "array": 0}
+{"formula": "COUNT(Sales[@Qty])", "cell": "T5", "now": 0, "before": 0, "array": 0}
+{"formula": "COUNTA(Sales[@Qty])", "cell": "T14", "now": 1, "before": 1, "array": 1}
+{"formula": "COUNTA(Sales[@Qty])", "cell": "T5", "now": 1, "before": 1, "array": 1}
+{"formula": "AREAS(Sales[@Qty])", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "AREAS(Sales[@Qty])", "cell": "T5", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "Sales[@Qty]:A1", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "Sales[@Qty]:A1", "cell": "T5", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "SUM(Sales[@Qty]:A1)", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "SUM(Sales[@Qty]:A1)", "cell": "T5", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "OFFSET(Sales[@Qty],0,0)", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "OFFSET(Sales[@Qty],0,0)", "cell": "T5", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "CELL(\"address\",Sales[@Qty])", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "CELL(\"address\",Sales[@Qty])", "cell": "T5", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "COUNTIF(Sales[@Qty],1)", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "COUNTIF(Sales[@Qty],1)", "cell": "T5", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "SUMIF(Sales[@Qty],1)", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "SUMIF(Sales[@Qty],1)", "cell": "T5", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "TYPE(Sales[@Qty])", "cell": "T14", "now": 16, "before": 16, "array": 16}
+{"formula": "TYPE(Sales[@Qty])", "cell": "T5", "now": 16, "before": 16, "array": 16}
+{"formula": "A1:A5 Sales[@Qty]", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "A1:A5 Sales[@Qty]", "cell": "T5", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "Sales[[#Headers],[Qty]]", "cell": "T14", "now": "Qty", "before": "Qty", "array": "Qty"}
+{"formula": "Sales[[#Headers],[Qty]]", "cell": "T5", "now": "Qty", "before": "Qty", "array": "Qty"}
+{"formula": "Sales[[#Totals],[Qty]]", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "Sales[[#Totals],[Qty]]", "cell": "T5", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "SUM(Sales[[#Totals],[Qty]])", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "SUM(Sales[[#Totals],[Qty]])", "cell": "T5", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "ERROR.TYPE(Sales[[#Totals],[Qty]])", "cell": "T14", "now": 4, "before": 4, "array": 4}
+{"formula": "ERROR.TYPE(Sales[[#Totals],[Qty]])", "cell": "T5", "now": 4, "before": 4, "array": 4}
+{"formula": "MATCH(2,A1:A5,B1:B5)", "cell": "T1", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH(2,A1:A5,B1:B5)", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH(2,A1:A5,B1:B5)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH(2,A1:A5,O1:O5)", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,O1:O5)", "cell": "T4", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,O1:O5)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,F1:F5)", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,F1:F5)", "cell": "T4", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,F1:F5)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2.5,A1:A5,K:K)", "cell": "T1", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "MATCH(2.5,A1:A5,K:K)", "cell": "T4", "now": 2, "before": 2, "array": "#N/A"}
+{"formula": "MATCH(2.5,A1:A5,K:K)", "cell": "T14", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "MATCH(2.5,A1:A5,Q!A1:A5)", "cell": "T1", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH(2.5,A1:A5,Q!A1:A5)", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH(2.5,A1:A5,Q!A1:A5)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH({2.5,3},A1:A5,K1:K5)", "cell": "T1", "now": [["#N/A", "#N/A"]], "before": "#N/A", "array": "#N/A"}
+{"formula": "MATCH({2.5,3},A1:A5,K1:K5)", "cell": "T4", "now": [["#N/A", "#N/A"]], "before": 2, "array": "#N/A"}
+{"formula": "MATCH({2.5,3},A1:A5,K1:K5)", "cell": "T14", "now": [["#N/A", "#N/A"]], "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH({2.5,3},A1:A5,M1:M5)", "cell": "T1", "now": [[2, 3]], "before": 2, "array": 2}
+{"formula": "MATCH({2.5,3},A1:A5,M1:M5)", "cell": "T4", "now": [[2, 3]], "before": "#REF!", "array": 2}
+{"formula": "MATCH({2.5,3},A1:A5,M1:M5)", "cell": "T14", "now": [[2, 3]], "before": "#REF!", "array": 2}
+{"formula": "MATCH({2.5,3},A1:A5,B1:B5)", "cell": "T1", "now": [["#REF!", "#REF!"]], "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH({2.5,3},A1:A5,B1:B5)", "cell": "T4", "now": [["#REF!", "#REF!"]], "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH({2.5,3},A1:A5,B1:B5)", "cell": "T14", "now": [["#REF!", "#REF!"]], "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH({2.5,3},A1:A5,K1:K2)", "cell": "T1", "now": [["#N/A", "#N/A"]], "before": "#N/A", "array": "#N/A"}
+{"formula": "MATCH({2.5,3},A1:A5,K1:K2)", "cell": "T4", "now": [["#N/A", "#N/A"]], "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH({2.5,3},A1:A5,K1:K2)", "cell": "T14", "now": [["#N/A", "#N/A"]], "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH({2.5,3},A1:A5,K1:M1)", "cell": "T1", "now": [["#N/A", "#N/A"]], "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH({2.5,3},A1:A5,K1:M1)", "cell": "T4", "now": [["#N/A", "#N/A"]], "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH({2.5,3},A1:A5,K1:M1)", "cell": "T14", "now": [["#N/A", "#N/A"]], "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH({2.5,3},A1:A5,K1:L2)", "cell": "T1", "now": [["#N/A", "#N/A"]], "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH({2.5,3},A1:A5,K1:L2)", "cell": "T4", "now": [["#N/A", "#N/A"]], "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH({2.5,3},A1:A5,K1:L2)", "cell": "T14", "now": [["#N/A", "#N/A"]], "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH({2.5;3},A1:A5,K1:K5)", "cell": "T1", "now": [["#N/A"], ["#N/A"]], "before": "#N/A", "array": "#N/A"}
+{"formula": "MATCH({2.5;3},A1:A5,K1:K5)", "cell": "T4", "now": [["#N/A"], ["#N/A"]], "before": 2, "array": "#N/A"}
+{"formula": "MATCH({2.5;3},A1:A5,K1:K5)", "cell": "T14", "now": [["#N/A"], ["#N/A"]], "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH(A2:A4,A1:A5,K1:K5)", "cell": "T1", "now": [["#N/A"], ["#N/A"], ["#N/A"]], "before": "#VALUE!", "array": "#N/A"}
+{"formula": "MATCH(A2:A4,A1:A5,K1:K5)", "cell": "T4", "now": [["#N/A"], ["#N/A"], ["#N/A"]], "before": 4, "array": "#N/A"}
+{"formula": "MATCH(A2:A4,A1:A5,K1:K5)", "cell": "T14", "now": [["#N/A"], ["#N/A"], ["#N/A"]], "before": "#VALUE!", "array": "#N/A"}
+{"formula": "MATCH(2,A1:A5,M2)", "cell": "T1", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH(2,A1:A5,M2)", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH(2,A1:A5,M2)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH(2,A1:A5,M4)", "cell": "T1", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH(2,A1:A5,M4)", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH(2,A1:A5,M4)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH(2,A1:A5,B1)", "cell": "T1", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH(2,A1:A5,B1)", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH(2,A1:A5,B1)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": "#REF!"}
+{"formula": "MATCH(2,A1:A5,O1)", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,O1)", "cell": "T4", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,O1)", "cell": "T14", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,F1)", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,F1)", "cell": "T4", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,F1)", "cell": "T14", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,F2)", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,F2)", "cell": "T4", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,F2)", "cell": "T14", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,NA())", "cell": "T1", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "MATCH(2,A1:A5,NA())", "cell": "T4", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "MATCH(2,A1:A5,NA())", "cell": "T14", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "MATCH(2,A1:A5,1/0)", "cell": "T1", "now": "#DIV/0!", "before": "#DIV/0!", "array": "#DIV/0!"}
+{"formula": "MATCH(2,A1:A5,1/0)", "cell": "T4", "now": "#DIV/0!", "before": "#DIV/0!", "array": "#DIV/0!"}
+{"formula": "MATCH(2,A1:A5,1/0)", "cell": "T14", "now": "#DIV/0!", "before": "#DIV/0!", "array": "#DIV/0!"}
+{"formula": "MATCH(2,A1:A5,\"1\")", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,\"1\")", "cell": "T4", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,\"1\")", "cell": "T14", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,TRUE)", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,TRUE)", "cell": "T4", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,TRUE)", "cell": "T14", "now": 2, "before": 2, "array": 2}
+{"formula": "SUM(MATCH(2,A1:A5,A1:A2))", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "SUM(MATCH(2,A1:A5,A1:A2))", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "SUM(MATCH(2,A1:A5,A1:A2))", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "IFERROR(MATCH(2,A1:A5,A1:A2),9)", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "IFERROR(MATCH(2,A1:A5,A1:A2),9)", "cell": "T4", "now": 9, "before": 9, "array": 2}
+{"formula": "IFERROR(MATCH(2,A1:A5,A1:A2),9)", "cell": "T14", "now": 9, "before": 9, "array": 2}
+{"formula": "ERROR.TYPE(MATCH(2,A1:A5,A1:A2))", "cell": "T1", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "ERROR.TYPE(MATCH(2,A1:A5,A1:A2))", "cell": "T4", "now": 4, "before": 4, "array": "#N/A"}
+{"formula": "ERROR.TYPE(MATCH(2,A1:A5,A1:A2))", "cell": "T14", "now": 4, "before": 4, "array": "#N/A"}
+{"formula": "INDEX(C1:C5,MATCH(2,A1:A5,A1:A2))", "cell": "T1", "now": 20, "before": 20, "array": 20}
+{"formula": "INDEX(C1:C5,MATCH(2,A1:A5,A1:A2))", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": 20}
+{"formula": "INDEX(C1:C5,MATCH(2,A1:A5,A1:A2))", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 20}
+{"formula": "MATCH(NA(),A1:A5,A1:A2)", "cell": "T1", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "MATCH(NA(),A1:A5,A1:A2)", "cell": "T4", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "MATCH(NA(),A1:A5,A1:A2)", "cell": "T14", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "MATCH(\"zz\",A1:A5,A1:A2)", "cell": "T1", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "MATCH(\"zz\",A1:A5,A1:A2)", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH(\"zz\",A1:A5,A1:A2)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH(2,A1:C5,A1:A2)", "cell": "T1", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "MATCH(2,A1:C5,A1:A2)", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH(2,A1:C5,A1:A2)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH(2,\"x\",A1:A2)", "cell": "T1", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "MATCH(2,\"x\",A1:A2)", "cell": "T4", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "MATCH(2,\"x\",A1:A2)", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "MATCH(2,A1:A5,S:Q!A1)", "cell": "T1", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "MATCH(2,A1:A5,S:Q!A1)", "cell": "T4", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "MATCH(2,A1:A5,S:Q!A1)", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "MATCH(2,A1:A5,OFFSET(A1,0,0,2))", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,OFFSET(A1,0,0,2))", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,OFFSET(A1,0,0,2))", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,INDEX(A1:A2,0))", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,INDEX(A1:A2,0))", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,INDEX(A1:A2,0))", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,IF(1,A1:A2))", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,IF(1,A1:A2))", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,IF(1,A1:A2))", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,(A1:A2))", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,(A1:A2))", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,(A1:A2))", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2,A1:A5,+A1:A2)", "cell": "T1", "now": [[2], [2]], "before": 2, "array": 2}
+{"formula": "MATCH(2,A1:A5,+A1:A2)", "cell": "T4", "now": [[2], [2]], "before": "#VALUE!", "array": 2}
+{"formula": "MATCH(2,A1:A5,+A1:A2)", "cell": "T14", "now": [[2], [2]], "before": "#VALUE!", "array": 2}
+{"formula": "SUMPRODUCT(MATCH(2,A1:A5,A1:A2))", "cell": "T1", "now": 2, "before": 2, "array": 2}
+{"formula": "SUMPRODUCT(MATCH(2,A1:A5,A1:A2))", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "SUMPRODUCT(MATCH(2,A1:A5,A1:A2))", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "SUMPRODUCT(MATCH(A1:A5,A1:A5,K1:K5))", "cell": "T1", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "SUMPRODUCT(MATCH(A1:A5,A1:A5,K1:K5))", "cell": "T4", "now": "#N/A", "before": 15, "array": "#N/A"}
+{"formula": "SUMPRODUCT(MATCH(A1:A5,A1:A5,K1:K5))", "cell": "T14", "now": "#N/A", "before": "#REF!", "array": "#N/A"}
+{"formula": "MATCH(2.5,A1:A5,K2:K3)", "cell": "T1", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2.5,A1:A5,K2:K3)", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2.5,A1:A5,K2:K3)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2.5,A1:A5,A2:K2)", "cell": "T1", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2.5,A1:A5,A2:K2)", "cell": "T4", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "MATCH(2.5,A1:A5,A2:K2)", "cell": "T14", "now": "#REF!", "before": "#REF!", "array": 2}
+{"formula": "AGGREGATE({14,15},6,A1:A5,A2:A3)", "cell": "T1", "now": [[4, 2]], "before": "#VALUE!", "array": 4}
+{"formula": "AGGREGATE({14,15},6,A1:A5,A2:A3)", "cell": "T3", "now": [[4, 2]], "before": 3, "array": 4}
+{"formula": "AGGREGATE({14,15},6,A1:A5,A2:A3)", "cell": "T14", "now": [[4, 2]], "before": "#VALUE!", "array": 4}
+{"formula": "AGGREGATE({14,15},6,A1:A5,A1:A5)", "cell": "T1", "now": [[5, 1]], "before": 5, "array": 5}
+{"formula": "AGGREGATE({14,15},6,A1:A5,A1:A5)", "cell": "T3", "now": [[5, 1]], "before": 3, "array": 5}
+{"formula": "AGGREGATE({14,15},6,A1:A5,A1:A5)", "cell": "T14", "now": [[5, 1]], "before": "#VALUE!", "array": 5}
+{"formula": "AGGREGATE(14,6,A1:A5,A1:A5)", "cell": "T1", "now": 5, "before": 5, "array": 5}
+{"formula": "AGGREGATE(14,6,A1:A5,A1:A5)", "cell": "T3", "now": 3, "before": 3, "array": 5}
+{"formula": "AGGREGATE(14,6,A1:A5,A1:A5)", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": 5}
+{"formula": "AGGREGATE(14,6,A1:A5,A1:A2)", "cell": "T1", "now": 5, "before": 5, "array": 5}
+{"formula": "AGGREGATE(14,6,A1:A5,A1:A2)", "cell": "T3", "now": "#VALUE!", "before": "#VALUE!", "array": 5}
+{"formula": "AGGREGATE(14,6,A1:A5,A1:A2)", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": 5}
+{"formula": "AGGREGATE(14,{4,6},A1:A5,A2:A3)", "cell": "T1", "now": [[4, 4]], "before": "#VALUE!", "array": 4}
+{"formula": "AGGREGATE(14,{4,6},A1:A5,A2:A3)", "cell": "T3", "now": [[4, 4]], "before": 3, "array": 4}
+{"formula": "AGGREGATE(14,{4,6},A1:A5,A2:A3)", "cell": "T14", "now": [[4, 4]], "before": "#VALUE!", "array": 4}
+{"formula": "AGGREGATE(14,6,A1:A5,M1:M5)", "cell": "T1", "now": 5, "before": 5, "array": 5}
+{"formula": "AGGREGATE(14,6,A1:A5,M1:M5)", "cell": "T3", "now": 3, "before": 3, "array": 5}
+{"formula": "AGGREGATE(14,6,A1:A5,M1:M5)", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": 5}
+{"formula": "AGGREGATE({14,15},6,A1:A5,M1:M5)", "cell": "T1", "now": [[5, 1]], "before": 5, "array": 5}
+{"formula": "AGGREGATE({14,15},6,A1:A5,M1:M5)", "cell": "T3", "now": [[5, 1]], "before": 3, "array": 5}
+{"formula": "AGGREGATE({14,15},6,A1:A5,M1:M5)", "cell": "T14", "now": [[5, 1]], "before": "#VALUE!", "array": 5}
+{"formula": "AGGREGATE({14;15},6,A1:A5,B1:B5)", "cell": "T1", "now": [["#VALUE!"], ["#VALUE!"]], "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "AGGREGATE({14;15},6,A1:A5,B1:B5)", "cell": "T3", "now": [["#VALUE!"], ["#VALUE!"]], "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "AGGREGATE({14;15},6,A1:A5,B1:B5)", "cell": "T14", "now": [["#VALUE!"], ["#VALUE!"]], "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "SUMPRODUCT(AGGREGATE({14,15},6,A1:A5,A2:A3))", "cell": "T1", "now": 6, "before": "#VALUE!", "array": 6}
+{"formula": "SUMPRODUCT(AGGREGATE({14,15},6,A1:A5,A2:A3))", "cell": "T3", "now": 6, "before": 6, "array": 6}
+{"formula": "SUMPRODUCT(AGGREGATE({14,15},6,A1:A5,A2:A3))", "cell": "T14", "now": 6, "before": "#VALUE!", "array": 6}
+{"formula": "SUMPRODUCT(AGGREGATE(14,6,A1:A5,A2:A3))", "cell": "T1", "now": "#VALUE!", "before": "#VALUE!", "array": 4}
+{"formula": "SUMPRODUCT(AGGREGATE(14,6,A1:A5,A2:A3))", "cell": "T3", "now": 3, "before": 3, "array": 4}
+{"formula": "SUMPRODUCT(AGGREGATE(14,6,A1:A5,A2:A3))", "cell": "T14", "now": "#VALUE!", "before": "#VALUE!", "array": 4}
+{"formula": "AGGREGATE(A3:A4+11,6,A1:A5,A2:A3)", "cell": "T1", "now": [[4], [2]], "before": "#VALUE!", "array": 4}
+{"formula": "AGGREGATE(A3:A4+11,6,A1:A5,A2:A3)", "cell": "T3", "now": [[4], [2]], "before": 3, "array": 4}
+{"formula": "AGGREGATE(A3:A4+11,6,A1:A5,A2:A3)", "cell": "T14", "now": [[4], [2]], "before": "#VALUE!", "array": 4}
+{"formula": "DSUM(H1:I4,{1,2},J1:J2)", "cell": "T1", "now": [[0, 6]], "before": 0, "array": 0}
+{"formula": "DSUM(H1:I4,{1,2},J1:J2)", "cell": "T3", "now": [[0, 6]], "before": 0, "array": 0}
+{"formula": "DSUM(H1:I4,{1,2},J1:J2)", "cell": "T14", "now": [[0, 6]], "before": 0, "array": 0}
+{"formula": "DSUM(H1:I4,{\"Qty\",\"Qty\"},J1:J4)", "cell": "T1", "now": [[8, 8]], "before": 8, "array": 8}
+{"formula": "DSUM(H1:I4,{\"Qty\",\"Qty\"},J1:J4)", "cell": "T3", "now": [[8, 8]], "before": 8, "array": 8}
+{"formula": "DSUM(H1:I4,{\"Qty\",\"Qty\"},J1:J4)", "cell": "T14", "now": [[8, 8]], "before": 8, "array": 8}
+{"formula": "IFERROR({#N/A;1},C1:C3)", "cell": "T1", "now": [[10], [1], [30]], "before": 10, "array": 10}
+{"formula": "IFERROR({#N/A;1},C1:C3)", "cell": "T3", "now": [[10], [1], [30]], "before": 30, "array": 10}
+{"formula": "IFERROR({#N/A;1},C1:C3)", "cell": "T14", "now": [[10], [1], [30]], "before": "#VALUE!", "array": 10}
+{"formula": "IFERROR(1/{0;1;1},C1:C3)", "cell": "T1", "now": [[10], [1], [1]], "before": 10, "array": 10}
+{"formula": "IFERROR(1/{0;1;1},C1:C3)", "cell": "T3", "now": [[10], [1], [1]], "before": 30, "array": 10}
+{"formula": "IFERROR(1/{0;1;1},C1:C3)", "cell": "T14", "now": [[10], [1], [1]], "before": "#VALUE!", "array": 10}
+{"formula": "IFNA({#N/A;1},C1:C3)", "cell": "T1", "now": [[10], [1], [30]], "before": 10, "array": 10}
+{"formula": "IFNA({#N/A;1},C1:C3)", "cell": "T3", "now": [[10], [1], [30]], "before": 30, "array": 10}
+{"formula": "IFNA({#N/A;1},C1:C3)", "cell": "T14", "now": [[10], [1], [30]], "before": "#VALUE!", "array": 10}
+{"formula": "IFERROR({#N/A;#N/A;#N/A},C1:C3)", "cell": "T1", "now": [[10], [20], [30]], "before": 10, "array": 10}
+{"formula": "IFERROR({#N/A;#N/A;#N/A},C1:C3)", "cell": "T3", "now": [[10], [20], [30]], "before": 30, "array": 10}
+{"formula": "IFERROR({#N/A;#N/A;#N/A},C1:C3)", "cell": "T14", "now": [[10], [20], [30]], "before": "#VALUE!", "array": 10}
+{"formula": "IFERROR(A1:A3/{0;0;0},C1:C3)", "cell": "T1", "now": [[10], [20], [30]], "before": 10, "array": 10}
+{"formula": "IFERROR(A1:A3/{0;0;0},C1:C3)", "cell": "T3", "now": [[10], [20], [30]], "before": 30, "array": 10}
+{"formula": "IFERROR(A1:A3/{0;0;0},C1:C3)", "cell": "T14", "now": [[10], [20], [30]], "before": "#VALUE!", "array": 10}
+{"formula": "IFERROR(A1:A3/{1;0;1},C1:C3)", "cell": "T1", "now": [[1], [20], [3]], "before": 1, "array": 1}
+{"formula": "IFERROR(A1:A3/{1;0;1},C1:C3)", "cell": "T3", "now": [[1], [20], [3]], "before": 3, "array": 1}
+{"formula": "IFERROR(A1:A3/{1;0;1},C1:C3)", "cell": "T14", "now": [[1], [20], [3]], "before": "#VALUE!", "array": 1}
+{"formula": "IFERROR({#N/A,1},C1:E1)", "cell": "T1", "now": [[10, 1, 0]], "before": "#VALUE!", "array": 10}
+{"formula": "IFERROR({#N/A,1},C1:E1)", "cell": "T3", "now": [[10, 1, 0]], "before": "#VALUE!", "array": 10}
+{"formula": "IFERROR({#N/A,1},C1:E1)", "cell": "T14", "now": [[10, 1, 0]], "before": "#VALUE!", "array": 10}
+{"formula": "IFERROR({#N/A;1},C1:D2)", "cell": "T1", "now": [[10, 3], [1, 1]], "before": "#VALUE!", "array": 10}
+{"formula": "IFERROR({#N/A;1},C1:D2)", "cell": "T3", "now": [[10, 3], [1, 1]], "before": "#VALUE!", "array": 10}
+{"formula": "IFERROR({#N/A;1},C1:D2)", "cell": "T14", "now": [[10, 3], [1, 1]], "before": "#VALUE!", "array": 10}
+{"formula": "IF({0;1},9,C1:C3)", "cell": "T1", "now": [[10], [9], ["#N/A"]], "before": 10, "array": 10}
+{"formula": "IF({0;1},9,C1:C3)", "cell": "T3", "now": [[10], [9], ["#N/A"]], "before": 30, "array": 10}
+{"formula": "IF({0;1},9,C1:C3)", "cell": "T14", "now": [[10], [9], ["#N/A"]], "before": "#VALUE!", "array": 10}
+{"formula": "IF({1;0},C1:C3)", "cell": "T1", "now": [[10], [false], ["#N/A"]], "before": 10, "array": 10}
+{"formula": "IF({1;0},C1:C3)", "cell": "T3", "now": [[10], [false], ["#N/A"]], "before": 30, "array": 10}
+{"formula": "IF({1;0},C1:C3)", "cell": "T14", "now": [[10], [false], ["#N/A"]], "before": "#VALUE!", "array": 10}
+{"formula": "IF({1;0},C1:C3,9)", "cell": "T1", "now": [[10], [9], ["#N/A"]], "before": 10, "array": 10}
+{"formula": "IF({1;0},C1:C3,9)", "cell": "T3", "now": [[10], [9], ["#N/A"]], "before": 30, "array": 10}
+{"formula": "IF({1;0},C1:C3,9)", "cell": "T14", "now": [[10], [9], ["#N/A"]], "before": "#VALUE!", "array": 10}
+{"formula": "IF({1;0;1},C1:C3,D1:D3)", "cell": "T1", "now": [[10], [6], [30]], "before": 10, "array": 10}
+{"formula": "IF({1;0;1},C1:C3,D1:D3)", "cell": "T3", "now": [[10], [6], [30]], "before": 30, "array": 10}
+{"formula": "IF({1;0;1},C1:C3,D1:D3)", "cell": "T14", "now": [[10], [6], [30]], "before": "#VALUE!", "array": 10}
+{"formula": "CHOOSE({1;2},C1:C3,9)", "cell": "T1", "now": [[10], [9], ["#N/A"]], "before": 10, "array": 10}
+{"formula": "CHOOSE({1;2},C1:C3,9)", "cell": "T3", "now": [[10], [9], ["#N/A"]], "before": 30, "array": 10}
+{"formula": "CHOOSE({1;2},C1:C3,9)", "cell": "T14", "now": [[10], [9], ["#N/A"]], "before": "#VALUE!", "array": 10}
+{"formula": "CHOOSE({1;2},C1:C3,D1:D3)", "cell": "T1", "now": [[10], [6], ["#N/A"]], "before": 10, "array": 10}
+{"formula": "CHOOSE({1;2},C1:C3,D1:D3)", "cell": "T3", "now": [[10], [6], ["#N/A"]], "before": 30, "array": 10}
+{"formula": "CHOOSE({1;2},C1:C3,D1:D3)", "cell": "T14", "now": [[10], [6], ["#N/A"]], "before": "#VALUE!", "array": 10}
+{"formula": "SWITCH({1;2},1,C1:C3,9)", "cell": "T1", "now": [[10], [9], ["#N/A"]], "before": 10, "array": 10}
+{"formula": "SWITCH({1;2},1,C1:C3,9)", "cell": "T3", "now": [[10], [9], ["#N/A"]], "before": 10, "array": 10}
+{"formula": "SWITCH({1;2},1,C1:C3,9)", "cell": "T14", "now": [[10], [9], ["#N/A"]], "before": 10, "array": 10}
+{"formula": "IFS({TRUE;FALSE},C1:C3,TRUE,9)", "cell": "T1", "now": [[10], [9], ["#N/A"]], "before": 10, "array": 10}
+{"formula": "IFS({TRUE;FALSE},C1:C3,TRUE,9)", "cell": "T3", "now": [[10], [9], ["#N/A"]], "before": 10, "array": 10}
+{"formula": "IFS({TRUE;FALSE},C1:C3,TRUE,9)", "cell": "T14", "now": [[10], [9], ["#N/A"]], "before": 10, "array": 10}
+{"formula": "SUM(IFERROR({#N/A;1},C1:C3))", "cell": "T1", "now": 41, "before": 10, "array": 41}
+{"formula": "SUM(IFERROR({#N/A;1},C1:C3))", "cell": "T3", "now": 41, "before": 30, "array": 41}
+{"formula": "SUM(IFERROR({#N/A;1},C1:C3))", "cell": "T14", "now": 41, "before": "#VALUE!", "array": 41}
+{"formula": "SUMPRODUCT(IFERROR({#N/A;1},C1:C3))", "cell": "T1", "now": 41, "before": 41, "array": 41}
+{"formula": "SUMPRODUCT(IFERROR({#N/A;1},C1:C3))", "cell": "T3", "now": 41, "before": 41, "array": 41}
+{"formula": "SUMPRODUCT(IFERROR({#N/A;1},C1:C3))", "cell": "T14", "now": 41, "before": 41, "array": 41}
+{"formula": "SUM(IF({1;0},C1:C3,9))", "cell": "T1", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "SUM(IF({1;0},C1:C3,9))", "cell": "T3", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "SUM(IF({1;0},C1:C3,9))", "cell": "T14", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "SUMPRODUCT(IF({1;0},C1:C3,9))", "cell": "T1", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "SUMPRODUCT(IF({1;0},C1:C3,9))", "cell": "T3", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "SUMPRODUCT(IF({1;0},C1:C3,9))", "cell": "T14", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "SUM(CHOOSE({1;2},C1:C3,9))", "cell": "T1", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "SUM(CHOOSE({1;2},C1:C3,9))", "cell": "T3", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "SUM(CHOOSE({1;2},C1:C3,9))", "cell": "T14", "now": "#N/A", "before": "#N/A", "array": "#N/A"}
+{"formula": "MAX(IFERROR({#N/A;1},C1:C3))", "cell": "T1", "now": 30, "before": 10, "array": 30}
+{"formula": "MAX(IFERROR({#N/A;1},C1:C3))", "cell": "T3", "now": 30, "before": 30, "array": 30}
+{"formula": "MAX(IFERROR({#N/A;1},C1:C3))", "cell": "T14", "now": 30, "before": "#VALUE!", "array": 30}
+{"formula": "SUM(IFERROR(1/{0;1;1},C1:C3))", "cell": "T1", "now": 12, "before": 10, "array": 12}
+{"formula": "SUM(IFERROR(1/{0;1;1},C1:C3))", "cell": "T3", "now": 12, "before": 30, "array": 12}
+{"formula": "SUM(IFERROR(1/{0;1;1},C1:C3))", "cell": "T14", "now": 12, "before": "#VALUE!", "array": 12}
+{"formula": "SUM(IFERROR(A1:A3/{1;0;1},C1:C3))", "cell": "T1", "now": 24, "before": 1, "array": 24}
+{"formula": "SUM(IFERROR(A1:A3/{1;0;1},C1:C3))", "cell": "T3", "now": 24, "before": 3, "array": 24}
+{"formula": "SUM(IFERROR(A1:A3/{1;0;1},C1:C3))", "cell": "T14", "now": 24, "before": "#VALUE!", "array": 24}
+{"formula": "SUMPRODUCT(IFERROR(A1:A3/{1;0;1},C1:C3))", "cell": "T1", "now": 24, "before": 22, "array": 24}
+{"formula": "SUMPRODUCT(IFERROR(A1:A3/{1;0;1},C1:C3))", "cell": "T3", "now": 24, "before": 26, "array": 24}
+{"formula": "SUMPRODUCT(IFERROR(A1:A3/{1;0;1},C1:C3))", "cell": "T14", "now": 24, "before": 60, "array": 24}
+{"formula": "SUMPRODUCT(IFERROR(1/A1:A3,C1:C3))", "cell": "T1", "now": 1.8333333333333333, "before": 1, "array": 1.8333333333333333}
+{"formula": "SUMPRODUCT(IFERROR(1/A1:A3,C1:C3))", "cell": "T3", "now": 1.8333333333333333, "before": 0.3333333333333333, "array": 1.8333333333333333}
+{"formula": "SUMPRODUCT(IFERROR(1/A1:A3,C1:C3))", "cell": "T14", "now": 1.8333333333333333, "before": 60, "array": 1.8333333333333333}
+{"formula": "IFERROR({#N/A;1},C1:C3)+1", "cell": "T1", "now": [[11], [2], [31]], "before": 11, "array": 11}
+{"formula": "IFERROR({#N/A;1},C1:C3)+1", "cell": "T3", "now": [[11], [2], [31]], "before": 31, "array": 11}
+{"formula": "IFERROR({#N/A;1},C1:C3)+1", "cell": "T14", "now": [[11], [2], [31]], "before": "#VALUE!", "array": 11}
+{"formula": "IFERROR({#N/A;1},C1:C3*1)", "cell": "T1", "now": [[10], [1], [30]], "before": 10, "array": 10}
+{"formula": "IFERROR({#N/A;1},C1:C3*1)", "cell": "T3", "now": [[10], [1], [30]], "before": 30, "array": 10}
+{"formula": "IFERROR({#N/A;1},C1:C3*1)", "cell": "T14", "now": [[10], [1], [30]], "before": "#VALUE!", "array": 10}
+{"formula": "IF({1;0},C1:C3*1,9)", "cell": "T1", "now": [[10], [9], ["#N/A"]], "before": 10, "array": 10}
+{"formula": "IF({1;0},C1:C3*1,9)", "cell": "T3", "now": [[10], [9], ["#N/A"]], "before": 30, "array": 10}
+{"formula": "IF({1;0},C1:C3*1,9)", "cell": "T14", "now": [[10], [9], ["#N/A"]], "before": "#VALUE!", "array": 10}
+{"formula": "IFERROR(MATCH({9;1},A1:A5,0),C1:C3)", "cell": "T1", "now": [[10], [1], [30]], "before": 10, "array": 10}
+{"formula": "IFERROR(MATCH({9;1},A1:A5,0),C1:C3)", "cell": "T3", "now": [[10], [1], [30]], "before": 30, "array": 10}
+{"formula": "IFERROR(MATCH({9;1},A1:A5,0),C1:C3)", "cell": "T14", "now": [[10], [1], [30]], "before": "#VALUE!", "array": 10}
+{"formula": "IFERROR(VLOOKUP({9;1},A1:C5,3,0),C1:C3)", "cell": "T1", "now": [[10], [10], [30]], "before": 10, "array": 10}
+{"formula": "IFERROR(VLOOKUP({9;1},A1:C5,3,0),C1:C3)", "cell": "T3", "now": [[10], [10], [30]], "before": 30, "array": 10}
+{"formula": "IFERROR(VLOOKUP({9;1},A1:C5,3,0),C1:C3)", "cell": "T14", "now": [[10], [10], [30]], "before": "#VALUE!", "array": 10}

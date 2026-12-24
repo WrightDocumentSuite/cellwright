@@ -241,7 +241,7 @@ internal sealed class CalculationEngine
         BeginAdHocPass();
         _context.MoveTo(sheet, cell);
         FormulaValue value = _evaluator.Evaluate(program, _context);
-        return Operators.Dereference(value, _context);
+        return Operators.Dereference(Evaluator.FirstOf(value), _context);
     }
 
     /// <summary>
@@ -261,9 +261,9 @@ internal sealed class CalculationEngine
         FormulaValue value = _evaluator.Evaluate(
             program,
             _context,
-            target.Row - source.Row,
-            target.Column - source.Column);
-        return Operators.Dereference(value, _context);
+            rowDelta: target.Row - source.Row,
+            columnDelta: target.Column - source.Column);
+        return Operators.Dereference(Evaluator.FirstOf(value), _context);
     }
 
     /// <summary>
@@ -292,44 +292,34 @@ internal sealed class CalculationEngine
     private CellValue Evaluate(FormulaEntry entry)
     {
         _blockedSpills.Remove(entry);
-        _context.MoveTo(entry.Sheet, entry.Cell);
-        FormulaValue value = _evaluator.Evaluate(entry.Program, _context,
-            implicitIntersection: entry.ImplicitIntersection);
+        FormulaReading reading = entry.Reading;
+        _context.MoveTo(entry.Sheet, entry.Cell, reading, entry.ArrayRange);
+        FormulaValue value = _evaluator.Evaluate(entry.Program, _context);
 
-        // A formula is a dynamic array when the file said so, or when what it just did only
-        // means the same in Excel if stored as one: it returned an array, applied an operator
-        // to a whole range, or calls a function that returns arrays by nature.
-        bool dynamic = !entry.IsLegacyArray && entry.Origin != FormulaOrigin.ImportedScalar &&
+        // A formula is a dynamic array when the file said so, or when it only means the same in
+        // Excel if stored as one: it returned an array, or went on with several values in a place
+        // where a plain formula takes one — or could have, had the data been different.
+        bool dynamic = reading == FormulaReading.Dynamic &&
             (entry.Origin == FormulaOrigin.ImportedDynamicArray || value.IsArray ||
-             _evaluator.BroadcastOutsideArrayContext || entry.Program.SpillsByDesign);
+             _evaluator.WentOnWithSeveral || entry.Program.Readings.SpillsByDesign);
 
-        // A dynamic array formula that comes to a range shows the range, however it got there:
-        // written out, named, or returned by INDEX, OFFSET or CHOOSE.
-        OpCode last = entry.Program.Instructions[^1].Code;
-        if (entry.Origin == FormulaOrigin.ImportedDynamicArray && value.IsReference &&
-            value.AsReference is { IsSingleCell: false, Next: null })
+        // A formula that comes to a range shows the range, however it got there: written out,
+        // named, or returned by INDEX, OFFSET or CHOOSE.
+        bool showsSeveral = reading == FormulaReading.Dynamic || entry.ArrayRange is { CellCount: > 1 };
+        if (showsSeveral && value.IsReference && value.AsReference is { IsSingleCell: false, Next: null } range)
         {
-            ArrayValue? range = RangeReader.ToArray(value.AsReference, _context);
-            value = range is null ? FormulaValue.Error(ExcelError.Spill) : FormulaValue.Array(range);
+            value = RangeReader.ToArray(range, _context) is { } cells
+                ? FormulaValue.Array(cells.CutFrom(range))
+                : FormulaValue.Error(ExcelError.Spill);
         }
 
-        // An ordinary file formula referring to an array name takes its first element.
-        // Modern functions may also arrive without metadata if saved before calculation.
-        bool scalarArray = entry.ImplicitIntersection && last is OpCode.PushName or OpCode.PushArray;
-        if (value.IsArray && value.AsArray is { Count: > 1 } array && !entry.IsLegacyArray && !scalarArray)
+        if (entry.ArrayRange is { CellCount: > 1 } area)
+            return Fill(entry, area, value);
+        if (reading == FormulaReading.Dynamic && value.IsArray && value.AsArray is var array && (array.Count > 1 || array.IsCut))
             return Spill(entry, array);
 
         RichValue? rich = RichResult(value);
-        CellValue result;
-        if (entry.IsLegacyArray && value.Kind == FormulaValueKind.Reference && value.AsReference.Next is null)
-        {
-            ReferenceValue area = value.AsReference;
-            result = _context.ReadCell(area.Sheet, area.FirstRow, area.FirstColumn);
-        }
-        else
-        {
-            result = Operators.Dereference(value, _context);
-        }
+        CellValue result = OneValueOf(value, reading);
 
         // A formula never leaves a cell truly empty: pointing at a blank cell shows zero,
         // which is also what Excel caches in the file.
@@ -346,18 +336,66 @@ internal sealed class CalculationEngine
     }
 
     /// <summary>
+    /// What a formula shows that has only its own cell to show it in. An array formula shows the
+    /// first of several values. A plain one has settled for one value long before it gets here,
+    /// so where it still holds several there is none to show.
+    /// </summary>
+    private CellValue OneValueOf(in FormulaValue value, FormulaReading reading)
+    {
+        if (reading == FormulaReading.ArrayEntered)
+            return Operators.Dereference(Evaluator.FirstOf(value), _context);
+
+        return value.IsArray && value.AsArray.Count > 1
+            ? CellValue.Error(ExcelError.Value)
+            : Operators.Dereference(value, _context);
+    }
+
+    /// <summary>
+    /// Fills the cells an array formula was entered over with Ctrl+Shift+Enter. The range is as
+    /// large as it was made: a smaller array leaves <c>#N/A</c> in the rest of it, unless it is a
+    /// single row, column or value, which is repeated, and a larger one is cut off.
+    /// </summary>
+    private CellValue Fill(FormulaEntry entry, RangeRef area, in FormulaValue value)
+    {
+        Worksheet sheet = entry.Sheet;
+        ArrayValue array = value.IsArray ? value.AsArray : ArrayValue.Single(Operators.Dereference(value, _context));
+        SettleAnchor(entry, dynamic: false);
+        for (int row = 0; row < area.RowCount; row++)
+        {
+            for (int column = 0; column < area.ColumnCount; column++)
+            {
+                CellValue result = array.Count == 0 ? CellValue.Error(ExcelError.Value) : array.Broadcast(row, column);
+                if (result.IsBlank)
+                    result = CellValue.Number(0);
+
+                sheet.Values.Set(area.Start.Row + row, area.Start.Column + column, result);
+                _context.Ranges.Invalidate(sheet, area.Start.Row + row, area.Start.Column + column);
+            }
+        }
+
+        CellValue first = sheet.Values.Get(area.Start.Row, area.Start.Column);
+        RememberRichValue(entry, rich: null, first);
+        return first;
+    }
+
+    /// <summary>
     /// Publishes an array over its rectangle: the anchor takes the first value, its neighbours
     /// take the rest, and the sheet records the rectangle. A cell in the way makes the whole
     /// formula <c>#SPILL!</c> rather than a partial fill — nothing of the array is shown, which
     /// is Excel's behaviour and the honest one, since a truncated array reads as the answer.
     /// </summary>
+    /// <remarks>
+    /// Whole columns fit nowhere but from the first row on. There they are shown as far as they
+    /// are in use, without the million rows after that. So is whatever else runs on to the end
+    /// of the sheet or close to it.
+    /// </remarks>
     private CellValue Spill(FormulaEntry entry, ArrayValue array)
     {
         Worksheet sheet = entry.Sheet;
         CellRef anchor = entry.Cell;
 
-        int lastRow = anchor.Row + array.Rows - 1;
-        int lastColumn = anchor.Column + array.Columns - 1;
+        int lastRow = anchor.Row + array.FullRows - 1;
+        int lastColumn = anchor.Column + array.FullColumns - 1;
         RangeRef? previous = sheet.SpillTable.TryGetValue(anchor, out RangeRef held) ? held : null;
 
         if (lastRow > SheetLimits.MaxRow || lastColumn > SheetLimits.MaxColumn ||
@@ -378,7 +416,9 @@ internal sealed class CalculationEngine
             return error;
         }
 
-        var target = new RangeRef(anchor, new CellRef(lastRow, lastColumn));
+        int rows = ShownOf(array.Rows, array.FullRows, toTheEnd: lastRow == SheetLimits.MaxRow, most: 100_000);
+        int columns = ShownOf(array.Columns, array.FullColumns, toTheEnd: lastColumn == SheetLimits.MaxColumn, most: 10_000);
+        var target = new RangeRef(anchor, new CellRef(anchor.Row + rows - 1, anchor.Column + columns - 1));
 
         // Cells of the old rectangle that the new one no longer covers go back to blank.
         if (previous is { } old)
@@ -387,11 +427,11 @@ internal sealed class CalculationEngine
         // No edge of the graph leads from the anchor to a reader of one of its spilled cells, so
         // new values in an unchanged rectangle need the follow-up round as much as a moved one.
         bool changed = previous != target;
-        for (int row = 0; row < array.Rows; row++)
+        for (int row = 0; row < rows; row++)
         {
-            for (int column = 0; column < array.Columns; column++)
+            for (int column = 0; column < columns; column++)
             {
-                CellValue value = array[row, column];
+                CellValue value = array.At(row, column);
                 if (value.IsBlank)
                     value = CellValue.Number(0);
 
@@ -413,6 +453,13 @@ internal sealed class CalculationEngine
 
         return sheet.Values.Get(anchor.Row, anchor.Column);
     }
+
+    /// <summary>
+    /// How many rows or columns of an array are written into the sheet: all of them, or just those
+    /// before the last one held when that one stands for more than is worth writing.
+    /// </summary>
+    private static int ShownOf(int held, int all, bool toTheEnd, int most) =>
+        all > held && (toTheEnd || all - held > most) ? Math.Max(held - 1, 1) : all;
 
     /// <summary>
     /// Records what a formula that occupies only its own cell is: a dynamic array with one
@@ -470,9 +517,10 @@ internal sealed class CalculationEngine
     /// <summary>Whether anything stands where the array wants to land.</summary>
     private static bool IsBlocked(Worksheet sheet, CellRef anchor, int lastRow, int lastColumn, RangeRef? own)
     {
-        for (int row = anchor.Row; row <= lastRow; row++)
+        CellRef lastUsed = sheet.UsedRange?.End ?? anchor;
+        for (int row = anchor.Row; row <= Math.Min(lastRow, lastUsed.Row); row++)
         {
-            for (int column = anchor.Column; column <= lastColumn; column++)
+            for (int column = anchor.Column; column <= Math.Min(lastColumn, lastUsed.Column); column++)
             {
                 var cell = new CellRef(row, column);
                 if (cell == anchor)
@@ -639,7 +687,7 @@ internal sealed class CalculationEngine
             FormulaEntry b = entries[right];
             if (!ReferenceEquals(a.Sheet, b.Sheet))
             {
-                int byName = SheetNameOrder.Compare(a.Sheet.Name, b.Sheet.Name);
+                int byName = TextOrder.Compare(a.Sheet.Name, b.Sheet.Name);
                 return byName != 0 ? byName : a.Sheet.Id.CompareTo(b.Sheet.Id);
             }
 
@@ -669,13 +717,6 @@ internal sealed class CalculationEngine
 
     private void AddSheetFormulas(Worksheet sheet)
     {
-        HashSet<CellRef>? arrayMasters = null;
-        foreach (FormulaGroup group in sheet.FormulaGroups)
-        {
-            if (group.Kind == FormulaGroupKind.Array)
-                (arrayMasters ??= []).Add(group.Master);
-        }
-
         foreach ((int row, int column, string? text) in sheet.Formulas.EnumerateOccupied())
         {
             if (text is null)
@@ -690,7 +731,8 @@ internal sealed class CalculationEngine
                 continue;
             }
 
-            _index!.AddFormula(sheet, cell, program, arrayMasters?.Contains(cell) == true);
+            _index!.AddFormula(
+                sheet, cell, program, sheet.ArrayFormulas.TryGetValue(cell, out RangeRef range) ? range : null);
         }
     }
 

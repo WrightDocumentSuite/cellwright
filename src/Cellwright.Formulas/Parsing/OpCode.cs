@@ -94,12 +94,8 @@ internal enum OpCode : byte
 /// One instruction: an opcode, an argument count for calls and an index into an operand pool.
 /// Kept at eight bytes so a program is a compact, cache-friendly array.
 /// </summary>
-internal readonly record struct Instruction(OpCode Code, byte ArgCount, bool ArrayContext, int Operand)
+internal readonly record struct Instruction(OpCode Code, byte ArgCount, int Operand)
 {
-    public Instruction(OpCode code, byte argCount, int operand) : this(code, argCount, false, operand)
-    {
-    }
-
     public Instruction(OpCode code, int operand) : this(code, 0, operand)
     {
     }

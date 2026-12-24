@@ -109,7 +109,7 @@ internal static class NumericSectionRenderer
                     break;
 
                 case '[':
-                    i = NumberFormatRenderer.SkipBracket(section, i);
+                    i = NumberFormatRenderer.AppendBracket(builder, section, i);
                     break;
 
                 case '\\' when i + 1 < section.Length:

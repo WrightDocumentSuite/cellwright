@@ -43,6 +43,12 @@ internal static class ValueTextFunctions
         if (!Operators.TryGetArray(source, context, out ArrayValue array))
             return FormulaValue.Error(ExcelError.Value);
 
+        // Empty cells are written out as well, so that whole columns need more separators than
+        // there is room for.
+        if (array.FullCount - 1 > SheetLimits.MaxCellTextLength || array.Expanded() is not { } whole)
+            return FormulaValue.Error(ExcelError.Calc);
+
+        array = whole;
         var text = new StringBuilder();
         if (strict)
             text.Append('{');
@@ -56,13 +62,13 @@ internal static class ValueTextFunctions
             }
 
             if (text.Length > SheetLimits.MaxCellTextLength)
-                return FormulaValue.Error(ExcelError.Value);
+                return FormulaValue.Error(ExcelError.Calc);
         }
 
         if (strict)
             text.Append('}');
         return text.Length > SheetLimits.MaxCellTextLength
-            ? FormulaValue.Error(ExcelError.Value)
+            ? FormulaValue.Error(ExcelError.Calc)
             : FormulaValue.Text(text.ToString());
     }
 
@@ -123,9 +129,10 @@ internal static class ValueTextFunctions
     }
 
     /// <summary>
-    /// Writes one element. Only text changes between the two spellings: strict puts it in
-    /// quotes and doubles the quotes inside. A number is written in full — fifteen digits, no
-    /// exponent until twenty digits would not hold it — and an error by its name.
+    /// Writes one element. Between the two spellings text changes: strict puts it in quotes and
+    /// doubles the quotes inside. So do the errors that came with dynamic arrays, which nothing
+    /// can be typed for in a formula: strict writes <c>#N/A</c> but <c>"#CALC!"</c>. A number is
+    /// written in full — fifteen digits, no exponent until twenty digits would not hold it.
     /// </summary>
     private static void Append(StringBuilder text, in CellValue value, bool strict, EvalContext context)
     {
@@ -136,6 +143,10 @@ internal static class ValueTextFunctions
 
             case CellValueKind.Text when strict:
                 text.Append('"').Append(value.GetText().Replace("\"", "\"\"", StringComparison.Ordinal)).Append('"');
+                break;
+
+            case CellValueKind.Error when strict && value.GetError() > ExcelError.NotAvailable:
+                text.Append('"').Append(Coercion.ToText(value, context.DateSystem)).Append('"');
                 break;
 
             case CellValueKind.Number or CellValueKind.DateTime or CellValueKind.TimeSpan:

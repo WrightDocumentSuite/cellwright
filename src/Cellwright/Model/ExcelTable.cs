@@ -103,6 +103,12 @@ public sealed class ExcelTable
     /// <summary>Whether the loaded table part carried filter criteria, hiding the rows they reject.</summary>
     internal bool FilterIsActive { get; init; }
 
+    /// <summary>
+    /// Whether the loaded table part has a filter but no header row to hold its buttons. Excel
+    /// refuses such a file; this library wrote them up to version 0.2.0.
+    /// </summary>
+    internal bool HasStrayFilter { get; init; }
+
     /// <inheritdoc/>
     public override string ToString() => $"{Name} over {Range}";
 }
@@ -130,10 +136,10 @@ public sealed class TableCollection : IReadOnlyList<ExcelTable>
     /// <remarks>
     /// An edit to a totals row counts only when the original part no longer fits the cells.
     /// Excel would refuse that file, while most edits there — a number written over a sum, a
-    /// label cleared — leave a part it still accepts.
+    /// label cleared — leave a part it still accepts. A part it refuses as it is counts as well.
     /// </remarks>
-    internal bool IsModified =>
-        _isModified || _tables.Exists(table => table.LoadedTotals?.Describe(_sheet, table.Range) == false);
+    internal bool IsModified => _isModified ||
+        _tables.Exists(table => table.HasStrayFilter || table.LoadedTotals?.Describe(_sheet, table.Range) == false);
 
     /// <summary>Finds a table by name (case-insensitive), or <see langword="null"/>.</summary>
     public ExcelTable? Find(string name)

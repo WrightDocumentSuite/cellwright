@@ -57,6 +57,16 @@ public sealed class ExcelSerialDateTests
         Assert.Equal(timeOnly, ExcelSerialDate.ToDateTime(serial));
     }
 
+    [Theory]
+    [InlineData(ExcelDateSystem.Date1900, 1899, 12, 31)]
+    [InlineData(ExcelDateSystem.Date1904, 1904, 1, 1)]
+    public void ATimeAloneKeepsItsLastDigits(ExcelDateSystem system, int year, int month, int day)
+    {
+        var dayZero = new DateTime(year, month, day);
+        for (int minute = 0; minute < 1440; minute++)
+            Assert.Equal(minute / 1440.0, ExcelSerialDate.FromDateTime(dayZero.AddMinutes(minute), system));
+    }
+
     [Fact]
     public void DatesBeforeEpoch_Throw()
     {

@@ -46,6 +46,8 @@ public sealed class XlsbFormulaOracleTests
             FormulaOracleTests.Compare(workbook, path, ref agreed, ref total, examples, byFile);
         }
 
+        TestContext.Current.TestOutputHelper?.WriteLine($"Oracle: {agreed} of {total} formulas agree, {byFile.Count} files hold the others.");
+
         // A decoder that returned nothing would agree with nothing and pass a rate test by
         // having no cases, so the count is asserted before the rate.
         Assert.True(total > 11_000, $"Only {total} formulas were comparable; coverage has dropped.");

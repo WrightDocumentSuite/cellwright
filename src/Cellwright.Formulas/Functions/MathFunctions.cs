@@ -50,16 +50,17 @@ internal static class MathFunctions
         double total = 0;
         foreach (ref readonly FormulaValue arg in args)
         {
-            foreach (CellValue value in new ArgumentValues(arg, context))
+            var values = new ArgumentValues(arg, context);
+            while (values.MoveNext())
             {
-                if (!Aggregates.TryNumeric(value, fromRange: arg.Kind != FormulaValueKind.Scalar, context, out double number, out CellValue error))
+                if (!Aggregates.TryNumeric(values.Current, values.FromRange, context, out double number, out CellValue error))
                 {
                     if (error.IsError)
                         return FormulaValue.Scalar(error);
                     continue;
                 }
 
-                total += number;
+                total += number * values.Weight;
             }
         }
 
@@ -72,20 +73,27 @@ internal static class MathFunctions
         bool any = false;
         foreach (ref readonly FormulaValue arg in args)
         {
-            foreach (CellValue value in new ArgumentValues(arg, context))
+            // An argument left out is no factor at all, while any other empty value is a zero.
+            if (arg.IsOmitted)
+                continue;
+
+            var values = new ArgumentValues(arg, context);
+            while (values.MoveNext())
             {
-                if (!Aggregates.TryNumeric(value, arg.Kind != FormulaValueKind.Scalar, context, out double number, out CellValue error))
+                if (!Aggregates.TryNumeric(values.Current, values.FromRange, context, out double number, out CellValue error))
                 {
                     if (error.IsError)
                         return FormulaValue.Scalar(error);
                     continue;
                 }
 
-                product *= number;
+                product *= values.Weight == 1 ? number : Math.Pow(number, values.Weight);
                 any = true;
             }
         }
 
+        if (!double.IsFinite(product))
+            return FormulaValue.Error(ExcelError.Number);
         return FormulaValue.Number(any ? product : 0);
     }
 
@@ -157,11 +165,11 @@ internal static class MathFunctions
         if (!Args.TryNumber(context, args[0], out double number, out CellValue error))
             return FormulaValue.Scalar(error);
 
-        int digits = 0;
-        if (args.Length > 1 && !Args.TryInteger(context, args[1], out digits, out error))
+        double digits = 0;
+        if (args.Length > 1 && !Args.TryNumber(context, args[1], out digits, out error))
             return FormulaValue.Scalar(error);
 
-        return FormulaValue.Number(round(number, digits));
+        return FormulaValue.Number(round(number, (int)Math.Truncate(digits)));
     }
 
     private static FormulaValue Step(EvalContext context, ReadOnlySpan<FormulaValue> args, bool ceiling)
@@ -189,15 +197,20 @@ internal static class MathFunctions
 
     private static FormulaValue RandBetween(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        if (!Args.TryInteger(context, args[0], out int low, out CellValue error) ||
-            !Args.TryInteger(context, args[1], out int high, out error))
+        // The upper bound is read first.
+        if (!Args.TryNumber(context, args[1], out double high, out CellValue error) ||
+            !Args.TryNumber(context, args[0], out double low, out error))
         {
             return FormulaValue.Scalar(error);
         }
 
-        return low > high
-            ? FormulaValue.Error(ExcelError.Number)
-            : FormulaValue.Number(Random.Shared.Next(low, high + 1));
+        if (low > high)
+            return FormulaValue.Error(ExcelError.Number);
+
+        // Between 2.2 and 2.8 there is no whole number, and Excel answers with the next one.
+        low = Math.Ceiling(low);
+        double count = Math.Max(Math.Floor(high) - low + 1, 1);
+        return FormulaValue.Number(low + Math.Floor(Random.Shared.NextDouble() * count));
     }
 
     private static FormulaValue Atan2(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -224,37 +237,66 @@ internal static class MathFunctions
         return FormulaValue.Number(result);
     }
 
-    private static FormulaValue IntegerFold(EvalContext context, ReadOnlySpan<FormulaValue> args, Func<long, long, long> fold)
+    /// <summary>Runs GCD or LCM over its numbers. A result no double holds exactly is refused.</summary>
+    private static FormulaValue IntegerFold(EvalContext context, ReadOnlySpan<FormulaValue> args, Func<double, double, double> fold)
     {
-        long accumulator = 0;
-        bool seeded = false;
+        if (!TryWholeNumbers(context, args, out List<double> numbers, out CellValue error))
+            return FormulaValue.Scalar(error);
+
+        double result = numbers[0];
+        foreach (double number in numbers)
+            result = fold(result, number);
+        return result <= WholeNumberLimit ? FormulaValue.Number(result) : FormulaValue.Error(ExcelError.Number);
+    }
+
+    /// <summary>The largest number GCD, LCM and MULTINOMIAL take, and the largest one the first two return.</summary>
+    private const double WholeNumberLimit = 1L << 53;
+
+    /// <summary>
+    /// The numbers of GCD, LCM and MULTINOMIAL without their fractions. An empty cell of a range
+    /// is a zero, which makes any LCM zero, but a reference to one empty cell counts for as little
+    /// as an argument left out.
+    /// </summary>
+    internal static bool TryWholeNumbers(
+        EvalContext context, ReadOnlySpan<FormulaValue> args, out List<double> numbers, out CellValue error)
+    {
+        numbers = [];
+        bool isInRange = true;
         foreach (ref readonly FormulaValue arg in args)
         {
-            foreach (CellValue value in new ArgumentValues(arg, context))
+            if (arg.IsOmitted || (arg is { IsReference: true, AsReference.IsSingleCell: true } && Operators.Dereference(arg, context).IsBlank))
+                continue;
+
+            var values = new ArgumentValues(arg, context);
+            while (values.MoveNext())
             {
-                if (!Aggregates.TryNumeric(value, arg.Kind != FormulaValueKind.Scalar, context, out double number, out CellValue error))
-                {
-                    if (error.IsError)
-                        return FormulaValue.Scalar(error);
-                    continue;
-                }
+                if (!Aggregates.TryToolPakNumber(values.Current, readsText: true, context, out double number, out error))
+                    return false;
 
-                if (number < 0)
-                    return FormulaValue.Error(ExcelError.Number);
-
-                long operand = (long)Math.Truncate(number);
-                accumulator = seeded ? fold(accumulator, operand) : operand;
-                seeded = true;
+                // However many zeros there are, one of them does as much as all.
+                isInRange &= number is >= 0 and <= WholeNumberLimit &&
+                    numbers.TryAdd(Math.Truncate(number), number < 1 ? 1 : values.Weight);
             }
         }
 
-        return FormulaValue.Number(accumulator);
+        // What is no number anywhere among the arguments comes before one that is out of range.
+        error = !isInRange ? CellValue.Error(ExcelError.Number)
+            : numbers.Count == 0 ? CellValue.Error(ExcelError.Value)
+            : CellValue.Blank;
+        return !error.IsError;
     }
 
     private static double Away(double value, int digits, bool up)
     {
+        // Beyond the last digit a double can have there is nothing to round. Before the first one
+        // down is zero, and up is more than there are numbers for.
         double factor = Math.Pow(10, digits);
         double scaled = Args.NormalizeStepCount(value * factor);
+        if (!double.IsFinite(scaled))
+            return value;
+        if (factor == 0)
+            return up && value != 0 ? double.PositiveInfinity : 0;
+
         double rounded = up
             ? (scaled < 0 ? Math.Floor(scaled) : Math.Ceiling(scaled))
             : Math.Truncate(scaled);
@@ -271,12 +313,12 @@ internal static class MathFunctions
         return sign * (magnitude == 0 && !even ? 1 : rounded);
     }
 
-    private static long Gcd(long a, long b)
+    private static double Gcd(double a, double b)
     {
         while (b != 0)
             (a, b) = (b, a % b);
         return a;
     }
 
-    private static long Lcm(long a, long b) => a == 0 || b == 0 ? 0 : Math.Abs(a / Gcd(a, b) * b);
+    private static double Lcm(double a, double b) => a == 0 || b == 0 ? 0 : a / Gcd(a, b) * b;
 }

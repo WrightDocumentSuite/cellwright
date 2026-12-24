@@ -30,10 +30,10 @@ internal static class WorksheetEditor
         foreach (Worksheet other in sheet.Workbook.Sheets)
             other.ExpandSharedFormulas();
 
+        var shift = new ReferenceShift(sheet.Name, rows, index, count);
+        HandOverArrayFormulas(sheet, shift);
         ShiftGrids(sheet, rows, index, count);
         ShiftLineProperties(sheet, rows, index, count);
-
-        var shift = new ReferenceShift(sheet.Name, rows, index, count);
         ShiftAnchoredObjects(sheet, shift);
         ShiftPageBreaks(sheet, rows, index, count);
         RetargetFormulas(sheet.Workbook, shift);
@@ -160,6 +160,7 @@ internal static class WorksheetEditor
 
         ShiftTables(sheet, shift);
         ShiftSpills(sheet, shift);
+        ShiftArrayFormulas(sheet, shift);
         ShiftAutoFilter(sheet, shift);
         sheet.FormulaGroups.Clear();
     }
@@ -319,6 +320,52 @@ internal static class WorksheetEditor
                 for (int column = range.Start.Column; column <= range.End.Column; column++)
                     sheet.Values.Set(row, column, CellValue.Blank);
             }
+        }
+    }
+
+    /// <summary>
+    /// An array formula has its text in its first cell alone. Where that cell is about to go and
+    /// others of the array stay, the first of those takes the text over.
+    /// </summary>
+    private static void HandOverArrayFormulas(Worksheet sheet, in ReferenceShift shift)
+    {
+        if (shift.Count > 0 || sheet.ArrayFormulas.Count == 0)
+            return;
+
+        foreach ((CellRef first, RangeRef range) in sheet.ArrayFormulas.ToArray())
+        {
+            CellRef moved = first;
+            RangeRef left = range;
+            if (shift.TryApply(ref moved) || !shift.TryApply(ref left))
+                continue;
+
+            int next = shift.Index - shift.Count;
+            CellRef heir = shift.Rows ? first with { Row = next } : first with { Column = next };
+            sheet.Formulas.Set(heir.Row, heir.Column, sheet.Formulas.Get(first.Row, first.Column));
+            if (sheet.FormulaMarkupTable.Remove(first, out FormulaMarkup markup))
+                sheet.FormulaMarkupTable[heir] = markup;
+            sheet.ArrayFormulas.Remove(first);
+            sheet.ArrayFormulas[heir] = new RangeRef(heir, range.End);
+        }
+    }
+
+    /// <summary>
+    /// Moves each array formula with the cells it fills, which are as many more or fewer as lines
+    /// were inserted or deleted among them.
+    /// </summary>
+    private static void ShiftArrayFormulas(Worksheet sheet, in ReferenceShift shift)
+    {
+        if (sheet.ArrayFormulas.Count == 0)
+            return;
+
+        KeyValuePair<CellRef, RangeRef>[] formulas = [.. sheet.ArrayFormulas];
+        sheet.ArrayFormulas.Clear();
+        foreach ((CellRef original, RangeRef originalRange) in formulas)
+        {
+            CellRef first = original;
+            RangeRef range = originalRange;
+            if (shift.TryApply(ref first) && shift.TryApply(ref range))
+                sheet.ArrayFormulas[first] = range;
         }
     }
 

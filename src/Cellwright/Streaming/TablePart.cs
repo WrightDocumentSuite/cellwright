@@ -30,6 +30,7 @@ internal static class TablePart
         bool rowStripes = false;
         bool columnStripes = false;
         bool filtered = false;
+        bool hasFilter = false;
         int id = 0;
 
         while (xml.Read())
@@ -43,6 +44,10 @@ internal static class TablePart
                 // are hidden with nothing else to say so.
                 case "filterColumn":
                     filtered = true;
+                    break;
+
+                case "autoFilter" when xml.Depth == 1:
+                    hasFilter = true;
                     break;
 
                 // An x14:table in extLst describes accessibility metadata.
@@ -99,6 +104,7 @@ internal static class TablePart
             DisplayName = displayName,
             Id = id,
             FilterIsActive = filtered,
+            HasStrayFilter = hasFilter && !headerRow,
         };
     }
 

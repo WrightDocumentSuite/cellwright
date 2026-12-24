@@ -21,7 +21,7 @@ internal static class InformationFunctions
         builder.Add("ISREF", 1, 1, static (_, a) => FormulaValue.Boolean(a[0].IsReference), acceptsErrors: true, wantsRawReferences: true);
         builder.Add("N", 1, 1, N, acceptsErrors: true);
         builder.Add("NA", 0, 0, static (_, _) => FormulaValue.Error(ExcelError.NotAvailable));
-        builder.Add("TYPE", 1, 1, Type, acceptsErrors: true);
+        builder.Add("TYPE", 1, 1, Type, acceptsErrors: true, wantsRawReferences: true);
         builder.Add("ERROR.TYPE", 1, 1, ErrorType, acceptsErrors: true);
     }
 
@@ -50,9 +50,13 @@ internal static class InformationFunctions
         };
     }
 
+    /// <summary>
+    /// <c>TYPE(value)</c>. A range of several cells is an array; several ranges at once are
+    /// nothing a value could be, and count as an error.
+    /// </summary>
     private static FormulaValue Type(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        if (args[0].IsArray)
+        if (args[0].IsArray || args[0] is { IsReference: true, AsReference: { Next: null, IsSingleCell: false } })
             return FormulaValue.Number(64);
 
         CellValue value = Operators.Dereference(args[0], context);

@@ -97,16 +97,13 @@ internal static class ChiSquareFunctions
         // directly: subtracting log-gammas loses precision for large degrees.
         if (first == 2)
         {
-            double logTail = -second / 2 * LogOnePlus(2 * (x / second));
+            double logTail = -second / 2 * SpecialFunctions.LogOnePlus(2 * (x / second));
             return logTail < -0.5 ? 1 - Math.Exp(logTail) : -2 * Math.Sinh(logTail / 2) * Math.Exp(logTail / 2);
         }
         if (second == 2)
-            return Math.Exp(-first / 2 * LogOnePlus((2 / first) / x));
+            return Math.Exp(-first / 2 * SpecialFunctions.LogOnePlus((2 / first) / x));
 
         return SpecialFunctions.IncompleteBeta(first / 2, second / 2, first * x / ((first * x) + second));
-
-        // Forming 1 + t first would discard the low bits before multiplication by the degrees.
-        static double LogOnePlus(double t) => t < 0.5 ? 2 * Math.Atanh(t / (2 + t)) : Math.Log(1 + t);
     }
 
     private static FormulaValue FisherDistribution(EvalContext context, ReadOnlySpan<FormulaValue> args)

@@ -103,7 +103,11 @@ internal sealed class GlobalsParser(
                     break;
 
                 case BiffRecordType.ExternName:
-                    ReadExternName(globals, body);
+                    ReadExternName(globals.SupBooks, body, globals);
+                    break;
+
+                case BiffRecordType.ExternSheet when version < BiffVersion.Biff8:
+                    globals.SupBooks.Add(ReadSheetLink(body, globals.Encoding));
                     break;
 
                 case BiffRecordType.ExternSheet:
@@ -125,6 +129,10 @@ internal sealed class GlobalsParser(
     /// </summary>
     private void Finish(XlsGlobals globals, List<XlsXfRecord> rawFormats)
     {
+        if (globals.Version < BiffVersion.Biff8)
+            FindSheetsOfNames(globals);
+
+        RenameWhatIsACellToday(globals);
         globals.Palette.AddRange(_palette);
         if (_drawingGroup.Count > 0)
             globals.Blips.AddRange(EscherPictures.ReadStore(EscherPictures.Join(_drawingGroup), loadBudget));
@@ -151,6 +159,48 @@ internal sealed class GlobalsParser(
             }
 
             globals.SharedRichStrings = richStrings;
+        }
+    }
+
+    /// <summary>
+    /// Excel 5 says by a link which sheet a name is local to, and lists the sheets after the
+    /// names, so the links are followed once everything has been read.
+    /// </summary>
+    private static void FindSheetsOfNames(XlsGlobals globals)
+    {
+        for (int i = 0; i < globals.Names.Count; i++)
+        {
+            int link = globals.Names[i].SheetIndex - 1;
+            string? sheet = (uint)link < (uint)globals.SupBooks.Count && !globals.SupBooks[link].IsExternal
+                ? globals.SupBooks[link].SheetNames.FirstOrDefault()
+                : null;
+            globals.Names[i] = globals.Names[i] with
+            {
+                SheetIndex = 1 + globals.Sheets.FindIndex(
+                    entry => string.Equals(entry.Name, sheet, StringComparison.OrdinalIgnoreCase)),
+            };
+        }
+    }
+
+    /// <summary>
+    /// Puts an underscore in front of names that are cells today, as Excel does. The old grid
+    /// ended with column IV, so TAX2001 was a fine name for a rate; now a formula with it would
+    /// read an empty cell far to the right.
+    /// </summary>
+    private static void RenameWhatIsACellToday(XlsGlobals globals)
+    {
+        HashSet<string>? taken = null;
+        for (int i = 0; i < globals.Names.Count; i++)
+        {
+            XlsDefinedName name = globals.Names[i];
+            if (name.IsBuiltIn || !CellRef.TryParse(name.Name, null, out _))
+                continue;
+
+            taken ??= globals.Names.Select(static other => other.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            string renamed = "_" + name.Name;
+            while (taken.Contains(renamed))
+                renamed = "_" + renamed;
+            globals.Names[i] = name with { Name = renamed };
         }
     }
 
@@ -289,7 +339,7 @@ internal sealed class GlobalsParser(
         loadBudget?.AddSharedStrings(unique);
         var strings = new string[unique];
         var sstRuns = new (int CharPos, int FontIndex)[]?[unique];
-        var cursor = new BiffStrings.SstCursor(body, reader.ContinuationSizes, offset: 8, loadBudget);
+        var cursor = new BiffStrings.SplitStringCursor(body, reader.ContinuationSizes, offset: 8, loadBudget);
         int read = 0;
         while (read < unique && cursor.HasMore)
         {
@@ -407,8 +457,11 @@ internal sealed class GlobalsParser(
 
         ushort flags = BinaryPrimitives.ReadUInt16LittleEndian(body);
         int nameLength = body[3];
-        int rgceLength = BinaryPrimitives.ReadUInt16LittleEndian(body[4..]);
-        int sheetIndex = BinaryPrimitives.ReadUInt16LittleEndian(body[8..]);
+        int tokenLength = BinaryPrimitives.ReadUInt16LittleEndian(body[4..]);
+
+        // The number of the sheet, or in Excel 5 that of a link to it.
+        int sheetIndex = BinaryPrimitives.ReadUInt16LittleEndian(
+            body[(globals.Version >= BiffVersion.Biff8 ? 8 : 6)..]);
         bool isBuiltIn = (flags & 0x0020) != 0;
         bool isHidden = (flags & 0x0001) != 0;
 
@@ -436,9 +489,10 @@ internal sealed class GlobalsParser(
         if (isBuiltIn && name.Length == 1)
             name = BuiltInName(name[0]);
 
-        rgceLength = Math.Min(rgceLength, Math.Max(0, body.Length - cursor));
-        byte[] rgce = body.Slice(cursor, rgceLength).ToArray();
-        globals.Names.Add(new XlsDefinedName(name, rgce, sheetIndex, isHidden, isBuiltIn));
+        ReadOnlySpan<byte> formula = body[Math.Min(cursor, body.Length)..];
+        tokenLength = Math.Min(tokenLength, formula.Length);
+        globals.Names.Add(new XlsDefinedName(
+            name, formula[..tokenLength].ToArray(), formula[tokenLength..].ToArray(), sheetIndex, isHidden, isBuiltIn));
     }
 
     /// <summary>
@@ -478,7 +532,7 @@ internal sealed class GlobalsParser(
             return new XlsSupBook { IsAddin = true };
 
         int cursor = 2;
-        string path = DecodeVirtualPath(BiffStrings.ReadUnicodeString(body, ref cursor));
+        string path = DecodePath(BiffStrings.ReadUnicodeString(body, ref cursor));
 
         // The other workbook's own tab names follow its path, and its 3-D references count
         // sheets in this list rather than in ours.
@@ -487,44 +541,91 @@ internal sealed class GlobalsParser(
         for (int i = 0; i < count && cursor < body.Length; i++)
             names.Add(BiffStrings.ReadUnicodeString(body, ref cursor));
 
-        return new XlsSupBook { Path = path, SheetNames = names };
+        // A workbook has sheets. Without any, the link is to another program.
+        return new XlsSupBook { Path = path, SheetNames = names, IsExchange = count == 0 };
     }
 
     /// <summary>
-    /// Reads an ExternName record, which names one thing borrowed from the SupBook it follows.
+    /// Reads the ExternSheet record of Excel 5, which leads to one sheet of this workbook or of
+    /// another, <c>dir[file]sheet</c>, to another workbook as a whole, or to the add-ins. It
+    /// stands among the workbook's records for the names, and again in every sheet for its cells.
+    /// </summary>
+    internal static XlsSupBook ReadSheetLink(ReadOnlySpan<byte> body, Encoding encoding)
+    {
+        if (body.Length < 2)
+            return new XlsSupBook();
+
+        switch (body[1])
+        {
+            case 0x02 or 0x04: // The sheet itself, and this workbook.
+                return new XlsSupBook();
+            case 0x03: // A sheet of this workbook. Its length leaves the first character out.
+                return new XlsSupBook { SheetNames = [encoding.GetString(body.Slice(2, Math.Min(body[0], body.Length - 2)))] };
+            case 0x3A:
+                return new XlsSupBook { IsAddin = true };
+        }
+
+        string path = encoding.GetString(body.Slice(1, Math.Min(body[0], body.Length - 1)));
+        bool isExchange = path is not ['\u0001' or '[', ..];
+        path = DecodePath(path);
+        int file = path.LastIndexOf('[');
+        int sheet = file < 0 ? -1 : path.IndexOf(']', file);
+        return sheet < 0
+            ? new XlsSupBook { Path = path, IsExchange = isExchange }
+            : new XlsSupBook { Path = path[..file] + path[(file + 1)..sheet], SheetNames = [path[(sheet + 1)..]] };
+    }
+
+    /// <summary>
+    /// Reads an ExternName record, which names one thing borrowed from the book it follows.
     /// For the add-in book these are function names — the only place a file states that a
     /// formula calls EOMONTH rather than a built-in.
     /// </summary>
-    private static void ReadExternName(XlsGlobals globals, ReadOnlySpan<byte> body)
+    internal static void ReadExternName(List<XlsSupBook> books, ReadOnlySpan<byte> body, XlsGlobals globals)
     {
-        if (globals.SupBooks.Count == 0 || body.Length < 7)
+        if (books.Count == 0 || body.Length < 7)
             return;
 
-        int cursor = 6;                          // Flags, an index, and two reserved bytes.
-        globals.SupBooks[^1].Names.Add(BiffStrings.ReadShortUnicodeString(body, ref cursor));
+        // Flags, the one-based sheet of a name that is local to one, and two reserved bytes.
+        int sheet = BinaryPrimitives.ReadUInt16LittleEndian(body[2..]) - 1;
+        int cursor = 6;
+        bool isBiff5 = globals.Version < BiffVersion.Biff8;
+        string name = isBiff5
+            ? BiffStrings.ReadByteString(body, ref cursor, globals.Encoding, lengthBytes: 1)
+            : BiffStrings.ReadShortUnicodeString(body, ref cursor);
+
+        // In Excel 5 the sheet is again given by the link that leads to it.
+        IReadOnlyList<string> sheets = !isBiff5 ? books[^1].SheetNames
+            : (uint)sheet < (uint)books.Count ? books[sheet].SheetNames
+            : [];
+        books[^1].Names.Add((name, sheets.ElementAtOrDefault(isBiff5 ? 0 : sheet)));
     }
 
     /// <summary>
-    /// Turns the control characters of an encoded workbook path into the separators they stand
-    /// for (MS-XLS 2.5.277): a path is stored with its volume and directory steps as single
-    /// characters below 0x20 rather than spelled out.
+    /// Spells out the path of another workbook, which is kept with a character below 0x20 for
+    /// every step (MS-XLS 2.5.277): <c>\x01\x01Cdir\x03file</c> is <c>C:\dir\file</c>, and
+    /// <c>\x01\x01@host\x03share</c> is <c>\\host\share</c>.
     /// </summary>
-    private static string DecodeVirtualPath(string encoded)
+    private static string DecodePath(string encoded)
     {
         var text = new StringBuilder(encoded.Length + 4);
-        foreach (char character in encoded)
+        for (int i = 0; i < encoded.Length; i++)
         {
-            switch (character)
+            switch (encoded[i])
             {
-                case '\u0001': break;            // A volume follows, given as its letter.
-                case '\u0002': text.Append('\\'); break;   // The same volume, from its root.
-                case '\u0003': text.Append('\\'); break;
-                case '\u0004': text.Append(".."); text.Append('\\'); break;
-                case '\u0005': break;            // A long volume name follows.
-                case '\u0006': case '\u0007': case '\u0008': break;   // Relative to a startup folder.
-                default:
-                    if (character >= ' ')
-                        text.Append(character);
+                case '\u0001' when i == 1 && encoded.Length > 2: // The drive follows, or the mark of a share.
+                    i++;
+                    text.Append(encoded[i] == '@' ? @"\\" : $@"{encoded[i]}:\");
+                    break;
+                case '\u0002' or '\u0003': // The root of the same drive, and the end of a folder.
+                    text.Append('\\');
+                    break;
+                case '\u0004': // The folder above.
+                    text.Append(@"..\");
+                    break;
+                case >= ' ':
+                    text.Append(encoded[i]);
+                    break;
+                default: // That a path follows at all, or one from a folder of Excel's own.
                     break;
             }
         }

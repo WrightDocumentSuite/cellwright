@@ -47,10 +47,10 @@ defensible result, but not the one in the cell.
 | `CEILING`, `FLOOR` | Rounds toward zero when signs differ | `#NUM!` for a positive number with a negative step; a negative number with a positive step is calculated | 2.1.895, 2.1.954 |
 | `LOG` | Does not specify base 1 | `#DIV/0!` | 2.1.986 |
 | `POWER(0,0)` | `#DIV/0!` | `#NUM!` | 2.1.1018 |
-| `PMT` when `nper=0` | Unspecified | `#DIV/0!` | 2.1.1016 |
+| `PMT` when `nper=0` | Unspecified | `#NUM!`; the notes say `#DIV/0!`, Excel 16.0 does not | 2.1.1016 |
 | `XNPV` when `rate<=0` | Unspecified | `#NUM!` | 2.1.1071 |
 | `INDIRECT` longer than 255 characters | Unspecified | `#VALUE!` | 2.1.974 |
-| `PERCENTILE` of an empty array | Undefined | 0 | 2.1.1014 |
+| `PERCENTILE` of an empty array | Undefined | `#NUM!` | 2.1.1014 |
 | `DAYS360`, end of February | Moves only the 31st | Moves end of February too | 2.1.923 |
 | `ADDRESS` when row or column < 1 | `#NUM!` | `#VALUE!` | 2.1.877 |
 | `MATCH` with no match | `#NUM!` | `#N/A` | 2.1.990 |
@@ -84,6 +84,13 @@ They are listed here because nothing short of repeating the experiment would red
 | With iteration on, cells are evaluated sheet by sheet in alphabetical order of sheet names, then row by row; tab order and `calcChain` play no part. With it off, a cycle and everything downstream of it keep their previous values | [formulas.md](formulas.md#circular-references-and-iteration) |
 | In `.xls` the calculation settings are read from the sheet substreams, never from the globals, and the last sheet wins | [xls.md](xls.md#what-is-written) |
 | Saved as `.xls`, every error newer than the format becomes `#VALUE!` | Same mapping on write |
+| A formula loaded from `.xls` is computed by its tokens alone, down to the class of each operand. One asked for as a value where Excel stores an array opens without complaint and shows another number | The classes are written as Excel writes them — [xls.md](xls.md#how-formulas-are-stored) |
+| A `NAME` or `ARRAY` record continued in a `CONTINUE` record makes the `.xls` unreadable, and a text constant torn between two records crashes Excel | Such a name is left out and such a formula kept as its value, with a warning |
+| A defined name that calls a table by its bare name, `ROWS(Sales)`, makes the `.xlsx` unreadable, while a cell shows `#NAME?` for it | Written `Sales[]` — [formulas.md](formulas.md#what-happens-to-the-file) |
+| A conditional format or a validation with a reference to a table makes the `.xlsx` unreadable, however it is spelled | Nothing is changed on write; use a defined name — [worksheet.md](worksheet.md#data-validation) |
+| The rules over several ranges count from the top-left cell of the rectangle around all of them, not from the first range | The same in evaluation and PDF export |
+| A sheet name that looks like a reference or a logical value (`R2D2`, `c5x`, `TRUE`), or holds a character such as `€` or a no-break space, makes the file unreadable without apostrophes | They are added to formulas on write |
+| `HOUR`, `MINUTE` and `SECOND` add half a second to the number, then take off the day, the hours, the minutes and the seconds one after another. A single product with 86,400 rounds other halves up: `SECOND(1777.5/86400)` is 37, `SECOND(39094.5/86400)` is 35 | The same steps in the same order |
 | In a `TEXT` format typed under a locale that groups with a space, a space after a digit placeholder scales by a thousand like any group separator | [styles.md](styles.md#localized-formats-in-text) |
 
 ## Where we deliberately depart from the letter of the standard
@@ -95,8 +102,6 @@ They are listed here because nothing short of repeating the experiment would red
   sign U+212A to K, and two different package parts become one.
 - **`calcChain.xml` is ignored and not created**: our own dependency graph is built from formulas,
   not from Excel's calculation-order cache.
-- **Ptg operand classes on `.xls` write** are set by value class; Excel rebuilds them on first
-  recalculation.
 - **Markdown escaping does not escape every punctuation character**, although §6.1 allows it —
   only what breaks structure: pipe, backslash, and line break. A source where every asterisk is
   backslash-escaped is unreadable, and Markdown is chosen for its source — see

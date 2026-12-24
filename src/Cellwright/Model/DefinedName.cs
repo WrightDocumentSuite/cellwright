@@ -58,6 +58,9 @@ public sealed class DefinedNameCollection : IReadOnlyCollection<DefinedName>
     /// <summary>Raised when a name is added, removed or pointed somewhere else.</summary>
     internal Action? Changed { get; set; }
 
+    /// <summary>The sheets a name can be local to.</summary>
+    internal SheetCollection? Sheets { get; init; }
+
     /// <summary>Adds or replaces a name.</summary>
     /// <param name="name">Name as used in formulas.</param>
     /// <param name="refersTo">Target formula, e.g. <c>Sheet1!$A$1</c>.</param>
@@ -86,8 +89,32 @@ public sealed class DefinedNameCollection : IReadOnlyCollection<DefinedName>
     /// Resolves a name visible from <paramref name="scope"/>: the sheet-scoped
     /// definition wins, then the workbook-scoped one.
     /// </summary>
+    /// <param name="name">
+    /// The name as a formula has it. <c>Sheet1!Rate</c> is what that sheet calls <c>Rate</c>,
+    /// <c>[0]!Rate</c> the name of the workbook.
+    /// </param>
+    /// <param name="scope">The sheet of the formula, or <see langword="null"/>.</param>
     public DefinedName? Resolve(string name, Worksheet? scope)
     {
+        ArgumentNullException.ThrowIfNull(name);
+        if (name.Contains('!'))
+        {
+            const string ThisBook = "[0]!";
+            int start = 0;
+            if (name.StartsWith(ThisBook, StringComparison.Ordinal))
+            {
+                start = ThisBook.Length;
+                scope = null;
+            }
+            else if (!ReferenceScanner.TryScanSheetPrefix(name, ref start, out string sheet) ||
+                (scope = Sheets?.Find(sheet)) is null)
+            {
+                return null;
+            }
+
+            name = name[start..];
+        }
+
         DefinedName? global = null;
         foreach (DefinedName defined in _names)
         {

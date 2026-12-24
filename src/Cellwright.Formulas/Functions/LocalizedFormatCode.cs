@@ -47,9 +47,6 @@ internal static class LocalizedFormatCode
         if (invariantSeparators && letters is null)
             return code;
 
-        if (letters is not null && code.Equals(letters.General, StringComparison.OrdinalIgnoreCase))
-            return "General";
-
         // Locales whose group separator is a narrow or non-breaking space get it typed as a
         // plain space, which is also what the space in "# ##0" means to their Excel.
         bool spaceGroups = groupSeparator.Length == 1 && IsSpace(groupSeparator[0]);
@@ -151,6 +148,14 @@ internal static class LocalizedFormatCode
             if (!invariantSeparators && c == ',')
             {
                 builder.Append("\\,");
+                afterDigit = false;
+                continue;
+            }
+
+            if (letters is not null && code.AsSpan(i).StartsWith(letters.General, StringComparison.OrdinalIgnoreCase))
+            {
+                builder.Append("General");
+                i += letters.General.Length - 1;
                 afterDigit = false;
                 continue;
             }

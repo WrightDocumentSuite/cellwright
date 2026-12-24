@@ -180,7 +180,7 @@ public sealed class XlsbFeatureTests
         Worksheet sheet = workbook.Sheets.Add("Sheet1");
         var sink = new WorksheetContentSink(sheet, [], [], preserveMarkup: false, static _ => { });
         var decoder = new PtgDecoder(globals, ["Sheet1"]);
-        new XlsbSheetParser(globals, decoder, 0, static _ => { }, cancellationToken: TestContext.Current.CancellationToken)
+        new XlsbSheetParser(globals, decoder, static _ => { }, cancellationToken: TestContext.Current.CancellationToken)
             .Parse(sheetBytes, sink);
 
         RichText? a1Rich = sheet.Cell("A1").RichText;
@@ -294,7 +294,7 @@ public sealed class XlsbFeatureTests
     }
 
     [Fact]
-    public void AFormulaValueObjectRejectsMismatchedOuterAndInnerLengths()
+    public void AFormulaValueObjectRejectsALengthThatDoesNotFitItsRecord()
     {
         var warnings = new List<WorkbookWarning>();
         Worksheet sheet = Read(
@@ -513,7 +513,7 @@ public sealed class XlsbFeatureTests
 
         byte[] tokens = PtgList(columns, first, last, rowType);
 
-        Assert.Equal(expected, decoder.Decode(tokens, new CellRef(2, 5), sheetIndex: 0));
+        Assert.Equal(expected, decoder.Decode(tokens, [], new CellRef(2, 5)));
     }
 
     /// <summary>
@@ -526,7 +526,7 @@ public sealed class XlsbFeatureTests
         var globals = new XlsGlobals { Version = BiffVersion.Biff12 };
         var decoder = new PtgDecoder(globals, ["Sheet1"]);
 
-        Assert.Null(decoder.Decode(PtgList(0x0001, 0, 0, 0), new CellRef(2, 5), sheetIndex: 0));
+        Assert.Null(decoder.Decode(PtgList(0x0001, 0, 0, 0), [], new CellRef(2, 5)));
     }
 
     private static Worksheet NewSheet() => Workbook.Create().Sheets.Add("Sheet1");
@@ -539,7 +539,7 @@ public sealed class XlsbFeatureTests
         Action<WorkbookWarning> report = warn ?? (_ => { });
 
         var sink = new WorksheetContentSink(sheet, styleMap: [], relationships: [], preserveMarkup: false, report);
-        new XlsbSheetParser(globals, decoder, sheetIndex: 0, report).Parse(part, sink);
+        new XlsbSheetParser(globals, decoder, report).Parse(part, sink);
         return sheet;
     }
 
@@ -568,7 +568,7 @@ public sealed class XlsbFeatureTests
             .UInt32(1)                      // iParam: CF_OPER_BN, between.
             .UInt32(0)                      // reserved1.
             .UInt32(0)                      // reserved2.
-            .UInt32(0)                      // flags.
+            .UInt16(0)                      // flags.
             .UInt32((uint)first.Length)     // cbFmla1: nonzero means the formula is present.
             .UInt32((uint)second.Length)
             .UInt32(0)                      // cbFmla3.
@@ -582,7 +582,7 @@ public sealed class XlsbFeatureTests
 
     /// <summary>A graded rule header — color scale, data bar or icon set (MS-XLSB 2.4.23).</summary>
     private static byte[] Graded(
-        int type, int template, byte[]? activityFormula = null, uint flags = 0)
+        int type, int template, byte[]? activityFormula = null, ushort flags = 0)
     {
         var body = new Biff12Builder.Body()
             .UInt32((uint)type)             // iType.
@@ -592,7 +592,7 @@ public sealed class XlsbFeatureTests
             .UInt32(0)
             .UInt32(0)
             .UInt32(0)
-            .UInt32(flags)
+            .UInt16(flags)
             .UInt32(0)
             .UInt32(0)
             .UInt32(activityFormula is null ? 0u : 1u) // cbFmla3 is a presence flag.

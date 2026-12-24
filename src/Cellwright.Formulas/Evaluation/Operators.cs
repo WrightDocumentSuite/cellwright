@@ -9,13 +9,12 @@ namespace Cellwright.Formulas;
 internal static class Operators
 {
     /// <summary>Applies a binary operator to two evaluated operands.</summary>
-    public static FormulaValue Binary(OpCode code, in FormulaValue left, in FormulaValue right, EvalContext context,
-        bool implicitIntersection)
+    public static FormulaValue Binary(OpCode code, in FormulaValue left, in FormulaValue right, EvalContext context)
     {
         if (code is OpCode.Range or OpCode.Union or OpCode.Intersect)
             return ReferenceOperator(code, left, right);
 
-        if (IsMultiValued(left, implicitIntersection) || IsMultiValued(right, implicitIntersection))
+        if (IsMultiValued(left) || IsMultiValued(right))
             return Broadcast(code, left, right, context);
 
         CellValue result = Scalar(code, Dereference(left, context), Dereference(right, context), context);
@@ -23,15 +22,13 @@ internal static class Operators
     }
 
     /// <summary>Applies a prefix or postfix unary operator.</summary>
-    public static FormulaValue Unary(OpCode code, in FormulaValue operand, EvalContext context,
-        bool implicitIntersection = false)
+    public static FormulaValue Unary(OpCode code, in FormulaValue operand, EvalContext context)
     {
-        if (IsMultiValued(operand, implicitIntersection))
+        if (IsMultiValued(operand))
             return BroadcastUnary(code, operand, context);
 
+        // A plus leaves everything as it is, an empty cell included: ISBLANK(+A1) is true.
         CellValue value = Dereference(operand, context);
-        if (code == OpCode.Plus && value.IsBlank)
-            return FormulaValue.Number(0);
         if (value.IsError || code == OpCode.Plus)
             return FormulaValue.Scalar(value);
 
@@ -42,8 +39,7 @@ internal static class Operators
         double result = code switch
         {
             OpCode.Negate => -number.GetNumber(),
-            OpCode.Percent => number.GetNumber() / 100,
-            _ => number.GetNumber(),
+            _ => number.GetNumber() / 100,
         };
 
         return FormulaValue.Number(result);
@@ -142,7 +138,9 @@ internal static class Operators
         switch (code)
         {
             case OpCode.Union:
-                return FormulaValue.Reference(ReferenceValue.Union(a, b));
+                return ReferenceEquals(a.Sheet, b.Sheet) && !a.SpansSheets && !b.SpansSheets
+                    ? FormulaValue.Reference(ReferenceValue.Union(a, b))
+                    : FormulaValue.Error(ExcelError.Value);
 
             case OpCode.Intersect:
                 ReferenceValue? intersection = ReferenceValue.Intersect(a, b);
@@ -151,34 +149,40 @@ internal static class Operators
                     : FormulaValue.Reference(intersection);
 
             default:
-                if (!ReferenceEquals(a.Sheet, b.Sheet))
-                    return FormulaValue.Error(ExcelError.Value);
-                return FormulaValue.Reference(new ReferenceValue(
-                    a.Sheet,
-                    Math.Min(a.FirstRow, b.FirstRow),
-                    Math.Min(a.FirstColumn, b.FirstColumn),
-                    Math.Max(a.LastRow, b.LastRow),
-                    Math.Max(a.LastColumn, b.LastColumn)));
+                return ReferenceEquals(a.Sheet, b.Sheet) && !a.SpansSheets && !b.SpansSheets
+                    ? FormulaValue.Reference(ReferenceValue.Cover(a, b))
+                    : FormulaValue.Error(ExcelError.Value);
         }
     }
 
-    private static bool IsMultiValued(in FormulaValue value, bool implicitIntersection) => value.Kind switch
-    {
-        FormulaValueKind.Array => value.AsArray.Count > 1,
-        FormulaValueKind.Reference => !implicitIntersection && !value.AsReference.IsSingleCell,
-        _ => false,
-    };
+    private static bool IsMultiValued(in FormulaValue value) =>
+        value.IsArray || (value.IsReference && !value.AsReference.IsSingleCell);
 
     private static FormulaValue Broadcast(OpCode code, in FormulaValue left, in FormulaValue right, EvalContext context)
     {
-        if (!TryGetArray(left, context, out ArrayValue? a) || !TryGetArray(right, context, out ArrayValue? b))
+        if (!TryGetElements(left, context, out ArrayValue a, mayCountOn: true))
+            return FormulaValue.Scalar(a.Values[0]);
+        if (!TryGetElements(right, context, out ArrayValue b, mayCountOn: true))
+            return FormulaValue.Scalar(b.Values[0]);
+
+        ArrayOverlay overlay = ArrayOverlay.Of(a, b);
+        ArrayRest rest = ArrayRest.IsAlike;
+        if ((a.CountsOn || b.CountsOn) && !overlay.IsTooLarge)
+        {
+            rest = RestOf(code, a, b, overlay, context.DateSystem);
+            if (rest == ArrayRest.Differs)
+            {
+                a = a.Counted();
+                b = b.Counted();
+                overlay = ArrayOverlay.Of(a, b);
+            }
+        }
+
+        if (overlay.IsTooLarge)
             return FormulaValue.Error(ExcelError.Value);
 
-        int rows = Math.Max(a.Rows, b.Rows);
-        int columns = Math.Max(a.Columns, b.Columns);
-        if ((long)rows * columns > ArrayValue.MaxCells)
-            return FormulaValue.Error(ExcelError.Value);
-
+        int rows = overlay.Rows;
+        int columns = overlay.Columns;
         var values = new CellValue[rows * columns];
         for (int row = 0; row < rows; row++)
         {
@@ -186,47 +190,178 @@ internal static class Operators
                 values[(row * columns) + column] = Scalar(code, a.Broadcast(row, column), b.Broadcast(row, column), context);
         }
 
-        return FormulaValue.Array(new ArrayValue(rows, columns, values));
+        return FormulaValue.Array(new ArrayValue(rows, columns, values)
+        {
+            FullRows = overlay.FullRows,
+            FullColumns = overlay.FullColumns,
+            CountsOn = rest == ArrayRest.CountsOn,
+        });
+    }
+
+    /// <summary>
+    /// What an operator makes of the rows below the last one read when <c>ROW</c> counts on there.
+    /// Most formulas set them to nothing, as <c>(A:A&lt;&gt;"")*ROW(A:A)</c> does, and are spared a
+    /// million of them.
+    /// </summary>
+    private static ArrayRest RestOf(
+        OpCode code, ArrayValue left, ArrayValue right, in ArrayOverlay overlay, ExcelDateSystem dateSystem)
+    {
+        if (!overlay.IsCut)
+            return ArrayRest.IsAlike;
+        if (left.CountsOn && right.CountsOn)
+            return ArrayRest.Differs;
+
+        ArrayValue counting = left.CountsOn ? left : right;
+        ArrayValue other = left.CountsOn ? right : left;
+        ArrayRest rest = ArrayRest.IsAlike;
+        for (int lane = 0; lane < overlay.Lanes; lane++)
+        {
+            (int row, int column) = overlay.LastHeld(lane);
+            (int endRow, int endColumn) = overlay.LastOfAll(lane);
+            ArrayRest next = RestOf(
+                code, counting.Broadcast(row, column), counting.Broadcast(endRow, endColumn), other.Broadcast(row, column),
+                left.CountsOn, dateSystem);
+            if (lane > 0 && next != rest)
+                return ArrayRest.Differs;
+            rest = next;
+        }
+
+        return rest == ArrayRest.CountsOn && !overlay.FitsInFull ? ArrayRest.Differs : rest;
+    }
+
+    private static ArrayRest RestOf(
+        OpCode code, in CellValue first, in CellValue last, in CellValue other, bool countsLeft, ExcelDateSystem dateSystem)
+    {
+        if (first.IsError || other.IsError)
+            return ArrayRest.IsAlike;
+
+        // A number that all of them are above or below compares alike with every one.
+        if (code >= OpCode.Equal && code <= OpCode.GreaterOrEqual)
+        {
+            int order = Math.Sign(Coercion.Compare(first, other, dateSystem));
+            return order != 0 && order == Math.Sign(Coercion.Compare(last, other, dateSystem))
+                ? ArrayRest.IsAlike
+                : ArrayRest.Differs;
+        }
+
+        if (code == OpCode.Concat)
+            return ArrayRest.Differs;
+
+        CellValue converted = Coercion.ToNumber(other, dateSystem);
+        if (converted.IsError)
+            return ArrayRest.IsAlike;
+
+        double number = converted.GetNumber();
+        bool isWhole = double.IsInteger(number) && Math.Abs(number) < 1e15;
+        return code switch
+        {
+            OpCode.Add when isWhole => ArrayRest.CountsOn,
+            OpCode.Subtract when isWhole && countsLeft => ArrayRest.CountsOn,
+            OpCode.Multiply when number == 1 => ArrayRest.CountsOn,
+            OpCode.Divide or OpCode.Power when number == 1 && countsLeft => ArrayRest.CountsOn,
+            OpCode.Multiply or OpCode.Divide or OpCode.Power when number == 0 => ArrayRest.IsAlike,
+            _ => ArrayRest.Differs,
+        };
     }
 
     private static FormulaValue BroadcastUnary(OpCode code, in FormulaValue operand, EvalContext context)
     {
-        if (!TryGetArray(operand, context, out ArrayValue? source))
+        if (!TryGetElements(operand, context, out ArrayValue source))
+            return FormulaValue.Scalar(source.Values[0]);
+        if (ArrayOverlay.Of(source).IsTooLarge)
             return FormulaValue.Error(ExcelError.Value);
 
-        var values = new CellValue[source.Count];
-        for (int i = 0; i < values.Length; i++)
-            values[i] = Unary(code, FormulaValue.Scalar(source.Values[i]), context).AsScalar;
+        // A plus turns a range into its values and does nothing to them, not even to the ranges
+        // that OFFSET returns.
+        CellValue[] values = source.Values;
+        if (code != OpCode.Plus)
+        {
+            values = new CellValue[source.Count];
+            for (int i = 0; i < values.Length; i++)
+                values[i] = Unary(code, FormulaValue.Scalar(source.Values[i]), context).AsScalar;
+        }
 
-        return FormulaValue.Array(new ArrayValue(source.Rows, source.Columns, values));
+        return FormulaValue.Array(new ArrayValue(
+            source.Rows, source.Columns, values, code == OpCode.Plus ? source.References : null)
+        {
+            FullRows = source.FullRows,
+            FullColumns = source.FullColumns,
+        });
     }
 
-    /// <summary>Materializes any value as an array for broadcasting.</summary>
-    public static bool TryGetArray(in FormulaValue value, EvalContext context, out ArrayValue array) =>
-        TryGetArray(value, context, out array, out _);
-
     /// <summary>
-    /// Materializes any value as an array and, for references, hands back the cache entry
-    /// behind it so lookups can reuse its search index.
+    /// Materializes a value to go through its elements. The last row of whole columns stands for
+    /// all the rest, which is for the caller to consider. Of what cannot be read, such as several
+    /// areas at once, <paramref name="array"/> holds the error.
     /// </summary>
-    public static bool TryGetArray(in FormulaValue value, EvalContext context, out ArrayValue array, out CachedRange? source)
+    /// <param name="value">What to read.</param>
+    /// <param name="context">Where the formula runs.</param>
+    /// <param name="array">The elements.</param>
+    /// <param name="mayCountOn">Whether the caller also considers <see cref="ArrayValue.CountsOn"/>.</param>
+    public static bool TryGetElements(
+        in FormulaValue value, EvalContext context, out ArrayValue array, bool mayCountOn = false)
     {
-        source = null;
         switch (value.Kind)
         {
             case FormulaValueKind.Array:
-                array = value.AsArray;
+                array = mayCountOn ? value.AsArray : value.AsArray.Counted();
                 return true;
 
             case FormulaValueKind.Reference:
-                CachedRange? read = RangeReader.Materialize(value.AsReference, context);
-                source = read;
-                array = read?.Array ?? ArrayValue.Single(CellValue.Error(ExcelError.Value));
-                return read is not null;
+                CachedRange? source = RangeReader.Materialize(value.AsReference, context);
+                array = source?.Array.CutFrom(value.AsReference) ??
+                    ArrayValue.Single(CellValue.Error(value.AsReference.ErrorAsValue));
+                return source is not null;
 
             default:
-                array = ArrayValue.Single(value.AsScalar);
+                array = ArrayValue.Single(Dereference(value, context));
                 return true;
         }
+    }
+
+    /// <summary>
+    /// Materializes a value for a function that takes the array as it finds it. What was computed
+    /// from whole columns comes with every row written out. Of whole columns themselves nothing
+    /// but empty cells is left out, which such functions pass over anyway.
+    /// </summary>
+    public static bool TryGetArray(in FormulaValue value, EvalContext context, out ArrayValue array)
+    {
+        if (!TryGetElements(value, context, out array))
+            return false;
+        if (!value.IsArray || array.IsRange)
+            return true;
+
+        ArrayValue? expanded = array.Expanded();
+        array = expanded ?? ArrayValue.Single(CellValue.Error(ExcelError.Value));
+        return expanded is not null;
+    }
+
+    /// <summary>
+    /// As <see cref="TryGetArray"/> for two arrays that are gone through side by side. Whole
+    /// columns of two sheets are equally long, however far each of them is in use. A row and a
+    /// column of the same length go together in reading order.
+    /// </summary>
+    public static bool TryGetArrays(
+        in FormulaValue left, in FormulaValue right, EvalContext context, out ArrayValue first, out ArrayValue second)
+    {
+        second = first = ArrayValue.Single(CellValue.Error(ExcelError.Value));
+        if (!TryGetArray(left, context, out first) || !TryGetArray(right, context, out second))
+            return false;
+
+        if (first.FullRows == second.FullRows && first.FullColumns == second.FullColumns)
+        {
+            int rows = Math.Max(first.Rows, second.Rows);
+            int columns = Math.Max(first.Columns, second.Columns);
+            first = first.PaddedTo(rows, columns);
+            second = second.PaddedTo(rows, columns);
+        }
+        else if (first.FullCount == second.FullCount)
+        {
+            if (first.Expanded() is not { } left1 || second.Expanded() is not { } right1)
+                return false;
+            (first, second) = (left1, right1);
+        }
+
+        return true;
     }
 }

@@ -153,7 +153,7 @@ public sealed class ExtendedFunctionTests
     [InlineData("YEARFRAC(DATE(2012,1,1),DATE(2012,7,30),2)", 0.5861111111)]
     [InlineData("YEARFRAC(DATE(2012,1,1),DATE(2012,7,30),3)", 0.5780821918)]
     [InlineData("YEARFRAC(DATE(2012,1,1),DATE(2012,7,30),4)", 0.5805555556)]
-    [InlineData("YEARFRAC(DATE(2020,2,29),DATE(2020,8,31),0)", 0.5)]
+    [InlineData("YEARFRAC(DATE(2020,2,29),DATE(2020,8,31),0)", 0.5027777778)]
     [InlineData("YEARFRAC(DATE(2019,12,31),DATE(2020,1,2),1)", 0.0054794521)]
     [InlineData("YEARFRAC(DATE(2024,3,1),DATE(2024,3,1),1)", 0.0)]
     public void YearFracFollowsItsBasis(string formula, double expected)

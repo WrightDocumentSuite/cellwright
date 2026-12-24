@@ -12,6 +12,7 @@ namespace Cellwright.Xls.Xlsb;
 /// The binary package states a rule with two numbers where the older format used one. A rule
 /// has a <em>type</em> saying broadly what it does and a <em>template</em> saying which of the
 /// many conditions of that type it is, and the pair together is what the model calls a kind.
+/// Only the rules about text share one template and differ in their parameter.
 /// Colour scales, data bars and icon sets announce themselves in the type and then describe
 /// themselves in the records that follow — <c>BrtBeginColorScale</c> and its kin, each holding
 /// value stops (<c>BrtCFVO</c>) and colors (<c>BrtColor</c>) — which are collected until
@@ -19,8 +20,17 @@ namespace Cellwright.Xls.Xlsb;
 /// </remarks>
 internal sealed class XlsbConditionalFormats(PtgDecoder decoder)
 {
-    /// <summary>Fixed part of <c>BrtBeginCFRule</c> before its strings and formulas.</summary>
-    private const int RuleHeader = 44;
+    /// <summary>Fixed part of <c>BrtBeginCFRule</c> before its string and its formulas.</summary>
+    private const int RuleHeader = 42;
+
+    /// <summary>The template of a rule for dates of today, which those of the other periods follow.</summary>
+    private const int FirstPeriod = 0x0F;
+
+    private static readonly string[] Periods =
+    [
+        "today", "tomorrow", "yesterday", "last7Days", "lastMonth", "nextMonth", "thisWeek", "nextWeek", "lastWeek",
+        "thisMonth",
+    ];
 
     private readonly List<ConditionalFormatRule> _rules = [];
     private IReadOnlyList<RangeRef> _ranges = [];
@@ -55,19 +65,31 @@ internal sealed class XlsbConditionalFormats(PtgDecoder decoder)
         if (body.Length < RuleHeader || _ranges.Count == 0)
             return;
 
-        int type = (int)BinaryPrimitives.ReadUInt32LittleEndian(body);
-        int template = (int)BinaryPrimitives.ReadUInt32LittleEndian(body[4..]);
-        int styleId = (int)BinaryPrimitives.ReadUInt32LittleEndian(body[8..]);
+        int type = BinaryPrimitives.ReadInt32LittleEndian(body);
+        int template = BinaryPrimitives.ReadInt32LittleEndian(body[4..]);
+        int styleId = BinaryPrimitives.ReadInt32LittleEndian(body[8..]);
         int priority = BinaryPrimitives.ReadInt32LittleEndian(body[12..]);
-        int parameter = (int)BinaryPrimitives.ReadUInt32LittleEndian(body[16..]);
-        uint flags = BinaryPrimitives.ReadUInt32LittleEndian(body[28..]);
+        int parameter = BinaryPrimitives.ReadInt32LittleEndian(body[16..]);
+
+        // Eight reserved bytes, then two of flags, so the lengths behind them are off the grid.
+        int flags = BinaryPrimitives.ReadUInt16LittleEndian(body[28..]);
+        uint firstLength = BinaryPrimitives.ReadUInt32LittleEndian(body[30..]);
+        uint secondLength = BinaryPrimitives.ReadUInt32LittleEndian(body[34..]);
+        uint thirdLength = BinaryPrimitives.ReadUInt32LittleEndian(body[38..]);
 
         int offset = RuleHeader;
         string? text = Biff12Values.ReadNullableString(body, ref offset);
-        string? first = ReadFormula(body, ref offset, BinaryPrimitives.ReadUInt32LittleEndian(body[32..]));
-        string? second = ReadFormula(body, ref offset, BinaryPrimitives.ReadUInt32LittleEndian(body[36..]));
-        uint thirdPresent = BinaryPrimitives.ReadUInt32LittleEndian(body[40..]);
-        string? third = ReadFormula(body, ref offset, thirdPresent);
+        string? first = ReadFormula(body, ref offset, firstLength);
+        string? second = ReadFormula(body, ref offset, secondLength);
+        string? third = ReadFormula(body, ref offset, thirdLength);
+
+        // A rule that has lost a formula would paint other cells than the one in the file.
+        if ((first is null && firstLength > 0) || (second is null && secondLength > 0) ||
+            (third is null && thirdLength > 0))
+        {
+            _unmodelled++;
+            return;
+        }
 
         // The graded kinds (CFType 3, 4 and 6) describe themselves in the records that follow.
         ConditionalFormatType? graded = type switch
@@ -79,12 +101,6 @@ internal sealed class XlsbConditionalFormats(PtgDecoder decoder)
         };
         if (graded is { } gradedKind)
         {
-            if (thirdPresent != 0 && third is null)
-            {
-                _unmodelled++;
-                return;
-            }
-
             _pendingKind = gradedKind;
             _pendingPriority = priority > 0 ? priority : 0;
             _pendingActivityFormula = third;
@@ -94,7 +110,7 @@ internal sealed class XlsbConditionalFormats(PtgDecoder decoder)
             return;
         }
 
-        if (Classify(type, template) is not { } kind)
+        if (Classify(type, template, parameter) is not { } kind)
         {
             _unmodelled++;
             return;
@@ -113,10 +129,14 @@ internal sealed class XlsbConditionalFormats(PtgDecoder decoder)
             Operator = kind == ConditionalFormatType.CellIs ? MapOperator(parameter) : ConditionalOperator.None,
             Formulas = formulas,
             Text = text,
-            Rank = kind is ConditionalFormatType.Top10 ? parameter : 0,
-            Bottom = (flags & 0x00000008) != 0,
-            Percent = (flags & 0x00000010) != 0,
-            StopIfTrue = (flags & 0x00000002) != 0,
+            Rank = kind == ConditionalFormatType.Top10 ? parameter : 10,
+            Bottom = (flags & 0x0008) != 0,
+            Percent = (flags & 0x0010) != 0,
+            Above = template is not (0x1A or 0x1E),
+            EqualAverage = template is 0x1D or 0x1E,
+            StandardDeviation = kind == ConditionalFormatType.AboveAverage ? parameter : 0,
+            TimePeriod = kind == ConditionalFormatType.TimePeriod ? Periods[template - FirstPeriod] : null,
+            StopIfTrue = (flags & 0x0002) != 0,
             Priority = priority > 0 ? priority : 0,
             SourceStyleId = styleId == -1 ? null : styleId,
         });
@@ -216,37 +236,8 @@ internal sealed class XlsbConditionalFormats(PtgDecoder decoder)
         string? formula = null;
         if (formulaLength > 0)
         {
-            // formula is a CFVOParsedFormula: cbFmla counts rgce, while the structure repeats
-            // that count as cce before the tokens and carries an rgcb length after them.
-            if (body.Length < 28)
-            {
-                _pendingInvalid = true;
-                return;
-            }
-
-            uint tokenLength = BinaryPrimitives.ReadUInt32LittleEndian(body[24..]);
-            if (tokenLength != formulaLength || tokenLength > 16_384 || tokenLength > body.Length - 28)
-            {
-                _pendingInvalid = true;
-                return;
-            }
-
-            int tokenCount = (int)tokenLength;
-            int extraLengthOffset = 28 + tokenCount;
-            if (extraLengthOffset + 4 > body.Length)
-            {
-                _pendingInvalid = true;
-                return;
-            }
-
-            uint extraLength = BinaryPrimitives.ReadUInt32LittleEndian(body[extraLengthOffset..]);
-            if (extraLength > body.Length - extraLengthOffset - 4)
-            {
-                _pendingInvalid = true;
-                return;
-            }
-
-            formula = decoder.Decode(body.Slice(28, tokenCount), _ranges[0].Start, sheetIndex: 0);
+            int offset = 24;
+            formula = ReadFormula(body, ref offset, formulaLength);
             if (formula is null)
             {
                 _pendingInvalid = true;
@@ -386,19 +377,28 @@ internal sealed class XlsbConditionalFormats(PtgDecoder decoder)
 
     /// <summary>
     /// Maps the type and template pair onto what the model calls a rule kind. The ones with no
-    /// entry here are the scales, bars and icon sets, whose detail lives in further records.
+    /// entry here are the scales, bars and icon sets, whose detail lives in further records. The
+    /// numbers are those of a workbook with every kind of rule that Excel saved in this format.
     /// </summary>
-    private static ConditionalFormatType? Classify(int type, int template) => (type, template) switch
+    private static ConditionalFormatType? Classify(int type, int template, int parameter) => (type, template) switch
     {
         (1, _) => ConditionalFormatType.CellIs,
         (2, 0x01) => ConditionalFormatType.Expression,
         (2, 0x07) => ConditionalFormatType.UniqueValues,
-        (2, 0x08) => ConditionalFormatType.ContainsText,
+        (2, 0x08) => parameter switch
+        {
+            0 => ConditionalFormatType.ContainsText,
+            1 => ConditionalFormatType.NotContainsText,
+            2 => ConditionalFormatType.BeginsWith,
+            3 => ConditionalFormatType.EndsWith,
+            _ => null,
+        },
         (2, 0x09) => ConditionalFormatType.ContainsBlanks,
         (2, 0x0A) => ConditionalFormatType.NotContainsBlanks,
         (2, 0x0B) => ConditionalFormatType.ContainsErrors,
         (2, 0x0C) => ConditionalFormatType.NotContainsErrors,
-        (2, 0x19 or 0x1A) => ConditionalFormatType.AboveAverage,
+        (2, >= FirstPeriod and <= 0x18) => ConditionalFormatType.TimePeriod,
+        (2, 0x19 or 0x1A or 0x1D or 0x1E) => ConditionalFormatType.AboveAverage,
         (2, 0x1B) => ConditionalFormatType.DuplicateValues,
         (5, _) => ConditionalFormatType.Top10,
         _ => null,
@@ -419,45 +419,15 @@ internal sealed class XlsbConditionalFormats(PtgDecoder decoder)
     };
 
     /// <summary>
-    /// A <c>CFParsedFormula</c>, present only when the length field before the strings said so.
-    /// The header value is only a presence flag; cce and cb inside the structure delimit its
-    /// token and ancillary-data streams.
+    /// Reads a formula, which is there only when the length kept ahead of it is not zero. That
+    /// length says no more: Excel puts the size the tokens have in its memory. The references of
+    /// the formula count from the corner of all the ranges of the group together.
     /// </summary>
-    private string? ReadFormula(ReadOnlySpan<byte> body, ref int offset, uint present)
-    {
-        if (present == 0 || offset + 4 > body.Length)
-            return null;
-
-        uint tokenLength = BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
-        offset += 4;
-        if (tokenLength is 0 or > 16_384 || tokenLength > body.Length - offset)
-        {
-            offset = body.Length;
-            return null;
-        }
-
-        int tokens = (int)tokenLength;
-        ReadOnlySpan<byte> rgce = body.Slice(offset, tokens);
-        offset += tokens;
-        if (offset + 4 > body.Length)
-        {
-            offset = body.Length;
-            return null;
-        }
-
-        uint extraLength = BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
-        offset += 4;
-        if (extraLength > body.Length - offset)
-        {
-            offset = body.Length;
-            return null;
-        }
-
-        offset += (int)extraLength;
-        // A rule's formula reads as it would in the top-left cell of the range it covers.
-        CellRef anchor = _ranges.Count > 0 ? _ranges[0].Start : new CellRef(1, 1);
-        return decoder.Decode(rgce, anchor, sheetIndex: 0);
-    }
+    private string? ReadFormula(ReadOnlySpan<byte> body, ref int offset, uint length) =>
+        length > 0 && _ranges.Count > 0 && Biff12Values.TryReadFormula(
+            body, ref offset, out ReadOnlySpan<byte> tokens, out ReadOnlySpan<byte> constants)
+            ? decoder.Decode(tokens, constants, RangeRef.Around(_ranges).Start, FormulaHome.ConditionalFormat)
+            : null;
 
     private static IReadOnlyList<RangeRef> ReadRanges(ReadOnlySpan<byte> body)
     {

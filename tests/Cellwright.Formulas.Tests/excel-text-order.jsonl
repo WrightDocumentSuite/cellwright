@@ -1,0 +1,2468 @@
+{"set": "characters", "text": "'"}
+{"set": "characters", "text": "-"}
+{"set": "characters", "text": "\u208b"}
+{"set": "characters", "text": "\u207b"}
+{"set": "characters", "text": "\u2010"}
+{"set": "characters", "text": "\u2011"}
+{"set": "characters", "text": "\u2027"}
+{"set": "characters", "text": "\u2043"}
+{"set": "characters", "text": "\u2012"}
+{"set": "characters", "text": "\u2013"}
+{"set": "characters", "text": "\u2014"}
+{"set": "characters", "text": "\u2015"}
+{"set": "characters", "text": " "}
+{"set": "characters", "text": "\u00a0"}
+{"set": "characters", "text": "\u2056"}
+{"set": "characters", "text": "\u2058"}
+{"set": "characters", "text": "\u2059"}
+{"set": "characters", "text": "\u205a"}
+{"set": "characters", "text": "\u205b"}
+{"set": "characters", "text": "!"}
+{"set": "characters", "text": "\u203c"}
+{"set": "characters", "text": "\u2049"}
+{"set": "characters", "text": "\""}
+{"set": "characters", "text": "\u204e"}
+{"set": "characters", "text": "#"}
+{"set": "characters", "text": "\u2054"}
+{"set": "characters", "text": "$"}
+{"set": "characters", "text": "\u2050"}
+{"set": "characters", "text": "%"}
+{"set": "characters", "text": "\u204c"}
+{"set": "characters", "text": "&"}
+{"set": "characters", "text": "("}
+{"set": "characters", "text": "\u208d"}
+{"set": "characters", "text": "\u207d"}
+{"set": "characters", "text": ")"}
+{"set": "characters", "text": "\u208e"}
+{"set": "characters", "text": "\u207e"}
+{"set": "characters", "text": "*"}
+{"set": "characters", "text": "\u2051"}
+{"set": "characters", "text": ","}
+{"set": "characters", "text": "."}
+{"set": "characters", "text": "/"}
+{"set": "characters", "text": ":"}
+{"set": "characters", "text": ";"}
+{"set": "characters", "text": "\u037e", "same": true}
+{"set": "characters", "text": "?"}
+{"set": "characters", "text": "\u2047"}
+{"set": "characters", "text": "\u2048"}
+{"set": "characters", "text": "@"}
+{"set": "characters", "text": "["}
+{"set": "characters", "text": "\u2045"}
+{"set": "characters", "text": "\\"}
+{"set": "characters", "text": "]"}
+{"set": "characters", "text": "\u2046"}
+{"set": "characters", "text": "^"}
+{"set": "characters", "text": "_"}
+{"set": "characters", "text": "`"}
+{"set": "characters", "text": "{"}
+{"set": "characters", "text": "|"}
+{"set": "characters", "text": "}"}
+{"set": "characters", "text": "~"}
+{"set": "characters", "text": "\u00a1"}
+{"set": "characters", "text": "\u00a6"}
+{"set": "characters", "text": "\u00a8"}
+{"set": "characters", "text": "\u00af"}
+{"set": "characters", "text": "\u00b4"}
+{"set": "characters", "text": "\u00b8"}
+{"set": "characters", "text": "\u00bf"}
+{"set": "characters", "text": "\u01c3"}
+{"set": "characters", "text": "\u2016"}
+{"set": "characters", "text": "\u2017"}
+{"set": "characters", "text": "\u2018"}
+{"set": "characters", "text": "\u2019"}
+{"set": "characters", "text": "\u201a"}
+{"set": "characters", "text": "\u201b"}
+{"set": "characters", "text": "\u201c"}
+{"set": "characters", "text": "\u201d"}
+{"set": "characters", "text": "\u201e"}
+{"set": "characters", "text": "\u201f"}
+{"set": "characters", "text": "\u2032"}
+{"set": "characters", "text": "\u2033"}
+{"set": "characters", "text": "\u2036"}
+{"set": "characters", "text": "\u2034"}
+{"set": "characters", "text": "\u2037"}
+{"set": "characters", "text": "\u2035"}
+{"set": "characters", "text": "\u2038"}
+{"set": "characters", "text": "\u2039"}
+{"set": "characters", "text": "\u203a"}
+{"set": "characters", "text": "\u203d"}
+{"set": "characters", "text": "\u203e"}
+{"set": "characters", "text": "\u203f"}
+{"set": "characters", "text": "\u00a2"}
+{"set": "characters", "text": "\u00a3"}
+{"set": "characters", "text": "\u00a4"}
+{"set": "characters", "text": "\u00a5"}
+{"set": "characters", "text": "\u20b1"}
+{"set": "characters", "text": "\u20a0"}
+{"set": "characters", "text": "\u20a3"}
+{"set": "characters", "text": "\u20a4"}
+{"set": "characters", "text": "\u20a5"}
+{"set": "characters", "text": "\u20a6"}
+{"set": "characters", "text": "\u20a7"}
+{"set": "characters", "text": "\u20a8"}
+{"set": "characters", "text": "\u20a9"}
+{"set": "characters", "text": "\u20af"}
+{"set": "characters", "text": "\u20b0"}
+{"set": "characters", "text": "\u20ae"}
+{"set": "characters", "text": "\u20a2"}
+{"set": "characters", "text": "\u20ac"}
+{"set": "characters", "text": "\u20a1"}
+{"set": "characters", "text": "\u20b2"}
+{"set": "characters", "text": "\u20b3"}
+{"set": "characters", "text": "\u20b4"}
+{"set": "characters", "text": "\u20b5"}
+{"set": "characters", "text": "\u20aa"}
+{"set": "characters", "text": "\u20ab"}
+{"set": "characters", "text": "\u20b9"}
+{"set": "characters", "text": "\u20ba"}
+{"set": "characters", "text": "+"}
+{"set": "characters", "text": "\u208a"}
+{"set": "characters", "text": "\u207a"}
+{"set": "characters", "text": "\u2044"}
+{"set": "characters", "text": "<"}
+{"set": "characters", "text": "="}
+{"set": "characters", "text": "\u208c"}
+{"set": "characters", "text": "\u207c"}
+{"set": "characters", "text": ">"}
+{"set": "characters", "text": "\u00b1"}
+{"set": "characters", "text": "\u00ab"}
+{"set": "characters", "text": "\u00bb"}
+{"set": "characters", "text": "\u00d7"}
+{"set": "characters", "text": "\u00f7"}
+{"set": "characters", "text": "\u01c0"}
+{"set": "characters", "text": "\u01c1"}
+{"set": "characters", "text": "\u01c2"}
+{"set": "characters", "text": "\u00a7"}
+{"set": "characters", "text": "\u00a9"}
+{"set": "characters", "text": "\u00ac"}
+{"set": "characters", "text": "\u00ae"}
+{"set": "characters", "text": "\u00b0"}
+{"set": "characters", "text": "\u00b5"}
+{"set": "characters", "text": "\u00b6"}
+{"set": "characters", "text": "\u00b7"}
+{"set": "characters", "text": "\u0387", "same": true}
+{"set": "characters", "text": "\u2025"}
+{"set": "characters", "text": "\u2026"}
+{"set": "characters", "text": "\u2020"}
+{"set": "characters", "text": "\u2021"}
+{"set": "characters", "text": "\u2022"}
+{"set": "characters", "text": "\u2023"}
+{"set": "characters", "text": "\u2030"}
+{"set": "characters", "text": "\u2031"}
+{"set": "characters", "text": "\u203b"}
+{"set": "characters", "text": "\u2040"}
+{"set": "characters", "text": "\u2041"}
+{"set": "characters", "text": "\u2042"}
+{"set": "characters", "text": "\u205c"}
+{"set": "characters", "text": "\u205d"}
+{"set": "characters", "text": "\u205e"}
+{"set": "characters", "text": "\u0080"}
+{"set": "characters", "text": "\u0081"}
+{"set": "characters", "text": "\u0082"}
+{"set": "characters", "text": "\u0083"}
+{"set": "characters", "text": "\u0084"}
+{"set": "characters", "text": "\u0085"}
+{"set": "characters", "text": "\u0086"}
+{"set": "characters", "text": "\u0087"}
+{"set": "characters", "text": "\u0088"}
+{"set": "characters", "text": "\u0089"}
+{"set": "characters", "text": "\u008a"}
+{"set": "characters", "text": "\u008b"}
+{"set": "characters", "text": "\u008c"}
+{"set": "characters", "text": "\u008d"}
+{"set": "characters", "text": "\u008e"}
+{"set": "characters", "text": "\u008f"}
+{"set": "characters", "text": "\u0090"}
+{"set": "characters", "text": "\u0091"}
+{"set": "characters", "text": "\u0092"}
+{"set": "characters", "text": "\u0093"}
+{"set": "characters", "text": "\u0094"}
+{"set": "characters", "text": "\u0095"}
+{"set": "characters", "text": "\u0096"}
+{"set": "characters", "text": "\u0097"}
+{"set": "characters", "text": "\u0098"}
+{"set": "characters", "text": "\u0099"}
+{"set": "characters", "text": "\u009a"}
+{"set": "characters", "text": "\u009b"}
+{"set": "characters", "text": "\u009c"}
+{"set": "characters", "text": "\u009d"}
+{"set": "characters", "text": "\u009e"}
+{"set": "characters", "text": "\u009f"}
+{"set": "characters", "text": "0"}
+{"set": "characters", "text": "\u2080"}
+{"set": "characters", "text": "\u2070"}
+{"set": "characters", "text": "\u00bc"}
+{"set": "characters", "text": "\u00bd"}
+{"set": "characters", "text": "\u00be"}
+{"set": "characters", "text": "1"}
+{"set": "characters", "text": "\u2081"}
+{"set": "characters", "text": "\u00b9"}
+{"set": "characters", "text": "2"}
+{"set": "characters", "text": "\u2082"}
+{"set": "characters", "text": "\u00b2"}
+{"set": "characters", "text": "3"}
+{"set": "characters", "text": "\u2083"}
+{"set": "characters", "text": "\u00b3"}
+{"set": "characters", "text": "4"}
+{"set": "characters", "text": "\u2084"}
+{"set": "characters", "text": "\u2074"}
+{"set": "characters", "text": "5"}
+{"set": "characters", "text": "\u2085"}
+{"set": "characters", "text": "\u2075"}
+{"set": "characters", "text": "6"}
+{"set": "characters", "text": "\u2086"}
+{"set": "characters", "text": "\u2076"}
+{"set": "characters", "text": "7"}
+{"set": "characters", "text": "\u2087"}
+{"set": "characters", "text": "\u2077"}
+{"set": "characters", "text": "8"}
+{"set": "characters", "text": "\u2088"}
+{"set": "characters", "text": "\u2078"}
+{"set": "characters", "text": "9"}
+{"set": "characters", "text": "\u2089"}
+{"set": "characters", "text": "\u2079"}
+{"set": "characters", "text": "A"}
+{"set": "characters", "text": "a", "same": true}
+{"set": "characters", "text": "\u2090"}
+{"set": "characters", "text": "\u00aa"}
+{"set": "characters", "text": "\u00c1"}
+{"set": "characters", "text": "\u00e1", "same": true}
+{"set": "characters", "text": "\u00c0"}
+{"set": "characters", "text": "\u00e0", "same": true}
+{"set": "characters", "text": "\u0226"}
+{"set": "characters", "text": "\u0227", "same": true}
+{"set": "characters", "text": "\u00c2"}
+{"set": "characters", "text": "\u00e2", "same": true}
+{"set": "characters", "text": "\u00c4"}
+{"set": "characters", "text": "\u00e4", "same": true}
+{"set": "characters", "text": "\u01cd"}
+{"set": "characters", "text": "\u01ce", "same": true}
+{"set": "characters", "text": "\u0102"}
+{"set": "characters", "text": "\u0103", "same": true}
+{"set": "characters", "text": "\u0100"}
+{"set": "characters", "text": "\u0101", "same": true}
+{"set": "characters", "text": "\u00c3"}
+{"set": "characters", "text": "\u00e3", "same": true}
+{"set": "characters", "text": "\u00c5"}
+{"set": "characters", "text": "\u00e5", "same": true}
+{"set": "characters", "text": "\u212b", "same": true}
+{"set": "characters", "text": "\u0104"}
+{"set": "characters", "text": "\u0105", "same": true}
+{"set": "characters", "text": "\u023a"}
+{"set": "characters", "text": "\u1ea4"}
+{"set": "characters", "text": "\u1ea5", "same": true}
+{"set": "characters", "text": "\u1ea6"}
+{"set": "characters", "text": "\u1ea7", "same": true}
+{"set": "characters", "text": "\u1eae"}
+{"set": "characters", "text": "\u1eaf", "same": true}
+{"set": "characters", "text": "\u1eb0"}
+{"set": "characters", "text": "\u1eb1", "same": true}
+{"set": "characters", "text": "\u01e0"}
+{"set": "characters", "text": "\u01e1", "same": true}
+{"set": "characters", "text": "\u01fa"}
+{"set": "characters", "text": "\u01fb", "same": true}
+{"set": "characters", "text": "\u01de"}
+{"set": "characters", "text": "\u01df", "same": true}
+{"set": "characters", "text": "\u1eaa"}
+{"set": "characters", "text": "\u1eab", "same": true}
+{"set": "characters", "text": "\u1eb4"}
+{"set": "characters", "text": "\u1eb5", "same": true}
+{"set": "characters", "text": "\u1ea2"}
+{"set": "characters", "text": "\u1ea3", "same": true}
+{"set": "characters", "text": "\u0200"}
+{"set": "characters", "text": "\u0201", "same": true}
+{"set": "characters", "text": "\u0202"}
+{"set": "characters", "text": "\u0203", "same": true}
+{"set": "characters", "text": "\u1ea8"}
+{"set": "characters", "text": "\u1ea9", "same": true}
+{"set": "characters", "text": "\u1eb2"}
+{"set": "characters", "text": "\u1eb3", "same": true}
+{"set": "characters", "text": "\u1ea0"}
+{"set": "characters", "text": "\u1ea1", "same": true}
+{"set": "characters", "text": "\u1e00"}
+{"set": "characters", "text": "\u1e01", "same": true}
+{"set": "characters", "text": "\u1eac"}
+{"set": "characters", "text": "\u1ead", "same": true}
+{"set": "characters", "text": "\u1e9a"}
+{"set": "characters", "text": "\u1eb6"}
+{"set": "characters", "text": "\u1eb7", "same": true}
+{"set": "characters", "text": "\u00c6"}
+{"set": "characters", "text": "\u00e6", "same": true}
+{"set": "characters", "text": "B"}
+{"set": "characters", "text": "b", "same": true}
+{"set": "characters", "text": "\u1e02"}
+{"set": "characters", "text": "\u1e03", "same": true}
+{"set": "characters", "text": "\u0180"}
+{"set": "characters", "text": "\u0243", "same": true}
+{"set": "characters", "text": "\u0181"}
+{"set": "characters", "text": "\u1e04"}
+{"set": "characters", "text": "\u1e05", "same": true}
+{"set": "characters", "text": "\u1e06"}
+{"set": "characters", "text": "\u1e07", "same": true}
+{"set": "characters", "text": "\u0182"}
+{"set": "characters", "text": "\u0183", "same": true}
+{"set": "characters", "text": "\u0184"}
+{"set": "characters", "text": "\u0185", "same": true}
+{"set": "characters", "text": "C"}
+{"set": "characters", "text": "c", "same": true}
+{"set": "characters", "text": "\u0106"}
+{"set": "characters", "text": "\u0107", "same": true}
+{"set": "characters", "text": "\u010a"}
+{"set": "characters", "text": "\u010b", "same": true}
+{"set": "characters", "text": "\u0108"}
+{"set": "characters", "text": "\u0109", "same": true}
+{"set": "characters", "text": "\u010c"}
+{"set": "characters", "text": "\u010d", "same": true}
+{"set": "characters", "text": "\u00c7"}
+{"set": "characters", "text": "\u00e7", "same": true}
+{"set": "characters", "text": "\u023b"}
+{"set": "characters", "text": "\u023c", "same": true}
+{"set": "characters", "text": "\u1e08"}
+{"set": "characters", "text": "\u1e09", "same": true}
+{"set": "characters", "text": "\u0187"}
+{"set": "characters", "text": "\u0188", "same": true}
+{"set": "characters", "text": "\u0186"}
+{"set": "characters", "text": "D"}
+{"set": "characters", "text": "d", "same": true}
+{"set": "characters", "text": "\u1e0a"}
+{"set": "characters", "text": "\u1e0b", "same": true}
+{"set": "characters", "text": "\u010e"}
+{"set": "characters", "text": "\u010f", "same": true}
+{"set": "characters", "text": "\u1e10"}
+{"set": "characters", "text": "\u1e11", "same": true}
+{"set": "characters", "text": "\u0110"}
+{"set": "characters", "text": "\u0111", "same": true}
+{"set": "characters", "text": "\u018b"}
+{"set": "characters", "text": "\u018c", "same": true}
+{"set": "characters", "text": "\u018a"}
+{"set": "characters", "text": "\u1e0c"}
+{"set": "characters", "text": "\u1e0d", "same": true}
+{"set": "characters", "text": "\u1e12"}
+{"set": "characters", "text": "\u1e13", "same": true}
+{"set": "characters", "text": "\u1e0e"}
+{"set": "characters", "text": "\u1e0f", "same": true}
+{"set": "characters", "text": "\u00d0"}
+{"set": "characters", "text": "\u00f0", "same": true}
+{"set": "characters", "text": "\u018d"}
+{"set": "characters", "text": "\u01f1"}
+{"set": "characters", "text": "\u01f2", "same": true}
+{"set": "characters", "text": "\u01f3", "same": true}
+{"set": "characters", "text": "\u01c4"}
+{"set": "characters", "text": "\u01c5", "same": true}
+{"set": "characters", "text": "\u01c6", "same": true}
+{"set": "characters", "text": "\u0189"}
+{"set": "characters", "text": "E"}
+{"set": "characters", "text": "e", "same": true}
+{"set": "characters", "text": "\u2091"}
+{"set": "characters", "text": "\u00c9"}
+{"set": "characters", "text": "\u00e9", "same": true}
+{"set": "characters", "text": "\u00c8"}
+{"set": "characters", "text": "\u00e8", "same": true}
+{"set": "characters", "text": "\u0116"}
+{"set": "characters", "text": "\u0117", "same": true}
+{"set": "characters", "text": "\u00ca"}
+{"set": "characters", "text": "\u00ea", "same": true}
+{"set": "characters", "text": "\u00cb"}
+{"set": "characters", "text": "\u00eb", "same": true}
+{"set": "characters", "text": "\u011a"}
+{"set": "characters", "text": "\u011b", "same": true}
+{"set": "characters", "text": "\u0114"}
+{"set": "characters", "text": "\u0115", "same": true}
+{"set": "characters", "text": "\u0112"}
+{"set": "characters", "text": "\u0113", "same": true}
+{"set": "characters", "text": "\u1ebc"}
+{"set": "characters", "text": "\u1ebd", "same": true}
+{"set": "characters", "text": "\u0118"}
+{"set": "characters", "text": "\u0119", "same": true}
+{"set": "characters", "text": "\u0228"}
+{"set": "characters", "text": "\u0229", "same": true}
+{"set": "characters", "text": "\u0246"}
+{"set": "characters", "text": "\u0247", "same": true}
+{"set": "characters", "text": "\u1ebe"}
+{"set": "characters", "text": "\u1ebf", "same": true}
+{"set": "characters", "text": "\u1ec0"}
+{"set": "characters", "text": "\u1ec1", "same": true}
+{"set": "characters", "text": "\u1e16"}
+{"set": "characters", "text": "\u1e17", "same": true}
+{"set": "characters", "text": "\u1e14"}
+{"set": "characters", "text": "\u1e15", "same": true}
+{"set": "characters", "text": "\u1ec4"}
+{"set": "characters", "text": "\u1ec5", "same": true}
+{"set": "characters", "text": "\u1e1c"}
+{"set": "characters", "text": "\u1e1d", "same": true}
+{"set": "characters", "text": "\u1eba"}
+{"set": "characters", "text": "\u1ebb", "same": true}
+{"set": "characters", "text": "\u0204"}
+{"set": "characters", "text": "\u0205", "same": true}
+{"set": "characters", "text": "\u0206"}
+{"set": "characters", "text": "\u0207", "same": true}
+{"set": "characters", "text": "\u1ec2"}
+{"set": "characters", "text": "\u1ec3", "same": true}
+{"set": "characters", "text": "\u1eb8"}
+{"set": "characters", "text": "\u1eb9", "same": true}
+{"set": "characters", "text": "\u1e18"}
+{"set": "characters", "text": "\u1e19", "same": true}
+{"set": "characters", "text": "\u1e1a"}
+{"set": "characters", "text": "\u1e1b", "same": true}
+{"set": "characters", "text": "\u1ec6"}
+{"set": "characters", "text": "\u1ec7", "same": true}
+{"set": "characters", "text": "\u018e"}
+{"set": "characters", "text": "\u01dd", "same": true}
+{"set": "characters", "text": "\u018f"}
+{"set": "characters", "text": "\u0190"}
+{"set": "characters", "text": "\u021c"}
+{"set": "characters", "text": "\u021d", "same": true}
+{"set": "characters", "text": "F"}
+{"set": "characters", "text": "f", "same": true}
+{"set": "characters", "text": "\u1e1e"}
+{"set": "characters", "text": "\u1e1f", "same": true}
+{"set": "characters", "text": "\u0191"}
+{"set": "characters", "text": "\u0192", "same": true}
+{"set": "characters", "text": "G"}
+{"set": "characters", "text": "g", "same": true}
+{"set": "characters", "text": "\u01f4"}
+{"set": "characters", "text": "\u01f5", "same": true}
+{"set": "characters", "text": "\u0120"}
+{"set": "characters", "text": "\u0121", "same": true}
+{"set": "characters", "text": "\u011c"}
+{"set": "characters", "text": "\u011d", "same": true}
+{"set": "characters", "text": "\u01e6"}
+{"set": "characters", "text": "\u01e7", "same": true}
+{"set": "characters", "text": "\u011e"}
+{"set": "characters", "text": "\u011f", "same": true}
+{"set": "characters", "text": "\u1e20"}
+{"set": "characters", "text": "\u1e21", "same": true}
+{"set": "characters", "text": "\u0122"}
+{"set": "characters", "text": "\u0123", "same": true}
+{"set": "characters", "text": "\u01e4"}
+{"set": "characters", "text": "\u01e5", "same": true}
+{"set": "characters", "text": "\u0193"}
+{"set": "characters", "text": "\u0194"}
+{"set": "characters", "text": "H"}
+{"set": "characters", "text": "h", "same": true}
+{"set": "characters", "text": "\u2095"}
+{"set": "characters", "text": "\u1e22"}
+{"set": "characters", "text": "\u1e23", "same": true}
+{"set": "characters", "text": "\u0124"}
+{"set": "characters", "text": "\u0125", "same": true}
+{"set": "characters", "text": "\u1e26"}
+{"set": "characters", "text": "\u1e27", "same": true}
+{"set": "characters", "text": "\u021e"}
+{"set": "characters", "text": "\u021f", "same": true}
+{"set": "characters", "text": "\u1e28"}
+{"set": "characters", "text": "\u1e29", "same": true}
+{"set": "characters", "text": "\u0126"}
+{"set": "characters", "text": "\u0127", "same": true}
+{"set": "characters", "text": "\u1e24"}
+{"set": "characters", "text": "\u1e25", "same": true}
+{"set": "characters", "text": "\u1e2a"}
+{"set": "characters", "text": "\u1e2b", "same": true}
+{"set": "characters", "text": "\u1e96"}
+{"set": "characters", "text": "\u0195"}
+{"set": "characters", "text": "\u01f6", "same": true}
+{"set": "characters", "text": "I"}
+{"set": "characters", "text": "i", "same": true}
+{"set": "characters", "text": "\u2071"}
+{"set": "characters", "text": "\u0131"}
+{"set": "characters", "text": "\u00cd"}
+{"set": "characters", "text": "\u00ed", "same": true}
+{"set": "characters", "text": "\u00cc"}
+{"set": "characters", "text": "\u00ec", "same": true}
+{"set": "characters", "text": "\u0130"}
+{"set": "characters", "text": "\u00ce"}
+{"set": "characters", "text": "\u00ee", "same": true}
+{"set": "characters", "text": "\u00cf"}
+{"set": "characters", "text": "\u00ef", "same": true}
+{"set": "characters", "text": "\u01cf"}
+{"set": "characters", "text": "\u01d0", "same": true}
+{"set": "characters", "text": "\u012c"}
+{"set": "characters", "text": "\u012d", "same": true}
+{"set": "characters", "text": "\u012a"}
+{"set": "characters", "text": "\u012b", "same": true}
+{"set": "characters", "text": "\u0128"}
+{"set": "characters", "text": "\u0129", "same": true}
+{"set": "characters", "text": "\u012e"}
+{"set": "characters", "text": "\u012f", "same": true}
+{"set": "characters", "text": "\u0197"}
+{"set": "characters", "text": "\u1e2e"}
+{"set": "characters", "text": "\u1e2f", "same": true}
+{"set": "characters", "text": "\u1ec8"}
+{"set": "characters", "text": "\u1ec9", "same": true}
+{"set": "characters", "text": "\u0208"}
+{"set": "characters", "text": "\u0209", "same": true}
+{"set": "characters", "text": "\u020a"}
+{"set": "characters", "text": "\u020b", "same": true}
+{"set": "characters", "text": "\u1eca"}
+{"set": "characters", "text": "\u1ecb", "same": true}
+{"set": "characters", "text": "\u1e2c"}
+{"set": "characters", "text": "\u1e2d", "same": true}
+{"set": "characters", "text": "\u0196"}
+{"set": "characters", "text": "\u0132"}
+{"set": "characters", "text": "\u0133", "same": true}
+{"set": "characters", "text": "J"}
+{"set": "characters", "text": "j", "same": true}
+{"set": "characters", "text": "\u0237"}
+{"set": "characters", "text": "\u0134"}
+{"set": "characters", "text": "\u0135", "same": true}
+{"set": "characters", "text": "\u01f0"}
+{"set": "characters", "text": "\u0248"}
+{"set": "characters", "text": "\u0249", "same": true}
+{"set": "characters", "text": "K"}
+{"set": "characters", "text": "k", "same": true}
+{"set": "characters", "text": "\u212a", "same": true}
+{"set": "characters", "text": "\u2096"}
+{"set": "characters", "text": "\u0138"}
+{"set": "characters", "text": "\u1e30"}
+{"set": "characters", "text": "\u1e31", "same": true}
+{"set": "characters", "text": "\u01e8"}
+{"set": "characters", "text": "\u01e9", "same": true}
+{"set": "characters", "text": "\u0136"}
+{"set": "characters", "text": "\u0137", "same": true}
+{"set": "characters", "text": "\u0198"}
+{"set": "characters", "text": "\u0199", "same": true}
+{"set": "characters", "text": "\u1e32"}
+{"set": "characters", "text": "\u1e33", "same": true}
+{"set": "characters", "text": "\u1e34"}
+{"set": "characters", "text": "\u1e35", "same": true}
+{"set": "characters", "text": "L"}
+{"set": "characters", "text": "l", "same": true}
+{"set": "characters", "text": "\u2097"}
+{"set": "characters", "text": "\u0139"}
+{"set": "characters", "text": "\u013a", "same": true}
+{"set": "characters", "text": "\u013f"}
+{"set": "characters", "text": "\u0140", "same": true}
+{"set": "characters", "text": "\u013d"}
+{"set": "characters", "text": "\u013e", "same": true}
+{"set": "characters", "text": "\u013b"}
+{"set": "characters", "text": "\u013c", "same": true}
+{"set": "characters", "text": "\u019a"}
+{"set": "characters", "text": "\u023d", "same": true}
+{"set": "characters", "text": "\u0141"}
+{"set": "characters", "text": "\u0142", "same": true}
+{"set": "characters", "text": "\u019b"}
+{"set": "characters", "text": "\u1e36"}
+{"set": "characters", "text": "\u1e37", "same": true}
+{"set": "characters", "text": "\u1e3c"}
+{"set": "characters", "text": "\u1e3d", "same": true}
+{"set": "characters", "text": "\u1e3a"}
+{"set": "characters", "text": "\u1e3b", "same": true}
+{"set": "characters", "text": "\u1e38"}
+{"set": "characters", "text": "\u1e39", "same": true}
+{"set": "characters", "text": "\u01c7"}
+{"set": "characters", "text": "\u01c8", "same": true}
+{"set": "characters", "text": "\u01c9", "same": true}
+{"set": "characters", "text": "\u1efa"}
+{"set": "characters", "text": "\u1efb", "same": true}
+{"set": "characters", "text": "M"}
+{"set": "characters", "text": "m", "same": true}
+{"set": "characters", "text": "\u2098"}
+{"set": "characters", "text": "\u1e3e"}
+{"set": "characters", "text": "\u1e3f", "same": true}
+{"set": "characters", "text": "\u1e40"}
+{"set": "characters", "text": "\u1e41", "same": true}
+{"set": "characters", "text": "\u1e42"}
+{"set": "characters", "text": "\u1e43", "same": true}
+{"set": "characters", "text": "\u019c"}
+{"set": "characters", "text": "N"}
+{"set": "characters", "text": "n", "same": true}
+{"set": "characters", "text": "\u207f"}
+{"set": "characters", "text": "\u2099"}
+{"set": "characters", "text": "\u0143"}
+{"set": "characters", "text": "\u0144", "same": true}
+{"set": "characters", "text": "\u01f8"}
+{"set": "characters", "text": "\u01f9", "same": true}
+{"set": "characters", "text": "\u1e44"}
+{"set": "characters", "text": "\u1e45", "same": true}
+{"set": "characters", "text": "\u0147"}
+{"set": "characters", "text": "\u0148", "same": true}
+{"set": "characters", "text": "\u00d1"}
+{"set": "characters", "text": "\u00f1", "same": true}
+{"set": "characters", "text": "\u0145"}
+{"set": "characters", "text": "\u0146", "same": true}
+{"set": "characters", "text": "\u019d"}
+{"set": "characters", "text": "\u0149"}
+{"set": "characters", "text": "\u019e"}
+{"set": "characters", "text": "\u0220", "same": true}
+{"set": "characters", "text": "\u1e46"}
+{"set": "characters", "text": "\u1e47", "same": true}
+{"set": "characters", "text": "\u1e4a"}
+{"set": "characters", "text": "\u1e4b", "same": true}
+{"set": "characters", "text": "\u1e48"}
+{"set": "characters", "text": "\u1e49", "same": true}
+{"set": "characters", "text": "\u01ca"}
+{"set": "characters", "text": "\u01cb", "same": true}
+{"set": "characters", "text": "\u01cc", "same": true}
+{"set": "characters", "text": "\u2116"}
+{"set": "characters", "text": "\u014a"}
+{"set": "characters", "text": "\u014b", "same": true}
+{"set": "characters", "text": "O"}
+{"set": "characters", "text": "o", "same": true}
+{"set": "characters", "text": "\u2092"}
+{"set": "characters", "text": "\u00ba"}
+{"set": "characters", "text": "\u00d3"}
+{"set": "characters", "text": "\u00f3", "same": true}
+{"set": "characters", "text": "\u00d2"}
+{"set": "characters", "text": "\u00f2", "same": true}
+{"set": "characters", "text": "\u022e"}
+{"set": "characters", "text": "\u022f", "same": true}
+{"set": "characters", "text": "\u00d4"}
+{"set": "characters", "text": "\u00f4", "same": true}
+{"set": "characters", "text": "\u00d6"}
+{"set": "characters", "text": "\u00f6", "same": true}
+{"set": "characters", "text": "\u01d1"}
+{"set": "characters", "text": "\u01d2", "same": true}
+{"set": "characters", "text": "\u014e"}
+{"set": "characters", "text": "\u014f", "same": true}
+{"set": "characters", "text": "\u014c"}
+{"set": "characters", "text": "\u014d", "same": true}
+{"set": "characters", "text": "\u00d5"}
+{"set": "characters", "text": "\u00f5", "same": true}
+{"set": "characters", "text": "\u01ea"}
+{"set": "characters", "text": "\u01eb", "same": true}
+{"set": "characters", "text": "\u0150"}
+{"set": "characters", "text": "\u0151", "same": true}
+{"set": "characters", "text": "\u1ed0"}
+{"set": "characters", "text": "\u1ed1", "same": true}
+{"set": "characters", "text": "\u1ed2"}
+{"set": "characters", "text": "\u1ed3", "same": true}
+{"set": "characters", "text": "\u019f"}
+{"set": "characters", "text": "\u00d8"}
+{"set": "characters", "text": "\u00f8", "same": true}
+{"set": "characters", "text": "\u1e52"}
+{"set": "characters", "text": "\u1e53", "same": true}
+{"set": "characters", "text": "\u1e50"}
+{"set": "characters", "text": "\u1e51", "same": true}
+{"set": "characters", "text": "\u1e4c"}
+{"set": "characters", "text": "\u1e4d", "same": true}
+{"set": "characters", "text": "\u022a"}
+{"set": "characters", "text": "\u022b", "same": true}
+{"set": "characters", "text": "\u1ed6"}
+{"set": "characters", "text": "\u1ed7", "same": true}
+{"set": "characters", "text": "\u1e4e"}
+{"set": "characters", "text": "\u1e4f", "same": true}
+{"set": "characters", "text": "\u01fe"}
+{"set": "characters", "text": "\u01ff", "same": true}
+{"set": "characters", "text": "\u022c"}
+{"set": "characters", "text": "\u022d", "same": true}
+{"set": "characters", "text": "\u01ec"}
+{"set": "characters", "text": "\u01ed", "same": true}
+{"set": "characters", "text": "\u1ece"}
+{"set": "characters", "text": "\u1ecf", "same": true}
+{"set": "characters", "text": "\u020c"}
+{"set": "characters", "text": "\u020d", "same": true}
+{"set": "characters", "text": "\u020e"}
+{"set": "characters", "text": "\u020f", "same": true}
+{"set": "characters", "text": "\u01a0"}
+{"set": "characters", "text": "\u01a1", "same": true}
+{"set": "characters", "text": "\u1ed4"}
+{"set": "characters", "text": "\u1ed5", "same": true}
+{"set": "characters", "text": "\u1ecc"}
+{"set": "characters", "text": "\u1ecd", "same": true}
+{"set": "characters", "text": "\u1eda"}
+{"set": "characters", "text": "\u1edb", "same": true}
+{"set": "characters", "text": "\u1edc"}
+{"set": "characters", "text": "\u1edd", "same": true}
+{"set": "characters", "text": "\u1ee0"}
+{"set": "characters", "text": "\u1ee1", "same": true}
+{"set": "characters", "text": "\u1ed8"}
+{"set": "characters", "text": "\u1ed9", "same": true}
+{"set": "characters", "text": "\u01a2"}
+{"set": "characters", "text": "\u01a3", "same": true}
+{"set": "characters", "text": "\u1ede"}
+{"set": "characters", "text": "\u1edf", "same": true}
+{"set": "characters", "text": "\u1ee2"}
+{"set": "characters", "text": "\u1ee3", "same": true}
+{"set": "characters", "text": "\u0152"}
+{"set": "characters", "text": "\u0153", "same": true}
+{"set": "characters", "text": "\u0222"}
+{"set": "characters", "text": "\u0223", "same": true}
+{"set": "characters", "text": "P"}
+{"set": "characters", "text": "p", "same": true}
+{"set": "characters", "text": "\u209a"}
+{"set": "characters", "text": "\u1e54"}
+{"set": "characters", "text": "\u1e55", "same": true}
+{"set": "characters", "text": "\u1e56"}
+{"set": "characters", "text": "\u1e57", "same": true}
+{"set": "characters", "text": "\u01a4"}
+{"set": "characters", "text": "\u01a5", "same": true}
+{"set": "characters", "text": "Q"}
+{"set": "characters", "text": "q", "same": true}
+{"set": "characters", "text": "\u024a"}
+{"set": "characters", "text": "\u024b", "same": true}
+{"set": "characters", "text": "R"}
+{"set": "characters", "text": "r", "same": true}
+{"set": "characters", "text": "\u01a6"}
+{"set": "characters", "text": "\u0154"}
+{"set": "characters", "text": "\u0155", "same": true}
+{"set": "characters", "text": "\u1e58"}
+{"set": "characters", "text": "\u1e59", "same": true}
+{"set": "characters", "text": "\u0158"}
+{"set": "characters", "text": "\u0159", "same": true}
+{"set": "characters", "text": "\u0156"}
+{"set": "characters", "text": "\u0157", "same": true}
+{"set": "characters", "text": "\u024c"}
+{"set": "characters", "text": "\u024d", "same": true}
+{"set": "characters", "text": "\u0210"}
+{"set": "characters", "text": "\u0211", "same": true}
+{"set": "characters", "text": "\u0212"}
+{"set": "characters", "text": "\u0213", "same": true}
+{"set": "characters", "text": "\u1e5a"}
+{"set": "characters", "text": "\u1e5b", "same": true}
+{"set": "characters", "text": "\u1e5e"}
+{"set": "characters", "text": "\u1e5f", "same": true}
+{"set": "characters", "text": "\u1e5c"}
+{"set": "characters", "text": "\u1e5d", "same": true}
+{"set": "characters", "text": "S"}
+{"set": "characters", "text": "s", "same": true}
+{"set": "characters", "text": "\u209b"}
+{"set": "characters", "text": "\u015a"}
+{"set": "characters", "text": "\u015b", "same": true}
+{"set": "characters", "text": "\u1e60"}
+{"set": "characters", "text": "\u1e61", "same": true}
+{"set": "characters", "text": "\u015c"}
+{"set": "characters", "text": "\u015d", "same": true}
+{"set": "characters", "text": "\u0160"}
+{"set": "characters", "text": "\u0161", "same": true}
+{"set": "characters", "text": "\u1e64"}
+{"set": "characters", "text": "\u1e65", "same": true}
+{"set": "characters", "text": "\u1e66"}
+{"set": "characters", "text": "\u1e67", "same": true}
+{"set": "characters", "text": "\u1e62"}
+{"set": "characters", "text": "\u1e63", "same": true}
+{"set": "characters", "text": "\u0218"}
+{"set": "characters", "text": "\u0219", "same": true}
+{"set": "characters", "text": "\u1e68"}
+{"set": "characters", "text": "\u1e69", "same": true}
+{"set": "characters", "text": "\u01a9"}
+{"set": "characters", "text": "\u01a7"}
+{"set": "characters", "text": "\u01a8", "same": true}
+{"set": "characters", "text": "\u01aa"}
+{"set": "characters", "text": "\u00df"}
+{"set": "characters", "text": "\u1e9e", "same": true}
+{"set": "characters", "text": "T"}
+{"set": "characters", "text": "t", "same": true}
+{"set": "characters", "text": "\u209c"}
+{"set": "characters", "text": "\u1e6a"}
+{"set": "characters", "text": "\u1e6b", "same": true}
+{"set": "characters", "text": "\u1e97"}
+{"set": "characters", "text": "\u0164"}
+{"set": "characters", "text": "\u0165", "same": true}
+{"set": "characters", "text": "\u0162"}
+{"set": "characters", "text": "\u0163", "same": true}
+{"set": "characters", "text": "\u01ac"}
+{"set": "characters", "text": "\u01ad", "same": true}
+{"set": "characters", "text": "\u01ab"}
+{"set": "characters", "text": "\u1e6c"}
+{"set": "characters", "text": "\u1e6d", "same": true}
+{"set": "characters", "text": "\u01ae"}
+{"set": "characters", "text": "\u021a"}
+{"set": "characters", "text": "\u021b", "same": true}
+{"set": "characters", "text": "\u1e70"}
+{"set": "characters", "text": "\u1e71", "same": true}
+{"set": "characters", "text": "\u1e6e"}
+{"set": "characters", "text": "\u1e6f", "same": true}
+{"set": "characters", "text": "\u023e"}
+{"set": "characters", "text": "\u0236"}
+{"set": "characters", "text": "\u00de"}
+{"set": "characters", "text": "\u00fe", "same": true}
+{"set": "characters", "text": "\u2121"}
+{"set": "characters", "text": "\u2122"}
+{"set": "characters", "text": "\u0166"}
+{"set": "characters", "text": "\u0167", "same": true}
+{"set": "characters", "text": "U"}
+{"set": "characters", "text": "u", "same": true}
+{"set": "characters", "text": "\u00da"}
+{"set": "characters", "text": "\u00fa", "same": true}
+{"set": "characters", "text": "\u00d9"}
+{"set": "characters", "text": "\u00f9", "same": true}
+{"set": "characters", "text": "\u00db"}
+{"set": "characters", "text": "\u00fb", "same": true}
+{"set": "characters", "text": "\u00dc"}
+{"set": "characters", "text": "\u00fc", "same": true}
+{"set": "characters", "text": "\u01d3"}
+{"set": "characters", "text": "\u01d4", "same": true}
+{"set": "characters", "text": "\u016c"}
+{"set": "characters", "text": "\u016d", "same": true}
+{"set": "characters", "text": "\u016a"}
+{"set": "characters", "text": "\u016b", "same": true}
+{"set": "characters", "text": "\u0168"}
+{"set": "characters", "text": "\u0169", "same": true}
+{"set": "characters", "text": "\u016e"}
+{"set": "characters", "text": "\u016f", "same": true}
+{"set": "characters", "text": "\u0172"}
+{"set": "characters", "text": "\u0173", "same": true}
+{"set": "characters", "text": "\u0170"}
+{"set": "characters", "text": "\u0171", "same": true}
+{"set": "characters", "text": "\u0244"}
+{"set": "characters", "text": "\u01d7"}
+{"set": "characters", "text": "\u01d8", "same": true}
+{"set": "characters", "text": "\u01db"}
+{"set": "characters", "text": "\u01dc", "same": true}
+{"set": "characters", "text": "\u1e78"}
+{"set": "characters", "text": "\u1e79", "same": true}
+{"set": "characters", "text": "\u1e7a"}
+{"set": "characters", "text": "\u1e7b", "same": true}
+{"set": "characters", "text": "\u1ee6"}
+{"set": "characters", "text": "\u1ee7", "same": true}
+{"set": "characters", "text": "\u0214"}
+{"set": "characters", "text": "\u0215", "same": true}
+{"set": "characters", "text": "\u0216"}
+{"set": "characters", "text": "\u0217", "same": true}
+{"set": "characters", "text": "\u01af"}
+{"set": "characters", "text": "\u01b0", "same": true}
+{"set": "characters", "text": "\u1ee4"}
+{"set": "characters", "text": "\u1ee5", "same": true}
+{"set": "characters", "text": "\u1e72"}
+{"set": "characters", "text": "\u1e73", "same": true}
+{"set": "characters", "text": "\u1ee8"}
+{"set": "characters", "text": "\u1ee9", "same": true}
+{"set": "characters", "text": "\u1eea"}
+{"set": "characters", "text": "\u1eeb", "same": true}
+{"set": "characters", "text": "\u1e76"}
+{"set": "characters", "text": "\u1e77", "same": true}
+{"set": "characters", "text": "\u1e74"}
+{"set": "characters", "text": "\u1e75", "same": true}
+{"set": "characters", "text": "\u1eee"}
+{"set": "characters", "text": "\u1eef", "same": true}
+{"set": "characters", "text": "\u01b1"}
+{"set": "characters", "text": "\u1eec"}
+{"set": "characters", "text": "\u1eed", "same": true}
+{"set": "characters", "text": "\u1ef0"}
+{"set": "characters", "text": "\u1ef1", "same": true}
+{"set": "characters", "text": "V"}
+{"set": "characters", "text": "v", "same": true}
+{"set": "characters", "text": "\u1e7c"}
+{"set": "characters", "text": "\u1e7d", "same": true}
+{"set": "characters", "text": "\u1e7e"}
+{"set": "characters", "text": "\u1e7f", "same": true}
+{"set": "characters", "text": "\u01b2"}
+{"set": "characters", "text": "\u0245"}
+{"set": "characters", "text": "\u1efc"}
+{"set": "characters", "text": "\u1efd", "same": true}
+{"set": "characters", "text": "W"}
+{"set": "characters", "text": "w", "same": true}
+{"set": "characters", "text": "\u1e82"}
+{"set": "characters", "text": "\u1e83", "same": true}
+{"set": "characters", "text": "\u1e80"}
+{"set": "characters", "text": "\u1e81", "same": true}
+{"set": "characters", "text": "\u1e86"}
+{"set": "characters", "text": "\u1e87", "same": true}
+{"set": "characters", "text": "\u0174"}
+{"set": "characters", "text": "\u0175", "same": true}
+{"set": "characters", "text": "\u1e84"}
+{"set": "characters", "text": "\u1e85", "same": true}
+{"set": "characters", "text": "\u1e98"}
+{"set": "characters", "text": "\u1e88"}
+{"set": "characters", "text": "\u1e89", "same": true}
+{"set": "characters", "text": "\u01bf"}
+{"set": "characters", "text": "\u01f7", "same": true}
+{"set": "characters", "text": "X"}
+{"set": "characters", "text": "x", "same": true}
+{"set": "characters", "text": "\u2093"}
+{"set": "characters", "text": "\u1e8a"}
+{"set": "characters", "text": "\u1e8b", "same": true}
+{"set": "characters", "text": "\u1e8c"}
+{"set": "characters", "text": "\u1e8d", "same": true}
+{"set": "characters", "text": "Y"}
+{"set": "characters", "text": "y", "same": true}
+{"set": "characters", "text": "\u00dd"}
+{"set": "characters", "text": "\u00fd", "same": true}
+{"set": "characters", "text": "\u1ef2"}
+{"set": "characters", "text": "\u1ef3", "same": true}
+{"set": "characters", "text": "\u1e8e"}
+{"set": "characters", "text": "\u1e8f", "same": true}
+{"set": "characters", "text": "\u0176"}
+{"set": "characters", "text": "\u0177", "same": true}
+{"set": "characters", "text": "\u00ff"}
+{"set": "characters", "text": "\u0178", "same": true}
+{"set": "characters", "text": "\u0232"}
+{"set": "characters", "text": "\u0233", "same": true}
+{"set": "characters", "text": "\u1ef8"}
+{"set": "characters", "text": "\u1ef9", "same": true}
+{"set": "characters", "text": "\u1e99"}
+{"set": "characters", "text": "\u024e"}
+{"set": "characters", "text": "\u024f", "same": true}
+{"set": "characters", "text": "\u1ef6"}
+{"set": "characters", "text": "\u1ef7", "same": true}
+{"set": "characters", "text": "\u01b3"}
+{"set": "characters", "text": "\u01b4", "same": true}
+{"set": "characters", "text": "\u1ef4"}
+{"set": "characters", "text": "\u1ef5", "same": true}
+{"set": "characters", "text": "\u1efe"}
+{"set": "characters", "text": "\u1eff", "same": true}
+{"set": "characters", "text": "Z"}
+{"set": "characters", "text": "z", "same": true}
+{"set": "characters", "text": "\u0179"}
+{"set": "characters", "text": "\u017a", "same": true}
+{"set": "characters", "text": "\u017b"}
+{"set": "characters", "text": "\u017c", "same": true}
+{"set": "characters", "text": "\u1e90"}
+{"set": "characters", "text": "\u1e91", "same": true}
+{"set": "characters", "text": "\u017d"}
+{"set": "characters", "text": "\u017e", "same": true}
+{"set": "characters", "text": "\u01b5"}
+{"set": "characters", "text": "\u01b6", "same": true}
+{"set": "characters", "text": "\u0224"}
+{"set": "characters", "text": "\u0225", "same": true}
+{"set": "characters", "text": "\u1e92"}
+{"set": "characters", "text": "\u1e93", "same": true}
+{"set": "characters", "text": "\u1e94"}
+{"set": "characters", "text": "\u1e95", "same": true}
+{"set": "characters", "text": "\u01b7"}
+{"set": "characters", "text": "\u01ee"}
+{"set": "characters", "text": "\u01ef", "same": true}
+{"set": "characters", "text": "\u01b8"}
+{"set": "characters", "text": "\u01b9", "same": true}
+{"set": "characters", "text": "\u01ba"}
+{"set": "characters", "text": "\u01be"}
+{"set": "characters", "text": "\u0241"}
+{"set": "characters", "text": "\u0242", "same": true}
+{"set": "characters", "text": "\u0391"}
+{"set": "characters", "text": "\u03b1", "same": true}
+{"set": "characters", "text": "\u0386"}
+{"set": "characters", "text": "\u03ac", "same": true}
+{"set": "characters", "text": "\u0392"}
+{"set": "characters", "text": "\u03b2", "same": true}
+{"set": "characters", "text": "\u03d0"}
+{"set": "characters", "text": "\u0393"}
+{"set": "characters", "text": "\u03b3", "same": true}
+{"set": "characters", "text": "\u0394"}
+{"set": "characters", "text": "\u03b4", "same": true}
+{"set": "characters", "text": "\u0395"}
+{"set": "characters", "text": "\u03b5", "same": true}
+{"set": "characters", "text": "\u03f5", "same": true}
+{"set": "characters", "text": "\u0388"}
+{"set": "characters", "text": "\u03ad", "same": true}
+{"set": "characters", "text": "\u0396"}
+{"set": "characters", "text": "\u03b6", "same": true}
+{"set": "characters", "text": "\u0370"}
+{"set": "characters", "text": "\u0371", "same": true}
+{"set": "characters", "text": "\u0397"}
+{"set": "characters", "text": "\u03b7", "same": true}
+{"set": "characters", "text": "\u0389"}
+{"set": "characters", "text": "\u03ae", "same": true}
+{"set": "characters", "text": "\u0398"}
+{"set": "characters", "text": "\u03b8", "same": true}
+{"set": "characters", "text": "\u03d1"}
+{"set": "characters", "text": "\u03f4", "same": true}
+{"set": "characters", "text": "\u0399"}
+{"set": "characters", "text": "\u03b9", "same": true}
+{"set": "characters", "text": "\u038a"}
+{"set": "characters", "text": "\u03af", "same": true}
+{"set": "characters", "text": "\u03aa"}
+{"set": "characters", "text": "\u03ca", "same": true}
+{"set": "characters", "text": "\u0390"}
+{"set": "characters", "text": "\u039a"}
+{"set": "characters", "text": "\u03ba", "same": true}
+{"set": "characters", "text": "\u03f0"}
+{"set": "characters", "text": "\u039b"}
+{"set": "characters", "text": "\u03bb", "same": true}
+{"set": "characters", "text": "\u039c"}
+{"set": "characters", "text": "\u03bc", "same": true}
+{"set": "characters", "text": "\u039d"}
+{"set": "characters", "text": "\u03bd", "same": true}
+{"set": "characters", "text": "\u039e"}
+{"set": "characters", "text": "\u03be", "same": true}
+{"set": "characters", "text": "\u039f"}
+{"set": "characters", "text": "\u03bf", "same": true}
+{"set": "characters", "text": "\u038c"}
+{"set": "characters", "text": "\u03cc", "same": true}
+{"set": "characters", "text": "\u03a0"}
+{"set": "characters", "text": "\u03c0", "same": true}
+{"set": "characters", "text": "\u03d6"}
+{"set": "characters", "text": "\u03fa"}
+{"set": "characters", "text": "\u03fb", "same": true}
+{"set": "characters", "text": "\u03a1"}
+{"set": "characters", "text": "\u03c1", "same": true}
+{"set": "characters", "text": "\u03f1"}
+{"set": "characters", "text": "\u03fc"}
+{"set": "characters", "text": "\u03a3"}
+{"set": "characters", "text": "\u03c2", "same": true}
+{"set": "characters", "text": "\u03c3", "same": true}
+{"set": "characters", "text": "\u03f2"}
+{"set": "characters", "text": "\u03f9", "same": true}
+{"set": "characters", "text": "\u037c"}
+{"set": "characters", "text": "\u03fe", "same": true}
+{"set": "characters", "text": "\u037b"}
+{"set": "characters", "text": "\u03fd", "same": true}
+{"set": "characters", "text": "\u037d"}
+{"set": "characters", "text": "\u03ff", "same": true}
+{"set": "characters", "text": "\u03a4"}
+{"set": "characters", "text": "\u03c4", "same": true}
+{"set": "characters", "text": "\u03a5"}
+{"set": "characters", "text": "\u03c5", "same": true}
+{"set": "characters", "text": "\u038e"}
+{"set": "characters", "text": "\u03cd", "same": true}
+{"set": "characters", "text": "\u03ab"}
+{"set": "characters", "text": "\u03cb", "same": true}
+{"set": "characters", "text": "\u03d2"}
+{"set": "characters", "text": "\u03b0"}
+{"set": "characters", "text": "\u03d3"}
+{"set": "characters", "text": "\u03d4"}
+{"set": "characters", "text": "\u03a6"}
+{"set": "characters", "text": "\u03c6", "same": true}
+{"set": "characters", "text": "\u03d5"}
+{"set": "characters", "text": "\u03a7"}
+{"set": "characters", "text": "\u03c7", "same": true}
+{"set": "characters", "text": "\u03a8"}
+{"set": "characters", "text": "\u03c8", "same": true}
+{"set": "characters", "text": "\u03a9"}
+{"set": "characters", "text": "\u03c9", "same": true}
+{"set": "characters", "text": "\u2126", "same": true}
+{"set": "characters", "text": "\u038f"}
+{"set": "characters", "text": "\u03ce", "same": true}
+{"set": "characters", "text": "\u03da"}
+{"set": "characters", "text": "\u03db", "same": true}
+{"set": "characters", "text": "\u03dc"}
+{"set": "characters", "text": "\u03dd", "same": true}
+{"set": "characters", "text": "\u03de"}
+{"set": "characters", "text": "\u03df", "same": true}
+{"set": "characters", "text": "\u03d8"}
+{"set": "characters", "text": "\u03d9", "same": true}
+{"set": "characters", "text": "\u03cf"}
+{"set": "characters", "text": "\u03d7", "same": true}
+{"set": "characters", "text": "\u03e0"}
+{"set": "characters", "text": "\u03e1", "same": true}
+{"set": "characters", "text": "\u0372"}
+{"set": "characters", "text": "\u0373", "same": true}
+{"set": "characters", "text": "\u03f7"}
+{"set": "characters", "text": "\u03f8", "same": true}
+{"set": "characters", "text": "\u03e2"}
+{"set": "characters", "text": "\u03e3", "same": true}
+{"set": "characters", "text": "\u03e4"}
+{"set": "characters", "text": "\u03e5", "same": true}
+{"set": "characters", "text": "\u03e6"}
+{"set": "characters", "text": "\u03e7", "same": true}
+{"set": "characters", "text": "\u03e8"}
+{"set": "characters", "text": "\u03e9", "same": true}
+{"set": "characters", "text": "\u03ea"}
+{"set": "characters", "text": "\u03eb", "same": true}
+{"set": "characters", "text": "\u03ec"}
+{"set": "characters", "text": "\u03ed", "same": true}
+{"set": "characters", "text": "\u03ee"}
+{"set": "characters", "text": "\u03ef", "same": true}
+{"set": "characters", "text": "\u0410"}
+{"set": "characters", "text": "\u0430", "same": true}
+{"set": "characters", "text": "\u04d2"}
+{"set": "characters", "text": "\u04d3", "same": true}
+{"set": "characters", "text": "\u04d0"}
+{"set": "characters", "text": "\u04d1", "same": true}
+{"set": "characters", "text": "\u0411"}
+{"set": "characters", "text": "\u0431", "same": true}
+{"set": "characters", "text": "\u0412"}
+{"set": "characters", "text": "\u0432", "same": true}
+{"set": "characters", "text": "\u0413"}
+{"set": "characters", "text": "\u0433", "same": true}
+{"set": "characters", "text": "\u0403"}
+{"set": "characters", "text": "\u0453", "same": true}
+{"set": "characters", "text": "\u0492"}
+{"set": "characters", "text": "\u0493", "same": true}
+{"set": "characters", "text": "\u04fa"}
+{"set": "characters", "text": "\u04fb", "same": true}
+{"set": "characters", "text": "\u0490"}
+{"set": "characters", "text": "\u0491", "same": true}
+{"set": "characters", "text": "\u0494"}
+{"set": "characters", "text": "\u0495", "same": true}
+{"set": "characters", "text": "\u04f6"}
+{"set": "characters", "text": "\u04f7", "same": true}
+{"set": "characters", "text": "\u0414"}
+{"set": "characters", "text": "\u0434", "same": true}
+{"set": "characters", "text": "\u0500"}
+{"set": "characters", "text": "\u0501", "same": true}
+{"set": "characters", "text": "\u0402"}
+{"set": "characters", "text": "\u0452", "same": true}
+{"set": "characters", "text": "\u0502"}
+{"set": "characters", "text": "\u0503", "same": true}
+{"set": "characters", "text": "\u0415"}
+{"set": "characters", "text": "\u0435", "same": true}
+{"set": "characters", "text": "\u0400"}
+{"set": "characters", "text": "\u0450", "same": true}
+{"set": "characters", "text": "\u0401"}
+{"set": "characters", "text": "\u0451", "same": true}
+{"set": "characters", "text": "\u04d6"}
+{"set": "characters", "text": "\u04d7", "same": true}
+{"set": "characters", "text": "\u04bc"}
+{"set": "characters", "text": "\u04bd", "same": true}
+{"set": "characters", "text": "\u04be"}
+{"set": "characters", "text": "\u04bf", "same": true}
+{"set": "characters", "text": "\u04d8"}
+{"set": "characters", "text": "\u04d9", "same": true}
+{"set": "characters", "text": "\u04da"}
+{"set": "characters", "text": "\u04db", "same": true}
+{"set": "characters", "text": "\u0404"}
+{"set": "characters", "text": "\u0454", "same": true}
+{"set": "characters", "text": "\u0416"}
+{"set": "characters", "text": "\u0436", "same": true}
+{"set": "characters", "text": "\u04dc"}
+{"set": "characters", "text": "\u04dd", "same": true}
+{"set": "characters", "text": "\u04c1"}
+{"set": "characters", "text": "\u04c2", "same": true}
+{"set": "characters", "text": "\u0496"}
+{"set": "characters", "text": "\u0497", "same": true}
+{"set": "characters", "text": "\u0417"}
+{"set": "characters", "text": "\u0437", "same": true}
+{"set": "characters", "text": "\u04de"}
+{"set": "characters", "text": "\u04df", "same": true}
+{"set": "characters", "text": "\u0498"}
+{"set": "characters", "text": "\u0499", "same": true}
+{"set": "characters", "text": "\u0510"}
+{"set": "characters", "text": "\u0511", "same": true}
+{"set": "characters", "text": "\u0504"}
+{"set": "characters", "text": "\u0505", "same": true}
+{"set": "characters", "text": "\u0405"}
+{"set": "characters", "text": "\u0455", "same": true}
+{"set": "characters", "text": "\u0418"}
+{"set": "characters", "text": "\u0438", "same": true}
+{"set": "characters", "text": "\u040d"}
+{"set": "characters", "text": "\u045d", "same": true}
+{"set": "characters", "text": "\u04e4"}
+{"set": "characters", "text": "\u04e5", "same": true}
+{"set": "characters", "text": "\u04e2"}
+{"set": "characters", "text": "\u04e3", "same": true}
+{"set": "characters", "text": "\u048a"}
+{"set": "characters", "text": "\u048b", "same": true}
+{"set": "characters", "text": "\u0406"}
+{"set": "characters", "text": "\u0456", "same": true}
+{"set": "characters", "text": "\u0407"}
+{"set": "characters", "text": "\u0457", "same": true}
+{"set": "characters", "text": "\u0419"}
+{"set": "characters", "text": "\u0439", "same": true}
+{"set": "characters", "text": "\u0408"}
+{"set": "characters", "text": "\u0458", "same": true}
+{"set": "characters", "text": "\u041a"}
+{"set": "characters", "text": "\u043a", "same": true}
+{"set": "characters", "text": "\u049e"}
+{"set": "characters", "text": "\u049f", "same": true}
+{"set": "characters", "text": "\u04c3"}
+{"set": "characters", "text": "\u04c4", "same": true}
+{"set": "characters", "text": "\u049c"}
+{"set": "characters", "text": "\u049d", "same": true}
+{"set": "characters", "text": "\u04a0"}
+{"set": "characters", "text": "\u04a1", "same": true}
+{"set": "characters", "text": "\u040c"}
+{"set": "characters", "text": "\u045c", "same": true}
+{"set": "characters", "text": "\u049a"}
+{"set": "characters", "text": "\u049b", "same": true}
+{"set": "characters", "text": "\u041b"}
+{"set": "characters", "text": "\u043b", "same": true}
+{"set": "characters", "text": "\u0512"}
+{"set": "characters", "text": "\u0513", "same": true}
+{"set": "characters", "text": "\u0520"}
+{"set": "characters", "text": "\u0521", "same": true}
+{"set": "characters", "text": "\u0409"}
+{"set": "characters", "text": "\u0459", "same": true}
+{"set": "characters", "text": "\u0508"}
+{"set": "characters", "text": "\u0509", "same": true}
+{"set": "characters", "text": "\u0514"}
+{"set": "characters", "text": "\u0515", "same": true}
+{"set": "characters", "text": "\u041c"}
+{"set": "characters", "text": "\u043c", "same": true}
+{"set": "characters", "text": "\u041d"}
+{"set": "characters", "text": "\u043d", "same": true}
+{"set": "characters", "text": "\u04a2"}
+{"set": "characters", "text": "\u04a3", "same": true}
+{"set": "characters", "text": "\u04a4"}
+{"set": "characters", "text": "\u04a5", "same": true}
+{"set": "characters", "text": "\u04ba"}
+{"set": "characters", "text": "\u04bb", "same": true}
+{"set": "characters", "text": "\u0526"}
+{"set": "characters", "text": "\u0527", "same": true}
+{"set": "characters", "text": "\u04c7"}
+{"set": "characters", "text": "\u04c8", "same": true}
+{"set": "characters", "text": "\u0522"}
+{"set": "characters", "text": "\u0523", "same": true}
+{"set": "characters", "text": "\u040a"}
+{"set": "characters", "text": "\u045a", "same": true}
+{"set": "characters", "text": "\u050a"}
+{"set": "characters", "text": "\u050b", "same": true}
+{"set": "characters", "text": "\u041e"}
+{"set": "characters", "text": "\u043e", "same": true}
+{"set": "characters", "text": "\u04e6"}
+{"set": "characters", "text": "\u04e7", "same": true}
+{"set": "characters", "text": "\u04e8"}
+{"set": "characters", "text": "\u04e9", "same": true}
+{"set": "characters", "text": "\u04a8"}
+{"set": "characters", "text": "\u04a9", "same": true}
+{"set": "characters", "text": "\u051c"}
+{"set": "characters", "text": "\u051d", "same": true}
+{"set": "characters", "text": "\u04ea"}
+{"set": "characters", "text": "\u04eb", "same": true}
+{"set": "characters", "text": "\u04c0"}
+{"set": "characters", "text": "\u04cf", "same": true}
+{"set": "characters", "text": "\u041f"}
+{"set": "characters", "text": "\u043f", "same": true}
+{"set": "characters", "text": "\u04a6"}
+{"set": "characters", "text": "\u04a7", "same": true}
+{"set": "characters", "text": "\u0420"}
+{"set": "characters", "text": "\u0440", "same": true}
+{"set": "characters", "text": "\u0421"}
+{"set": "characters", "text": "\u0441", "same": true}
+{"set": "characters", "text": "\u04aa"}
+{"set": "characters", "text": "\u04ab", "same": true}
+{"set": "characters", "text": "\u050c"}
+{"set": "characters", "text": "\u050d", "same": true}
+{"set": "characters", "text": "\u0422"}
+{"set": "characters", "text": "\u0442", "same": true}
+{"set": "characters", "text": "\u050e"}
+{"set": "characters", "text": "\u050f", "same": true}
+{"set": "characters", "text": "\u04ac"}
+{"set": "characters", "text": "\u04ad", "same": true}
+{"set": "characters", "text": "\u040b"}
+{"set": "characters", "text": "\u045b", "same": true}
+{"set": "characters", "text": "\u0423"}
+{"set": "characters", "text": "\u0443", "same": true}
+{"set": "characters", "text": "\u04f0"}
+{"set": "characters", "text": "\u04f1", "same": true}
+{"set": "characters", "text": "\u040e"}
+{"set": "characters", "text": "\u045e", "same": true}
+{"set": "characters", "text": "\u04ee"}
+{"set": "characters", "text": "\u04ef", "same": true}
+{"set": "characters", "text": "\u04f2"}
+{"set": "characters", "text": "\u04f3", "same": true}
+{"set": "characters", "text": "\u04ae"}
+{"set": "characters", "text": "\u04af", "same": true}
+{"set": "characters", "text": "\u04b0"}
+{"set": "characters", "text": "\u04b1", "same": true}
+{"set": "characters", "text": "\u0424"}
+{"set": "characters", "text": "\u0444", "same": true}
+{"set": "characters", "text": "\u0425"}
+{"set": "characters", "text": "\u0445", "same": true}
+{"set": "characters", "text": "\u04fc"}
+{"set": "characters", "text": "\u04fd", "same": true}
+{"set": "characters", "text": "\u04fe"}
+{"set": "characters", "text": "\u04ff", "same": true}
+{"set": "characters", "text": "\u04b2"}
+{"set": "characters", "text": "\u04b3", "same": true}
+{"set": "characters", "text": "\u0426"}
+{"set": "characters", "text": "\u0446", "same": true}
+{"set": "characters", "text": "\u04b4"}
+{"set": "characters", "text": "\u04b5", "same": true}
+{"set": "characters", "text": "\u0427"}
+{"set": "characters", "text": "\u0447", "same": true}
+{"set": "characters", "text": "\u04b6"}
+{"set": "characters", "text": "\u04b7", "same": true}
+{"set": "characters", "text": "\u04b8"}
+{"set": "characters", "text": "\u04b9", "same": true}
+{"set": "characters", "text": "\u04f4"}
+{"set": "characters", "text": "\u04f5", "same": true}
+{"set": "characters", "text": "\u04cb"}
+{"set": "characters", "text": "\u04cc", "same": true}
+{"set": "characters", "text": "\u040f"}
+{"set": "characters", "text": "\u045f", "same": true}
+{"set": "characters", "text": "\u0428"}
+{"set": "characters", "text": "\u0448", "same": true}
+{"set": "characters", "text": "\u0429"}
+{"set": "characters", "text": "\u0449", "same": true}
+{"set": "characters", "text": "\u042a"}
+{"set": "characters", "text": "\u044a", "same": true}
+{"set": "characters", "text": "\u042b"}
+{"set": "characters", "text": "\u044b", "same": true}
+{"set": "characters", "text": "\u04f8"}
+{"set": "characters", "text": "\u04f9", "same": true}
+{"set": "characters", "text": "\u042c"}
+{"set": "characters", "text": "\u044c", "same": true}
+{"set": "characters", "text": "\u048c"}
+{"set": "characters", "text": "\u048d", "same": true}
+{"set": "characters", "text": "\u042d"}
+{"set": "characters", "text": "\u044d", "same": true}
+{"set": "characters", "text": "\u04ec"}
+{"set": "characters", "text": "\u04ed", "same": true}
+{"set": "characters", "text": "\u042e"}
+{"set": "characters", "text": "\u044e", "same": true}
+{"set": "characters", "text": "\u042f"}
+{"set": "characters", "text": "\u044f", "same": true}
+{"set": "characters", "text": "\u0518"}
+{"set": "characters", "text": "\u0519", "same": true}
+{"set": "characters", "text": "\u0460"}
+{"set": "characters", "text": "\u0461", "same": true}
+{"set": "characters", "text": "\u0462"}
+{"set": "characters", "text": "\u0463", "same": true}
+{"set": "characters", "text": "\u0464"}
+{"set": "characters", "text": "\u0465", "same": true}
+{"set": "characters", "text": "\u0466"}
+{"set": "characters", "text": "\u0467", "same": true}
+{"set": "characters", "text": "\u0468"}
+{"set": "characters", "text": "\u0469", "same": true}
+{"set": "characters", "text": "\u046a"}
+{"set": "characters", "text": "\u046b", "same": true}
+{"set": "characters", "text": "\u046c"}
+{"set": "characters", "text": "\u046d", "same": true}
+{"set": "characters", "text": "\u046e"}
+{"set": "characters", "text": "\u046f", "same": true}
+{"set": "characters", "text": "\u0470"}
+{"set": "characters", "text": "\u0471", "same": true}
+{"set": "characters", "text": "\u0472"}
+{"set": "characters", "text": "\u0473", "same": true}
+{"set": "characters", "text": "\u0474"}
+{"set": "characters", "text": "\u0475", "same": true}
+{"set": "characters", "text": "\u0476"}
+{"set": "characters", "text": "\u0477", "same": true}
+{"set": "characters", "text": "\u0478"}
+{"set": "characters", "text": "\u0479", "same": true}
+{"set": "characters", "text": "\u047a"}
+{"set": "characters", "text": "\u047b", "same": true}
+{"set": "characters", "text": "\u047c"}
+{"set": "characters", "text": "\u047d", "same": true}
+{"set": "characters", "text": "\u047e"}
+{"set": "characters", "text": "\u047f", "same": true}
+{"set": "characters", "text": "\u0480"}
+{"set": "characters", "text": "\u0481", "same": true}
+{"set": "characters", "text": "\u048e"}
+{"set": "characters", "text": "\u048f", "same": true}
+{"set": "characters", "text": "\u0516"}
+{"set": "characters", "text": "\u0517", "same": true}
+{"set": "characters", "text": "\u04c5"}
+{"set": "characters", "text": "\u04c6", "same": true}
+{"set": "characters", "text": "\u04c9"}
+{"set": "characters", "text": "\u04ca", "same": true}
+{"set": "characters", "text": "\u04cd"}
+{"set": "characters", "text": "\u04ce", "same": true}
+{"set": "characters", "text": "\u04d4"}
+{"set": "characters", "text": "\u04d5", "same": true}
+{"set": "characters", "text": "\u04e0"}
+{"set": "characters", "text": "\u04e1", "same": true}
+{"set": "characters", "text": "\u0506"}
+{"set": "characters", "text": "\u0507", "same": true}
+{"set": "characters", "text": "\u051e"}
+{"set": "characters", "text": "\u051f", "same": true}
+{"set": "characters", "text": "\u051a"}
+{"set": "characters", "text": "\u051b", "same": true}
+{"set": "texts", "text": "'"}
+{"set": "texts", "text": "''"}
+{"set": "texts", "text": "'''"}
+{"set": "texts", "text": "''''"}
+{"set": "texts", "text": "''-"}
+{"set": "texts", "text": "'-"}
+{"set": "texts", "text": "'-'"}
+{"set": "texts", "text": "'-''"}
+{"set": "texts", "text": "'---"}
+{"set": "texts", "text": "-"}
+{"set": "texts", "text": "-'"}
+{"set": "texts", "text": "-''-"}
+{"set": "texts", "text": "-'-"}
+{"set": "texts", "text": "---"}
+{"set": "texts", "text": "---'"}
+{"set": "texts", "text": "\u2013"}
+{"set": "texts", "text": " \u2013\u2013"}
+{"set": "texts", "text": "- "}
+{"set": "texts", "text": "--- "}
+{"set": "texts", "text": "\u2013\u2013 "}
+{"set": "texts", "text": "  -"}
+{"set": "texts", "text": "  _a"}
+{"set": "texts", "text": " ."}
+{"set": "texts", "text": " .a"}
+{"set": "texts", "text": " .A", "same": true}
+{"set": "texts", "text": " _b. "}
+{"set": "texts", "text": " \u2019 '"}
+{"set": "texts", "text": " \u2013\u2019\u2013\u2019"}
+{"set": "texts", "text": " \u2019\u2013\u2019\u2019"}
+{"set": "texts", "text": "- \u2013\u2019b"}
+{"set": "texts", "text": " <\u00e1_"}
+{"set": "texts", "text": "' 1"}
+{"set": "texts", "text": " a- b"}
+{"set": "texts", "text": " -a."}
+{"set": "texts", "text": " a\u0436"}
+{"set": "texts", "text": " b"}
+{"set": "texts", "text": "\u2013 \u2013b"}
+{"set": "texts", "text": " b "}
+{"set": "texts", "text": "' ba\u00e4"}
+{"set": "texts", "text": " b\u0419\u0401\u0401"}
+{"set": "texts", "text": " c\u2013\u2013"}
+{"set": "texts", "text": " --c"}
+{"set": "texts", "text": "- -c"}
+{"set": "texts", "text": " c\u2019"}
+{"set": "texts", "text": " -ca"}
+{"set": "texts", "text": " \u00eba"}
+{"set": "texts", "text": "$"}
+{"set": "texts", "text": "$$b"}
+{"set": "texts", "text": "$.0\u00e4\u2013 "}
+{"set": "texts", "text": "$~~nb"}
+{"set": "texts", "text": "$~n~~"}
+{"set": "texts", "text": "$\u20ac+"}
+{"set": "texts", "text": "$+<"}
+{"set": "texts", "text": "$<="}
+{"set": "texts", "text": "$=$"}
+{"set": "texts", "text": "$\uff11"}
+{"set": "texts", "text": "$aa"}
+{"set": "texts", "text": "$a-A~"}
+{"set": "texts", "text": "$aas"}
+{"set": "texts", "text": "$b"}
+{"set": "texts", "text": "$b<\u20ac\u20ac"}
+{"set": "texts", "text": "$b\u2013b0"}
+{"set": "texts", "text": "$bbn"}
+{"set": "texts", "text": "$e"}
+{"set": "texts", "text": "."}
+{"set": "texts", "text": ".-."}
+{"set": "texts", "text": ".a"}
+{"set": "texts", "text": ".a_."}
+{"set": "texts", "text": ".ab. "}
+{"set": "texts", "text": ".b"}
+{"set": "texts", "text": "-.b"}
+{"set": "texts", "text": ".b.a-"}
+{"set": "texts", "text": ".b.b"}
+{"set": "texts", "text": ".e\u0451"}
+{"set": "texts", "text": "_"}
+{"set": "texts", "text": "-_"}
+{"set": "texts", "text": "-_- "}
+{"set": "texts", "text": "_."}
+{"set": "texts", "text": "_..a"}
+{"set": "texts", "text": "_-._-"}
+{"set": "texts", "text": "_.b__"}
+{"set": "texts", "text": "_.b_b"}
+{"set": "texts", "text": "_.bb"}
+{"set": "texts", "text": "__"}
+{"set": "texts", "text": "__ "}
+{"set": "texts", "text": "_+nb\u00e1"}
+{"set": "texts", "text": "_-a-"}
+{"set": "texts", "text": "_\u2013a"}
+{"set": "texts", "text": "_aba_"}
+{"set": "texts", "text": "_a\u00c99"}
+{"set": "texts", "text": "_b"}
+{"set": "texts", "text": "-_b"}
+{"set": "texts", "text": "-_b "}
+{"set": "texts", "text": "_b--a"}
+{"set": "texts", "text": "_\u00e8\u2019b"}
+{"set": "texts", "text": "_\u00c9e\u00e9ba"}
+{"set": "texts", "text": "\u2013_\u00c9ez\u00e8"}
+{"set": "texts", "text": "~"}
+{"set": "texts", "text": "~$=$"}
+{"set": "texts", "text": "~$=$b"}
+{"set": "texts", "text": "~$b"}
+{"set": "texts", "text": "~~<="}
+{"set": "texts", "text": "~\u2019"}
+{"set": "texts", "text": "~\u20ac+"}
+{"set": "texts", "text": "~\u20ac<n~"}
+{"set": "texts", "text": "~\u20ac=~"}
+{"set": "texts", "text": "~+$"}
+{"set": "texts", "text": "~=$="}
+{"set": "texts", "text": "~a"}
+{"set": "texts", "text": "~b"}
+{"set": "texts", "text": "~\u00e9\u2019-"}
+{"set": "texts", "text": "~\u00ebbb"}
+{"set": "texts", "text": "\u2013~n'0"}
+{"set": "texts", "text": "\u2019"}
+{"set": "texts", "text": "\u2019-'"}
+{"set": "texts", "text": "\u2019\u2013-"}
+{"set": "texts", "text": "'\u2019--'"}
+{"set": "texts", "text": "-\u2019"}
+{"set": "texts", "text": "\u2019 \u2013"}
+{"set": "texts", "text": "-\u2019 "}
+{"set": "texts", "text": "\u2013-\u2013\u2019 "}
+{"set": "texts", "text": "\u2019 c"}
+{"set": "texts", "text": "\u2019\u2019a\u2019c"}
+{"set": "texts", "text": "\u2019<\u0418b\u00c9"}
+{"set": "texts", "text": "\u2019'-a"}
+{"set": "texts", "text": "\u2019a c-"}
+{"set": "texts", "text": "\u2019\u2013aa "}
+{"set": "texts", "text": "\u2019ac"}
+{"set": "texts", "text": "\u2019b b"}
+{"set": "texts", "text": "\u2019bb"}
+{"set": "texts", "text": "\u2019c\u2013'a"}
+{"set": "texts", "text": "\u2019\u0439E"}
+{"set": "texts", "text": "\u20ac ba"}
+{"set": "texts", "text": "\u20ac$="}
+{"set": "texts", "text": "\u20ac$=+"}
+{"set": "texts", "text": "\u20ac~<<"}
+{"set": "texts", "text": "\u20ac~b"}
+{"set": "texts", "text": "\u20ac<=++"}
+{"set": "texts", "text": "\u20ac1b\u0451"}
+{"set": "texts", "text": "\u20acaA\u20ac\u0435"}
+{"set": "texts", "text": "\u20acb~n"}
+{"set": "texts", "text": "\u20acBa\u00ea="}
+{"set": "texts", "text": "\u20acc\u0435b"}
+{"set": "texts", "text": "'\u20acza"}
+{"set": "texts", "text": "+"}
+{"set": "texts", "text": "+ "}
+{"set": "texts", "text": "+~a"}
+{"set": "texts", "text": "++<b"}
+{"set": "texts", "text": "+<~~"}
+{"set": "texts", "text": "+=b+="}
+{"set": "texts", "text": "+a"}
+{"set": "texts", "text": "+\u00e4~-b\u00e1"}
+{"set": "texts", "text": "+b"}
+{"set": "texts", "text": "+\u00e9$\u0435"}
+{"set": "texts", "text": "+\u00e9A\u0418-'"}
+{"set": "texts", "text": "<"}
+{"set": "texts", "text": "<$"}
+{"set": "texts", "text": "<$=bn"}
+{"set": "texts", "text": "<~~"}
+{"set": "texts", "text": "<~+=="}
+{"set": "texts", "text": "<\u20ac="}
+{"set": "texts", "text": "<<$b+"}
+{"set": "texts", "text": "<=<"}
+{"set": "texts", "text": "<9ba"}
+{"set": "texts", "text": "<\u2013a"}
+{"set": "texts", "text": "<b"}
+{"set": "texts", "text": "<-b "}
+{"set": "texts", "text": "<b~~"}
+{"set": "texts", "text": "<bb"}
+{"set": "texts", "text": "<e'"}
+{"set": "texts", "text": "<n<<"}
+{"set": "texts", "text": "<nnn+"}
+{"set": "texts", "text": "="}
+{"set": "texts", "text": "=$"}
+{"set": "texts", "text": "=$-"}
+{"set": "texts", "text": "=~\u20ac<"}
+{"set": "texts", "text": "=<+b"}
+{"set": "texts", "text": "=<<<"}
+{"set": "texts", "text": "=<b"}
+{"set": "texts", "text": "==b<$"}
+{"set": "texts", "text": "'=a"}
+{"set": "texts", "text": "=aA1"}
+{"set": "texts", "text": "=\u00e1bz"}
+{"set": "texts", "text": "=a\u0439ab"}
+{"set": "texts", "text": "=b"}
+{"set": "texts", "text": "=\u00c9\u00df"}
+{"set": "texts", "text": "=n\u20ac"}
+{"set": "texts", "text": "=nn"}
+{"set": "texts", "text": "=z"}
+{"set": "texts", "text": "0"}
+{"set": "texts", "text": "\uff10"}
+{"set": "texts", "text": "-\uff10"}
+{"set": "texts", "text": "\uff10_"}
+{"set": "texts", "text": "0\u20ac'\u00eb'\u2013"}
+{"set": "texts", "text": "0\uff10"}
+{"set": "texts", "text": "\uff100"}
+{"set": "texts", "text": "0\uff1000"}
+{"set": "texts", "text": "0\uff10\uff1010"}
+{"set": "texts", "text": "\uff100010"}
+{"set": "texts", "text": "000aa"}
+{"set": "texts", "text": "\uff1001"}
+{"set": "texts", "text": "\uff10\uff101"}
+{"set": "texts", "text": "\uff10\uff10\uff11"}
+{"set": "texts", "text": "0\uff10\uff110"}
+{"set": "texts", "text": "\uff10\uff10\uff11\uff110"}
+{"set": "texts", "text": "00\uff11a"}
+{"set": "texts", "text": "\uff100a"}
+{"set": "texts", "text": "\uff100a00"}
+{"set": "texts", "text": "01"}
+{"set": "texts", "text": "0\uff11"}
+{"set": "texts", "text": "01\uff10"}
+{"set": "texts", "text": "\uff101\uff101a"}
+{"set": "texts", "text": "\uff10\uff11\uff10a"}
+{"set": "texts", "text": "\uff101\uff11"}
+{"set": "texts", "text": "\uff101\uff11\uff111"}
+{"set": "texts", "text": "0\uff11a\uff111"}
+{"set": "texts", "text": "\uff10\uff11e~\u0436"}
+{"set": "texts", "text": "0a"}
+{"set": "texts", "text": "\uff10a"}
+{"set": "texts", "text": "\uff10a\u2013_n"}
+{"set": "texts", "text": "0a0"}
+{"set": "texts", "text": "0a0a"}
+{"set": "texts", "text": "\uff10a\uff1110"}
+{"set": "texts", "text": "0'a--\u00e4"}
+{"set": "texts", "text": "0a'\u00e8\u0401"}
+{"set": "texts", "text": "0b\u00e1"}
+{"set": "texts", "text": "0bb\u00ebBb"}
+{"set": "texts", "text": "\uff10e'=c"}
+{"set": "texts", "text": "\uff10sb\u00e8 "}
+{"set": "texts", "text": "0'\u0415\u00c9$"}
+{"set": "texts", "text": "1"}
+{"set": "texts", "text": "\uff11"}
+{"set": "texts", "text": "\uff11 -_\u0438"}
+{"set": "texts", "text": "1 \u00e6"}
+{"set": "texts", "text": "\uff11 z1"}
+{"set": "texts", "text": "1-~\u00e9"}
+{"set": "texts", "text": "\uff11+-"}
+{"set": "texts", "text": "10"}
+{"set": "texts", "text": "1\uff10"}
+{"set": "texts", "text": "1\uff100"}
+{"set": "texts", "text": "1\uff10\uff10"}
+{"set": "texts", "text": "\uff11\uff10\uff10\uff10a"}
+{"set": "texts", "text": "1\uff10\uff101"}
+{"set": "texts", "text": "1\uff101\uff10"}
+{"set": "texts", "text": "10a"}
+{"set": "texts", "text": "10a\uff10"}
+{"set": "texts", "text": "1\uff10a\uff10\uff10"}
+{"set": "texts", "text": "1\uff10\u00e6a<"}
+{"set": "texts", "text": "11"}
+{"set": "texts", "text": "11\uff10"}
+{"set": "texts", "text": "11\uff10\uff10"}
+{"set": "texts", "text": "\uff11\uff1101"}
+{"set": "texts", "text": "\uff111\uff101\uff10"}
+{"set": "texts", "text": "110a"}
+{"set": "texts", "text": "\uff1111"}
+{"set": "texts", "text": "\uff111\uff110\uff10"}
+{"set": "texts", "text": "1111"}
+{"set": "texts", "text": "1191"}
+{"set": "texts", "text": "\uff11\uff11a1"}
+{"set": "texts", "text": "11a11"}
+{"set": "texts", "text": "19"}
+{"set": "texts", "text": "1911"}
+{"set": "texts", "text": "191a"}
+{"set": "texts", "text": "1991"}
+{"set": "texts", "text": "19a"}
+{"set": "texts", "text": "19aa"}
+{"set": "texts", "text": "1a"}
+{"set": "texts", "text": "\uff11a"}
+{"set": "texts", "text": "\uff11a\u2019_E-"}
+{"set": "texts", "text": "1a0"}
+{"set": "texts", "text": "1a11"}
+{"set": "texts", "text": "1aa"}
+{"set": "texts", "text": "1a\u00e4"}
+{"set": "texts", "text": "\uff11a\u00df$a\u0436"}
+{"set": "texts", "text": "1b"}
+{"set": "texts", "text": "\uff11B\u00e9"}
+{"set": "texts", "text": "1bz\u00e4a"}
+{"set": "texts", "text": "\uff11\u00ea"}
+{"set": "texts", "text": "1\u0451\uff11Eaa"}
+{"set": "texts", "text": "1\u0435a\u00eb-"}
+{"set": "texts", "text": "\uff11\u0418a$aa"}
+{"set": "texts", "text": "9"}
+{"set": "texts", "text": "9$'a"}
+{"set": "texts", "text": "91"}
+{"set": "texts", "text": "9111a"}
+{"set": "texts", "text": "9119"}
+{"set": "texts", "text": "911a1"}
+{"set": "texts", "text": "911a9"}
+{"set": "texts", "text": "91999"}
+{"set": "texts", "text": "91a"}
+{"set": "texts", "text": "91a1"}
+{"set": "texts", "text": "91a1a"}
+{"set": "texts", "text": "91a9"}
+{"set": "texts", "text": "91a9a"}
+{"set": "texts", "text": "91aa"}
+{"set": "texts", "text": "91aa1"}
+{"set": "texts", "text": "991"}
+{"set": "texts", "text": "99a"}
+{"set": "texts", "text": "99a99"}
+{"set": "texts", "text": "99aa9"}
+{"set": "texts", "text": "9a"}
+{"set": "texts", "text": "9a1a"}
+{"set": "texts", "text": "9a911"}
+{"set": "texts", "text": "9a9a"}
+{"set": "texts", "text": "9a9a1"}
+{"set": "texts", "text": "9aa1"}
+{"set": "texts", "text": "''9A'\u00e9"}
+{"set": "texts", "text": "a"}
+{"set": "texts", "text": "A", "same": true}
+{"set": "texts", "text": "a'"}
+{"set": "texts", "text": "a''"}
+{"set": "texts", "text": "a''-"}
+{"set": "texts", "text": "a'-"}
+{"set": "texts", "text": "a-"}
+{"set": "texts", "text": "a-'"}
+{"set": "texts", "text": "a--"}
+{"set": "texts", "text": "a-\u2013"}
+{"set": "texts", "text": "'a'"}
+{"set": "texts", "text": "'a''"}
+{"set": "texts", "text": "''a"}
+{"set": "texts", "text": "-a"}
+{"set": "texts", "text": "-a'"}
+{"set": "texts", "text": "-a-"}
+{"set": "texts", "text": "\u00e1"}
+{"set": "texts", "text": "\u00e1'"}
+{"set": "texts", "text": "\u00e1-"}
+{"set": "texts", "text": "-\u00e1-"}
+{"set": "texts", "text": "-'\u00e1'"}
+{"set": "texts", "text": "\u00e4"}
+{"set": "texts", "text": "\u00e4'"}
+{"set": "texts", "text": "\u00e4-"}
+{"set": "texts", "text": "a "}
+{"set": "texts", "text": "a\u2013 "}
+{"set": "texts", "text": "a  a"}
+{"set": "texts", "text": "a _"}
+{"set": "texts", "text": "a a"}
+{"set": "texts", "text": "a \u2013b-"}
+{"set": "texts", "text": "a b."}
+{"set": "texts", "text": "a bb-"}
+{"set": "texts", "text": "a$ a\u00e4b"}
+{"set": "texts", "text": "a'$a-1"}
+{"set": "texts", "text": "'a$ba"}
+{"set": "texts", "text": "a."}
+{"set": "texts", "text": "a._-"}
+{"set": "texts", "text": "a_-."}
+{"set": "texts", "text": "a_..b"}
+{"set": "texts", "text": "a_._ "}
+{"set": "texts", "text": "a__a"}
+{"set": "texts", "text": "a_\u20ac"}
+{"set": "texts", "text": "a_ab"}
+{"set": "texts", "text": "\u00e1_abb"}
+{"set": "texts", "text": "a_b__"}
+{"set": "texts", "text": "a~\uff10"}
+{"set": "texts", "text": "'a~1"}
+{"set": "texts", "text": "a~\u0436 "}
+{"set": "texts", "text": "a\u2019'"}
+{"set": "texts", "text": "a\u2013\u2013\u2019\u2013"}
+{"set": "texts", "text": "a\u2019a"}
+{"set": "texts", "text": "a'-\u2019b"}
+{"set": "texts", "text": "a\u20aca+"}
+{"set": "texts", "text": "\u00e1\u20acb"}
+{"set": "texts", "text": "a\u20ace"}
+{"set": "texts", "text": "a+a\u00e1b"}
+{"set": "texts", "text": "\u00e1+cb\u00eb"}
+{"set": "texts", "text": "a\u2013<"}
+{"set": "texts", "text": "a<\u0451\u0436"}
+{"set": "texts", "text": "a<\u0436"}
+{"set": "texts", "text": "a=b'az"}
+{"set": "texts", "text": "a0"}
+{"set": "texts", "text": "a\uff100"}
+{"set": "texts", "text": "a00a"}
+{"set": "texts", "text": "a\uff1010\uff10"}
+{"set": "texts", "text": "\u00e4\uff10b'\u04360"}
+{"set": "texts", "text": "a\uff11"}
+{"set": "texts", "text": "\u00e1\uff11"}
+{"set": "texts", "text": "\u00e4\uff11$"}
+{"set": "texts", "text": "a\uff1100\uff10"}
+{"set": "texts", "text": "a1\uff10a0"}
+{"set": "texts", "text": "a\uff110a1"}
+{"set": "texts", "text": "a11\uff11"}
+{"set": "texts", "text": "a19"}
+{"set": "texts", "text": "a1a"}
+{"set": "texts", "text": "a1-\u00e4\uff10"}
+{"set": "texts", "text": "a1a01"}
+{"set": "texts", "text": "a1a1a"}
+{"set": "texts", "text": "a1a99"}
+{"set": "texts", "text": "a\uff11aa"}
+{"set": "texts", "text": "a1aa1"}
+{"set": "texts", "text": "a1aaa"}
+{"set": "texts", "text": "a1\u00e6b-"}
+{"set": "texts", "text": "a9"}
+{"set": "texts", "text": "a91"}
+{"set": "texts", "text": "a99"}
+{"set": "texts", "text": "a999"}
+{"set": "texts", "text": "a9991"}
+{"set": "texts", "text": "a99aa"}
+{"set": "texts", "text": "aa"}
+{"set": "texts", "text": "AA", "same": true}
+{"set": "texts", "text": "aA", "same": true}
+{"set": "texts", "text": "aa-"}
+{"set": "texts", "text": "'-'aa"}
+{"set": "texts", "text": "-aa"}
+{"set": "texts", "text": "''-a\u00e1"}
+{"set": "texts", "text": "a''\u00e4"}
+{"set": "texts", "text": "\u00e1a"}
+{"set": "texts", "text": "-\u00e1a"}
+{"set": "texts", "text": "\u00e1\u00e1"}
+{"set": "texts", "text": "\u00e1'\u00e1"}
+{"set": "texts", "text": "\u00e4a"}
+{"set": "texts", "text": "-\u00e4a'"}
+{"set": "texts", "text": "\u00e4\u00e1"}
+{"set": "texts", "text": "\u00e4\u00e1-"}
+{"set": "texts", "text": "\u00e4-\u00e1"}
+{"set": "texts", "text": "\u00e4\u00e4"}
+{"set": "texts", "text": "a-a_ "}
+{"set": "texts", "text": "aa\uff1010"}
+{"set": "texts", "text": "aa\uff10a\uff11"}
+{"set": "texts", "text": "aa\uff11"}
+{"set": "texts", "text": "aa1\uff11"}
+{"set": "texts", "text": "aa9"}
+{"set": "texts", "text": "aa91"}
+{"set": "texts", "text": "aaa"}
+{"set": "texts", "text": "aaA", "same": true}
+{"set": "texts", "text": "aa-a"}
+{"set": "texts", "text": "a'aa"}
+{"set": "texts", "text": "-a\u00e1\u00e1-"}
+{"set": "texts", "text": "a-\u00e4a'"}
+{"set": "texts", "text": "a-\u00e4'a"}
+{"set": "texts", "text": "\u00e1\u00e1\u00e4"}
+{"set": "texts", "text": "-\u00e1\u00e4\u00e4-"}
+{"set": "texts", "text": "\u00e4a\u00e4"}
+{"set": "texts", "text": "\u00e4\u00e1a-"}
+{"set": "texts", "text": "\u00e4\u00e4\u00e1-'"}
+{"set": "texts", "text": "'\u00e4\u00e4\u00e1"}
+{"set": "texts", "text": "aaa "}
+{"set": "texts", "text": "aaa11"}
+{"set": "texts", "text": "aaaa"}
+{"set": "texts", "text": "-a\u00e1aa"}
+{"set": "texts", "text": "\u00e4\u00e1\u00e4\u00e1'"}
+{"set": "texts", "text": "\u00e4\u00e4a-\u00e1"}
+{"set": "texts", "text": "AAAaA"}
+{"set": "texts", "text": "aaaaa", "same": true}
+{"set": "texts", "text": "aaaa\u00c9"}
+{"set": "texts", "text": "aaAb"}
+{"set": "texts", "text": "\u00e1\u00e4\u00e1b"}
+{"set": "texts", "text": "aa\u00e6"}
+{"set": "texts", "text": "aaazz"}
+{"set": "texts", "text": "AAb"}
+{"set": "texts", "text": "Aab", "same": true}
+{"set": "texts", "text": "aab", "same": true}
+{"set": "texts", "text": "aa'b'"}
+{"set": "texts", "text": "aa-b"}
+{"set": "texts", "text": "'a'ab"}
+{"set": "texts", "text": "\u00e1\u00e1b"}
+{"set": "texts", "text": "AabA"}
+{"set": "texts", "text": "\u00e1ab\u00e1"}
+{"set": "texts", "text": "\u00e1\u00e4b\u00e1"}
+{"set": "texts", "text": "aAbaA"}
+{"set": "texts", "text": "aaBab"}
+{"set": "texts", "text": "AaBB"}
+{"set": "texts", "text": "AabBa"}
+{"set": "texts", "text": "aabbA", "same": true}
+{"set": "texts", "text": "a\u00e6"}
+{"set": "texts", "text": "a\u00e6-"}
+{"set": "texts", "text": "'aaEa\uff11"}
+{"set": "texts", "text": "a\u00e6\u00e6zb"}
+{"set": "texts", "text": "aa\u00c9\u00eb"}
+{"set": "texts", "text": "a\u00e6ea\u00e6"}
+{"set": "texts", "text": "a\u00e6eze"}
+{"set": "texts", "text": "aa\u00df"}
+{"set": "texts", "text": "aasz\u00df"}
+{"set": "texts", "text": "-a\u00e1zz"}
+{"set": "texts", "text": "a-a\u0435"}
+{"set": "texts", "text": "AB"}
+{"set": "texts", "text": "ab", "same": true}
+{"set": "texts", "text": "Ab", "same": true}
+{"set": "texts", "text": "aB", "same": true}
+{"set": "texts", "text": "ab''"}
+{"set": "texts", "text": "ab-"}
+{"set": "texts", "text": "'a'b"}
+{"set": "texts", "text": "'-ab"}
+{"set": "texts", "text": "-ab"}
+{"set": "texts", "text": "-ab'-"}
+{"set": "texts", "text": "-a-b"}
+{"set": "texts", "text": "--ab"}
+{"set": "texts", "text": "''-\u00e1b"}
+{"set": "texts", "text": "\u00e4-b'"}
+{"set": "texts", "text": "'\u00e4--b"}
+{"set": "texts", "text": "ab _"}
+{"set": "texts", "text": "ab.._"}
+{"set": "texts", "text": "ab<az\u00e6"}
+{"set": "texts", "text": "ab\uff10"}
+{"set": "texts", "text": "aBA"}
+{"set": "texts", "text": "ABA", "same": true}
+{"set": "texts", "text": "ab''a"}
+{"set": "texts", "text": "'aba"}
+{"set": "texts", "text": "-a'ba"}
+{"set": "texts", "text": "abaa"}
+{"set": "texts", "text": "aBaa", "same": true}
+{"set": "texts", "text": "ABaa", "same": true}
+{"set": "texts", "text": "Aba-a"}
+{"set": "texts", "text": "'\u00e1b\u00e1\u00e1"}
+{"set": "texts", "text": "abAAb"}
+{"set": "texts", "text": "ABAab", "same": true}
+{"set": "texts", "text": "abab"}
+{"set": "texts", "text": "-ab\u00e1b"}
+{"set": "texts", "text": "AbABA"}
+{"set": "texts", "text": "abABB"}
+{"set": "texts", "text": "abB"}
+{"set": "texts", "text": "abb", "same": true}
+{"set": "texts", "text": "ab'b"}
+{"set": "texts", "text": "-ab\u2013b"}
+{"set": "texts", "text": "'\u00e1-bb"}
+{"set": "texts", "text": "\u00e4bb-"}
+{"set": "texts", "text": "ABba"}
+{"set": "texts", "text": "abba-"}
+{"set": "texts", "text": "a'bba"}
+{"set": "texts", "text": "\u00e1bb\u00e4'"}
+{"set": "texts", "text": "abBb"}
+{"set": "texts", "text": "ab\u00ea\u20ac\u00e9e"}
+{"set": "texts", "text": "ab'\u00eaz"}
+{"set": "texts", "text": "abze"}
+{"set": "texts", "text": "a''c"}
+{"set": "texts", "text": "-ac\u2013"}
+{"set": "texts", "text": "\u2013aca"}
+{"set": "texts", "text": "ae"}
+{"set": "texts", "text": "\u00e6", "same": true}
+{"set": "texts", "text": "aE", "same": true}
+{"set": "texts", "text": "a\u00e9"}
+{"set": "texts", "text": "a\u00eb"}
+{"set": "texts", "text": "-\u00e4\u00c9"}
+{"set": "texts", "text": "ae\u2019b\u00dfe"}
+{"set": "texts", "text": "a\u00e8\uff10\u00e8ba"}
+{"set": "texts", "text": "\u00e6a"}
+{"set": "texts", "text": "\u00e6aAb"}
+{"set": "texts", "text": "aea\u00e6"}
+{"set": "texts", "text": "\u00e6aa\u0419\u2013"}
+{"set": "texts", "text": "ae\u00e6"}
+{"set": "texts", "text": "\u00e6ae\u00e6"}
+{"set": "texts", "text": "\u00e6\u00e6\u00e6e"}
+{"set": "texts", "text": "\u00e6\u00e6bze"}
+{"set": "texts", "text": "aeaz"}
+{"set": "texts", "text": "\u00e6azzb"}
+{"set": "texts", "text": "\u00e6b"}
+{"set": "texts", "text": "\u00e4\u00eb-b"}
+{"set": "texts", "text": "\u00e6b\u00e6za"}
+{"set": "texts", "text": "\u00e6bbae"}
+{"set": "texts", "text": "\u00e6bb\u00e6a"}
+{"set": "texts", "text": "\u00e6bzb"}
+{"set": "texts", "text": "\u00e6bze"}
+{"set": "texts", "text": "-ae\u00c9"}
+{"set": "texts", "text": "a\u00c9\u00e9"}
+{"set": "texts", "text": "a\u00eae"}
+{"set": "texts", "text": "\u00e1e\u00e8'"}
+{"set": "texts", "text": "\u00e6\u00c9~z1"}
+{"set": "texts", "text": "\u00e6eb"}
+{"set": "texts", "text": "\u00e6eba"}
+{"set": "texts", "text": "a\u00e9\u00c9E"}
+{"set": "texts", "text": "aE\u00eb\u00c9\u00e8"}
+{"set": "texts", "text": "a\u00e8\u00e9\u00c9\u00e8"}
+{"set": "texts", "text": "a\u00e8\u00ea\u00ea\u00e8"}
+{"set": "texts", "text": "\u00e6ez\u00e6"}
+{"set": "texts", "text": "aez"}
+{"set": "texts", "text": "\u00e6z", "same": true}
+{"set": "texts", "text": "\u00e6z\u00e6zz"}
+{"set": "texts", "text": "aezbb"}
+{"set": "texts", "text": "\u00e6zebb"}
+{"set": "texts", "text": "\u00e1\u00ea\u0415"}
+{"set": "texts", "text": "ae\u0435\u00e1"}
+{"set": "texts", "text": "a'n"}
+{"set": "texts", "text": "an\u00e1$\u00ea'"}
+{"set": "texts", "text": "an\u0401-\u0418'"}
+{"set": "texts", "text": "as~\u0415"}
+{"set": "texts", "text": "asa"}
+{"set": "texts", "text": "-asa"}
+{"set": "texts", "text": "asaza"}
+{"set": "texts", "text": "a\u00df"}
+{"set": "texts", "text": "\u00e1\u00df-"}
+{"set": "texts", "text": "a\u00dfa\u00df"}
+{"set": "texts", "text": "a's\u00df"}
+{"set": "texts", "text": "a\u00df\u00df"}
+{"set": "texts", "text": "a\u00df\u00dfz"}
+{"set": "texts", "text": "a\u00dfzs"}
+{"set": "texts", "text": "asz"}
+{"set": "texts", "text": "As\u0401"}
+{"set": "texts", "text": "az"}
+{"set": "texts", "text": "aza\u00e6"}
+{"set": "texts", "text": "azas"}
+{"set": "texts", "text": "aza\u00df"}
+{"set": "texts", "text": "aza'\u0401\u0419"}
+{"set": "texts", "text": "az\u00dfs"}
+{"set": "texts", "text": "azz"}
+{"set": "texts", "text": "azzs\u00df"}
+{"set": "texts", "text": "Az\u0436a\u00ea"}
+{"set": "texts", "text": "a\u0401a\u0435 \u00e6"}
+{"set": "texts", "text": "a\u0435\u00ea~"}
+{"set": "texts", "text": "'a\u0415\u00e8\u00e4b"}
+{"set": "texts", "text": "a\u0451\u0439\u00eb"}
+{"set": "texts", "text": "a\u0436a"}
+{"set": "texts", "text": "a\u0418\u20ac-"}
+{"set": "texts", "text": "a\u0418a "}
+{"set": "texts", "text": "a\u0438ae\u2019"}
+{"set": "texts", "text": "a\u0419aE'"}
+{"set": "texts", "text": "a\u0439e\u00e8"}
+{"set": "texts", "text": "b"}
+{"set": "texts", "text": "B", "same": true}
+{"set": "texts", "text": "b'"}
+{"set": "texts", "text": "b-"}
+{"set": "texts", "text": "'b"}
+{"set": "texts", "text": "'b'"}
+{"set": "texts", "text": "'b-"}
+{"set": "texts", "text": "'''b"}
+{"set": "texts", "text": "'-b"}
+{"set": "texts", "text": "'-b-"}
+{"set": "texts", "text": "-b"}
+{"set": "texts", "text": "-'b"}
+{"set": "texts", "text": "-'b--"}
+{"set": "texts", "text": "-'''b"}
+{"set": "texts", "text": "--b'"}
+{"set": "texts", "text": "b-  _"}
+{"set": "texts", "text": "b ."}
+{"set": "texts", "text": "b a"}
+{"set": "texts", "text": "b b"}
+{"set": "texts", "text": "b$"}
+{"set": "texts", "text": "b$\u20ac"}
+{"set": "texts", "text": "b$n"}
+{"set": "texts", "text": "b$n\u20ac"}
+{"set": "texts", "text": "b."}
+{"set": "texts", "text": "b.-a."}
+{"set": "texts", "text": "b_"}
+{"set": "texts", "text": "'b_'  "}
+{"set": "texts", "text": "b-__"}
+{"set": "texts", "text": "b_a"}
+{"set": "texts", "text": "b~~$"}
+{"set": "texts", "text": "'b\u2013\u2019"}
+{"set": "texts", "text": "b\u2019\u2019\u2013b"}
+{"set": "texts", "text": "b'\u20191z\u00df"}
+{"set": "texts", "text": "b\u2019\u2013b "}
+{"set": "texts", "text": "\u2013b\u2019bc"}
+{"set": "texts", "text": "b\u20ac"}
+{"set": "texts", "text": "b=a"}
+{"set": "texts", "text": "b=b<\u20ac"}
+{"set": "texts", "text": "b'\uff11+\u00e9."}
+{"set": "texts", "text": "b10\u0415"}
+{"set": "texts", "text": "b1-A\u0436"}
+{"set": "texts", "text": "b1\u00c9A'"}
+{"set": "texts", "text": "BA"}
+{"set": "texts", "text": "bA", "same": true}
+{"set": "texts", "text": "ba", "same": true}
+{"set": "texts", "text": "Ba", "same": true}
+{"set": "texts", "text": "ba'-"}
+{"set": "texts", "text": "b'a-"}
+{"set": "texts", "text": "b-a"}
+{"set": "texts", "text": "-ba'-"}
+{"set": "texts", "text": "-b'-a"}
+{"set": "texts", "text": "b\u00e1"}
+{"set": "texts", "text": "b\u00e4''"}
+{"set": "texts", "text": "ba \u2013'"}
+{"set": "texts", "text": "ba-."}
+{"set": "texts", "text": "ba\uff11\u00eaa"}
+{"set": "texts", "text": "BAa"}
+{"set": "texts", "text": "baa", "same": true}
+{"set": "texts", "text": "Baa", "same": true}
+{"set": "texts", "text": "bAA", "same": true}
+{"set": "texts", "text": "baa'"}
+{"set": "texts", "text": "baa-"}
+{"set": "texts", "text": "b-a\u00e4"}
+{"set": "texts", "text": "'ba\u00e1a"}
+{"set": "texts", "text": "b\u00e4\u00e1\u00e1"}
+{"set": "texts", "text": "Baaaa"}
+{"set": "texts", "text": "baaaa", "same": true}
+{"set": "texts", "text": "bAAaB"}
+{"set": "texts", "text": "BaAaB", "same": true}
+{"set": "texts", "text": "bAaB"}
+{"set": "texts", "text": "ba\u00e6"}
+{"set": "texts", "text": "baaeb"}
+{"set": "texts", "text": "baB"}
+{"set": "texts", "text": "bab", "same": true}
+{"set": "texts", "text": "bab-"}
+{"set": "texts", "text": "ba-b"}
+{"set": "texts", "text": "b-ab"}
+{"set": "texts", "text": "bab\uff11_\u0401"}
+{"set": "texts", "text": "babA"}
+{"set": "texts", "text": "BAbAA"}
+{"set": "texts", "text": "BaBAB"}
+{"set": "texts", "text": "bABB"}
+{"set": "texts", "text": "babBB"}
+{"set": "texts", "text": "b\u00e6"}
+{"set": "texts", "text": "'b\u00e6"}
+{"set": "texts", "text": "b\u00e6'\uff11\u0436"}
+{"set": "texts", "text": "b\u00e6\u0438"}
+{"set": "texts", "text": "b\u00e4nn"}
+{"set": "texts", "text": "baz\u00e6"}
+{"set": "texts", "text": "B\u00e1\u0401\u20ac\u2019E"}
+{"set": "texts", "text": "b\u00e1\u0439-"}
+{"set": "texts", "text": "Bb"}
+{"set": "texts", "text": "bB", "same": true}
+{"set": "texts", "text": "BB", "same": true}
+{"set": "texts", "text": "bb", "same": true}
+{"set": "texts", "text": "bb-'"}
+{"set": "texts", "text": "b-b"}
+{"set": "texts", "text": "'bb"}
+{"set": "texts", "text": "'bb'"}
+{"set": "texts", "text": "bb "}
+{"set": "texts", "text": "bb_b"}
+{"set": "texts", "text": "bbA"}
+{"set": "texts", "text": "b''ba"}
+{"set": "texts", "text": "bba_"}
+{"set": "texts", "text": "BbAAa"}
+{"set": "texts", "text": "bb\u00e4\u00e4a"}
+{"set": "texts", "text": "bbAb"}
+{"set": "texts", "text": "BBAbA"}
+{"set": "texts", "text": "bbb"}
+{"set": "texts", "text": "bBb", "same": true}
+{"set": "texts", "text": "BbB", "same": true}
+{"set": "texts", "text": "bbb-'"}
+{"set": "texts", "text": "bb'b"}
+{"set": "texts", "text": "b'bb"}
+{"set": "texts", "text": "bBBaA"}
+{"set": "texts", "text": "bBbB"}
+{"set": "texts", "text": "bbbb", "same": true}
+{"set": "texts", "text": "bBBB", "same": true}
+{"set": "texts", "text": "bbb'b"}
+{"set": "texts", "text": "bb'\u00e8b\u00ea"}
+{"set": "texts", "text": "Bbe\u0438"}
+{"set": "texts", "text": "bbz"}
+{"set": "texts", "text": "bc"}
+{"set": "texts", "text": "-b\u2013\u2013c"}
+{"set": "texts", "text": "bc\u2019'"}
+{"set": "texts", "text": "be"}
+{"set": "texts", "text": "b\u00e9\uff10~"}
+{"set": "texts", "text": "beae"}
+{"set": "texts", "text": "b-'eba"}
+{"set": "texts", "text": "bee"}
+{"set": "texts", "text": "bE\u00ea-\u2019'"}
+{"set": "texts", "text": "bez"}
+{"set": "texts", "text": "bezb\u00e6"}
+{"set": "texts", "text": "b\u00ea\u0438 "}
+{"set": "texts", "text": "bn"}
+{"set": "texts", "text": "bnn"}
+{"set": "texts", "text": "bnn<"}
+{"set": "texts", "text": "bs'\uff10"}
+{"set": "texts", "text": "b\u00dfea"}
+{"set": "texts", "text": "bz"}
+{"set": "texts", "text": "bz\u00e6"}
+{"set": "texts", "text": "bzb\u00df\u00df"}
+{"set": "texts", "text": "b\u0451e"}
+{"set": "texts", "text": "b\u0438\u0436'"}
+{"set": "texts", "text": "B\u0419~a\u00ea"}
+{"set": "texts", "text": "b\u0419a\u2019A\u00e1"}
+{"set": "texts", "text": "c"}
+{"set": "texts", "text": "c'"}
+{"set": "texts", "text": "c''"}
+{"set": "texts", "text": "-\u2013c  "}
+{"set": "texts", "text": "c be-"}
+{"set": "texts", "text": "c'\u2019"}
+{"set": "texts", "text": "c-'\u2019 "}
+{"set": "texts", "text": "c\u2019\u2019"}
+{"set": "texts", "text": "\u2013c-\u2019b"}
+{"set": "texts", "text": "ca"}
+{"set": "texts", "text": "c\u00e4"}
+{"set": "texts", "text": "'cac-"}
+{"set": "texts", "text": "cant"}
+{"set": "texts", "text": "can't"}
+{"set": "texts", "text": "cb\u00df\u0415~\u0439"}
+{"set": "texts", "text": "cc "}
+{"set": "texts", "text": "coop"}
+{"set": "texts", "text": "CO-OP"}
+{"set": "texts", "text": "co-op", "same": true}
+{"set": "texts", "text": "co-ops"}
+{"set": "texts", "text": "cote"}
+{"set": "texts", "text": "Cote", "same": true}
+{"set": "texts", "text": "cot\u00e9"}
+{"set": "texts", "text": "c\u00f4te"}
+{"set": "texts", "text": "c\u00f4t\u00e9"}
+{"set": "texts", "text": "cs"}
+{"set": "texts", "text": "c\u0439'\u00ea"}
+{"set": "texts", "text": "e"}
+{"set": "texts", "text": "E", "same": true}
+{"set": "texts", "text": "-E"}
+{"set": "texts", "text": "\u00e9"}
+{"set": "texts", "text": "\u00c9", "same": true}
+{"set": "texts", "text": "'\u00e9"}
+{"set": "texts", "text": "\u00e8"}
+{"set": "texts", "text": "\u00ea"}
+{"set": "texts", "text": "\u00eb"}
+{"set": "texts", "text": "'\u00eb"}
+{"set": "texts", "text": "e$\u00e1a91"}
+{"set": "texts", "text": "\u00c9~0"}
+{"set": "texts", "text": "\u00eb\u2019\u00ea"}
+{"set": "texts", "text": "\u00c9-\u20ac\u0418a"}
+{"set": "texts", "text": "\u00ea-\uff11"}
+{"set": "texts", "text": "\u00eb\uff11"}
+{"set": "texts", "text": "\u00eb\uff11a"}
+{"set": "texts", "text": "ea"}
+{"set": "texts", "text": "-ea"}
+{"set": "texts", "text": "\u00e9a"}
+{"set": "texts", "text": "\u00eaa"}
+{"set": "texts", "text": "\u2013e\u00e1.\u2019b"}
+{"set": "texts", "text": "Eaa"}
+{"set": "texts", "text": "\u00e9aaa"}
+{"set": "texts", "text": "ea\u00e6"}
+{"set": "texts", "text": "ea\u00e6bz"}
+{"set": "texts", "text": "eabb"}
+{"set": "texts", "text": "e\u00e6"}
+{"set": "texts", "text": "\u00e9\u00e6"}
+{"set": "texts", "text": "\u00e9a\u00e9"}
+{"set": "texts", "text": "\u00e8a\u00e9"}
+{"set": "texts", "text": "\u00e8a\u00e9a"}
+{"set": "texts", "text": "\u00eb\u00e6'\u00e1<\u00e4"}
+{"set": "texts", "text": "eae\u00e6z"}
+{"set": "texts", "text": "e\u00e6beb"}
+{"set": "texts", "text": "eaee"}
+{"set": "texts", "text": "\u00e8a\u00c9e"}
+{"set": "texts", "text": "\u00eba\u00e9Ea"}
+{"set": "texts", "text": "\u00eaae\u00df"}
+{"set": "texts", "text": "ea\u00e9z"}
+{"set": "texts", "text": "eaz"}
+{"set": "texts", "text": "Ea'\u0451$"}
+{"set": "texts", "text": "e-b\u00c9a9"}
+{"set": "texts", "text": "\u00eb'b\u0415 ."}
+{"set": "texts", "text": "Ec"}
+{"set": "texts", "text": "e\u00c9"}
+{"set": "texts", "text": "E\u00ea"}
+{"set": "texts", "text": "e\u00ea", "same": true}
+{"set": "texts", "text": "e\u00eb"}
+{"set": "texts", "text": "\u00c9e"}
+{"set": "texts", "text": "\u00c9\u00eb"}
+{"set": "texts", "text": "\u00e8\u00ea"}
+{"set": "texts", "text": "\u00ea\u00e9"}
+{"set": "texts", "text": "\u00ebE"}
+{"set": "texts", "text": "\u00ebe", "same": true}
+{"set": "texts", "text": "\u00e9\u00eba"}
+{"set": "texts", "text": "\u00ea\u00e8a"}
+{"set": "texts", "text": "\u00eb\u00eaa"}
+{"set": "texts", "text": "\u00e8\u00c9aa"}
+{"set": "texts", "text": "\u00eaEa\u00eb\u00e8"}
+{"set": "texts", "text": "eeaz"}
+{"set": "texts", "text": "\u00e9\u00e8Bz"}
+{"set": "texts", "text": "eecana"}
+{"set": "texts", "text": "eE\u00ea"}
+{"set": "texts", "text": "e\u00c9\u00ea"}
+{"set": "texts", "text": "E\u00c9\u00ea", "same": true}
+{"set": "texts", "text": "\u00c9E\u00c9"}
+{"set": "texts", "text": "\u00e9\u00eaE"}
+{"set": "texts", "text": "\u00c9\u00ea\u00e9"}
+{"set": "texts", "text": "\u00c9\u00eb\u00eb"}
+{"set": "texts", "text": "\u00e8e\u00e8"}
+{"set": "texts", "text": "\u00e8\u00ebE"}
+{"set": "texts", "text": "\u00ea\u00eae"}
+{"set": "texts", "text": "\u00ea\u00ea\u00c9"}
+{"set": "texts", "text": "\u00ea\u00eb\u00eb"}
+{"set": "texts", "text": "\u00eb\u00c9e"}
+{"set": "texts", "text": "\u00eb\u00ebE"}
+{"set": "texts", "text": "\u00e9\u00c9\u00e9a"}
+{"set": "texts", "text": "\u00e8\u00e9\u00e9a"}
+{"set": "texts", "text": "eE\u00e9aE"}
+{"set": "texts", "text": "eeeb\u00e6"}
+{"set": "texts", "text": "EEe\u00e8"}
+{"set": "texts", "text": "e\u00c9\u00c9e"}
+{"set": "texts", "text": "E\u00e9\u00ea\u00e9"}
+{"set": "texts", "text": "e\u00e8E\u00e9"}
+{"set": "texts", "text": "\u00c9ee\u00eb"}
+{"set": "texts", "text": "\u00eaE\u00c9E"}
+{"set": "texts", "text": "\u00ea\u00e9e\u00ea"}
+{"set": "texts", "text": "\u00eb\u00c9\u00ebe"}
+{"set": "texts", "text": "\u00eb\u00e8\u00c9\u00eb"}
+{"set": "texts", "text": "ee\u00e8\u00eb\u00c9"}
+{"set": "texts", "text": "e\u00ebEE\u00c9"}
+{"set": "texts", "text": "\u00ea\u00c9\u00eb\u00e9\u00c9"}
+{"set": "texts", "text": "\u00eb\u00eb\u00e9\u00e8E"}
+{"set": "texts", "text": "\u00e8\u00ea'\u0439"}
+{"set": "texts", "text": "'\u00e9s"}
+{"set": "texts", "text": "\u00e9\u00dfbs a"}
+{"set": "texts", "text": "ez-"}
+{"set": "texts", "text": "ez\u0418\u0436"}
+{"set": "texts", "text": "\u00c9\u0435"}
+{"set": "texts", "text": "E\u0451a\u0401\u00e19"}
+{"set": "texts", "text": "'\u00e8\u0401b$\u2013"}
+{"set": "texts", "text": "e\u0436'~"}
+{"set": "texts", "text": "\u00eb\u0436bA\u0436"}
+{"set": "texts", "text": "e\u0438$"}
+{"set": "texts", "text": "E\u0419"}
+{"set": "texts", "text": "-E\u0439"}
+{"set": "texts", "text": "e\u0419a\u0438b."}
+{"set": "texts", "text": "e\u0439n\u00e6\u0418\u2013"}
+{"set": "texts", "text": "Mueller"}
+{"set": "texts", "text": "Muller"}
+{"set": "texts", "text": "M\u00fcller"}
+{"set": "texts", "text": "n"}
+{"set": "texts", "text": "-n"}
+{"set": "texts", "text": "n~+"}
+{"set": "texts", "text": "n~n$\u20ac"}
+{"set": "texts", "text": "n\u20ac<\u20ac"}
+{"set": "texts", "text": "n+"}
+{"set": "texts", "text": "n<"}
+{"set": "texts", "text": "n<=\u20ac\u20ac"}
+{"set": "texts", "text": "N1"}
+{"set": "texts", "text": "n\uff11-<\u00e1'"}
+{"set": "texts", "text": "naive"}
+{"set": "texts", "text": "na\u00efve"}
+{"set": "texts", "text": "nb"}
+{"set": "texts", "text": "n\u00c91"}
+{"set": "texts", "text": "nn<=b"}
+{"set": "texts", "text": "no"}
+{"set": "texts", "text": "no.1"}
+{"set": "texts", "text": "no.10"}
+{"set": "texts", "text": "no.2"}
+{"set": "texts", "text": "\u21161"}
+{"set": "texts", "text": "resume"}
+{"set": "texts", "text": "r\u00e9sum\u00e9"}
+{"set": "texts", "text": "R\u00e9sum\u00e9", "same": true}
+{"set": "texts", "text": "s"}
+{"set": "texts", "text": "-s \u0438"}
+{"set": "texts", "text": "s'$ \u00e9"}
+{"set": "texts", "text": "s9a\u0418"}
+{"set": "texts", "text": "sa"}
+{"set": "texts", "text": "Sao"}
+{"set": "texts", "text": "S\u00e3o"}
+{"set": "texts", "text": "sas"}
+{"set": "texts", "text": "s\u00e8"}
+{"set": "texts", "text": "s\u00eb"}
+{"set": "texts", "text": "\u00df"}
+{"set": "texts", "text": "ss", "same": true}
+{"set": "texts", "text": "\u00df'a9'"}
+{"set": "texts", "text": "\u00dfaa"}
+{"set": "texts", "text": "\u00dfaa\u0451 E"}
+{"set": "texts", "text": "\u00dfAE-aE"}
+{"set": "texts", "text": "\u00dfa\u00dfs"}
+{"set": "texts", "text": "\u00dfa\u00dfz"}
+{"set": "texts", "text": "\u00dfa\u00dfzz"}
+{"set": "texts", "text": "\u00dfasz"}
+{"set": "texts", "text": "\u00dfazs"}
+{"set": "texts", "text": "\u00dfazz"}
+{"set": "texts", "text": "\u00dfsaz"}
+{"set": "texts", "text": "s\u00dfs"}
+{"set": "texts", "text": "\u00df\u00df", "same": true}
+{"set": "texts", "text": "ss\u00df", "same": true}
+{"set": "texts", "text": "\u00dfss", "same": true}
+{"set": "texts", "text": "ss\u00dfa"}
+{"set": "texts", "text": "\u00df\u00dfa\u00dfz"}
+{"set": "texts", "text": "\u00dfs\u00df"}
+{"set": "texts", "text": "s\u00df\u00df", "same": true}
+{"set": "texts", "text": "s\u00dfss", "same": true}
+{"set": "texts", "text": "\u00df\u00dfssa"}
+{"set": "texts", "text": "\u00df\u00df\u00dfzz"}
+{"set": "texts", "text": "\u00dfs\u00dfz"}
+{"set": "texts", "text": "\u00dfsz\u00df"}
+{"set": "texts", "text": "\u00dfszzz"}
+{"set": "texts", "text": "\u00dfz"}
+{"set": "texts", "text": "\u00dfza"}
+{"set": "texts", "text": "\u00dfzas\u00df"}
+{"set": "texts", "text": "\u00dfzs"}
+{"set": "texts", "text": "\u00dfzsa"}
+{"set": "texts", "text": "ssz\u00df"}
+{"set": "texts", "text": "\u00dfz\u00df", "same": true}
+{"set": "texts", "text": "\u00dfzss", "same": true}
+{"set": "texts", "text": "Strasse"}
+{"set": "texts", "text": "Stra\u00dfe", "same": true}
+{"set": "texts", "text": "szaaa"}
+{"set": "texts", "text": "szss"}
+{"set": "texts", "text": "were"}
+{"set": "texts", "text": "we're"}
+{"set": "texts", "text": "z"}
+{"set": "texts", "text": "z'\u2013"}
+{"set": "texts", "text": "'z"}
+{"set": "texts", "text": "z 9\u0438b~"}
+{"set": "texts", "text": "z1a1"}
+{"set": "texts", "text": "z9\u0436.b\u0419"}
+{"set": "texts", "text": "za"}
+{"set": "texts", "text": "z\u00e11"}
+{"set": "texts", "text": "zaa"}
+{"set": "texts", "text": "z\u00e6=b1"}
+{"set": "texts", "text": "z\u00e6\u00e6e"}
+{"set": "texts", "text": "zaeb\u00e6"}
+{"set": "texts", "text": "z\u00e6b'\u00e9a"}
+{"set": "texts", "text": "z\u00e6ee"}
+{"set": "texts", "text": "z\u00e6za"}
+{"set": "texts", "text": "z\u00e6zzz"}
+{"set": "texts", "text": "zas"}
+{"set": "texts", "text": "zaz'\u20ac\u0451"}
+{"set": "texts", "text": "zB"}
+{"set": "texts", "text": "zb", "same": true}
+{"set": "texts", "text": "z\u2013B1"}
+{"set": "texts", "text": "zbab"}
+{"set": "texts", "text": "zb\u00e6e\u00e6"}
+{"set": "texts", "text": "zb-bs"}
+{"set": "texts", "text": "zbz"}
+{"set": "texts", "text": "zbzze"}
+{"set": "texts", "text": "z-\u00e8 =0"}
+{"set": "texts", "text": "zeb1-"}
+{"set": "texts", "text": "zeb\u00e6e"}
+{"set": "texts", "text": "zezb"}
+{"set": "texts", "text": "zsa"}
+{"set": "texts", "text": "z\u00df"}
+{"set": "texts", "text": "z\u00dfaas"}
+{"set": "texts", "text": "zs\u00dfaz"}
+{"set": "texts", "text": "zs\u00dfz"}
+{"set": "texts", "text": "z\u00dfsz", "same": true}
+{"set": "texts", "text": "z\u00dfz"}
+{"set": "texts", "text": "z\u00dfzza"}
+{"set": "texts", "text": "zzee"}
+{"set": "texts", "text": "z'\u0436\u00e1"}
+{"set": "texts", "text": "z\u0419"}
+{"set": "texts", "text": "z\u0439 ac"}
+{"set": "texts", "text": "z\u0419_"}
+{"set": "texts", "text": "\u0435"}
+{"set": "texts", "text": "\u0415", "same": true}
+{"set": "texts", "text": "\u0435'"}
+{"set": "texts", "text": "\u0415-"}
+{"set": "texts", "text": "\u0401"}
+{"set": "texts", "text": "\u0451", "same": true}
+{"set": "texts", "text": "\u0415.\uff10"}
+{"set": "texts", "text": "\u04351\uff10\u0415"}
+{"set": "texts", "text": "\u0401a"}
+{"set": "texts", "text": "\u0451\u00e4<s\u00e9"}
+{"set": "texts", "text": "\u0401ab"}
+{"set": "texts", "text": "\u0451a\u0436'\uff11"}
+{"set": "texts", "text": "\u0435b"}
+{"set": "texts", "text": "\u0415b\u00eb"}
+{"set": "texts", "text": "\u0401b\u00ea"}
+{"set": "texts", "text": "\u0435-\u2013-c\u0439"}
+{"set": "texts", "text": "\u0451\u00e8\uff10e"}
+{"set": "texts", "text": "\u0415ebes"}
+{"set": "texts", "text": "\u0415\u00ea\u0418zE"}
+{"set": "texts", "text": "\u0401n\u0419a\u2019"}
+{"set": "texts", "text": "\u0451\u0415"}
+{"set": "texts", "text": "\u0415\u04151\u00ea_a"}
+{"set": "texts", "text": "\u0401\u0415Ba\u00c9"}
+{"set": "texts", "text": "\u0435\u0401\u0451"}
+{"set": "texts", "text": "\u0415\u0401\u0451", "same": true}
+{"set": "texts", "text": "\u0401\u0401\u0401"}
+{"set": "texts", "text": "\u0435\u0401\u0451\u0451"}
+{"set": "texts", "text": "\u0451\u0401\u0436\u0435"}
+{"set": "texts", "text": "\u0435\u0401\u0438"}
+{"set": "texts", "text": "\u0401\u0415\u0438\u0435"}
+{"set": "texts", "text": "\u0451\u0451\u0438\u0401\u0451"}
+{"set": "texts", "text": "\u0435\u0401\u0419\u0436"}
+{"set": "texts", "text": "\u0415\u0438"}
+{"set": "texts", "text": "\u0401\u0438"}
+{"set": "texts", "text": "\u0451\u0438\u0435"}
+{"set": "texts", "text": "\u0451\u0438\u0415\u0451\u0401"}
+{"set": "texts", "text": "\u0435\u0418\u0401\u0419"}
+{"set": "texts", "text": "\u0451\u0418\u0436\u0436"}
+{"set": "texts", "text": "\u0415\u0418\u0436\u0438\u0451"}
+{"set": "texts", "text": "\u0435\u0418\u0438\u0451"}
+{"set": "texts", "text": "\u0435\u0418\u0439"}
+{"set": "texts", "text": "\u0401\u0418\u0419"}
+{"set": "texts", "text": "\u0435\u0438\u0419\u0418"}
+{"set": "texts", "text": "\u0415\u0439"}
+{"set": "texts", "text": "\u0435\u0439\u0436"}
+{"set": "texts", "text": "\u0401\u0419\u0419\u0436"}
+{"set": "texts", "text": "\u0401\u0419\u0439\u0436\u0435"}
+{"set": "texts", "text": "\u0401\u0439\u0439\u0418"}
+{"set": "texts", "text": "\u0435\u043b\u043a\u0430"}
+{"set": "texts", "text": "\u0451\u043b\u043a\u0430"}
+{"set": "texts", "text": "\u0401\u043b\u043a\u0430", "same": true}
+{"set": "texts", "text": "\u0435\u043b\u044c"}
+{"set": "texts", "text": "\u0436"}
+{"set": "texts", "text": "\u0436\u2013"}
+{"set": "texts", "text": "\u04360a"}
+{"set": "texts", "text": "\u0436b \u0401"}
+{"set": "texts", "text": "\u0436\u00eaa'"}
+{"set": "texts", "text": "\u0436zab-\u00eb"}
+{"set": "texts", "text": "\u0436\u0430\u0440\u043f\u0442\u0438\u0446\u0430"}
+{"set": "texts", "text": "\u0436\u0430\u0440-\u043f\u0442\u0438\u0446\u0430"}
+{"set": "texts", "text": "\u0436\u0451"}
+{"set": "texts", "text": "\u0436\u0401-a"}
+{"set": "texts", "text": "\u0436\u0435\u0401"}
+{"set": "texts", "text": "\u0436\u0401\u0435\u0419\u0415"}
+{"set": "texts", "text": "\u0436\u0415\u0438\u0415"}
+{"set": "texts", "text": "\u0436\u0435\u0439\u0415"}
+{"set": "texts", "text": "\u0436\u0451\u0439\u0438"}
+{"set": "texts", "text": "\u0436\u0418"}
+{"set": "texts", "text": "\u0436\u0438\u0418\u0451\u0436"}
+{"set": "texts", "text": "\u0436\u0439\u00e81"}
+{"set": "texts", "text": "\u0436\u0439\u0401\u0419"}
+{"set": "texts", "text": "\u0418"}
+{"set": "texts", "text": "\u0438", "same": true}
+{"set": "texts", "text": "\u0418$"}
+{"set": "texts", "text": "\u0418~\u00ea"}
+{"set": "texts", "text": "\u0438'1b\u0401"}
+{"set": "texts", "text": "'\u0438a"}
+{"set": "texts", "text": "\u0418-a-a\u0401"}
+{"set": "texts", "text": "\u0418AE"}
+{"set": "texts", "text": "\u0438b9'a"}
+{"set": "texts", "text": "\u0418bn\u00e8a"}
+{"set": "texts", "text": "\u0418cab"}
+{"set": "texts", "text": "\u0438ea$0."}
+{"set": "texts", "text": "\u0418ec\u00e9s_"}
+{"set": "texts", "text": "\u0418\u0435"}
+{"set": "texts", "text": "\u0418\u0451"}
+{"set": "texts", "text": "\u0418\u0435a"}
+{"set": "texts", "text": "\u0438\u0415\u0415\u0435\u0401"}
+{"set": "texts", "text": "\u0438\u0451\u0451\u0435\u0451"}
+{"set": "texts", "text": "\u0438\u0451\u0415\u0436\u0439"}
+{"set": "texts", "text": "\u0418\u0435\u0451\u0438"}
+{"set": "texts", "text": "\u0418\u0451\u0451\u0438"}
+{"set": "texts", "text": "\u0438\u0451\u0451\u0438\u0439"}
+{"set": "texts", "text": "\u0438\u0435\u0418"}
+{"set": "texts", "text": "\u0438\u0401\u0419\u0438\u0435"}
+{"set": "texts", "text": "\u0418\u0451\u0419\u0418\u0439"}
+{"set": "texts", "text": "\u0438\u0436\u0418"}
+{"set": "texts", "text": "\u0418\u0438"}
+{"set": "texts", "text": "\u0438\u0419\u0435"}
+{"set": "texts", "text": "\u0439"}
+{"set": "texts", "text": "\u0419", "same": true}
+{"set": "texts", "text": "\u0439'"}
+{"set": "texts", "text": "-\u0439-"}
+{"set": "texts", "text": "\u0439<\u00eb"}
+{"set": "texts", "text": "'\u04191b-b"}
+{"set": "texts", "text": "\u0439\u00e1"}
+{"set": "texts", "text": "\u0419'\u00e1b\u0401\uff11"}
+{"set": "texts", "text": "\u0439b A"}
+{"set": "texts", "text": "\u0439bb'"}
+{"set": "texts", "text": "\u0419\u00c9' "}
+{"set": "texts", "text": "\u0419\u0415"}
+{"set": "texts", "text": "\u0439\u0401"}
+{"set": "texts", "text": "\u0419\u0435\u0435"}
+{"set": "texts", "text": "\u0419\u0401\u0451"}
+{"set": "texts", "text": "\u0419\u0401\u0415\u0401\u0419"}
+{"set": "texts", "text": "\u0419\u0401\u0451\u0419\u0451"}
+{"set": "texts", "text": "\u0439\u0401\u0436\u0401"}
+{"set": "texts", "text": "\u0439\u0401\u0418"}
+{"set": "texts", "text": "\u0439\u0415\u0438\u0415\u0451"}
+{"set": "texts", "text": "\u0439\u0451\u0438\u0415\u0451"}
+{"set": "texts", "text": "\u0419\u0435\u0419\u0415\u0451"}
+{"set": "texts", "text": "\u0419\u0436\u0439"}
+{"set": "texts", "text": "\u0439\u0418"}
+{"set": "texts", "text": "\u0439'\u0438\u00e9"}
+{"set": "texts", "text": "\u0419\u0438\u0418"}
+{"set": "texts", "text": "\u0439\u0418\u0419\u0451"}
+{"set": "texts", "text": "\u0439\u0418\u0419\u0436\u0438"}
+{"set": "texts", "text": "\u0439\u0419\u0451"}
+{"set": "texts", "text": "\u0419\u0419\u0451", "same": true}
+{"set": "texts", "text": "\u0419\u0439\u0451\u0419\u0401"}
+{"set": "texts", "text": "\u0439\u0419\u0438"}
+{"set": "texts", "text": "\u0439\u0419\u0439\u0439"}

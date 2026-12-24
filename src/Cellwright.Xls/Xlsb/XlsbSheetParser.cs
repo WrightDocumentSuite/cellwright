@@ -20,7 +20,6 @@ namespace Cellwright.Xls.Xlsb;
 internal sealed class XlsbSheetParser(
     XlsGlobals globals,
     PtgDecoder decoder,
-    int sheetIndex,
     Action<WorkbookWarning> warn,
     DocumentLoadBudgetState? loadBudget = null,
     CancellationToken cancellationToken = default)
@@ -28,20 +27,27 @@ internal sealed class XlsbSheetParser(
     private int _row;
     private bool _hasRow;
 
-    /// <summary>Shared formula masters by the range they cover, which members fall inside.</summary>
-    private readonly List<(RangeRef Range, byte[] Rgce)> _sharedFormulas = [];
+    /// <summary>
+    /// Formulas that several cells share, by the cell that states them. It is the first of the
+    /// cells and not always the corner of their range, which may have been overwritten since.
+    /// </summary>
+    private readonly Dictionary<CellRef, (byte[] Tokens, byte[] Constants)> _sharedFormulas = [];
 
-    /// <summary>Cells whose text came from a formula, waiting for the decode pass at the end.</summary>
-    private readonly List<(CellRef Cell, byte[] Rgce)> _formulas = [];
+    /// <summary>The first cells of the array formulas, whose text has been taken care of.</summary>
+    private readonly HashSet<CellRef> _arrayFormulas = [];
 
-    /// <summary>Cells that hold no formula of their own but fall inside a shared one.</summary>
-    private readonly List<CellRef> _sharedMembers = [];
+    /// <summary>Cells that hold no formula but the cell that states it, with PtgExp.</summary>
+    private readonly List<(CellRef Cell, CellRef Master)> _members = [];
+
+    /// <summary>Whether the last formula cell is marked as the first cell of a dynamic array.</summary>
+    private bool _isDynamic;
 
     /// <summary>Collects conditional formatting: a range header followed by its rules.</summary>
     private readonly XlsbConditionalFormats _conditionalFormats = new(decoder);
 
     public void Parse(byte[] part, WorksheetContentSink sink)
     {
+        int metadata = 0; // That of the cell which comes next.
         var reader = new Biff12Reader(part);
         while (reader.Read())
         {
@@ -52,6 +58,12 @@ internal sealed class XlsbSheetParser(
                 case Biff12RecordType.RowHdr:
                     ReadRow(sink, body);
                     break;
+
+                case Biff12RecordType.CellMeta when body.Length >= 4:
+                    metadata = BinaryPrimitives.ReadInt32LittleEndian(body);
+                    continue;
+                case Biff12RecordType.ValueMeta:
+                    continue;
 
                 case Biff12RecordType.CellBlank:
                     SetCell(sink, body, CellValue.Blank);
@@ -80,17 +92,16 @@ internal sealed class XlsbSheetParser(
 
                 case Biff12RecordType.FmlaNum or Biff12RecordType.FmlaString or
                      Biff12RecordType.FmlaBool or Biff12RecordType.FmlaError:
+                    _isDynamic = globals.DynamicArrays.Contains(metadata);
                     ReadFormulaCell(sink, body, reader.RecordType);
                     break;
 
+                // The formula itself comes behind the first of the cells that point at it.
                 case Biff12RecordType.ShrFmla:
-                    ReadSharedFormula(body, tokensAt: 16);
+                    ReadSharedFormula(body);
                     break;
-
-                // An array formula covers a range the same way, and its members point at it
-                // with the same token; only the byte between the range and the tokens differs.
                 case Biff12RecordType.ArrFmla:
-                    ReadSharedFormula(body, tokensAt: 17);
+                    ReadArrayFormula(sink, body);
                     break;
 
                 case Biff12RecordType.ColInfo:
@@ -142,6 +153,8 @@ internal sealed class XlsbSheetParser(
                 default:
                     break;
             }
+
+            metadata = 0;
         }
 
         Finish(sink);
@@ -254,8 +267,8 @@ internal sealed class XlsbSheetParser(
 
     /// <summary>
     /// A formula cell: its cached result, then the tokens. A cell inside a shared or array
-    /// formula does not repeat the expression; it is matched to its master once the sheet has
-    /// been read.
+    /// formula does not repeat the expression. It names the cell that states it, and is matched
+    /// to that one once the sheet has been read.
     /// </summary>
     private void ReadFormulaCell(WorksheetContentSink sink, ReadOnlySpan<byte> body, int type)
     {
@@ -273,27 +286,20 @@ internal sealed class XlsbSheetParser(
             sink.OnPooledCell(cell, ReadCachedValue(body, ref offset, type), globals.StyleOf(styleIndex), formula: null);
         }
 
-        if (offset + 6 > body.Length)
-            return;
-
         offset += 2;                                        // The flags of the formula itself.
-        int tokens = (int)BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
-        offset += 4;
-
-        if (tokens <= 0 || offset + tokens > body.Length)
+        Biff12Values.TryReadFormula(
+            body, ref offset, out ReadOnlySpan<byte> tokens, out ReadOnlySpan<byte> constants);
+        if (tokens.Length < 5 || tokens[0] != PtgExp)
         {
-            _sharedMembers.Add(cell);
+            Render(sink, cell, tokens, constants);
             return;
         }
 
-        // A member of a shared or array formula does not repeat the expression: it holds a
-        // single PtgExp naming the row the master sits in (MS-XLSB 2.5.98.40). Decoding that
-        // token is impossible on its own, so the cell waits for the master instead.
-        ReadOnlySpan<byte> rgce = body.Slice(offset, tokens);
-        if (rgce[0] == PtgExp)
-            _sharedMembers.Add(cell);
-        else
-            _formulas.Add((cell, rgce.ToArray()));
+        // The token has the row of the cell that states the formula, and its column follows the
+        // tokens (MS-XLSB 2.5.98.40).
+        int row = BinaryPrimitives.ReadInt32LittleEndian(tokens[1..]) + 1;
+        int column = constants.Length >= 4 ? BinaryPrimitives.ReadInt32LittleEndian(constants) + 1 : cell.Column;
+        _members.Add((cell, new CellRef(row, column)));
     }
 
     /// <summary>The token that stands in for a shared or array formula stated elsewhere.</summary>
@@ -307,24 +313,45 @@ internal sealed class XlsbSheetParser(
         _ => CellValue.Blank,
     };
 
-    /// <summary>
-    /// A shared or array formula: the range it covers and the expression written from its
-    /// top-left cell.
-    /// </summary>
-    /// <param name="body">The record body.</param>
-    /// <param name="tokensAt">Where the token count sits, which is the only difference between the two.</param>
-    private void ReadSharedFormula(ReadOnlySpan<byte> body, int tokensAt)
+    /// <summary>A shared formula: the range it was filled over, then its tokens.</summary>
+    private void ReadSharedFormula(ReadOnlySpan<byte> body)
     {
-        if (body.Length < tokensAt + 4)
+        int offset = 16;
+        if (!Biff12Values.TryReadFormula(
+                body, ref offset, out ReadOnlySpan<byte> tokens, out ReadOnlySpan<byte> constants))
+        {
             return;
+        }
+
+        (byte[], byte[]) formula = (tokens.ToArray(), constants.ToArray());
+        if (_members.Count > 0)
+            _sharedFormulas[_members[^1].Master] = formula;
+
+        // In case a file by another program points at the corner of the range regardless.
+        _sharedFormulas.TryAdd(ReadRange(body).Start, formula);
+    }
+
+    /// <summary>An array formula: the cells it fills, a byte of flags, then its tokens.</summary>
+    private void ReadArrayFormula(WorksheetContentSink sink, ReadOnlySpan<byte> body)
+    {
+        int offset = 17;
+        if (!Biff12Values.TryReadFormula(
+                body, ref offset, out ReadOnlySpan<byte> tokens, out ReadOnlySpan<byte> constants))
+        {
+            return;
+        }
 
         RangeRef range = ReadRange(body);
-        int tokens = (int)BinaryPrimitives.ReadUInt32LittleEndian(body[tokensAt..]);
-        int start = tokensAt + 4;
-        if (tokens <= 0 || start + tokens > body.Length)
+        if (!range.Start.IsValid || !range.End.IsValid)
             return;
 
-        _sharedFormulas.Add((range, body.Slice(start, tokens).ToArray()));
+        _arrayFormulas.Add(range.Start);
+        if (Render(sink, range.Start, tokens, constants) is not { } text)
+            return;
+
+        sink.OnFormulaGroup(new FormulaGroup(FormulaGroupKind.Array, range.Start, range, text), sharedIndex: null);
+        if (_isDynamic)
+            sink.Sheet.TakeAsDynamic(range.Start);
     }
 
     private void ReadColumns(WorksheetContentSink sink, ReadOnlySpan<byte> body)
@@ -384,47 +411,41 @@ internal sealed class XlsbSheetParser(
     }
 
     /// <summary>
-    /// Decodes the formulas once the whole sheet is known. A cell inside a shared group has no
-    /// tokens of its own, so it borrows the master's and decodes them from where it sits.
+    /// Resolves the cells that pointed at another once the whole sheet is known. The relative
+    /// references of a shared formula are distances, so each cell decodes it from where it stands.
+    /// The cells of an array formula keep their values only: its text belongs to the first.
     /// </summary>
     private void Finish(WorksheetContentSink sink)
     {
-        foreach ((CellRef cell, byte[] rgce) in _formulas)
-            Render(sink, cell, rgce);
-
-        foreach (CellRef cell in _sharedMembers)
+        foreach ((CellRef cell, CellRef master) in _members)
         {
-            foreach ((RangeRef range, byte[] rgce) in _sharedFormulas)
+            if (!_arrayFormulas.Contains(master))
             {
-                if (range.Contains(cell))
-                {
-                    Render(sink, cell, rgce);
-                    break;
-                }
+                (byte[] Tokens, byte[] Constants) formula = _sharedFormulas.GetValueOrDefault(master, ([], []));
+                Render(sink, cell, formula.Tokens, formula.Constants);
             }
         }
 
         _conditionalFormats.Finish(sink.Sheet, warn);
-
-        _formulas.Clear();
-        _sharedMembers.Clear();
-        _sharedFormulas.Clear();
     }
 
-    private void Render(WorksheetContentSink sink, CellRef cell, byte[] rgce)
+    /// <summary>Gives a cell the text of its formula, or says that there is none.</summary>
+    private string? Render(
+        WorksheetContentSink sink, CellRef cell, ReadOnlySpan<byte> tokens, ReadOnlySpan<byte> constants)
     {
-        string? text = decoder.Decode(rgce, cell, sheetIndex);
+        string? text = decoder.Decode(tokens, constants, cell);
         if (text is null)
         {
             warn(new WorkbookWarning(
                 "UndecodedFormula",
-                "The formula holds something this reader cannot render; its last value was kept.",
+                $"A formula in '{sink.Sheet.Name}' uses a construct this library cannot render; its last value was kept instead.",
                 cell));
-            return;
+            return null;
         }
 
         loadBudget?.AddCellText(text);
         sink.Sheet.Formulas.Set(cell.Row, cell.Column, text);
+        return text;
     }
 
     private static RangeRef ReadRange(ReadOnlySpan<byte> body) => new(

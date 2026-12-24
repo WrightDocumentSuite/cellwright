@@ -11,32 +11,57 @@ internal sealed class Evaluator
 {
     private FormulaValue[] _stack = new FormulaValue[64];
     private FormulaValue[] _locals = [];
+    private InstructionSet _blankKeepers;
     private int _top;
 
     /// <summary>
-    /// Whether the last evaluation applied an operator to a whole range or array where a
-    /// formula from before dynamic arrays would have picked one cell. Such a formula only
-    /// means the same thing in Excel when it is stored as a dynamic array.
+    /// Whether the last evaluation went on with several values where a formula from before
+    /// dynamic arrays takes one. Such a formula only means the same thing in Excel when it is
+    /// stored as a dynamic array.
     /// </summary>
-    public bool BroadcastOutsideArrayContext { get; private set; }
+    public bool WentOnWithSeveral { get; private set; }
 
     /// <summary>
     /// Evaluates the program in the context's current cell, optionally as a formula copied by
     /// the supplied row and column offsets.
     /// </summary>
-    public FormulaValue Evaluate(
-        FormulaProgram program, EvalContext context, int rowDelta = 0, int columnDelta = 0,
-        bool implicitIntersection = false)
+    public FormulaValue Evaluate(FormulaProgram program, EvalContext context, int rowDelta = 0, int columnDelta = 0)
     {
-        _top = 0;
-        BroadcastOutsideArrayContext = false;
-        EnsureCapacity(program.MaxStackDepth + 8);
-        if (_locals.Length < program.LocalNames.Length)
-            _locals = new FormulaValue[program.LocalNames.Length];
+        Prepare(program);
+        WentOnWithSeveral = false;
+
+        FormulaReading reading = context.Reading;
+        InstructionSet places = program.Readings.PlacesOf(reading);
+        if (reading == FormulaReading.ArrayEntered)
+        {
+            // Over several cells Ctrl+Shift+Enter leaves no place that takes one value: INDEX and
+            // the like, which answer once in a single cell, answer for every element then.
+            if (context.Area.IsSingleCell)
+                _blankKeepers = program.Readings.BlankKeepers;
+            else
+                places = default;
+        }
 
         Instruction[] instructions = program.Instructions;
         for (int ip = 0; ip < instructions.Length; ip++)
-            Step(program, ref ip, context, rowDelta, columnDelta, implicitIntersection);
+        {
+            Step(program, ref ip, context, rowDelta, columnDelta);
+            if (places.Contains(ip) && IsWhole(_stack[_top - 1]))
+                TakeOne(program, instructions[ip], context, reading);
+        }
+
+        return _top == 1 ? _stack[0] : FormulaValue.Error(ExcelError.Value);
+    }
+
+    /// <summary>
+    /// Evaluates a program that is part of another formula: what a defined name stands for or
+    /// what <c>INDIRECT</c> points at. Such a program always takes ranges and arrays whole.
+    /// </summary>
+    public FormulaValue EvaluateNested(FormulaProgram program, EvalContext context)
+    {
+        Prepare(program);
+        for (int ip = 0; ip < program.Instructions.Length; ip++)
+            Step(program, ref ip, context, 0, 0);
 
         return _top == 1 ? _stack[0] : FormulaValue.Error(ExcelError.Value);
     }
@@ -45,11 +70,7 @@ internal sealed class Evaluator
         LambdaValue lambda, ReadOnlySpan<FormulaValue> args, EvalContext context)
     {
         FormulaProgram program = lambda.Program;
-        _top = 0;
-        EnsureCapacity(program.MaxStackDepth + 8);
-        if (_locals.Length < program.LocalNames.Length)
-            _locals = new FormulaValue[program.LocalNames.Length];
-
+        Prepare(program);
         if (lambda.CapturedLocals is { } captured)
             captured.CopyTo(_locals.AsSpan());
 
@@ -64,13 +85,71 @@ internal sealed class Evaluator
         return _top == 1 ? _stack[0] : FormulaValue.Error(ExcelError.Value);
     }
 
+    private void Prepare(FormulaProgram program)
+    {
+        _top = 0;
+        _blankKeepers = default;
+        EnsureCapacity(program.MaxStackDepth + 8);
+        if (_locals.Length < program.LocalNames.Length)
+            _locals = new FormulaValue[program.LocalNames.Length];
+    }
+
+    /// <summary>
+    /// Cuts the range or array on top of the stack down to one value: the cell in line with the
+    /// formula's own for a plain formula, the first one for a formula entered with
+    /// Ctrl+Shift+Enter. A dynamic array formula goes on with all of them.
+    /// </summary>
+    private void TakeOne(FormulaProgram program, Instruction instruction, EvalContext context, FormulaReading reading)
+    {
+        ref FormulaValue top = ref _stack[_top - 1];
+        if (reading == FormulaReading.Dynamic)
+        {
+            WentOnWithSeveral = true;
+        }
+        else if (reading == FormulaReading.SingleCell && top.IsReference)
+        {
+            top = RangeReader.IntersectionOf(top.AsReference, context) is { } cell
+                ? FormulaValue.Reference(cell)
+                : FormulaValue.Error(top.AsReference.ErrorAsValue);
+        }
+        else if (reading == FormulaReading.SingleCell && instruction.Code == OpCode.PushReference)
+        {
+            // Another workbook's range arrives as an array, but it still lies somewhere.
+            top = context.ResolveExternal(program.References[instruction.Operand], intersecting: true);
+        }
+        else
+        {
+            top = FirstOf(top);
+        }
+    }
+
+    /// <summary>The top left cell of a range or the first element of an array; any other value as it is.</summary>
+    internal static FormulaValue FirstOf(in FormulaValue value)
+    {
+        if (value.IsReference)
+        {
+            return value.AsReference.Next is null
+                ? FormulaValue.Reference(RangeReader.FirstCellOf(value.AsReference))
+                : FormulaValue.Error(value.AsReference.ErrorAsValue);
+        }
+
+        if (!value.IsArray)
+            return value;
+
+        ArrayValue array = value.AsArray;
+        if (array.Count == 0)
+            return FormulaValue.Error(ExcelError.Value);
+        return array.ReferenceAt(0, 0) is { } reference
+            ? FormulaValue.Reference(RangeReader.FirstCellOf(reference))
+            : FormulaValue.Scalar(array.Values[0]);
+    }
+
     private void Step(
         FormulaProgram program,
         ref int ip,
         EvalContext context,
         int rowDelta,
-        int columnDelta,
-        bool implicitIntersection = false)
+        int columnDelta)
     {
         Instruction instruction = program.Instructions[ip];
         switch (instruction.Code)
@@ -117,25 +196,15 @@ internal sealed class Evaluator
                 InvokeOnStack(instruction.ArgCount, context);
                 break;
             case OpCode.Call:
-                Call(program, instruction, context);
+                Call(program, ip, context);
                 break;
             case OpCode.Negate or OpCode.Plus or OpCode.Percent:
-                if (!instruction.ArrayContext && !implicitIntersection && IsWhole(_stack[_top - 1]))
-                    BroadcastOutsideArrayContext = true;
-                _stack[_top - 1] = Operators.Unary(instruction.Code, _stack[_top - 1], context,
-                    implicitIntersection && !instruction.ArrayContext);
+                _stack[_top - 1] = Operators.Unary(instruction.Code, _stack[_top - 1], context);
                 break;
             default:
                 FormulaValue right = Pop();
                 FormulaValue left = Pop();
-                if (!instruction.ArrayContext && !implicitIntersection &&
-                    instruction.Code is not (OpCode.Range or OpCode.Union) && (IsWhole(left) || IsWhole(right)))
-                {
-                    BroadcastOutsideArrayContext = true;
-                }
-
-                Push(Operators.Binary(instruction.Code, left, right, context,
-                    implicitIntersection && !instruction.ArrayContext));
+                Push(Operators.Binary(instruction.Code, left, right, context));
                 break;
         }
     }
@@ -189,14 +258,17 @@ internal sealed class Evaluator
     private void PushTableReference(in TableRef reference, EvalContext context)
     {
         ReferenceValue? resolved = context.Resolve(reference);
-        Push(resolved is null ? FormulaValue.Error(ExcelError.Reference) : FormulaValue.Reference(resolved));
+        Push(resolved is null
+            ? FormulaValue.Error(reference.ErrorAt(context.Workbook, context.Sheet, context.Cell))
+            : FormulaValue.Reference(resolved));
     }
 
     private void PushArray(ArrayLiteral literal) =>
         Push(FormulaValue.Array(new ArrayValue(literal.Rows, literal.Columns, literal.Values)));
 
-    private void Call(FormulaProgram program, Instruction instruction, EvalContext context)
+    private void Call(FormulaProgram program, int ip, EvalContext context)
     {
+        Instruction instruction = program.Instructions[ip];
         int argCount = instruction.ArgCount;
         FunctionDefinition? definition = program.Functions[instruction.Operand];
         Span<FormulaValue> args = _stack.AsSpan(_top - argCount, argCount);
@@ -204,7 +276,15 @@ internal sealed class Evaluator
         FormulaValue result;
         if (definition is not null)
         {
-            result = Invoke(definition, args, context);
+            if (ElementwiseCall.IsNeeded(definition.Signature, args))
+            {
+                WentOnWithSeveral |= ElementwiseCall.GoesByFirstCell(definition.Signature, args);
+                result = ElementwiseCall.Run(definition, args, context, keepsBlanks: _blankKeepers.Contains(ip));
+            }
+            else
+            {
+                result = InvokeOnce(definition, args, context);
+            }
         }
         else
         {
@@ -219,15 +299,24 @@ internal sealed class Evaluator
         Push(result);
     }
 
-    private static FormulaValue Invoke(FunctionDefinition definition, Span<FormulaValue> args, EvalContext context)
+    /// <summary>
+    /// Calls a function with arguments that are what it takes at a time: a range or an array
+    /// only where the function is made for one.
+    /// </summary>
+    internal static FormulaValue InvokeOnce(FunctionDefinition definition, Span<FormulaValue> args, EvalContext context)
     {
-        if (!definition.WantsRawReferences)
+        FunctionSignature signature = definition.Signature;
+        bool findsNothing = false;
+        for (int i = 0; i < args.Length; i++)
         {
-            for (int i = 0; i < args.Length; i++)
-            {
-                if (args[i].Kind == FormulaValueKind.Reference)
-                    args[i] = FormulaValue.Scalar(Operators.Dereference(args[i], context));
-            }
+            // Most arguments are values already, or one range for a function that takes ranges.
+            ref FormulaValue arg = ref args[i];
+            if (arg.IsScalar && !signature.ChoosesValues)
+                continue;
+
+            ParameterKind kind = signature.KindAt(i, args.Length);
+            if (kind != ParameterKind.Range || !arg.IsReference || arg.AsReference.Next is not null)
+                findsNothing |= !TryPrepare(definition, ref arg, i, args.Length, kind, context);
         }
 
         if (!definition.AcceptsErrors)
@@ -237,10 +326,89 @@ internal sealed class Evaluator
                 if (arg.IsError)
                     return arg;
             }
+
+            if (findsNothing)
+                return FormulaValue.Error(ExcelError.NotAvailable);
         }
 
         context.CancellationToken.ThrowIfCancellationRequested();
         return definition.Handler(context, args);
+    }
+
+    /// <summary>
+    /// Makes of an argument what the function gets to see. Returns <see langword="false"/> when it
+    /// is several areas in which a lookup finds nothing: whatever is wrong with the other
+    /// arguments comes before that.
+    /// </summary>
+    private static bool TryPrepare(
+        FunctionDefinition definition, ref FormulaValue arg, int index, int count, ParameterKind kind, EvalContext context)
+    {
+        FunctionSignature signature = definition.Signature;
+        if (arg.IsReference)
+        {
+            if (signature.RefusalOf(arg.AsReference, kind) is { } refusal)
+            {
+                if (refusal == ExcelError.NotAvailable && !definition.AcceptsErrors)
+                    return false;
+
+                arg = FormulaValue.Error(refusal);
+                return true;
+            }
+
+            if (ValueRead(definition, arg.AsReference, kind, context) is { } value)
+                arg = FormulaValue.Scalar(value);
+        }
+        else if (arg.IsArray && arg.AsArray.References is not null)
+        {
+            arg = FormulaValue.Array(ElementwiseCall.ReadRanges(arg.AsArray, signature.RangeElements, context));
+        }
+
+        if (signature.ChoosesValues && arg.IsScalar && !arg.IsError &&
+            signature.RefusalOf(arg, index, count, definition.MinArgs) is { } error)
+        {
+            arg = FormulaValue.Error(error);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// The value a function gets to see in the place of a reference, or <see langword="null"/>
+    /// where it works with ranges or wants to look for itself and is handed the reference.
+    /// </summary>
+    private static CellValue? ValueRead(
+        FunctionDefinition definition, ReferenceValue reference, ParameterKind kind, EvalContext context)
+    {
+        switch (kind)
+        {
+            case ParameterKind.Strict or ParameterKind.StrictFlag:
+                if (!reference.IsSingleCell)
+                    return CellValue.Error(ExcelError.Value);
+
+                // The field of a database function is a name or a number, and an error in its cell
+                // is neither.
+                CellValue value = FirstCell();
+                return value.IsError && !definition.Signature.IsFromToolPak ? CellValue.Error(ExcelError.Value) : value;
+
+            case ParameterKind.Option when context.Reading == FormulaReading.SingleCell:
+                return RangeReader.Intersect(reference, context);
+
+            case ParameterKind.Option:
+                return FirstCell();
+
+            case ParameterKind.Value or ParameterKind.Single when reference.IsSingleCell:
+            case ParameterKind.Array when definition.Signature.ComputesWithArrays && reference.IsSingleCell:
+                return FirstCell();
+
+            case ParameterKind.Value or ParameterKind.Single or ParameterKind.Condition or ParameterKind.FirstCell
+                when !definition.WantsRawReferences:
+                return FirstCell();
+
+            default:
+                return null;
+        }
+
+        CellValue FirstCell() => context.ReadCell(reference.Sheet, reference.FirstRow, reference.FirstColumn);
     }
 
     private void Push(FormulaValue value)

@@ -221,7 +221,7 @@ internal static class FractionSectionRenderer
                     i = end;
                     break;
                 case '[':
-                    i = NumberFormatRenderer.SkipBracket(format, i);
+                    i = NumberFormatRenderer.AppendBracket(builder, format, i);
                     break;
                 case '\\' when i + 1 < format.Length:
                     builder.Append(format[++i]);

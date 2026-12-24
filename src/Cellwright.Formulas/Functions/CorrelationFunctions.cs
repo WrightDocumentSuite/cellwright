@@ -49,7 +49,7 @@ internal static class CorrelationFunctions
     {
         // The observations come first in Excel's signatures (known_y, known_x), so the second
         // argument is the x of the fit.
-        if (!TryCollectPairs(context, args[1], args[0], out List<double> xs, out List<double> ys, out CellValue error))
+        if (!TryCollectPairs(context, args[0], args[1], out List<double> ys, out List<double> xs, out CellValue error))
             return FormulaValue.Scalar(error);
 
         PairedSums sums = Summarize(xs, ys);
@@ -102,7 +102,7 @@ internal static class CorrelationFunctions
     {
         if (!Args.TryNumber(context, args[0], out double at, out CellValue error))
             return FormulaValue.Scalar(error);
-        if (!TryCollectPairs(context, args[2], args[1], out List<double> xs, out List<double> ys, out error))
+        if (!TryCollectPairs(context, args[1], args[2], out List<double> ys, out List<double> xs, out error))
             return FormulaValue.Scalar(error);
 
         PairedSums sums = Summarize(xs, ys);
@@ -157,10 +157,10 @@ internal static class CorrelationFunctions
         }
         else
         {
-            (int nx, double meanX, double varianceX) = Sample(context, args[0], out CellValue firstError);
+            (int nx, double meanX, double varianceX) = Sample(context, args[0], isArray: true, out CellValue firstError);
             if (firstError.IsError)
                 return FormulaValue.Scalar(firstError);
-            (int ny, double meanY, double varianceY) = Sample(context, args[1], out CellValue secondError);
+            (int ny, double meanY, double varianceY) = Sample(context, args[1], isArray: true, out CellValue secondError);
             if (secondError.IsError)
                 return FormulaValue.Scalar(secondError);
             if (nx < 2 || ny < 2)
@@ -192,10 +192,10 @@ internal static class CorrelationFunctions
     /// <summary><c>FTEST(a, b)</c> — the two-tailed p of the ratio of the two sample variances.</summary>
     private static FormulaValue FTest(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        (int nx, _, double varianceX) = Sample(context, args[0], out CellValue firstError);
+        (int nx, _, double varianceX) = Sample(context, args[0], isArray: true, out CellValue firstError);
         if (firstError.IsError)
             return FormulaValue.Scalar(firstError);
-        (int ny, _, double varianceY) = Sample(context, args[1], out CellValue secondError);
+        (int ny, _, double varianceY) = Sample(context, args[1], isArray: true, out CellValue secondError);
         if (secondError.IsError)
             return FormulaValue.Scalar(secondError);
         if (nx < 2 || ny < 2 || varianceX == 0 || varianceY == 0)
@@ -209,19 +209,21 @@ internal static class CorrelationFunctions
     /// <summary>
     /// <c>CHITEST(actual, expected)</c> — the p of the χ² statistic. Freedom follows the shape:
     /// a true table has (rows−1)(columns−1), a single row or column one fewer than its cells.
+    /// Pairs without two numbers add nothing to the statistic and yet count for the freedom.
     /// </summary>
     private static FormulaValue ChiTest(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        if (!Operators.TryGetArray(args[0], context, out ArrayValue actual) ||
-            !Operators.TryGetArray(args[1], context, out ArrayValue expected))
-        {
+        if (!Operators.TryGetArrays(args[0], args[1], context, out ArrayValue actual, out ArrayValue expected))
             return FormulaValue.Error(ExcelError.Value);
-        }
 
-        if (actual.Rows != expected.Rows || actual.Columns != expected.Columns)
+        if (actual.FullRows != expected.FullRows || actual.FullColumns != expected.FullColumns)
+            return FormulaValue.Error(ExcelError.NotAvailable);
+
+        if (actual.Count == 1)
             return FormulaValue.Error(ExcelError.NotAvailable);
 
         double statistic = 0;
+        bool hasPair = false;
         for (int i = 0; i < actual.Count; i++)
         {
             if (!Aggregates.TryNumeric(actual.Values[i], fromRange: true, context, out double a, out CellValue error) ||
@@ -235,11 +237,15 @@ internal static class CorrelationFunctions
             if (e == 0)
                 return FormulaValue.Error(ExcelError.DivisionByZero);
             statistic += (a - e) * (a - e) / e;
+            hasPair = true;
         }
 
-        double freedom = actual.Rows > 1 && actual.Columns > 1
-            ? (actual.Rows - 1) * (double)(actual.Columns - 1)
-            : Math.Max(actual.Count - 1, 1);
+        if (!hasPair)
+            return FormulaValue.Error(ExcelError.DivisionByZero);
+
+        double rows = actual.FullRows - 1;
+        double columns = actual.FullColumns - 1;
+        double freedom = rows > 0 && columns > 0 ? rows * columns : rows + columns;
         return FormulaValue.Number(SpecialFunctions.UpperGamma(freedom / 2, statistic / 2));
     }
 
@@ -249,26 +255,25 @@ internal static class CorrelationFunctions
     /// </summary>
     private static FormulaValue ZTest(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        (int n, double mean, double variance) = Sample(context, args[0], out CellValue error);
+        double sigma = double.NaN;
+        if (!Args.TryNumber(context, args[1], out double x, out CellValue bad) ||
+            (args.Length > 2 && !Args.TryNumber(context, args[2], out sigma, out bad)))
+        {
+            return FormulaValue.Scalar(bad);
+        }
+
+        (int n, double mean, double variance) = Sample(context, args[0], isArray: false, out CellValue error);
         if (error.IsError)
             return FormulaValue.Scalar(error);
-        if (!Args.TryNumber(context, args[1], out double x, out CellValue bad))
-            return FormulaValue.Scalar(bad);
 
-        double sigma;
-        if (args.Length > 2 && !args[2].IsBlank)
-        {
-            if (!Args.TryNumber(context, args[2], out sigma, out bad))
-                return FormulaValue.Scalar(bad);
-        }
-        else
-        {
-            if (n < 2)
-                return FormulaValue.Error(ExcelError.DivisionByZero);
+        // One value has no deviation, and that is what counts even where one is given.
+        if (n < 2)
+            return FormulaValue.Error(n == 0 ? ExcelError.NotAvailable : ExcelError.DivisionByZero);
+        if (sigma <= 0)
+            return FormulaValue.Error(ExcelError.Number);
+        if (double.IsNaN(sigma))
             sigma = Math.Sqrt(variance);
-        }
-
-        if (n == 0 || sigma <= 0)
+        if (sigma <= 0)
             return FormulaValue.Error(ExcelError.DivisionByZero);
 
         double z = (mean - x) / (sigma / Math.Sqrt(n));
@@ -284,11 +289,15 @@ internal static class CorrelationFunctions
         SpecialFunctions.IncompleteBeta(d1 / 2, d2 / 2, d1 * f / ((d1 * f) + d2));
 
     /// <summary>Count, mean and sample variance of one argument's numbers.</summary>
+    /// <param name="context">Where the formula runs.</param>
+    /// <param name="argument">The argument.</param>
+    /// <param name="isArray">Whether a single value is an array of one, in which text and logicals are passed over.</param>
+    /// <param name="error">The first error among the values, if there is one.</param>
     private static (int Count, double Mean, double Variance) Sample(
-        EvalContext context, in FormulaValue argument, out CellValue error)
+        EvalContext context, in FormulaValue argument, bool isArray, out CellValue error)
     {
         List<double> values = [];
-        error = ExtendedStatisticalFunctions.CollectNumbers(context, argument, values);
+        error = ExtendedStatisticalFunctions.CollectNumbers(context, argument, values, fromRange: isArray || !argument.IsScalar);
         if (error.IsError || values.Count == 0)
             return (values.Count, 0, 0);
 
@@ -305,7 +314,8 @@ internal static class CorrelationFunctions
     }
 
     /// <summary>
-    /// Walks two equally shaped arguments, keeping the positions where both sides are numbers.
+    /// Walks two equally shaped arguments, keeping the positions where both sides are numbers. Of
+    /// several errors the one at the first position is the answer.
     /// </summary>
     internal static bool TryCollectPairs(
         EvalContext context, in FormulaValue first, in FormulaValue second,
@@ -314,14 +324,13 @@ internal static class CorrelationFunctions
         xs = [];
         ys = [];
         error = CellValue.Blank;
-        if (!Operators.TryGetArray(first, context, out ArrayValue left) ||
-            !Operators.TryGetArray(second, context, out ArrayValue right))
+        if (!Operators.TryGetArrays(first, second, context, out ArrayValue left, out ArrayValue right))
         {
             error = CellValue.Error(ExcelError.Value);
             return false;
         }
 
-        if (left.Count != right.Count)
+        if (left.FullCount != right.FullCount)
         {
             error = CellValue.Error(ExcelError.NotAvailable);
             return false;

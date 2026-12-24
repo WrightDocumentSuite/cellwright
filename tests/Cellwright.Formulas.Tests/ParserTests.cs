@@ -33,6 +33,25 @@ public sealed class ParserTests
     [InlineData("LET(x,A1,y,x*2,x+y)", "LET(x,A1,y,x*2,x+y)")]
     [InlineData("1+LET(x,2,x)", "1+LET(x,2,x)")]
     [InlineData("LET(x,1,LET(y,2,x+y))", "LET(x,1,LET(y,2,x+y))")]
+    // What joins references: the colon first, then the space, then the comma.
+    [InlineData("A1:(C2) (C1):C3", "A1:C2 C1:C3")]
+    [InlineData("(A1:B2 B1:C2):C5", "(A1:B2 B1:C2):C5")]
+    [InlineData("SUM((A1:A3,B1:B3) A2:B2)", "SUM((A1:A3,B1:B3) A2:B2)")]
+    [InlineData("SUM((A1,B1,C1:C3),2)", "SUM((A1,B1,C1:C3),2)")]
+    [InlineData("SUM((A1,(B1,C1)))", "SUM((A1,(B1,C1)))")]
+    [InlineData("SUM((A1,B1+1))", "SUM((A1,B1)+1)")]
+    [InlineData("LET(x,(A1,B1),SUM(x))", "LET(x,(A1,B1),SUM(x))")]
+    [InlineData("A1,B1", "A1,B1")]
+    // A deleted reference is one operand among others, whatever is left hanging on it.
+    [InlineData("SUM(#REF! #REF!)", "SUM(#REF! #REF!)")]
+    [InlineData("SUM(#REF! A1:A3)", "SUM(#REF! A1:A3)")]
+    [InlineData("SUM(A1:A3 #REF!)", "SUM(A1:A3 #REF!)")]
+    [InlineData("SUM(#REF!:A3)", "SUM(#REF!:A3)")]
+    [InlineData("#REF! + 1", "#REF!+1")]
+    [InlineData("#REF!A1", "#REF!")]
+    [InlineData("#REF!#", "#REF!")]
+    [InlineData("IF(A1, #N/A , 1)", "IF(A1,#N/A,1)")]
+    [InlineData("[0]!Rate", "[0]!Rate")]
     public void ParseAndRender_RoundTrips(string formula, string expected)
     {
         Assert.Equal(expected, RoundTrip(formula));
@@ -119,6 +138,14 @@ public sealed class ParserTests
     [InlineData("SUM(")]
     [InlineData("\"unterminated")]
     [InlineData("{1,2;3}")]
+    [InlineData("A1 #")]
+    // Outside of a call a comma joins references and nothing else.
+    [InlineData("1,2")]
+    [InlineData("A1,")]
+    [InlineData(",A1")]
+    [InlineData("SUM(A1),2")]
+    [InlineData("{1,2},A1")]
+    [InlineData("AREAS((A1,C1),A2)")]
     public void MalformedFormulas_ThrowParseException(string formula)
     {
         Assert.Throws<FormulaParseException>(() => FormulaParser.Parse(formula));

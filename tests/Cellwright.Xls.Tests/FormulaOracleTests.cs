@@ -48,6 +48,7 @@ public sealed class FormulaOracleTests
             Compare(workbook, path, ref agreed, ref total, examples, byFile);
         }
 
+        TestContext.Current.TestOutputHelper?.WriteLine($"Oracle: {agreed} of {total} formulas agree, {byFile.Count} files hold the others.");
         Assert.True(total > 500, $"Only {total} formulas were comparable; the corpus may not hold enough.");
 
         // Most of what is left is a workbook saved without recalculating, so the count per file

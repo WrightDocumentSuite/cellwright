@@ -91,7 +91,8 @@ sheet.Column("D").SetStyle(CellStyle.Default.NumberFormat("0.00%"));
 
 `CellStyle.NumberFormat` is a format code (`""` = General). Codes that match a builtin (for example
 `0.00%`, `#,##0.00`, `m/d/yy h:mm`) are written with a builtin id; others get custom ids (164+).
-On read, date-like formats automatically turn serial numbers into `DateTime`/`TimeSpan`.
+On read, date-like formats automatically turn serial numbers into `DateTime`/`TimeSpan`. A number
+too large for either stays a number.
 
 The formatted cell and the formula `TEXT(value, mask)` share the numeric, fraction and
 time renderers. For `TEXT`, `General` has an eleven-character budget excluding the sign.
@@ -100,7 +101,8 @@ a wider budget, so `A1&""` can preserve more digits. The underlying value stays 
 
 - Conditions such as `[<10]0" small";[>20]0" large";0` select the first matching
   section. With one condition the fallback is General. With two conditions, include
-  a third section if the intervals leave a gap, or TEXT returns `#VALUE!` there.
+  a third section if the intervals leave a gap, or TEXT returns `#VALUE!` there and a
+  cell shows `#####`.
 - In scientific formats, the number of mantissa positions before the decimal point
   determines the exponent step. For example, `##0.0E+00` displays 0.5 as `500.0E-03`.
   The case of the exponent marker and literal punctuation are preserved.
@@ -110,10 +112,12 @@ a wider budget, so `A1&""` can preserve more digits. The underlying value stays 
   retained for alignment. Compare formatted strings without trimming them.
 - An elapsed unit such as `[h]` accumulates across days. Use `[h]:mm:ss.000` for
   signed durations with milliseconds. The value is rounded once at display precision,
-  so a carry from seconds also increments minutes and hours.
+  so a carry from seconds also increments minutes and hours. Excel shows a duration below
+  zero only in workbooks with the 1904 date system and fills the cell with number signs in
+  the others. Behind a day or a year, as in `d [h]:mm`, the brackets mean nothing.
 
-The rules below were read off Excel on a grid of 587 format-and-value pairs. They are the ones
-that are easy to get wrong from the documentation alone.
+The rules below were read off Excel on grids of formats and values. They are the ones that are easy
+to get wrong from the documentation alone.
 
 - **A section that only negative numbers can reach prints the magnitude.** The sign is whatever
   that section writes itself — parentheses, a literal minus, nothing. That is the second section
@@ -121,6 +125,24 @@ that are easy to get wrong from the documentation alone.
   positive numbers can reach as well keeps the minus: `[<5]0;0` prints −3 as `-3`. The
   catch-all after a conditional first section drops the sign, except after `[=n]` and after
   `[>n]` or `[>=n]` with a positive `n`.
+- **A last section with `@` is for text alone.** `0.00;@` has one section for numbers, so a
+  negative one is shown by it and keeps its minus. `[>100]0.0;@` leaves the numbers up to 100
+  without any section: `#####` in a cell, `#VALUE!` in `TEXT`. Without the `;@` they would be
+  shown as General.
+- **`m` and `mm` are minutes** behind hours or seconds that no other `m` has followed yet, and
+  right in front of seconds. What else stands in between, a literal, a colour or a day, changes
+  nothing: `h"x"mm` shows 12x30. Anywhere else, and with three letters or more, it is the month.
+- **Of a part in brackets only the currency is shown.** `[$€-407]` prints `€`: what stands between
+  the dollar sign and the first hyphen, each character for itself. The mark of a language behind
+  the hyphen is passed over. Excel shows `[$-419]mmmm` in Russian on every machine; here the
+  names of months and days come in the culture of the output. `[$-F800]` and `[$-F400]`, for
+  which Excel takes the formats of the operating system, are shown as the rest of the code says.
+  Two such parts in one section are no format to Excel; here both are shown.
+- **`General` may have company**: `General" kg"`, `0;[Red]-General`. A cell shows 15 significant
+  digits here, while Excel stops at 11 or at the width of the column. Beside digit placeholders or
+  date letters it is no format.
+- **A date no calendar has**, below zero or after 31 December 9999, is `#####` in a cell and
+  `#VALUE!` in `TEXT`. Under the 1904 system a number below zero is a date with a minus in front.
 - **A negative value that rounds to zero** has no minus in `TEXT`: `TEXT(-0.001,"0.00")` is
   `0.00`. A formatted cell keeps it, as the grid in Excel does.
 - **Trailing `#` after the decimal point** shows a digit only while a nonzero digit remains at

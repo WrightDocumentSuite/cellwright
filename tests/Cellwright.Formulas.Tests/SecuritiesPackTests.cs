@@ -33,9 +33,94 @@ public sealed class SecuritiesPackTests
     [InlineData("VDB(2400,300,10,0,0.875,1.5)", 315.0)]
     public void RatesAndSchedules(string formula, double expected)
     {
-        Assert.Equal(expected, Eval(formula).GetNumber(), precision: 5)
-;
+        Assert.Equal(expected, Eval(formula).GetNumber(), precision: 5);
     }
+
+    /// <summary>
+    /// Periods begin at the start of the span once the balance may go over to equal shares, and
+    /// are those of the life when it may not. Read off Excel.
+    /// </summary>
+    [Theory]
+    [InlineData("VDB(1000,100,10,9.5,10)", 16.99831466666666)]
+    [InlineData("VDB(1000,100,10,3.2,7.7)", 310.3260672)]
+    [InlineData("VDB(1000,100,10,3.2,7.7,1.1)", 389.23488461538454)]
+    [InlineData("VDB(1000,100,10,3.2,7.7,2,TRUE)", 311.164928)]
+    [InlineData("VDB(1000,100,10,3.2,3.7)", 49.152)]
+    [InlineData("VDB(1000,100,10,3.2,3.7,2,TRUE)", 51.2)]
+    [InlineData("VDB(1000,100,10,0,10,0.5)", 900)]
+    [InlineData("VDB(1000,100,10,0,10,0.5,TRUE)", 401.2630607616211)]
+    [InlineData("VDB(1000,100,10,5,5)", 0)]
+    [InlineData("VDB(1000,100,2.5,0,2.5)", 900)]
+    [InlineData("VDB(1000,100,2.5,0.5,2)", 490)]
+    [InlineData("VDB(1000,100,2.5,0.5,2,2,TRUE)", 500)]
+    [InlineData("VDB(1000,100,1.5,0.25,1.25)", 675)]
+    [InlineData("VDB(1000,100,0.5,0,0.25)", 450)]
+    [InlineData("VDB(1000,100,0.5,0.1,0.3)", 360)]
+    [InlineData("VDB(1000,100,0.5,0.1,0.3,2,TRUE)", 180)]
+    [InlineData("VDB(1000,1500,10,0,10)", -500)]
+    [InlineData("VDB(1000,1500,10,1,2)", 0)]
+    [InlineData("VDB(1000,100,1000,0,1000,2,TRUE)", 864.9354775533185)]
+    [InlineData("VDB(1000,100,100000,50000.5,50001.25)", 0.005518081253831199)]
+    [InlineData("VDB(1000,100,100000,99999,100000)", 0.004886094463960535)]
+    [InlineData("VDB(1000,0,100000,60000,70000)", 73.57515246927383)]
+    [InlineData("VDB(2400,300,1000000,400000,600000)", 355.5234100195971)]
+    [InlineData("VDB(2400,300,3650,0,1)", 1.3150684931506849)]
+    [InlineData("VDB(2400,300,120,6,18)", 396.30605326475086)]
+    [InlineData("VDB(2400,300,10,7.75,8.25)", 42.7819008)]
+    [InlineData("VDB(1E+300,1E+300,1E+300,1E+300,1E+300)", 0)]
+    [InlineData("VDB(1000,0,1E+300,0,1E+300)", 1000)]
+    public void DecliningBalanceOverAnySpan(string formula, double expected) => AssertNear(formula, expected);
+
+    /// <summary>
+    /// The end of a life that a fractional start leaves less than a period of: what the balance
+    /// would lose too much of goes at the rate of all of it a period, and is not all gone at the
+    /// end. Equal shares once begun go on. Read off Excel.
+    /// </summary>
+    [Theory]
+    [InlineData("VDB(1000,100,5,3.25,4.75,2)", 86.08)]
+    [InlineData("VDB(1000,100,5,4.1,4.9,2)", 19.5328)]
+    [InlineData("VDB(1000,100,5,4.01,5,2)", 28.790784)]
+    [InlineData("VDB(1000,100,5.5,0,5.5,1.5)", 900)]
+    [InlineData("VDB(1000,100,3.3,0.3,3.3,1.5)", 763.6363636363636)]
+    [InlineData("VDB(100,30,1.75,0,1.75,1)", 66.78571428571428)]
+    [InlineData("VDB(1024,128,1.25,0.75,1.25,0.9375)", 160)]
+    [InlineData("VDB(1024,0,1.25,0.75,0.875,1.5625)", 32)]
+    [InlineData("VDB(1024,0,1.25,0.75,0.875,1.25)", 64)]
+    [InlineData("VDB(1024,128,1,0.125,1,0.875)", 686)]
+    [InlineData("VDB(1024,128,1,0.125,1,0.874125)", 784)]
+    [InlineData("VDB(1024,0,1,0.125,1,1)", 896)]
+    [InlineData("VDB(1000,100,0.25,0.125,0.25,1)", 450)]
+    [InlineData("VDB(100,90,4,1.125,4,0)", 7.1875)]
+    public void DecliningBalanceAtTheEndOfALife(string formula, double expected) => AssertNear(formula, expected);
+
+    /// <summary>
+    /// A salvage value above the cost: the first period with a whole number behind it gains it all,
+    /// a fraction in front of the start nothing. Read off Excel.
+    /// </summary>
+    [Theory]
+    [InlineData("VDB(1000,1100,5,0.25,0.75,2)", -50)]
+    [InlineData("VDB(100,200,4,0.999,3)", -100)]
+    [InlineData("VDB(100,200,4,1.25,3)", 0)]
+    [InlineData("VDB(1,100,12,0.5,2.5)", -99)]
+    [InlineData("VDB(100,200,0.5,0.125,0.5)", -37.5)]
+    public void SalvageAboveTheCost(string formula, double expected) => AssertNear(formula, expected);
+
+    private static void AssertNear(string formula, double expected)
+    {
+        double actual = Eval(formula).GetNumber();
+        Assert.True(
+            Math.Abs(actual - expected) <= Math.Abs(expected) * 1e-9,
+            $"{formula} gave {actual:R}, expected {expected:R}");
+    }
+
+    [Theory]
+    [InlineData("VDB(1000,100,10,6,5)", ExcelError.Number)]
+    [InlineData("VDB(1000,100,10,0,11)", ExcelError.Number)]
+    [InlineData("VDB(1000,100,10,-1,5)", ExcelError.Number)]
+    [InlineData("VDB(1000,100,10,0,5,-1)", ExcelError.Number)]
+    [InlineData("VDB(1000,100,0,0,0)", ExcelError.DivisionByZero)]
+    public void DecliningBalanceRefusals(string formula, ExcelError expected) =>
+        Assert.Equal(expected, Eval(formula).GetError());
 
     [Theory]
     [InlineData("COUPDAYBS(DATE(2011,1,25),DATE(2011,11,15),2,1)", 71.0)]

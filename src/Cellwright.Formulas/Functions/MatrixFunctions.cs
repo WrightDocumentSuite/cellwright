@@ -2,8 +2,8 @@ namespace Cellwright.Formulas.Functions;
 
 /// <summary>
 /// The matrix trio of §18.17.7: multiply, invert, take the determinant. All three demand every
-/// cell be a number — a blank or a word anywhere in the range is <c>#VALUE!</c>, as in Excel —
-/// and the first two return arrays, showing their top-left corner in a scalar context.
+/// cell be a number. The first one that is not decides, before the shape is looked at: an error
+/// is the answer itself, a blank or a word is <c>#VALUE!</c>.
 /// </summary>
 internal static class MatrixFunctions
 {
@@ -16,8 +16,12 @@ internal static class MatrixFunctions
 
     private static FormulaValue Multiply(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        if (ToMatrix(context, args[0]) is not { } left || ToMatrix(context, args[1]) is not { } right)
-            return FormulaValue.Error(ExcelError.Value);
+        if (!TryReadMatrix(context, args[0], out double[,] left, out FormulaValue refused) ||
+            !TryReadMatrix(context, args[1], out double[,] right, out refused))
+        {
+            return refused;
+        }
+
         if (left.GetLength(1) != right.GetLength(0))
             return FormulaValue.Error(ExcelError.Value);
 
@@ -41,7 +45,9 @@ internal static class MatrixFunctions
 
     private static FormulaValue Inverse(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        if (ToMatrix(context, args[0]) is not { } matrix || matrix.GetLength(0) != matrix.GetLength(1))
+        if (!TryReadMatrix(context, args[0], out double[,] matrix, out FormulaValue refused))
+            return refused;
+        if (matrix.GetLength(0) != matrix.GetLength(1))
             return FormulaValue.Error(ExcelError.Value);
         if (!Matrix.TryInvert(matrix, out double[,] inverse))
             return FormulaValue.Error(ExcelError.Number);
@@ -59,31 +65,38 @@ internal static class MatrixFunctions
 
     private static FormulaValue Determinant(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        if (ToMatrix(context, args[0]) is not { } matrix || matrix.GetLength(0) != matrix.GetLength(1))
+        if (!TryReadMatrix(context, args[0], out double[,] matrix, out FormulaValue refused))
+            return refused;
+        if (matrix.GetLength(0) != matrix.GetLength(1))
             return FormulaValue.Error(ExcelError.Value);
 
         return FormulaValue.Number(Matrix.Determinant(matrix));
     }
 
-    /// <summary>The argument as a dense numeric matrix, or null when any cell is not a number.</summary>
-    private static double[,]? ToMatrix(EvalContext context, in FormulaValue value)
+    /// <summary>The argument as a dense numeric matrix, or what is wrong with its first cell that is no number.</summary>
+    private static bool TryReadMatrix(
+        EvalContext context, in FormulaValue value, out double[,] matrix, out FormulaValue refused)
     {
+        matrix = new double[0, 0];
+        refused = FormulaValue.Error(ExcelError.Value);
         if (!Operators.TryGetArray(value, context, out ArrayValue array))
-            return null;
+            return false;
 
-        var matrix = new double[array.Rows, array.Columns];
+        matrix = new double[array.Rows, array.Columns];
         for (int r = 0; r < array.Rows; r++)
         {
             for (int c = 0; c < array.Columns; c++)
             {
                 CellValue cell = array[r, c];
+                if (cell.IsError)
+                    refused = FormulaValue.Scalar(cell);
                 if (cell.Kind is not (CellValueKind.Number or CellValueKind.DateTime or CellValueKind.TimeSpan))
-                    return null;
+                    return false;
 
                 matrix[r, c] = cell.ToSerialNumber(context.DateSystem);
             }
         }
 
-        return matrix;
+        return true;
     }
 }

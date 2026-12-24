@@ -5,29 +5,40 @@ namespace Cellwright.Xls.Writing;
 /// shared strings, the style table, the sheet list and the defined names.
 /// </summary>
 /// <remarks>
-/// It exists because BIFF is written back to front — a formula names a sheet by its position in
-/// a table that appears earlier in the file, so every such table has to be complete before the
-/// first cell is written.
+/// It exists because BIFF is written back to front: a formula names a sheet by its position in
+/// a table that appears earlier in the file, so the sheets are written first and the tables grow
+/// as they need them.
 /// </remarks>
-internal sealed class XlsWriteContext(Workbook workbook, Action<WorkbookWarning> warn)
+internal sealed class XlsWriteContext
 {
+    /// <summary>The number that stands for no sheet in particular in a link to the names.</summary>
+    private const int AllNames = -2;
+
+    private readonly Workbook _workbook;
+    private readonly Action<WorkbookWarning> _warn;
     private readonly Dictionary<string, int> _sharedStrings = new(StringComparer.Ordinal);
     private readonly Dictionary<(string Text, string Markup, int DefaultFont), int> _sharedRichStrings = [];
     private readonly List<string> _sharedStringList = [];
     private readonly List<(ushort CharPos, ushort FontIndex)[]?> _sharedStringRuns = [];
-    private readonly Dictionary<string, int> _externSheets = new(StringComparer.OrdinalIgnoreCase);
-    private readonly List<int> _externSheetTargets = [];
-    private readonly Dictionary<string, int> _nameIndexes = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, int> _sheets = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<(int First, int Last), int> _links = [];
+    private readonly List<(int First, int Last)> _linkList = [];
+
+    /// <summary>Creates the tables of a workbook that is about to be written.</summary>
+    public XlsWriteContext(Workbook workbook, Action<WorkbookWarning> warn)
+    {
+        _workbook = workbook;
+        _warn = warn;
+        for (int i = 0; i < workbook.Sheets.Count; i++)
+            _sheets[workbook.Sheets[i].Name] = i;
+        Names = new NameTable(this);
+    }
 
     /// <summary>The workbook being written.</summary>
-    public Workbook Workbook => workbook;
+    public Workbook Workbook => _workbook;
 
-    /// <summary>
-    /// Which generation of the format is being written. It decides how a formula's references are
-    /// laid out and how large a grid they may name — the two things that differ between the
-    /// record streams rather than merely being framed differently.
-    /// </summary>
-    public Reading.BiffVersion Version { get; init; } = Reading.BiffVersion.Biff8;
+    /// <summary>The names of the file, those of the workbook and those of later functions.</summary>
+    public NameTable Names { get; }
 
     /// <summary>
     /// The style table, for the parts of a sheet that need a palette slot of their own — a
@@ -36,7 +47,7 @@ internal sealed class XlsWriteContext(Workbook workbook, Action<WorkbookWarning>
     public required StyleTable StyleTable { get; init; }
 
     /// <summary>Reports something the format cannot carry.</summary>
-    public void Warn(WorkbookWarning warning) => warn(warning);
+    public void Warn(WorkbookWarning warning) => _warn(warning);
 
     /// <summary>Total number of times a shared string was referenced, which the SST records.</summary>
     public int TotalStringReferences { get; private set; }
@@ -47,8 +58,11 @@ internal sealed class XlsWriteContext(Workbook workbook, Action<WorkbookWarning>
     /// <summary>Character-formatting runs parallel to <see cref="SharedStrings"/>.</summary>
     public IReadOnlyList<(ushort CharPos, ushort FontIndex)[]?> SharedStringRuns => _sharedStringRuns;
 
-    /// <summary>The sheets each ExternSheet entry points at, in order.</summary>
-    public IReadOnlyList<int> ExternSheetTargets => _externSheetTargets;
+    /// <summary>
+    /// What the entries of the link table lead to, in order: the first and the last of a run of
+    /// sheets, or <see cref="AllNames"/> twice.
+    /// </summary>
+    public IReadOnlyList<(int First, int Last)> Links => _linkList;
 
     /// <summary>Style handles mapped to XF indexes in the file's own table.</summary>
     public required IReadOnlyDictionary<int, int> XfByStyle { get; init; }
@@ -111,29 +125,34 @@ internal sealed class XlsWriteContext(Workbook workbook, Action<WorkbookWarning>
         (uint)xfIndex < (uint)TemporalByXf.Count ? TemporalByXf[xfIndex] : Styles.TemporalKind.None;
 
     /// <summary>
-    /// Returns the ExternSheet index of a sheet by name, adding one on first use. A formula
-    /// naming another sheet points at this table rather than at the sheet directly.
+    /// Returns the position in the link table of a run of sheets, given by its first and last
+    /// name, adding an entry on first use. A formula naming another sheet points at this table
+    /// rather than at the sheet directly. Nothing for a sheet that does not exist.
     /// </summary>
-    public int? ExternSheetFor(string sheetName)
+    public int? ExternSheetFor(string firstSheet, string lastSheet)
     {
-        if (_externSheets.TryGetValue(sheetName, out int index))
-            return index;
-
-        int sheet = IndexOfSheet(sheetName);
-        if (sheet < 0)
+        if (!_sheets.TryGetValue(firstSheet, out int first) || !_sheets.TryGetValue(lastSheet, out int last))
             return null;
 
-        index = _externSheetTargets.Count;
-        _externSheets[sheetName] = index;
-        _externSheetTargets.Add(sheet);
-        return index;
+        return LinkTo((Math.Min(first, last), Math.Max(first, last)));
     }
 
-    /// <summary>Returns the zero-based index of a defined name, or null when there is none.</summary>
-    public int? NameIndexFor(string name) => _nameIndexes.TryGetValue(name, out int index) ? index : null;
+    /// <summary>
+    /// Returns the position in the link table of the names of this workbook, the way to one that
+    /// belongs to another sheet than the formula.
+    /// </summary>
+    public int ExternSheetForNames() => LinkTo((AllNames, AllNames));
 
-    /// <summary>Records where a defined name sits in the Lbl table.</summary>
-    public void RegisterName(string name, int index) => _nameIndexes[name] = index;
+    private int LinkTo((int First, int Last) target)
+    {
+        if (!_links.TryGetValue(target, out int index))
+        {
+            _links[target] = index = _linkList.Count;
+            _linkList.Add(target);
+        }
+
+        return index;
+    }
 
     /// <summary>
     /// The drawings the sheets created, in order. Notes live in a drawing, and the workbook-wide
@@ -182,16 +201,5 @@ internal sealed class XlsWriteContext(Workbook workbook, Action<WorkbookWarning>
         _blips.Add((content, format, 1));
         _blipByHash[key] = _blips.Count;
         return _blips.Count;
-    }
-
-    private int IndexOfSheet(string name)
-    {
-        for (int i = 0; i < workbook.Sheets.Count; i++)
-        {
-            if (string.Equals(workbook.Sheets[i].Name, name, StringComparison.OrdinalIgnoreCase))
-                return i;
-        }
-
-        return -1;
     }
 }

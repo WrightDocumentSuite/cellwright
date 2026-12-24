@@ -9,7 +9,7 @@ namespace Cellwright.Formulas.Engine;
 /// </summary>
 internal static class SharedFormulaExpander
 {
-    /// <summary>Expands every shared group of every sheet; array groups are left alone.</summary>
+    /// <summary>Expands every shared group of every sheet.</summary>
     public static void Expand(Workbook workbook, ProgramCache programs, Action<WorkbookWarning>? onWarning)
     {
         foreach (Worksheet sheet in workbook.Sheets)
@@ -17,17 +17,10 @@ internal static class SharedFormulaExpander
             if (sheet.FormulaGroups.Count == 0)
                 continue;
 
-            List<FormulaGroup> remaining = [];
             foreach (FormulaGroup group in sheet.FormulaGroups)
-            {
-                if (group.Kind == FormulaGroupKind.Shared)
-                    ExpandGroup(sheet, group, workbook, programs, onWarning);
-                else
-                    remaining.Add(group);
-            }
+                ExpandGroup(sheet, group, workbook, programs, onWarning);
 
             sheet.FormulaGroups.Clear();
-            sheet.FormulaGroups.AddRange(remaining);
         }
     }
 

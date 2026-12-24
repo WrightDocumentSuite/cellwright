@@ -402,10 +402,13 @@ public sealed class SheetOrderTests
         source["A1"] = "Product";
         source["B1"] = "Amount";
         source.Tables.Add("Sales", "A1:B4");
+        source.Cell("D1").SetFormula("SUM(Sales)+SUM(Sales[Amount])");
 
         Worksheet copy = workbook.Sheets.Copy(source, "Data copy");
         Assert.Equal("Sales", Assert.Single(source.Tables).Name);
         Assert.Equal("Sales2", Assert.Single(copy.Tables).Name);
+        Assert.Equal("SUM(Sales)+SUM(Sales[Amount])", source.Cell("D1").Formula);
+        Assert.Equal("SUM(Sales2)+SUM(Sales2[Amount])", copy.Cell("D1").Formula);
     }
 
     [Fact]

@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.Json;
 using Xunit;
 
 namespace Cellwright.Formulas.Tests;
@@ -130,10 +132,157 @@ public sealed class FinancialFunctionTests
             precision: 8);
     }
 
+    /// <summary>
+    /// A rate next to nothing, as a difference of two percentages leaves it, and a term over which
+    /// the growth is no number any more. Excel 16.0 (build 20326) answers both.
+    /// </summary>
     [Theory]
+    [InlineData("PMT(0.1-0.0999999999999999,10,1000)", -100.00000000000006)]
+    [InlineData("PMT(1E-300,10,1000)", -100.00000000000001)]
+    [InlineData("PMT(1E-12,10,1000)", -100.00000000055002)]
+    [InlineData("PMT(1E-9,10,1000,500,1)", -150.00000017500003)]
+    [InlineData("PMT(-1E-9,10,1000)", -99.99999944999999)]
+    [InlineData("PMT(0.5,2000,1)", -0.5)]
+    [InlineData("PMT(0.5,2000,1,1)", -0.5)]
+    [InlineData("PMT(0.5,2000,1,0,1)", -0.3333333333333333)]
+    [InlineData("PMT(0.05,-10,1000)", 79.50457496545668)]
+    [InlineData("IPMT(1E-12,2,10,1000)", -9.000000000004502e-10)]
+    [InlineData("IPMT(0.5,2000,2000,1)", -0.16666666666666666)]
+    [InlineData("IPMT(0.0000001,2147483640,3000000000,1000)", -9.999999999999999e-05)]
+    [InlineData("PPMT(1E-15,1,10,1000)", -99.99999999999956)]
+    [InlineData("PPMT(0.0000001,2147483640,3000000000,1000)", -9.455548351485318e-42)]
+    [InlineData("CUMIPMT(0.5,1E+300,1,1,10,0)", -5.0)]
+    [InlineData("CUMPRINC(0.5,1700,1,1690,1700,0)", -0.9884389800561116)]
+    [InlineData("CUMPRINC(1E-15,10,1000,1,2,0)", -199.99999999999923)]
+    [InlineData("CUMIPMT(0.0000001,3000000000,1000,2147483640,2147483647,0)", -0.0007999999999999999)]
+    [InlineData("CUMIPMT(0.1,3E+9,1000,2.5E+9,2.6E+9,0)", -10000000100.0)]
+    [InlineData("PMT(-0.6,28.5,88,3,0)", -1.8000000002488297)]
+    [InlineData("PMT(-0.99,10,1000,100,0)", -99.0)]
+    [InlineData("PPMT(-0.99,1,10,88,3,0)", -90.09)]
+    [InlineData("PPMT(-0.99,2,10,88,3,1)", -90.08999999999986)]
+    [InlineData("PPMT(-0.99,28.5,28.5,88,3,0)", -9.009000000000036e-54)]
+    [InlineData("PPMT(-0.6,28,28,11,4,0)", -1.621295865865065e-10)]
+    [InlineData("IPMT(-0.6,1.5,28.5,88,3,1)", 81.83018012236806)]
+    [InlineData("IPMT(-0.6,14.25,28.5,88,3,1)", -4.499271504009863)]
+    [InlineData("IPMT(-0.99,2,28.5,88,3,1)", -206.90999999999954)]
+    [InlineData("IPMT(-0.3,1,20000,88,3,1)", 0.0)]
+    public void AnAnnuityKeepsItsDigitsAtTheEnds(string formula, double expected)
+    {
+        AssertClose(expected, formula);
+    }
+
+    /// <summary>Any type but zero is the start of the period, to all but the two that add periods up.</summary>
+    [Theory]
+    [InlineData("PMT(0.1,5,1000,200,2)", -269.5972517760859)]
+    [InlineData("PMT(0.1,5,1000,200,-1)", -269.5972517760859)]
+    [InlineData("PMT(0.1,5,1000,200,0.5)", -269.5972517760859)]
+    [InlineData("FV(0.1,5,-100,1000,2)", -938.9489999999997)]
+    [InlineData("PV(0.1,5,-100,1000,2)", -203.93477842422536)]
+    [InlineData("NPER(0.1,-100,300,0,2)", 3.3412352360716455)]
+    [InlineData("RATE(5,-100,300,0,2)", 0.3490344565614782)]
+    public void AnyTypeButZeroIsTheStartOfThePeriod(string formula, double expected)
+    {
+        AssertClose(expected, formula);
+    }
+
+    /// <summary>Only the whole periods inside a span are added up.</summary>
+    [Theory]
+    [InlineData("CUMPRINC(0.1,10,1000,1.5,10,0)", -937.2546051174884)]
+    [InlineData("CUMPRINC(0.1,10,1000,2,10,0)", -937.2546051174884)]
+    [InlineData("CUMPRINC(0.1,10,1000,1.2,1.8,0)", 0.0)]
+    [InlineData("CUMIPMT(0.1,10,1000,1.5,1.9,1)", 0.0)]
+    [InlineData("CUMPRINC(0.09/12,360,125000,1,24,1)", -2705.313644133321)]
+    [InlineData("CUMIPMT(0.09/12,360,125000,1,24,1)", -21253.67246836641)]
+    [InlineData("CUMIPMT(0.1,10.5,1000,1,10,0)", -654.8691272684392)]
+    public void ASpanCountsItsWholePeriods(string formula, double expected)
+    {
+        AssertClose(expected, formula);
+    }
+
+    /// <summary>
+    /// The French depreciations over all their periods and by every basis, as Excel 16.0 (build
+    /// 20326) answered. <c>{0}</c> in a formula counts the answers of its line from zero.
+    /// </summary>
+    [Fact]
+    public void TheFrenchDepreciationsAgreeWithExcelPeriodByPeriod()
+    {
+        var differences = new List<string>();
+        int asked = 0;
+        foreach (JsonElement line in ArraySurvey.Lines("excel-depreciation.jsonl"))
+        {
+            Workbook book = Workbook.Create();
+            if (line.TryGetProperty("date1904", out _))
+                book.DateSystem = ExcelDateSystem.Date1904;
+            Worksheet sheet = book.Sheets.Add("S");
+
+            int number = 0;
+            foreach (JsonElement expected in line.GetProperty("excel").EnumerateArray())
+            {
+                string formula = line.GetProperty("formula").GetString()!
+                    .Replace("{0}", number++.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+                CellValue actual = sheet.Evaluate(formula, "A1");
+                asked++;
+                if (!ArraySurvey.IsSame(expected, actual))
+                    differences.Add($"{formula}: expected {expected.GetRawText()}, got {actual}");
+            }
+        }
+
+        Assert.True(differences.Count == 0, string.Join(Environment.NewLine, differences.Take(40)));
+        Assert.Equal(1896, asked);
+    }
+
+    [Theory]
+    [InlineData("AMORLINC(1000,39679,39813,100,8.99,0.1,1)", 100.0)]
+    [InlineData("AMORLINC(1000,39679,39813,100,9.01,0.1,1)", 63.38797814207646)]
+    [InlineData("AMORLINC(1000,39679,39813,100,0.5,0.1,1)", 100.0)]
+    [InlineData("AMORLINC(1000,39679,39813,1000,1,0.1,1)", 0.0)]
+    [InlineData("AMORLINC(1000,39679,39813,0,2147483648,0.1,1)", 0.0)]
+    [InlineData("AMORLINC(1000,39679,39813,0,999999,0.000001,1)", 0.001)]
+    [InlineData("AMORLINC(1000,39679,39813,0,1000001,0.000001,1)", 0.0)]
+    [InlineData("AMORLINC(1000,39679,39813,0,2147483646,1E-300,1)", 1e-297)]
+    [InlineData("AMORDEGRC(1000,39679,39813,900,0,0.2,1)", 100.0)]
+    [InlineData("AMORDEGRC(1000,39679,39813,900,1,0.2,1)", 360.0)]
+    [InlineData("AMORDEGRC(1000,39813,39813,601,1,0.2,1)", 240.0)]
+    [InlineData("AMORDEGRC(100000,39813,39813,0,1,0.35,1)", 24938.0)]
+    [InlineData("AMORDEGRC(1,39679,39813,0,2147483646,0.1,1)", 0.0)]
+    [InlineData("AMORDEGRC(10000000000,39814,40100,500,9999997,0.0000001,1)", 205.0)]
+    [InlineData("AMORDEGRC(10000000000,39814,40100,500,9999998,0.0000001,1)", 410425092.0)]
+    [InlineData("AMORDEGRC(10000000000,39814,40100,0,9999999,0.0000001,1)", 410425092.0)]
+    public void ADepreciationEndsWithTheLifeOfTheAsset(string formula, double expected)
+    {
+        AssertClose(expected, formula);
+    }
+
+    /// <summary>As close as the digits of a double allow after a few operations.</summary>
+    private static void AssertClose(double expected, string formula)
+    {
+        double actual = Eval(formula).GetNumber();
+        Assert.True(Math.Abs(actual - expected) <= 1e-9 * Math.Abs(expected), $"{formula}: expected {expected:R}, got {actual:R}");
+    }
+
+    [Theory]
+    [InlineData("PMT(-1,10,1000)")]
+    [InlineData("PMT(-0.5,2000,1)")]
+    [InlineData("PMT(0,0,1000)")]
+    [InlineData("CUMIPMT(0.1,10.5,1000,1,11,0)")]
+    [InlineData("CUMPRINC(0.1,10.5,1000,1,10.9,0)")]
+    [InlineData("CUMIPMT(0.1,10,1000,5.5,5.2,0)")]
+    [InlineData("CUMIPMT(0.1,10,1000,1,10,0.999999)")]
+    [InlineData("CUMIPMT(0.1,10,1000,1,10,1.5)")]
+    [InlineData("AMORLINC(1000,39813,39679,100,0,0.1,1)")]
+    [InlineData("AMORLINC(1000,39679,39813,2000,1,0.1,1)")]
+    [InlineData("AMORLINC(0,39679,39813,0,1,0.1,1)")]
+    [InlineData("AMORLINC(1000,39679,39813,100,-0.5,0.1,1)")]
+    [InlineData("AMORDEGRC(1000,39679,39813,0,1,0.5,1)")]
+    [InlineData("AMORDEGRC(1000,39813,39679,100,1,0.2,1)")]
     [InlineData("IPMT(0.1/12,0,12,1000)")]
     [InlineData("IPMT(0.1/12,13,12,1000)")]
     [InlineData("PPMT(0.1/12,13,12,1000)")]
+    [InlineData("PPMT(-0.3,1,20000,88,3)")]
+    [InlineData("IPMT(-0.3,1,20000,88,3)")]
+    [InlineData("PPMT(-0.99,2,200,88,3)")]
+    [InlineData("PMT(0.05,20,9E+307,9E+307)")]
+    [InlineData("IPMT(0.017,2,2491.5,9E+307,9E+307)")]
     [InlineData("NPER(0,0,1000)")]
     [InlineData("NPER(0.1,-100,1000,-100000)")]
     [InlineData("IRR(A2:A6)")]

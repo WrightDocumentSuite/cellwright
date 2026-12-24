@@ -145,7 +145,7 @@ internal static class ConditionalFormatWriter
         // Excel evaluates a text rule through a formula rather than the attributes, and a rule
         // built from the model has none, so the equivalent one is generated here.
         string? generated = rule.Formulas.Count == 0 && IsTextRule(rule.Type)
-            ? TextRuleFormula(rule, rule.Ranges[0])
+            ? TextRuleFormula(rule, RangeRef.Around(rule.Ranges).Start)
             : null;
 
         if (!HasChildren(rule) && generated is null)
@@ -453,9 +453,9 @@ internal static class ConditionalFormatWriter
     };
 
     /// <summary>The formula that expresses a text rule, written for the range's top-left cell.</summary>
-    private static string TextRuleFormula(ConditionalFormatRule rule, RangeRef first)
+    private static string TextRuleFormula(ConditionalFormatRule rule, CellRef anchor)
     {
-        string cell = new CellRef(first.Start.Row, first.Start.Column).ToString();
+        string cell = anchor.ToString();
         string needle = "\"" + (rule.Text ?? "").Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
         int length = (rule.Text ?? "").Length;
         string count = length.ToString(CultureInfo.InvariantCulture);

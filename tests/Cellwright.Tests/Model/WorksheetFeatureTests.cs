@@ -254,6 +254,35 @@ public sealed class WorksheetFeatureTests
         Assert.Equal(["Region", "Column2", "Column3"], Assert.Single(loaded.Tables).Columns);
     }
 
+    /// <summary>
+    /// Excel understands a table without brackets from a keyboard only. In a cell of a file it
+    /// takes one for a name nobody has defined, and over one in a defined name it refuses the file.
+    /// </summary>
+    [Fact]
+    public async Task Tables_NamedAsAWhole_GetTheirBracketsInTheFile()
+    {
+        var book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("S");
+        sheet["A1"] = "Qty";
+        sheet["A2"] = 5;
+        sheet.Tables.Add("Sales", "A1:A2");
+        book.Names.Add("Everything", "=Sales");
+        sheet.Cell("C1").SetFormula("SUM(Sales)+SUM(Sales[Qty])");
+        sheet.Cell("C2").SetFormula("LET(Sales,1,Sales)&\"Sales\"");
+        sheet.Cell("C3").SetFormula("SUM(Everything)");
+
+        Workbook loaded = await SaveAndReloadAsync(book);
+
+        Assert.Equal("SUM(Sales[])+SUM(Sales[Qty])", loaded.Sheets[0].Cell("C1").Formula);
+        Assert.Equal("LET(Sales,1,Sales)&\"Sales\"", loaded.Sheets[0].Cell("C2").Formula);
+        Assert.Equal("SUM(Everything)", loaded.Sheets[0].Cell("C3").Formula);
+        Assert.Equal("Sales[]", Assert.Single(loaded.Names).RefersTo);
+
+        // What was entered stays as it was entered.
+        Assert.Equal("SUM(Sales)+SUM(Sales[Qty])", sheet.Cell("C1").Formula);
+        Assert.Equal("Sales", Assert.Single(book.Names).RefersTo);
+    }
+
     [Fact]
     public async Task DataValidations_ListAndBounds_RoundTrip()
     {

@@ -11,11 +11,11 @@ internal static class ConditionalFunctions
         builder.Add("SUMIF", 2, 3, (c, a) => SingleCriterion(c, a, Reduction.Sum), wantsRawReferences: true, acceptsErrors: true);
         builder.Add("AVERAGEIF", 2, 3, (c, a) => SingleCriterion(c, a, Reduction.Average), wantsRawReferences: true, acceptsErrors: true);
         builder.Add("COUNTIF", 2, 2, (c, a) => SingleCriterion(c, a, Reduction.Count), wantsRawReferences: true, acceptsErrors: true);
-        builder.Add("SUMIFS", 3, FunctionDefinition.Unlimited, (c, a) => MultiCriteria(c, a, Reduction.Sum), wantsRawReferences: true);
-        builder.Add("AVERAGEIFS", 3, FunctionDefinition.Unlimited, (c, a) => MultiCriteria(c, a, Reduction.Average), wantsRawReferences: true);
-        builder.Add("MAXIFS", 3, FunctionDefinition.Unlimited, (c, a) => MultiCriteria(c, a, Reduction.Max), wantsRawReferences: true);
-        builder.Add("MINIFS", 3, FunctionDefinition.Unlimited, (c, a) => MultiCriteria(c, a, Reduction.Min), wantsRawReferences: true);
-        builder.Add("COUNTIFS", 2, FunctionDefinition.Unlimited, CountIfs, wantsRawReferences: true);
+        builder.Add("SUMIFS", 3, FunctionDefinition.Unlimited, (c, a) => MultiCriteria(c, a[0], a[1..], Reduction.Sum), wantsRawReferences: true, acceptsErrors: true);
+        builder.Add("AVERAGEIFS", 3, FunctionDefinition.Unlimited, (c, a) => MultiCriteria(c, a[0], a[1..], Reduction.Average), wantsRawReferences: true, acceptsErrors: true);
+        builder.Add("MAXIFS", 3, FunctionDefinition.Unlimited, (c, a) => MultiCriteria(c, a[0], a[1..], Reduction.Max), wantsRawReferences: true, acceptsErrors: true);
+        builder.Add("MINIFS", 3, FunctionDefinition.Unlimited, (c, a) => MultiCriteria(c, a[0], a[1..], Reduction.Min), wantsRawReferences: true, acceptsErrors: true);
+        builder.Add("COUNTIFS", 2, FunctionDefinition.Unlimited, (c, a) => MultiCriteria(c, null, a, Reduction.Count), wantsRawReferences: true, acceptsErrors: true);
         builder.Add("SUMPRODUCT", 1, FunctionDefinition.Unlimited, SumProduct, wantsRawReferences: true);
     }
 
@@ -28,6 +28,10 @@ internal static class ConditionalFunctions
         Min,
     }
 
+    /// <summary>
+    /// <c>SUMIF(range, criterion, [target])</c> and its like. Of the target only the top left
+    /// cell matters: what is added up from there has the shape of the range.
+    /// </summary>
     private static FormulaValue SingleCriterion(EvalContext context, ReadOnlySpan<FormulaValue> args, Reduction reduction)
     {
         // A scalar error in the criterion is a value to match, including #VALUE! from
@@ -36,153 +40,171 @@ internal static class ConditionalFunctions
             return args[0];
         if (args.Length > 2 && args[2].IsError)
             return args[2];
-        if (!Operators.TryGetArray(args[0], context, out ArrayValue test))
+        if (!Operators.TryGetElements(args[0], context, out ArrayValue tested))
             return FormulaValue.Error(ExcelError.Value);
 
-        var criterion = Criterion.Parse(Operators.Dereference(args[1], context), context);
-        ArrayValue? sum = null;
-        if (reduction != Reduction.Count)
+        var criterion = Criterion.Parse(Operators.Dereference(args[1], context), context.DateSystem);
+        if (reduction == Reduction.Count)
+            return Reduce(null, [tested], [criterion], reduction);
+        if (args.Length < 3)
+            return Reduce(tested, [tested], [criterion], reduction);
+
+        FormulaValue target = args[2];
+        if (target.IsReference && target.AsReference.Next is null)
         {
-            FormulaValue target = args.Length > 2 ? args[2] : args[0];
-            if (args.Length > 2 && target.IsReference && target.AsReference.Next is null)
+            ReferenceValue area = target.AsReference.Resize(tested.FullRows, tested.FullColumns);
+            target = FormulaValue.Reference(area);
+
+            // What would have to be added up from beyond the edge of the sheet is not even tested.
+            if (area.FullRows < tested.FullRows || area.FullColumns < tested.FullColumns)
             {
-                ReferenceValue? area = target.AsReference.Resize(test.Rows, test.Columns);
-                if (area is null)
-                    return FormulaValue.Error(ExcelError.Reference);
-                target = FormulaValue.Reference(area);
+                tested = tested.Take(
+                    Math.Min(tested.Rows, area.FullRows), Math.Min(tested.Columns, area.FullColumns),
+                    static (row, column) => (row, column), area.FullRows, area.FullColumns);
             }
-            if (!Operators.TryGetArray(target, context, out ArrayValue values))
-                return FormulaValue.Error(ExcelError.Value);
-            sum = values;
         }
 
-        var accumulator = new Aggregates.Accumulator();
-        int matches = 0;
-        for (int i = 0; i < test.Count; i++)
-        {
-            if (!criterion.Matches(test.Values[i], context))
-                continue;
-
-            matches++;
-            if (sum is null)
-                continue;
-            if (i < sum.Count && sum.Values[i].IsError)
-                return FormulaValue.Scalar(sum.Values[i]);
-            if (i < sum.Count && sum.Values[i].IsNumber)
-                accumulator.Add(sum.Values[i].GetNumber());
-        }
-
-        return Reduce(reduction, accumulator, matches);
-    }
-
-    private static FormulaValue MultiCriteria(EvalContext context, ReadOnlySpan<FormulaValue> args, Reduction reduction)
-    {
-        if (!Operators.TryGetArray(args[0], context, out ArrayValue values))
-            return FormulaValue.Error(ExcelError.Value);
-
-        if (!TryBuildFilter(context, args[1..], values.Count, out bool[] included, out FormulaValue failure))
-            return failure;
-
-        var accumulator = new Aggregates.Accumulator();
-        int matches = 0;
-        for (int i = 0; i < values.Count; i++)
-        {
-            if (!included[i])
-                continue;
-            matches++;
-            if (values.Values[i].IsNumber)
-                accumulator.Add(values.Values[i].GetNumber());
-        }
-
-        return Reduce(reduction, accumulator, matches);
-    }
-
-    private static FormulaValue CountIfs(EvalContext context, ReadOnlySpan<FormulaValue> args)
-    {
-        if (!Operators.TryGetArray(args[0], context, out ArrayValue first))
-            return FormulaValue.Error(ExcelError.Value);
-        if (!TryBuildFilter(context, args, first.Count, out bool[] included, out FormulaValue failure))
-            return failure;
-
-        int count = 0;
-        foreach (bool match in included)
-        {
-            if (match)
-                count++;
-        }
-
-        return FormulaValue.Number(count);
+        return Operators.TryGetElements(target, context, out ArrayValue values)
+            ? Reduce(values, [tested], [criterion], reduction)
+            : FormulaValue.Error(ExcelError.Value);
     }
 
     /// <summary>
-    /// Builds the mask of positions satisfying every (range, criterion) pair. Ranges must have
-    /// the same shape, which Excel also requires.
+    /// <c>SUMIFS(target, range, criterion, …)</c> and its like. All ranges must have the same
+    /// number of rows and of columns, not just the same number of cells.
     /// </summary>
-    private static bool TryBuildFilter(
-        EvalContext context, ReadOnlySpan<FormulaValue> pairs, int length, out bool[] included, out FormulaValue failure)
+    private static FormulaValue MultiCriteria(
+        EvalContext context, FormulaValue? target, ReadOnlySpan<FormulaValue> pairs, Reduction reduction)
     {
-        included = new bool[length];
-        included.AsSpan().Fill(true);
-        failure = FormulaValue.Blank;
-
-        for (int pair = 0; pair + 1 < pairs.Length; pair += 2)
+        ArrayValue? values = null;
+        if (target is { } given)
         {
-            if (!Operators.TryGetArray(pairs[pair], context, out ArrayValue test) || test.Count != length)
-            {
-                failure = FormulaValue.Error(ExcelError.Value);
-                return false;
-            }
+            if (given.IsError)
+                return given;
+            if (!Operators.TryGetElements(given, context, out ArrayValue elements))
+                return FormulaValue.Error(ExcelError.Value);
+            values = elements;
+        }
 
-            var criterion = Criterion.Parse(Operators.Dereference(pairs[pair + 1], context), context);
-            for (int i = 0; i < length; i++)
-            {
-                if (included[i] && !criterion.Matches(test.Values[i], context))
-                    included[i] = false;
-            }
+        var tested = new ArrayValue[pairs.Length / 2];
+        var criteria = new Criterion[tested.Length];
+        for (int i = 0; i < tested.Length; i++)
+        {
+            if (pairs[i * 2].IsError)
+                return pairs[i * 2];
+            if (!Operators.TryGetElements(pairs[i * 2], context, out tested[i]) || !HaveSameShape(tested[i], values ?? tested[0]))
+                return FormulaValue.Error(ExcelError.Value);
+            criteria[i] = Criterion.Parse(Operators.Dereference(pairs[(i * 2) + 1], context), context.DateSystem);
+        }
+
+        return Reduce(values, tested, criteria, reduction);
+    }
+
+    private static bool HaveSameShape(ArrayValue left, ArrayValue right) =>
+        left.FullRows == right.FullRows && left.FullColumns == right.FullColumns;
+
+    /// <summary>
+    /// Goes through the values at every position where all criteria are met. An error among them
+    /// is the answer; anything else that is no number is passed over.
+    /// </summary>
+    private static FormulaValue Reduce(ArrayValue? values, ArrayValue[] tested, Criterion[] criteria, Reduction reduction)
+    {
+        // Whole columns are cut at the last cell in use, which differs from sheet to sheet.
+        int rows = values?.Rows ?? 0;
+        int columns = values?.Columns ?? 0;
+        foreach (ArrayValue range in tested)
+        {
+            rows = Math.Max(rows, range.Rows);
+            columns = Math.Max(columns, range.Columns);
+        }
+
+        CellValue[]? target = values?.PaddedTo(rows, columns).Values;
+        CellValue[][] sources = Array.ConvertAll(tested, range => range.PaddedTo(rows, columns).Values);
+        var accumulator = new Aggregates.Accumulator();
+        long matches = 0;
+        for (int i = 0; i < rows * columns; i++)
+        {
+            if (!AreMet(criteria, sources, i))
+                continue;
+
+            matches++;
+            if (target is null)
+                continue;
+            if (target[i].IsError)
+                return FormulaValue.Scalar(target[i]);
+            if (target[i].IsNumber)
+                accumulator.Add(target[i].GetNumber());
+        }
+
+        // Everything after what was read is blank, and may be what is counted.
+        long rest = ((long)tested[0].FullRows * tested[0].FullColumns) - ((long)rows * columns);
+        if (reduction == Reduction.Count && rest > 0 && Array.TrueForAll(criteria, static c => c.Matches(CellValue.Blank)))
+            matches += rest;
+
+        return reduction switch
+        {
+            Reduction.Count => FormulaValue.Number(matches),
+            Reduction.Average => accumulator.Count == 0
+                ? FormulaValue.Error(ExcelError.DivisionByZero)
+                : FormulaValue.Number(accumulator.Sum / accumulator.Count),
+            Reduction.Max => FormulaValue.Number(accumulator.Count == 0 ? 0 : accumulator.Max),
+            Reduction.Min => FormulaValue.Number(accumulator.Count == 0 ? 0 : accumulator.Min),
+            _ => FormulaValue.Number(accumulator.Sum),
+        };
+    }
+
+    private static bool AreMet(Criterion[] criteria, CellValue[][] sources, int position)
+    {
+        for (int i = 0; i < criteria.Length; i++)
+        {
+            if (!criteria[i].Matches(sources[i][position]))
+                return false;
         }
 
         return true;
     }
 
-    private static FormulaValue Reduce(Reduction reduction, in Aggregates.Accumulator accumulator, int matches) => reduction switch
-    {
-        Reduction.Count => FormulaValue.Number(matches),
-        Reduction.Average => accumulator.Count == 0
-            ? FormulaValue.Error(ExcelError.DivisionByZero)
-            : FormulaValue.Number(accumulator.Sum / accumulator.Count),
-        Reduction.Max => FormulaValue.Number(accumulator.Count == 0 ? 0 : accumulator.Max),
-        Reduction.Min => FormulaValue.Number(accumulator.Count == 0 ? 0 : accumulator.Min),
-        _ => FormulaValue.Number(accumulator.Sum),
-    };
-
+    /// <summary>
+    /// <c>SUMPRODUCT(array, …)</c>. Only numbers count: text and logicals are zeros, which is why
+    /// formulas turn a comparison into numbers with <c>--</c> or by multiplying first.
+    /// </summary>
     private static FormulaValue SumProduct(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        if (!Operators.TryGetArray(args[0], context, out ArrayValue first))
+        // An error in any of the arrays comes before one that is of another size.
+        var factors = new ArrayValue[args.Length];
+        int rows = 0;
+        int columns = 0;
+        for (int i = 0; i < factors.Length; i++)
+        {
+            if (!Operators.TryGetElements(args[i], context, out factors[i]))
+                return FormulaValue.Error(ExcelError.Value);
+            if (factors[i].FirstError is { } error)
+                return FormulaValue.Error(error);
+
+            rows = Math.Max(rows, factors[i].Rows);
+            columns = Math.Max(columns, factors[i].Columns);
+        }
+
+        if (!Array.TrueForAll(factors, factor => HaveSameShape(factor, factors[0])))
             return FormulaValue.Error(ExcelError.Value);
 
+        ArrayValue[] padded = Array.ConvertAll(factors, factor => factor.PaddedTo(rows, columns));
         double total = 0;
-        for (int i = 0; i < first.Count; i++)
+        for (int i = 0; i < rows * columns; i++)
         {
             double product = 1;
-            for (int a = 0; a < args.Length; a++)
+            foreach (ArrayValue factor in padded)
             {
-                if (!Operators.TryGetArray(args[a], context, out ArrayValue operand) || operand.Count != first.Count)
-                    return FormulaValue.Error(ExcelError.Value);
-
-                CellValue value = operand.Values[i];
-                if (value.IsError)
-                    return FormulaValue.Scalar(value);
-
+                ref readonly CellValue value = ref factor.Values[i];
                 product *= value.Kind switch
                 {
                     CellValueKind.Number => value.GetNumber(),
-                    CellValueKind.Boolean => value.GetBoolean() ? 1 : 0,
                     CellValueKind.DateTime or CellValueKind.TimeSpan => value.ToSerialNumber(context.DateSystem),
                     _ => 0,
                 };
             }
 
-            total += product;
+            total += product * padded[0].WeightAt(i);
         }
 
         return FormulaValue.Number(total);

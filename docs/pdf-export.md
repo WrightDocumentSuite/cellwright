@@ -178,9 +178,10 @@ var options = new PdfExportOptions
 book.SaveAsPdf("report.pdf", options);
 ```
 
-The copy-aware callback receives both the top-left cell of the rule's first range and the cell being
-printed. `EvaluateCopied` compiles the stored formula text once and applies the relative row/column
-offset while it runs, so `$D2`, `ROW()`, and `COLUMN()` retain Excel semantics without retaining one
+The copy-aware callback receives both the top-left cell of the rule's ranges (with several, of the
+rectangle around them, which is where Excel counts from) and the cell being printed.
+`EvaluateCopied` compiles the stored formula text once and applies the relative row/column offset
+while it runs, so `$D2`, `ROW()`, and `COLUMN()` retain Excel semantics without retaining one
 translated program per target cell. The older `FormulaEvaluator` property remains available for
 custom engines; it receives already-translated text and the target cell. The built-in
 `EvaluateCopied` callback begins an independent formula pass per target, so volatile `NOW()` and

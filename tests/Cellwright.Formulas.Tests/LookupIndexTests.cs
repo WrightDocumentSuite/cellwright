@@ -79,15 +79,14 @@ public sealed class LookupIndexTests
     [Theory]
     [InlineData(ScannedRows)]
     [InlineData(IndexedRows)]
-    public void BlanksAndErrorsInTheKeyColumnFallBackToScanning(int rows)
+    public void BlanksAndErrorsInTheKeyColumnArePassedOver(int rows)
     {
         Worksheet sheet = BuildTable(rows);
         sheet.Cell(5, 1).Clear();
         sheet.Cell(6, 1).SetValue(CellValue.Error(ExcelError.DivisionByZero));
 
-        // A blank compares equal to zero in a scan, and that is what the engine has always
-        // reported; the index must not quietly change the answer.
-        Assert.Equal(50.0, sheet.Evaluate($"VLOOKUP(0,$A$1:$B${rows},2,FALSE)", "E1").GetNumber());
+        // An empty cell counts as zero in arithmetic and still is not a zero to be found.
+        Assert.Equal(ExcelError.NotAvailable, sheet.Evaluate($"VLOOKUP(0,$A$1:$B${rows},2,FALSE)", "E1").GetError());
         Assert.Equal(70.0, sheet.Evaluate($"VLOOKUP(7,$A$1:$B${rows},2,FALSE)", "E1").GetNumber());
     }
 

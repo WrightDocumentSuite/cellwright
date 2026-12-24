@@ -161,22 +161,25 @@ internal static class XlsbWorkbookPart
 
         int offset = 9;
         string name = Biff12Values.ReadString(body, ref offset);
-        if (name.Length == 0 || offset + 4 > body.Length)
-            return;
+        Biff12Values.TryReadFormula(
+            body, ref offset, out ReadOnlySpan<byte> formula, out ReadOnlySpan<byte> constants);
 
-        int tokens = (int)BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
-        offset += 4;
-        if (tokens < 0 || offset + tokens > body.Length)
-            return;
-
+        // Formulas count the names, so even one that cannot be read has to keep its place. The
+        // names of Excel's own come without the prefix every other format gives them.
+        bool isBuiltIn = (flags & 0x20) != 0;
         globals.Names.Add(new XlsDefinedName(
-            name,
-            body.Slice(offset, tokens).ToArray(),
+            isBuiltIn ? $"_xlnm.{name}" : name,
+            formula.ToArray(),
+            constants.ToArray(),
             scope == 0xFFFFFFFF ? 0 : (int)scope + 1,
             (flags & 0x1) != 0,
-            IsBuiltIn: (flags & 0x20) != 0));
+            isBuiltIn));
     }
 
+    /// <summary>
+    /// Reads a link to another workbook, which only names the relationship its part is found by.
+    /// The reader of the package puts what the part says in its place.
+    /// </summary>
     private static XlsSupBook ReadExternalBook(ReadOnlySpan<byte> body)
     {
         int offset = 0;

@@ -8,9 +8,6 @@ internal enum LookupAxis
 
     /// <summary>The first row, as <c>HLOOKUP</c> searches it.</summary>
     FirstRow = 1,
-
-    /// <summary>Every cell in reading order, as <c>MATCH</c> and <c>XLOOKUP</c> search it.</summary>
-    AllValues = 2,
 }
 
 /// <summary>
@@ -18,10 +15,8 @@ internal enum LookupAxis
 /// lookup answers in constant time instead of scanning.
 /// </summary>
 /// <remarks>
-/// The index has to agree with the linear scan exactly, and the comparison the scan uses is
-/// only a well-behaved equivalence for numbers, text and logicals. Blanks and errors compare
-/// equal to zero under those rules, which cannot be hashed consistently, so a line containing
-/// either is left unindexed and the caller keeps scanning.
+/// The index has to agree with <see cref="LookupSearch.Equal"/> exactly. Only numbers, text and
+/// logicals are ever equal to a key there, so blank cells and errors are left out of it.
 /// </remarks>
 internal sealed class LookupIndex
 {
@@ -39,28 +34,23 @@ internal sealed class LookupIndex
 
     /// <summary>
     /// Builds an index over one axis, or returns <see langword="null"/> when the line is too
-    /// short or holds values that must fall back to scanning.
+    /// short to be worth one.
     /// </summary>
     public static LookupIndex? TryBuild(ArrayValue array, LookupAxis axis, ExcelDateSystem dateSystem)
     {
-        int length = Length(array, axis);
-        if (length < MinLength)
+        var line = new LookupLine(array, axis);
+        if (line.Count < MinLength)
             return null;
 
         var index = new LookupIndex();
-        for (int position = 0; position < length; position++)
-        {
-            if (!index.TryAdd(Value(array, axis, position), position, dateSystem))
-                return null;
-        }
+        for (int position = 0; position < line.Count; position++)
+            index.Add(line[position], position, dateSystem);
 
         return index;
     }
 
     /// <summary>Whether a key can be answered from the index at all.</summary>
-    public static bool CanSearch(in CellValue key) =>
-        key.Kind is CellValueKind.Number or CellValueKind.Text or CellValueKind.Boolean
-            or CellValueKind.DateTime or CellValueKind.TimeSpan;
+    public static bool CanSearch(in CellValue key) => !key.IsBlank && !key.IsError;
 
     /// <summary>Finds the first position holding the key.</summary>
     public bool TryFind(in CellValue key, ExcelDateSystem dateSystem, out int position)
@@ -74,51 +64,37 @@ internal sealed class LookupIndex
                 position = key.GetBoolean() ? _trueIndex : _falseIndex;
                 return position >= 0;
 
-            case CellValueKind.Number or CellValueKind.DateTime or CellValueKind.TimeSpan:
-                return _numbers.TryGetValue(key.ToSerialNumber(dateSystem), out position);
-
-            default:
+            case CellValueKind.Blank or CellValueKind.Error:
                 position = -1;
                 return false;
+
+            default:
+                return _numbers.TryGetValue(key.ToSerialNumber(dateSystem), out position);
         }
     }
 
-    private bool TryAdd(in CellValue value, int position, ExcelDateSystem dateSystem)
+    private void Add(in CellValue value, int position, ExcelDateSystem dateSystem)
     {
         switch (value.Kind)
         {
             case CellValueKind.Text:
                 _texts.TryAdd(value.GetText(), position);
-                return true;
+                break;
+
+            case CellValueKind.Boolean when value.GetBoolean():
+                _trueIndex = _trueIndex < 0 ? position : _trueIndex;
+                break;
 
             case CellValueKind.Boolean:
-                if (value.GetBoolean())
-                    _trueIndex = _trueIndex < 0 ? position : _trueIndex;
-                else
-                    _falseIndex = _falseIndex < 0 ? position : _falseIndex;
-                return true;
+                _falseIndex = _falseIndex < 0 ? position : _falseIndex;
+                break;
 
-            case CellValueKind.Number or CellValueKind.DateTime or CellValueKind.TimeSpan:
-                _numbers.TryAdd(value.ToSerialNumber(dateSystem), position);
-                return true;
+            case CellValueKind.Blank or CellValueKind.Error:
+                break;
 
             default:
-                // Blanks and errors compare equal to zero in a scan; refuse to index the line.
-                return false;
+                _numbers.TryAdd(value.ToSerialNumber(dateSystem), position);
+                break;
         }
     }
-
-    private static int Length(ArrayValue array, LookupAxis axis) => axis switch
-    {
-        LookupAxis.FirstColumn => array.Rows,
-        LookupAxis.FirstRow => array.Columns,
-        _ => array.Count,
-    };
-
-    private static CellValue Value(ArrayValue array, LookupAxis axis, int position) => axis switch
-    {
-        LookupAxis.FirstColumn => array[position, 0],
-        LookupAxis.FirstRow => array[0, position],
-        _ => array.Values[position],
-    };
 }

@@ -101,7 +101,11 @@ public sealed class DataValidation
     /// <summary>How <see cref="Formula1"/> and <see cref="Formula2"/> bound the value.</summary>
     public DataValidationOperator Operator { get; init; }
 
-    /// <summary>First bound, list source or custom condition, without the leading <c>=</c>.</summary>
+    /// <summary>
+    /// First bound, list source or custom condition, without the leading <c>=</c>. Relative
+    /// references are written as they read in the top-left cell of the range or, of several, of
+    /// the rectangle around them.
+    /// </summary>
     public string? Formula1
     {
         get => _formula1;

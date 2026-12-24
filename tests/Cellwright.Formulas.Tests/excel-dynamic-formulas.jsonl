@@ -3,51 +3,51 @@
 {"formula": "SUM(A1:A3)", "excel": "plain"}
 {"formula": "SUM(A1:A3*2)", "excel": "dynamic"}
 {"formula": "INDEX(A1:C3,2,2)", "excel": "plain"}
-{"formula": "INDEX(A1:C3,0,2)", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "INDEX(A1:C3,0,2)", "excel": "dynamic"}
 {"formula": "OFFSET(A1,1,1)", "excel": "plain"}
-{"formula": "OFFSET(A1,1,1,2,1)", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "OFFSET(A1,1,1,2,1)", "excel": "dynamic"}
 {"formula": "INDIRECT(\"A1\")", "excel": "dynamic"}
 {"formula": "VLOOKUP(A1,A1:C3,2,0)", "excel": "plain"}
-{"formula": "VLOOKUP(A1:A2,A1:C3,2,0)", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "VLOOKUP(A1:A2,A1:C3,2,0)", "excel": "dynamic"}
 {"formula": "XLOOKUP(A1,A1:A3,B1:B3)", "excel": "plain"}
-{"formula": "XLOOKUP(A1,A1:A3,B1:C3)", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "XLOOKUP(A1,A1:A3,B1:C3)", "excel": "dynamic"}
 {"formula": "FILTER(A1:A3,A1:A3>100)", "excel": "dynamic"}
 {"formula": "IFERROR(FILTER(A1:A3,A1:A3>100),\"none\")", "excel": "dynamic"}
 {"formula": "SEQUENCE(1)", "excel": "dynamic"}
 {"formula": "SEQUENCE(3)", "excel": "dynamic"}
-{"formula": "ABS(A1:A3)", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "ABS(A1:A3)", "excel": "dynamic"}
 {"formula": "ABS(A1)", "excel": "plain"}
 {"formula": "LEN(A1)", "excel": "plain"}
 {"formula": "IF(A1>0,B1,C1)", "excel": "plain"}
-{"formula": "IF(A1>0,B1:B3,0)", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "IF(A1>0,B1:B3,0)", "excel": "dynamic"}
 {"formula": "IF(A1:A3>0,1,0)", "excel": "dynamic"}
 {"formula": "{1,2,3}", "excel": "dynamic"}
 {"formula": "{1}", "excel": "dynamic"}
 {"formula": "SUM({1,2,3})", "excel": "plain"}
 {"formula": "MyCell", "excel": "plain"}
-{"formula": "MyRange", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "MyRange", "excel": "dynamic"}
 {"formula": "MyCell*2", "excel": "plain"}
 {"formula": "MyRange*2", "excel": "dynamic"}
 {"formula": "SUM(MyRange)", "excel": "plain"}
 {"formula": "SUMPRODUCT(A1:A3,B1:B3)", "excel": "plain"}
 {"formula": "COUNTIF(A1:A3,\">0\")", "excel": "plain"}
-{"formula": "COUNTIF(A1:A3,A1:A3)", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "COUNTIF(A1:A3,A1:A3)", "excel": "dynamic"}
 {"formula": "MATCH(A1,A1:A3,0)", "excel": "plain"}
-{"formula": "MATCH(A1:A2,A1:A3,0)", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "MATCH(A1:A2,A1:A3,0)", "excel": "dynamic"}
 {"formula": "MAX(A1:A3)-MIN(A1:A3)", "excel": "plain"}
-{"formula": "A1:A3", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "A1:A3", "excel": "dynamic"}
 {"formula": "A1", "excel": "plain"}
 {"formula": "TRANSPOSE(A1:A3)", "excel": "dynamic"}
 {"formula": "UNIQUE(A1:A3)", "excel": "dynamic"}
 {"formula": "SORT(A1:A3)", "excel": "dynamic"}
 {"formula": "LET(x,A1,x+1)", "excel": "plain"}
 {"formula": "LET(x,A1:A3,x*2)", "excel": "dynamic"}
-{"formula": "LAMBDA(x,x+1)(A1)", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "LAMBDA(x,x+1)(A1)", "excel": "dynamic"}
 {"formula": "TEXT(A1,\"0.00\")", "excel": "plain"}
-{"formula": "TEXT(A1:A3,\"0.00\")", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "TEXT(A1:A3,\"0.00\")", "excel": "dynamic"}
 {"formula": "CHOOSE(1,A1,B1)", "excel": "plain"}
-{"formula": "CHOOSE(1,A1:A3,B1:B3)", "excel": "dynamic", "cellwright": "plain"}
-{"formula": "ROW(A1:A3)", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "CHOOSE(1,A1:A3,B1:B3)", "excel": "dynamic"}
+{"formula": "ROW(A1:A3)", "excel": "dynamic"}
 {"formula": "ROW()", "excel": "plain"}
 {"formula": "ROW(A1)", "excel": "plain"}
 {"formula": "SUM(INDEX(A1:C3,0,2))", "excel": "plain"}
@@ -61,7 +61,7 @@
 {"formula": "RANDARRAY(1)", "excel": "dynamic"}
 {"formula": "RAND()", "excel": "plain"}
 {"formula": "SINGLE(A1:A3)", "excel": "plain"}
-{"formula": "SWITCH(A1,1,\"a\",\"b\")", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "SWITCH(A1,1,\"a\",\"b\")", "excel": "dynamic"}
 {"formula": "XMATCH(A1,A1:A3)", "excel": "plain"}
 {"formula": "CONCAT(A1:A3)", "excel": "plain"}
 {"formula": "TEXTJOIN(\",\",TRUE,A1:A3)", "excel": "plain"}
@@ -73,26 +73,48 @@
 {"formula": "SUBTOTAL(9,A1:A3)", "excel": "plain"}
 {"formula": "LOOKUP(2,A1:A3,B1:B3)", "excel": "plain"}
 {"formula": "N(A1:A3)", "excel": "plain"}
-{"formula": "ISNUMBER(A1:A3)", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "ISNUMBER(A1:A3)", "excel": "dynamic"}
 {"formula": "ISNUMBER(A1)", "excel": "plain"}
 {"formula": "ROWS(A1:A3)", "excel": "plain"}
 {"formula": "A1:A3=B1:B3", "excel": "dynamic"}
-{"formula": "(A1:A3)", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "(A1:A3)", "excel": "dynamic"}
 {"formula": "SUM(A1:A3)+A1:A3", "excel": "dynamic"}
 {"formula": "SUMIF(A1:A3,\">0\",B1:B3)", "excel": "plain"}
-{"formula": "SUMIF(A1:A3,A1:A2,B1:B3)", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "SUMIF(A1:A3,A1:A2,B1:B3)", "excel": "dynamic"}
 {"formula": "INDEX(A1:A3,MATCH(2,A1:A3,0))", "excel": "plain"}
 {"formula": "MIN(IF(A1:A3>0,A1:A3))", "excel": "dynamic"}
 {"formula": "A1%", "excel": "plain"}
 {"formula": "A1:A3%", "excel": "dynamic"}
-{"formula": "COLUMN(A1:C1)", "excel": "dynamic", "cellwright": "plain"}
-{"formula": "CELL(\"width\",A1)", "excel": "dynamic", "cellwright": "plain"}
-{"formula": "ISBLANK(A1:A3)", "excel": "dynamic", "cellwright": "plain"}
-{"formula": "DATE(2020,1,A1:A3)", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "COLUMN(A1:C1)", "excel": "dynamic"}
+{"formula": "CELL(\"width\",A1)", "excel": "dynamic"}
+{"formula": "ISBLANK(A1:A3)", "excel": "dynamic"}
+{"formula": "DATE(2020,1,A1:A3)", "excel": "dynamic"}
 {"formula": "HLOOKUP(A1,A1:C3,2,0)", "excel": "plain"}
 {"formula": "AREAS(A1:A3)", "excel": "plain"}
 {"formula": "COUNT(A1:A3)", "excel": "plain"}
-{"formula": "NOT(A1:A3)", "excel": "dynamic", "cellwright": "plain"}
+{"formula": "NOT(A1:A3)", "excel": "dynamic"}
 {"formula": "SUM(A1:A3,B1:B3)", "excel": "plain"}
 {"formula": "A1:A3 A2:C2", "excel": "dynamic"}
 {"formula": "(A1:A3,B1:B3)", "excel": "plain"}
+{"formula": "VLOOKUP(1,A1:C3,A2,0)", "excel": "plain"}
+{"formula": "VLOOKUP(1,A1:C3,A2)", "excel": "plain"}
+{"formula": "HLOOKUP(1,A1:C3,A2,0)", "excel": "plain"}
+{"formula": "VLOOKUP(1,A1:C3,A2:A2,0)", "excel": "dynamic"}
+{"formula": "VLOOKUP(1,A1:C3,A2:A3,0)", "excel": "dynamic"}
+{"formula": "VLOOKUP(1,A1:C3,A2+0,0)", "excel": "plain"}
+{"formula": "VLOOKUP(1,A1:C3,COLUMN(B1),0)", "excel": "plain"}
+{"formula": "VLOOKUP(1,A1:C3,COLUMNS(A1:B1),0)", "excel": "plain"}
+{"formula": "INDEX(A1:C3,A2,1)", "excel": "dynamic"}
+{"formula": "INDEX(A1:C3,A2,A1)", "excel": "dynamic"}
+{"formula": "INDEX(A1:A3,A2)", "excel": "dynamic"}
+{"formula": "INDEX(A1:C3,MATCH(2,A1:A3,0),A2)", "excel": "dynamic"}
+{"formula": "INDEX(A1:C3,MATCH(2,A1:A3,0),2)", "excel": "plain"}
+{"formula": "INDEX(A1:C3,ROW(A2),1)", "excel": "dynamic"}
+{"formula": "INDEX(A1:C3,ROWS(A1:A2),1)", "excel": "dynamic"}
+{"formula": "OFFSET(A1,A2,0)", "excel": "plain"}
+{"formula": "OFFSET(A1,0,0,A1,1)", "excel": "dynamic"}
+{"formula": "CHOOSE(A2,A1,B1)", "excel": "plain"}
+{"formula": "CHOOSE(A1,A1,B1:B2)", "excel": "dynamic"}
+{"formula": "LOOKUP(A2,A1:A3,B1:B3)", "excel": "plain"}
+{"formula": "SMALL(A1:A3,A2)", "excel": "plain"}
+{"formula": "LARGE(A1:A3,A1:A2)", "excel": "dynamic"}

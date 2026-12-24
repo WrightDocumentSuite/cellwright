@@ -15,6 +15,7 @@ public sealed class Workbook
     private Workbook()
     {
         Sheets = new SheetCollection(this);
+        Names = new DefinedNameCollection { Sheets = Sheets };
         Iteration = new IterationSettings(() => IsFullyCalculated = false);
     }
 
@@ -22,7 +23,7 @@ public sealed class Workbook
     public SheetCollection Sheets { get; }
 
     /// <summary>Named references and constants of the workbook.</summary>
-    public DefinedNameCollection Names { get; } = new();
+    public DefinedNameCollection Names { get; }
 
     /// <summary>
     /// The people who wrote the workbook's threaded comments. Workbook-wide because a person who

@@ -38,7 +38,7 @@ public sealed class ConditionalFormatRule
     /// Formulas the rule needs, without the leading <c>=</c>: the bounds of a comparison or the
     /// single condition of an <see cref="ConditionalFormatType.Expression"/> rule; graded rules
     /// can use the first formula as their activity condition. Relative references are written as
-    /// they read in the top-left cell of the first range.
+    /// they read in the top-left cell of the range or, of several, of the rectangle around them.
     /// </summary>
     public IReadOnlyList<string> Formulas
     {
@@ -176,7 +176,8 @@ public sealed class ConditionalFormatRule
 
     /// <summary>
     /// Paints cells where a formula is true. Write it as it reads in the top-left cell of the
-    /// range: <c>Expression("A2:D99", "$D2&gt;100", …)</c> highlights whole rows.
+    /// range or, of several, of the rectangle around them:
+    /// <c>Expression("A2:D99", "$D2&gt;100", …)</c> highlights whole rows.
     /// </summary>
     public static ConditionalFormatRule Expression(string ranges, string formula, DifferentialStyle style) => new()
     {

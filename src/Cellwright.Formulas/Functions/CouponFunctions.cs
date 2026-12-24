@@ -62,9 +62,13 @@ internal readonly struct CouponSchedule
     /// <summary>
     /// Steps a date by months, keeping it on the month's last day when the anchor was on one —
     /// a coupon schedule set to 31 August pays at the end of February, not the 28th-and-broken.
+    /// A step past the end of the calendar arrives on its last day.
     /// </summary>
     public static DateTime AddMonthsPinned(DateTime anchor, int months)
     {
+        if ((anchor.Year * 12) + anchor.Month + months > 9999 * 12 + 12)
+            return DateTime.MaxValue.Date;
+
         DateTime moved = anchor.AddMonths(months);
         bool anchorAtEnd = anchor.Day == DateTime.DaysInMonth(anchor.Year, anchor.Month);
         return anchorAtEnd

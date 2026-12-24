@@ -36,8 +36,12 @@ internal static class XlsbValidationRecord
         string? promptTitle = Biff12Values.ReadNullableString(body, ref offset);
         string? prompt = Biff12Values.ReadNullableString(body, ref offset);
 
-        string? formula1 = ReadFormula(body, ref offset, decoder);
-        string? formula2 = ReadFormula(body, ref offset, decoder);
+        // The formulas count from the corner of all the ranges together.
+        CellRef anchor = RangeRef.Around(ranges).Start;
+        Biff12Values.TryReadFormula(body, ref offset, out ReadOnlySpan<byte> first, out ReadOnlySpan<byte> constants);
+        string? formula1 = decoder.Decode(first, constants, anchor, FormulaHome.Validation);
+        Biff12Values.TryReadFormula(body, ref offset, out ReadOnlySpan<byte> second, out constants);
+        string? formula2 = decoder.Decode(second, constants, anchor, FormulaHome.Validation);
 
         DataValidationType type = DataValidationRecord.MapType((int)(flags & 0x0F));
         if (type == DataValidationType.List)
@@ -61,15 +65,10 @@ internal static class XlsbValidationRecord
             Error = Nullify(error),
         };
 
-        if (validation.Type == DataValidationType.Custom && formula1 is null)
-        {
-            warn(new WorkbookWarning(
-                "UndecodedValidation",
-                $"A custom validation rule on '{sink.Sheet.Name}' uses a formula this library cannot render and was dropped."));
-            return;
-        }
-
-        sink.OnDataValidation(validation);
+        if (DataValidationRecord.IsUndecoded(validation, !first.IsEmpty, !second.IsEmpty))
+            warn(DataValidationRecord.UndecodedRule(sink.Sheet));
+        else
+            sink.OnDataValidation(validation);
     }
 
     /// <summary>An <c>UncheckedSqRfX</c> (2.5.156): a count, then that many four-field ranges.</summary>
@@ -97,37 +96,6 @@ internal static class XlsbValidationRecord
         }
 
         return ranges;
-    }
-
-    /// <summary>
-    /// A <c>DVParsedFormula</c> (2.5.98.8): the tokens, then the ancillary data that some of
-    /// them point into. Both have to be stepped over even when the rule has no formula.
-    /// </summary>
-    private static string? ReadFormula(ReadOnlySpan<byte> body, ref int offset, PtgDecoder decoder)
-    {
-        if (offset + 4 > body.Length)
-            return null;
-
-        int tokens = (int)BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
-        offset += 4;
-        if (tokens < 0 || offset + tokens > body.Length)
-            return null;
-
-        int start = offset;
-        offset += tokens;
-
-        int extra = 0;
-        if (offset + 4 <= body.Length)
-        {
-            extra = (int)BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
-            offset += 4;
-            extra = extra >= 0 && offset + extra <= body.Length ? extra : 0;
-            offset += extra;
-        }
-
-        // A rule's formula is anchored at A1: it has no cell of its own to be relative to. The
-        // ancillary data follows the tokens, which is where the decoder expects to find it.
-        return tokens == 0 ? null : decoder.Decode(body.Slice(start, tokens + extra), new CellRef(1, 1), sheetIndex: 0);
     }
 
     private static string? Nullify(string? text) => string.IsNullOrEmpty(text) || text == "\0" ? null : text;

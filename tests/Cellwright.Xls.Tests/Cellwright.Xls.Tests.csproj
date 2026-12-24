@@ -29,6 +29,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Fixtures\Excel\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Cellwright.Xls\Cellwright.Xls.csproj" />
     <!-- The formula oracle recalculates what the decoder produced. -->
     <ProjectReference Include="..\..\src\Cellwright.Formulas\Cellwright.Formulas.csproj" />

@@ -67,7 +67,7 @@ public sealed class XlsbDxfTests
         var decoder = new PtgDecoder(globals, [sheet.Name]);
         var sink = new WorksheetContentSink(
             sheet, styleMap: [], relationships: [], preserveMarkup: false, _ => { });
-        new XlsbSheetParser(globals, decoder, sheetIndex: 0, _ => { }).Parse(sheetPart, sink);
+        new XlsbSheetParser(globals, decoder, _ => { }).Parse(sheetPart, sink);
         XlsbWorkbookReader.AttachConditionalStyles(sheet, differentialStyles);
         return sheet;
     }
@@ -95,7 +95,7 @@ public sealed class XlsbDxfTests
             .UInt32(1)                      // iParam: CF_OPER_BN, between.
             .UInt32(0)
             .UInt32(0)
-            .UInt32(0)
+            .UInt16(0)                      // flags.
             .UInt32((uint)first.Length)
             .UInt32((uint)second.Length)
             .UInt32(0)

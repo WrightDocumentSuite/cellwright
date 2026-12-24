@@ -305,18 +305,10 @@ internal static class WorkbookLoader
     {
         foreach (Worksheet sheet in workbook.Sheets)
         {
-            for (int i = sheet.FormulaGroups.Count - 1; i >= 0; i--)
+            foreach ((CellRef anchor, _) in sheet.ArrayFormulas.ToArray())
             {
-                FormulaGroup group = sheet.FormulaGroups[i];
-                if (group.Kind != FormulaGroupKind.Array || !IsDynamic(sheet, group.Master, metadata))
-                    continue;
-
-                if (group.Range.Start == group.Range.End)
-                    sheet.DynamicAnchors.Add(group.Master);
-                else
-                    sheet.SpillTable[group.Master] = group.Range;
-                sheet.FormulaOriginOverrides![group.Master] = FormulaOrigin.ImportedDynamicArray;
-                sheet.FormulaGroups.RemoveAt(i);
+                if (IsDynamic(sheet, anchor, metadata))
+                    sheet.TakeAsDynamic(anchor);
             }
         }
 

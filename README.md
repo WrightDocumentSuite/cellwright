@@ -45,8 +45,10 @@ formula engine.
   expansion, defined names, structured references `Table[Column]`, 3-D ranges `'Q1:Q4'!A1`,
   references into closed workbooks from the `externalLink` cache, `LET`, `LAMBDA` (`MAP`,
   `REDUCE`, `SCAN`, `MAKEARRAY`, `BYROW`, `BYCOL`, `ISOMITTED`) and `TEXT`.
-- **Dynamic array spill**: a formula returning an array occupies its rectangle, `A1#` references
-  the whole of it, and anything in the way makes it `#SPILL!` rather than a partial answer.
+- **Arrays as in Excel today**: `SUM(IF(A1:A9>0,A1:A9*B1:B9))` works on every row of its ranges.
+  A formula returning an array occupies its rectangle, `A1#` references the whole of it, and
+  anything in the way makes it `#SPILL!` rather than a partial answer. Formulas of older workbooks
+  keep [the way they were meant](docs/formulas.md#how-a-formula-reads-a-range).
 - **Rich values**: linked data types with their fields, in-cell images and the errors newer
   than the file format (`#SPILL!`, `#CALC!`, `#FIELD!`) are read through `cell.RichValue`,
   reached from formulas with `FIELDVALUE`, and written back the way Excel writes them.

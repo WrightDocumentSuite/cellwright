@@ -268,6 +268,31 @@ public sealed class SemanticsTests
         Assert.Equal(6.0, sum.GetNumber());
     }
 
+    /// <summary>
+    /// Excel's answers to a range for the type of <c>MATCH</c>: one key goes by the cell in line
+    /// with the formula, and without a number there it is <c>#REF!</c>. Several go by the first cell.
+    /// </summary>
+    [Theory]
+    [InlineData("MATCH(2.5,A1:A5,B1:B5)", "#N/A", "2", "#REF!", "#REF!", "#REF!")]
+    [InlineData("MATCH(2.5,A1:A5,B1:B2)", "#N/A", "2", "#REF!", "#REF!", "#REF!")]
+    [InlineData("MATCH(2.5,A1:A5,B2:C2)", "#REF!", "#REF!", "#REF!", "#REF!", "#REF!")]
+    [InlineData("MATCH(2.5,A1:A5,B3)", "#REF!", "#REF!", "#REF!", "#REF!", "#REF!")]
+    [InlineData("MATCH(2.5,A1:A5,NA())", "#N/A", "#N/A", "#N/A", "#N/A", "#N/A")]
+    [InlineData("SUM(IFNA(MATCH({2.5,3},A1:A5,B1:B5),9))", "18", "18", "18", "18", "18")]
+    [InlineData("SUM(AGGREGATE({14,15},6,A1:A5,A2:A3))", "6", "6", "6", "6", "6")]
+    public void ARangeForTheTypeOfMatchIsOneCellOfIt(string formula, params string[] expected)
+    {
+        Worksheet sheet = Workbook.Create().Sheets.Add("S");
+        for (int row = 1; row <= 5; row++)
+            sheet[row, 1] = row;
+        sheet["B1"] = -1000;
+        sheet["B2"] = 300;
+        sheet["B3"] = "x";
+        sheet.Cell("B4").SetFormula("1/0");
+        sheet.Workbook.Calculate();
+        Assert.Equal(expected, new[] { "T1", "T2", "T3", "T4", "T14" }.Select(cell => sheet.Evaluate(formula, cell).ToString()));
+    }
+
     [Fact]
     public void ImplicitIntersection_PicksTheFormulaRowOrColumn()
     {
@@ -277,9 +302,13 @@ public sealed class SemanticsTests
         sheet["A2"] = 20;
         sheet["A3"] = 30;
 
-        // A formula sitting in row 2 sees A2 when it references the whole column range.
-        Assert.Equal(20.0, sheet.Evaluate("A1:A3", "B2").GetNumber());
-        Assert.Equal(ExcelError.Value, sheet.Evaluate("A1:A3", "B9").GetError());
+        // Asked for one value, a formula sitting in row 2 sees A2 of the whole column range.
+        Assert.Equal(20.0, sheet.Evaluate("@A1:A3", "B2").GetNumber());
+        Assert.Equal(ExcelError.Value, sheet.Evaluate("@A1:A3", "B9").GetError());
+
+        // Without the sign it would fill three cells, and the answer is what its own would show.
+        Assert.Equal(10.0, sheet.Evaluate("A1:A3", "B2").GetNumber());
+        Assert.Equal(10.0, sheet.Evaluate("A1:A3", "B9").GetNumber());
     }
 
     [Fact]

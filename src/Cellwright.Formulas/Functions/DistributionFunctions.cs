@@ -68,9 +68,12 @@ internal static class DistributionFunctions
     {
         if (!Args.TryNumber(context, args[0], out double lower, out CellValue error))
             return FormulaValue.Scalar(error);
-        if (args.Length < 2 || args[1].IsBlank)
+        if (args.Length < 2)
             return Finite(SpecialFunctions.Erf(lower));
 
+        // Unlike most of what may be left out, an upper limit may not be left empty.
+        if (args[1].IsOmitted)
+            return FormulaValue.Error(ExcelError.NotAvailable);
         if (!Args.TryNumber(context, args[1], out double upper, out error))
             return FormulaValue.Scalar(error);
 
@@ -322,10 +325,10 @@ internal static class DistributionFunctions
         low = 0;
         high = 1;
         error = CellValue.Blank;
-        if (args.Length > index && !args[index].IsBlank && !Args.TryNumber(context, args[index], out low, out error))
+        if (Args.IsGiven(args, index) && !Args.TryNumber(context, args[index], out low, out error))
             return false;
 
-        return args.Length <= index + 1 || args[index + 1].IsBlank ||
+        return !Args.IsGiven(args, index + 1) ||
             Args.TryNumber(context, args[index + 1], out high, out error);
     }
 

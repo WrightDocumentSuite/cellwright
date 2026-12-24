@@ -36,6 +36,12 @@ internal static class XlsbWorkbookReader
 
         IReadOnlyList<OpcRelationship> relationships =
             await package.GetRelationshipsAsync(workbookPart, cancellationToken).ConfigureAwait(false);
+        await ReadLinkedBooksAsync(package, globals, relationships, workbookPart, cancellationToken).ConfigureAwait(false);
+        if (Find(relationships, XlsxSchema.RelSheetMetadata, workbookPart) is { } metadata && package.PartExists(metadata))
+        {
+            globals.DynamicArrays = XlsbMetadataPart.ReadDynamicArrays(
+                await package.ReadPartBytesAsync(metadata, cancellationToken).ConfigureAwait(false));
+        }
 
         // The parts are found through the relationships rather than by their usual names: the
         // format does not fix where they live, and a package written by another tool is free to
@@ -74,12 +80,34 @@ internal static class XlsbWorkbookReader
         return workbook;
     }
 
+    /// <summary>Puts what the parts of the linked workbooks say in the place of their relationships.</summary>
+    private static async Task ReadLinkedBooksAsync(
+        OpcPackage package, XlsGlobals globals, IReadOnlyList<OpcRelationship> relationships, string workbookPart,
+        CancellationToken cancellationToken)
+    {
+        for (int i = 0; i < globals.SupBooks.Count; i++)
+        {
+            string? part = Resolve(relationships, globals.SupBooks[i].Path, workbookPart);
+            if (part is null || !package.PartExists(part))
+                continue;
+
+            globals.SupBooks[i] = XlsbExternalPart.Read(
+                await package.ReadPartBytesAsync(part, cancellationToken).ConfigureAwait(false),
+                await package.GetRelationshipsAsync(part, cancellationToken).ConfigureAwait(false));
+        }
+    }
+
+    /// <summary>
+    /// Reads the sheets, all of them for their tables first: a formula refers to a table by its
+    /// number, whichever sheet the table is on.
+    /// </summary>
     private static async Task ReadSheetsAsync(
         Workbook workbook, OpcPackage package, XlsGlobals globals,
         List<string?> sheetRelationships, IReadOnlyList<OpcRelationship> relationships, string workbookPart,
         PtgDecoder decoder, IReadOnlyList<DifferentialStyle> differentialStyles,
         Action<WorkbookWarning> warn, CancellationToken cancellationToken)
     {
+        var sheets = new List<(Worksheet Sheet, string Part, IReadOnlyList<OpcRelationship> Links)>(globals.Sheets.Count);
         for (int index = 0; index < globals.Sheets.Count; index++)
         {
             XlsSheetEntry entry = globals.Sheets[index];
@@ -98,24 +126,42 @@ internal static class XlsbWorkbookReader
 
             Worksheet sheet = WorkbookLoader.AddSheetSafe(workbook, entry.Name, warn);
             sheet.Visibility = entry.Visibility;
+            sheet.FormulaOriginOverrides = [];
 
-            IReadOnlyList<OpcRelationship> sheetLinks =
+            IReadOnlyList<OpcRelationship> links =
                 await package.GetRelationshipsAsync(part, cancellationToken).ConfigureAwait(false);
+            foreach (string table in BinaryParts(package, links, part, XlsxSchema.RelTable))
+            {
+                XlsbTablePart.Read(
+                    await package.ReadPartBytesAsync(table, cancellationToken).ConfigureAwait(false),
+                    sheet,
+                    decoder.Tables);
+            }
 
+            sheets.Add((sheet, part, links));
+        }
+
+        foreach ((Worksheet sheet, string part, IReadOnlyList<OpcRelationship> links) in sheets)
+        {
             var sink = new WorksheetContentSink(
                 sheet,
                 styleMap: [],
-                relationships: sheetLinks,
+                relationships: links,
                 preserveMarkup: false,
                 warn,
                 package.LoadBudget);
-            new XlsbSheetParser(
-                    globals, decoder, index, warn, package.LoadBudget, cancellationToken)
+            new XlsbSheetParser(globals, decoder, warn, package.LoadBudget, cancellationToken)
                 .Parse(await package.ReadPartBytesAsync(part, cancellationToken).ConfigureAwait(false), sink);
             AttachConditionalStyles(sheet, differentialStyles);
 
-            await ReadSheetPartsAsync(package, sheet, sheetLinks, part, decoder, warn, cancellationToken)
-                .ConfigureAwait(false);
+            // The drawing is no binary part: this format keeps its drawings in the same DrawingML
+            // the modern one uses.
+            await DrawingLoader.LoadAsync(package, sheet, part, links, warn, cancellationToken).ConfigureAwait(false);
+            foreach (string comments in BinaryParts(package, links, part, XlsxSchema.RelComments))
+            {
+                XlsbCommentsPart.Read(
+                    await package.ReadPartBytesAsync(comments, cancellationToken).ConfigureAwait(false), sheet, warn);
+            }
         }
     }
 
@@ -132,42 +178,20 @@ internal static class XlsbWorkbookReader
     }
 
     /// <summary>
-    /// Reads the parts that hang off a sheet rather than living inside it: the notes, the
-    /// tables defined over its cells, and the drawing. All are found through the sheet's own
-    /// relationships.
+    /// The binary parts of one kind that hang off a sheet rather than living inside it, such as
+    /// its notes and tables. They are found through the sheet's own relationships.
     /// </summary>
-    /// <remarks>
-    /// Notes and tables are binary records like the sheet itself, but the drawing is not: this
-    /// format keeps its drawings in the same DrawingML the modern one uses, so that part goes
-    /// to the shared reader rather than to anything here.
-    /// </remarks>
-    private static async Task ReadSheetPartsAsync(
-        OpcPackage package, Worksheet sheet, IReadOnlyList<OpcRelationship> links, string sheetPart,
-        PtgDecoder decoder, Action<WorkbookWarning> warn, CancellationToken cancellationToken)
+    private static IEnumerable<string> BinaryParts(
+        OpcPackage package, IReadOnlyList<OpcRelationship> links, string sheetPart, string type)
     {
-        await DrawingLoader.LoadAsync(package, sheet, sheetPart, links, warn, cancellationToken).ConfigureAwait(false);
-
         foreach (OpcRelationship link in links)
         {
-            if (link.IsExternal)
+            if (link.IsExternal || link.Type != type)
                 continue;
 
             string target = OpcPath.Resolve(sheetPart, link.Target);
-            if (!package.PartExists(target) || !target.EndsWith(".bin", StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            if (link.Type == XlsxSchema.RelComments)
-            {
-                XlsbCommentsPart.Read(
-                    await package.ReadPartBytesAsync(target, cancellationToken).ConfigureAwait(false), sheet, warn);
-            }
-            else if (link.Type == XlsxSchema.RelTable)
-            {
-                XlsbTablePart.Read(
-                    await package.ReadPartBytesAsync(target, cancellationToken).ConfigureAwait(false),
-                    sheet,
-                    decoder.Tables);
-            }
+            if (package.PartExists(target) && target.EndsWith(".bin", StringComparison.OrdinalIgnoreCase))
+                yield return target;
         }
     }
 

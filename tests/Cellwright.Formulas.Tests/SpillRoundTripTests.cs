@@ -167,8 +167,7 @@ public sealed class SpillRoundTripTests
         sheet.Cell("D3").SetFormula("D2");
         sheet["A1"] = 12;
         sheet.Cell("H8").SetFormula("A1:B2");
-        sheet.FormulaGroups.Add(new FormulaGroup(
-            FormulaGroupKind.Array, CellRef.Parse("H8"), RangeRef.Parse("H8:I9"), "A1:B2"));
+        sheet.ArrayFormulas[CellRef.Parse("H8")] = RangeRef.Parse("H8:I9");
 
         Workbook loaded = await RoundTripAsync(book);
         loaded.Calculate();
@@ -205,22 +204,36 @@ public sealed class SpillRoundTripTests
         Assert.Equal(100, original["C2"].GetNumber());
     }
 
+    /// <summary>
+    /// The same text means one value of its row in a file that does not mark it, and the whole
+    /// range when it is entered. A file keeps the two apart once the formula has been calculated.
+    /// </summary>
     [Fact]
-    public async Task BareRange_StillIntersectsWithoutDynamicArrayMetadata()
+    public async Task ABareRangeIsOneValueInAnUnmarkedFileAndSpillsWhenEntered()
     {
         Workbook book = Workbook.Create();
         Worksheet sheet = book.Sheets.Add("Sheet1");
         sheet["A1"] = 2;
         sheet["A2"] = 3;
         sheet.Cell("B2").SetFormula("A1:A2");
-        book.Calculate();
-        Assert.Equal(3, sheet["B2"].GetNumber());
-        Assert.True(sheet["B3"].IsBlank);
-        Workbook loaded = await RoundTripAsync(book);
-        loaded.Sheets[0].Cell("C2").SetFormula("A1:A2");
-        loaded.Calculate();
-        Assert.Equal(3, loaded.Sheets[0]["B2"].GetNumber());
-        Assert.Equal(3, loaded.Sheets[0]["C2"].GetNumber());
+
+        Workbook unmarked = await RoundTripAsync(book);
+        Worksheet s = unmarked.Sheets[0];
+        s.Cell("C2").SetFormula("A1:A2");
+        s.Cell("D2").SetFormula("@A1:A2");
+        unmarked.Calculate();
+        Assert.Equal(3, s["B2"].GetNumber());
+        Assert.True(s["B3"].IsBlank);
+        Assert.Equal(2, s["C2"].GetNumber());
+        Assert.Equal(3, s["C3"].GetNumber());
+        Assert.Equal(3, s["D2"].GetNumber());
+        Assert.True(s["D3"].IsBlank);
+
+        Workbook again = await RoundTripAsync(unmarked);
+        again.Calculate(new CalculateOptions { Force = true });
+        Assert.Null(again.Sheets[0].Cell("B2").SpillRange);
+        Assert.Equal(RangeRef.Parse("C2:C3"), again.Sheets[0].Cell("C2").SpillRange);
+        Assert.Null(again.Sheets[0].Cell("D2").SpillRange);
     }
 
     [Fact]
@@ -351,14 +364,17 @@ public sealed class SpillRoundTripTests
         Workbook book = Workbook.Create();
         Worksheet sheet = book.Sheets.Add("Sheet1");
         sheet.Cell("C1").SetFormula("SEQUENCE(3)");
-        sheet.FormulaGroups.Add(new FormulaGroup(
-            FormulaGroupKind.Array, CellRef.Parse("C1"), RangeRef.Parse("C1"), "SEQUENCE(3)"));
+        sheet.ArrayFormulas[CellRef.Parse("C1")] = RangeRef.Parse("C1:C2");
         book.Calculate();
 
         Workbook reloaded = await RoundTripAsync(book);
+        Worksheet loaded = reloaded.Sheets[0];
+        Assert.Equal(RangeRef.Parse("C1:C2"), Assert.Single(loaded.ArrayFormulas).Value);
 
-        Assert.Null(reloaded.Sheets[0].Cell("C1").SpillRange);
-        Assert.Single(reloaded.Sheets[0].FormulaGroups);
+        reloaded.Calculate(new CalculateOptions { Force = true });
+        Assert.Null(loaded.Cell("C1").SpillRange);
+        Assert.Equal(2, loaded["C2"].GetNumber());
+        Assert.True(loaded["C3"].IsBlank);
     }
 
     [Fact]

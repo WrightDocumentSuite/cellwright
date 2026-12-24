@@ -18,22 +18,20 @@ internal static class TrendFunctions
     {
         if (!Operators.TryGetArray(args[0], context, out ArrayValue observed))
             return FormulaValue.Error(ExcelError.Value);
-        if (!RegressionFunctions.TryReadDesign(context, args, observed, out double[] y, out double[,] x, out CellValue rejected))
+        if (!RegressionFunctions.TryReadDesign(context, args, observed, out RegressionDesign design, out CellValue rejected))
             return FormulaValue.Scalar(rejected);
 
         bool intercept = true;
-        if (args.Length > 3 && !args[3].IsBlank && !Args.TryBoolean(context, args[3], out intercept, out CellValue error))
+        if (args.Length > 3 && !args[3].IsOmitted && !Args.TryBoolean(context, args[3], out intercept, out CellValue error))
             return FormulaValue.Scalar(error);
 
-        if (exponential && !TryLogarithms(y))
+        if (exponential && !TryLogarithms(design.Y))
             return FormulaValue.Error(ExcelError.Number);
-        if (!RegressionFunctions.TrySolve(y, x, intercept, out double[] coefficients, out _))
-            return FormulaValue.Error(ExcelError.Number);
+        if (!TryReadTargets(context, args, design, out double[,] targets, out int rows, out int columns, out CellValue refused))
+            return FormulaValue.Scalar(refused);
 
-        int variables = x.GetLength(1);
-        if (!TryReadTargets(context, args, x, variables, out double[,] targets, out int rows, out int columns))
-            return FormulaValue.Error(ExcelError.Value);
-
+        int variables = design.X.GetLength(1);
+        double[] coefficients = RegressionFunctions.Solve(design.Y, design.X, intercept, out _, out _);
         var cells = new CellValue[rows * columns];
         for (int i = 0; i < cells.Length; i++)
         {
@@ -59,26 +57,22 @@ internal static class TrendFunctions
     {
         if (!Operators.TryGetArray(args[0], context, out ArrayValue observed))
             return FormulaValue.Error(ExcelError.Value);
-        if (!RegressionFunctions.TryReadDesign(context, args, observed, out double[] y, out double[,] x, out CellValue rejected))
+        if (!RegressionFunctions.TryReadDesign(context, args, observed, out RegressionDesign design, out CellValue rejected))
             return FormulaValue.Scalar(rejected);
 
         bool intercept = true;
-        if (args.Length > 2 && !args[2].IsBlank && !Args.TryBoolean(context, args[2], out intercept, out CellValue error))
+        if (args.Length > 2 && !args[2].IsOmitted && !Args.TryBoolean(context, args[2], out intercept, out CellValue error))
             return FormulaValue.Scalar(error);
         bool statistics = false;
-        if (args.Length > 3 && !args[3].IsBlank && !Args.TryBoolean(context, args[3], out statistics, out CellValue failure))
+        if (args.Length > 3 && !Args.TryBoolean(context, args[3], out statistics, out CellValue failure))
             return FormulaValue.Scalar(failure);
 
-        if (!TryLogarithms(y))
+        if (!TryLogarithms(design.Y))
             return FormulaValue.Error(ExcelError.Number);
 
-        // The linear fit of the logarithms is asked from LINEST itself, then the top row is
-        // brought back from the log scale.
-        FormulaValue linear = LinestOnLogs(context, args, y, x, intercept, statistics);
-        if (linear.Kind != FormulaValueKind.Array)
-            return linear;
-
-        ArrayValue block = linear.AsArray;
+        // The linear fit of the logarithms is the one LINEST makes, then the top row is brought
+        // back from the log scale.
+        ArrayValue block = RegressionFunctions.Fit(design.Y, design.X, intercept, statistics);
         var cells = (CellValue[])block.Values.Clone();
         for (int j = 0; j < block.Columns; j++)
         {
@@ -87,28 +81,6 @@ internal static class TrendFunctions
         }
 
         return FormulaValue.Array(new ArrayValue(block.Rows, block.Columns, cells));
-    }
-
-    /// <summary>Asks LINEST itself for the fit of the logarithms, statistics block and all.</summary>
-    private static FormulaValue LinestOnLogs(
-        EvalContext context, ReadOnlySpan<FormulaValue> args, double[] y, double[,] x, bool intercept, bool statistics)
-    {
-        _ = x;
-        var forwarded = new FormulaValue[4];
-        forwarded[0] = FormulaValue.Array(Rewrap(y));
-        forwarded[1] = args.Length > 1 ? args[1] : FormulaValue.Blank;
-        forwarded[2] = FormulaValue.Boolean(intercept);
-        forwarded[3] = FormulaValue.Boolean(statistics);
-        FunctionDefinition linest = FunctionRegistry.Resolve("LINEST")!;
-        return linest.Handler(context, forwarded);
-    }
-
-    private static ArrayValue Rewrap(double[] y)
-    {
-        var cells = new CellValue[y.Length];
-        for (int i = 0; i < y.Length; i++)
-            cells[i] = CellValue.Number(y[i]);
-        return new ArrayValue(y.Length, 1, cells);
     }
 
     private static bool TryLogarithms(double[] y)
@@ -125,49 +97,35 @@ internal static class TrendFunctions
 
     /// <summary>
     /// The points to predict at: the third argument when given, the fit's own points otherwise.
-    /// A single-variable target keeps its shape; a multi-variable one reads like the design.
+    /// The answer has the shape of the observations or, for a single variable, that of the points.
+    /// Those of several variables are written the way the fit has them, a column for each or a row.
     /// </summary>
     private static bool TryReadTargets(
-        EvalContext context, ReadOnlySpan<FormulaValue> args, double[,] x, int variables,
-        out double[,] targets, out int rows, out int columns)
+        EvalContext context, ReadOnlySpan<FormulaValue> args, in RegressionDesign design,
+        out double[,] targets, out int rows, out int columns, out CellValue refused)
     {
-        targets = x;
-        rows = x.GetLength(0);
-        columns = 1;
-        if (args.Length < 3 || args[2].IsBlank)
+        targets = design.X;
+        rows = design.Rows;
+        columns = design.Columns;
+        refused = CellValue.Error(ExcelError.Reference);
+        if (!Args.IsGiven(args, 2))
             return true;
 
         if (!Operators.TryGetArray(args[2], context, out ArrayValue wanted))
             return false;
 
+        int variables = design.X.GetLength(1);
         if (variables == 1)
-        {
-            rows = wanted.Rows;
-            columns = wanted.Columns;
-            targets = new double[wanted.Count, 1];
-            for (int i = 0; i < wanted.Count; i++)
-            {
-                if (!Aggregates.TryNumeric(wanted.Values[i], fromRange: true, context, out targets[i, 0], out _))
-                    return false;
-            }
+            (rows, columns) = (wanted.FullRows, wanted.FullColumns);
+        else if ((design.IsRow ? wanted.FullRows : wanted.FullColumns) != variables)
+            return false;
+        else if (design.IsRow)
+            columns = wanted.FullColumns;
+        else
+            rows = wanted.FullRows;
 
-            return true;
-        }
-
-        bool down = wanted.Columns == variables;
-        rows = down ? wanted.Rows : wanted.Columns;
-        columns = 1;
-        targets = new double[rows, variables];
-        for (int i = 0; i < rows; i++)
-        {
-            for (int j = 0; j < variables; j++)
-            {
-                CellValue cell = down ? wanted[i, j] : wanted[j, i];
-                if (!Aggregates.TryNumeric(cell, fromRange: true, context, out targets[i, j], out _))
-                    return false;
-            }
-        }
-
-        return true;
+        refused = CellValue.Error(ExcelError.Value);
+        return !wanted.IsCut &&
+            RegressionFunctions.TryReadPoints(context, wanted, rows * columns, variables, across: design.IsRow, out targets);
     }
 }

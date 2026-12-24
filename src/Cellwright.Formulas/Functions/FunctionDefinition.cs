@@ -21,6 +21,7 @@ internal sealed class FunctionDefinition
         MinArgs = minArgs;
         MaxArgs = maxArgs;
         Handler = handler;
+        Signature = FunctionSignature.Of(name);
     }
 
     /// <summary>Uppercase name as written in formulas.</summary>
@@ -35,6 +36,9 @@ internal sealed class FunctionDefinition
     /// <summary>The implementation.</summary>
     public FunctionHandler Handler { get; }
 
+    /// <summary>How the function takes ranges and arrays.</summary>
+    public FunctionSignature Signature { get; }
+
     /// <summary>Whether the function must be recalculated on every pass, e.g. <c>NOW</c>.</summary>
     public bool IsVolatile { get; init; }
 
@@ -47,9 +51,10 @@ internal sealed class FunctionDefinition
 
     /// <summary>
     /// Whether the function decides itself what to do with error arguments. Normally an error
-    /// argument short-circuits the call, which is wrong for <c>IFERROR</c> and the <c>IS…</c> family.
+    /// argument short-circuits the call, which is wrong for <c>IFERROR</c> and the <c>IS…</c>
+    /// family, and too early for a function that <see cref="FunctionSignature.ReadsInOrder"/>.
     /// </summary>
-    public bool AcceptsErrors { get; init; }
+    public bool AcceptsErrors { get => field || Signature.ReadsInOrder; init; }
 
     /// <summary>
     /// Whether the result depends on which rows are hidden. Only <c>SUBTOTAL</c> and

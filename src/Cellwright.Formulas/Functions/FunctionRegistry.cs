@@ -92,7 +92,7 @@ internal static class FunctionRegistry
         DayCountFunctions.Register(builder);
         InformationFunctions.Register(builder);
         LookupFunctions.Register(builder);
-        VectorLookupFunctions.Register(builder);
+        ReferenceFunctions.Register(builder);
         ExtendedStatisticalFunctions.Register(builder);
         CorrelationFunctions.Register(builder);
         TrendFunctions.Register(builder);

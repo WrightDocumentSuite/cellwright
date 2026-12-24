@@ -54,8 +54,8 @@
 {"formula": "INDEX(A1:C3,0,-1)", "excel": "#VALUE!", "error": true}
 {"formula": "INDEX(A1:C3,2,2)", "excel": "20"}
 {"formula": "INDEX(A1:C3,2)", "excel": "#REF!", "error": true}
-{"formula": "INDEX(A1:C3,0,2)", "excel": "10", "spill": "M20:M22", "cellwright": "#VALUE!", "cellwrightError": true}
-{"formula": "INDEX(A1:C3,2,0)", "excel": "2", "spill": "M20:O20", "cellwright": "#VALUE!", "cellwrightError": true}
+{"formula": "INDEX(A1:C3,0,2)", "excel": "10", "spill": "M20:M22"}
+{"formula": "INDEX(A1:C3,2,0)", "excel": "2", "spill": "M20:O20"}
 {"formula": "SUMPRODUCT(INDEX(A1:C3,0,1),INDEX(A1:C3,0,2))", "excel": "140"}
 {"formula": "AVERAGE(INDEX(A1:C3,0,3))", "excel": "200"}
 {"formula": "SUM(INDEX(A:C,0,2))", "excel": "60"}

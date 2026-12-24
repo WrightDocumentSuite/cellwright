@@ -25,7 +25,7 @@ internal ref struct ArgumentValues
                 _source = Source.Reference;
                 break;
             case FormulaValueKind.Array:
-                _array = value.AsArray;
+                _array = value.AsArray.Counted();
                 _source = Source.Array;
                 break;
             default:
@@ -42,6 +42,17 @@ internal ref struct ArgumentValues
 
     /// <summary>Whether the current value came from a range or array rather than a literal.</summary>
     public readonly bool FromRange => _source != Source.Scalar;
+
+    /// <summary>
+    /// How many elements have the current value: many in the last row of whole columns or of what
+    /// was computed from them, and one anywhere else.
+    /// </summary>
+    public readonly int Weight => _source switch
+    {
+        Source.Array => _array!.WeightAt(_index),
+        Source.Reference when Current.IsBlank => _reference.Weight,
+        _ => 1,
+    };
 
     public ArgumentValues GetEnumerator() => this;
 
@@ -101,7 +112,14 @@ internal static class Args
     }
 
     /// <summary>Reads an argument as an integer, truncating toward zero the way Excel does.</summary>
-    public static bool TryInteger(EvalContext context, in FormulaValue value, out int result, out CellValue error)
+    /// <param name="context">Where the formula runs.</param>
+    /// <param name="value">The argument.</param>
+    /// <param name="result">The integer.</param>
+    /// <param name="error">Why there is none.</param>
+    /// <param name="tooLarge">What a number is that no function has a use for.</param>
+    public static bool TryInteger(
+        EvalContext context, in FormulaValue value, out int result, out CellValue error,
+        ExcelError tooLarge = ExcelError.Number)
     {
         result = 0;
         if (!TryNumber(context, value, out double number, out error))
@@ -110,13 +128,68 @@ internal static class Args
         double truncated = Math.Truncate(number);
         if (truncated is > int.MaxValue or < int.MinValue)
         {
-            error = CellValue.Error(ExcelError.Number);
+            error = CellValue.Error(tooLarge);
             return false;
         }
 
         result = (int)truncated;
         return true;
     }
+
+    /// <summary>
+    /// Reads an argument as a number of characters or a place among them. It is rounded down,
+    /// and less than none is <c>#VALUE!</c>.
+    /// </summary>
+    /// <param name="context">Where the formula runs.</param>
+    /// <param name="value">The argument.</param>
+    /// <param name="count">The number.</param>
+    /// <param name="error">Why there is none.</param>
+    /// <param name="atMost">What more than any text can have counts as, unless it is an error as well.</param>
+    public static bool TryCount(
+        EvalContext context, in FormulaValue value, out int count, out CellValue error, int? atMost = null)
+    {
+        count = 0;
+        if (!TryNumber(context, value, out double number, out error))
+            return false;
+
+        double floor = Math.Floor(number);
+        if (floor < 0 || (floor > int.MaxValue && atMost is null))
+        {
+            error = CellValue.Error(ExcelError.Value);
+            return false;
+        }
+
+        count = (int)Math.Min(floor, atMost ?? int.MaxValue);
+        return true;
+    }
+
+    /// <summary>Reads an argument as a place counted from one, by the rules of <see cref="ToPosition"/>.</summary>
+    public static bool TryPosition(EvalContext context, in FormulaValue value, out double position, out CellValue error)
+    {
+        bool isNumber = TryNumber(context, value, out double number, out error);
+        position = ToPosition(number);
+        return isNumber;
+    }
+
+    /// <summary>
+    /// The row <c>INDEX</c> or the column <c>VLOOKUP</c> takes a number for. It is rounded down,
+    /// except that one which falls short of the next whole number by less than a quarter of a
+    /// millionth counts as that one, and a negative one by less than an eighth.
+    /// </summary>
+    /// <remarks>
+    /// Both limits were measured in Excel to the last bit. They let a place that was divided and
+    /// multiplied back come out where it started.
+    /// </remarks>
+    public static double ToPosition(double number)
+    {
+        double shortfall = (number > 0 ? 4_196_352 : 2_098_176) / (double)(1L << 44);
+        double floor = Math.Floor(number);
+        return floor + 1 - number <= shortfall ? floor + 1 : floor;
+    }
+
+    /// <summary>Whether an argument is there at all. An empty cell is, and counts as a zero.</summary>
+    public static bool IsGiven(ReadOnlySpan<FormulaValue> args, int index) =>
+        index < args.Length && !args[index].IsOmitted;
 
     /// <summary>Reads an argument as text.</summary>
     public static string Text(EvalContext context, in FormulaValue value) =>
@@ -138,9 +211,13 @@ internal static class Args
         return true;
     }
 
-    /// <summary>Returns the argument at <paramref name="index"/>, or blank when omitted.</summary>
+    /// <summary>
+    /// Returns the argument at <paramref name="index"/>, or an omitted one when the call is shorter
+    /// than that: handed on to another function, it has to stay what <see cref="IsGiven"/> tells
+    /// apart from an empty cell.
+    /// </summary>
     public static FormulaValue At(ReadOnlySpan<FormulaValue> args, int index) =>
-        index < args.Length ? args[index] : FormulaValue.Blank;
+        index < args.Length ? args[index] : FormulaValue.Omitted;
 
     /// <summary>Runs a numeric function over one argument, propagating conversion errors.</summary>
     public static FormulaValue Map(EvalContext context, in FormulaValue value, Func<double, double> map)
@@ -192,8 +269,11 @@ internal static class Args
             return (double)Math.Round(SignificantDigits(value), digits, MidpointRounding.AwayFromZero);
 
         double factor = Math.Pow(10, digits);
+        if (factor == 0)
+            return 0;
+
         double scaled = value * factor;
-        if (double.IsInfinity(scaled))
+        if (!double.IsFinite(scaled))
             return value;
         return Math.Round(scaled, MidpointRounding.AwayFromZero) / factor;
     }

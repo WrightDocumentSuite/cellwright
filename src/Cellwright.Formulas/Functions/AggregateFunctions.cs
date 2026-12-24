@@ -22,6 +22,12 @@ internal static class AggregateFunctions
     /// <summary>Highest function number SUBTOTAL accepts; AGGREGATE goes further.</summary>
     private const int SubtotalMaxCode = 11;
 
+    /// <summary>
+    /// The first function number with which AGGREGATE takes an array and a position in it. The
+    /// ones before it take any number of ranges, and nothing but ranges.
+    /// </summary>
+    private const int FirstArrayCode = 14;
+
     public static void Register(FunctionRegistryBuilder builder)
     {
         builder.Add(
@@ -30,9 +36,9 @@ internal static class AggregateFunctions
         builder.Add(
             "AGGREGATE", 3, FunctionDefinition.Unlimited, Aggregate,
             wantsRawReferences: true, acceptsErrors: true, dependsOnVisibility: true);
-        builder.Add("AVERAGEA", 1, FunctionDefinition.Unlimited, (c, a) => Anything(c, a, Mode.Average), wantsRawReferences: true);
-        builder.Add("MAXA", 1, FunctionDefinition.Unlimited, (c, a) => Anything(c, a, Mode.Max), wantsRawReferences: true);
-        builder.Add("MINA", 1, FunctionDefinition.Unlimited, (c, a) => Anything(c, a, Mode.Min), wantsRawReferences: true);
+        builder.Add("AVERAGEA", 1, FunctionDefinition.Unlimited, AverageOfAnything, wantsRawReferences: true);
+        builder.Add("MAXA", 1, FunctionDefinition.Unlimited, (c, a) => ExtremeOfAnything(c, a, min: false), wantsRawReferences: true);
+        builder.Add("MINA", 1, FunctionDefinition.Unlimited, (c, a) => ExtremeOfAnything(c, a, min: true), wantsRawReferences: true);
         builder.Add("FLOOR.MATH", 1, 3, (c, a) => MathStep(c, a, ceiling: false));
         builder.Add("CEILING.MATH", 1, 3, (c, a) => MathStep(c, a, ceiling: true));
         builder.Add("FLOOR.PRECISE", 1, 2, (c, a) => MathStep(c, a, ceiling: false));
@@ -40,13 +46,6 @@ internal static class AggregateFunctions
         builder.Add("ISO.CEILING", 1, 2, (c, a) => MathStep(c, a, ceiling: true));
         builder.Add("FORMULATEXT", 1, 1, FormulaText, wantsRawReferences: true, acceptsErrors: true);
         builder.Add("ISFORMULA", 1, 1, IsFormula, wantsRawReferences: true, acceptsErrors: true);
-    }
-
-    private enum Mode
-    {
-        Average,
-        Max,
-        Min,
     }
 
     /// <summary>
@@ -64,7 +63,7 @@ internal static class AggregateFunctions
         if (code is < 1 or > SubtotalMaxCode)
             return FormulaValue.Error(ExcelError.Value);
 
-        return Forward(context, code, args[1..], new Filter(false, skipHidden, true, SkipFiltered: true));
+        return OverRanges(context, code, args[1..], new Filter(false, skipHidden, true, SkipFiltered: true));
     }
 
     /// <summary>
@@ -79,13 +78,38 @@ internal static class AggregateFunctions
             return FormulaValue.Scalar(error);
         }
 
+        if (code < 1 || code > Dispatch.Length || options is < 0 or > 7)
+            return FormulaValue.Error(ExcelError.Value);
+
         bool skipHidden = options is 1 or 3 or 5 or 7;
         var filter = new Filter(
             IgnoreErrors: options is 2 or 3 or 6 or 7,
             SkipHidden: skipHidden,
             IgnoreNested: options is >= 0 and <= 3,
             SkipFiltered: skipHidden);
-        return Forward(context, code, args[2..], filter);
+        if (code < FirstArrayCode)
+            return OverRanges(context, code, args[2..], filter);
+
+        // An error handed in whole is the answer even when errors are to be left out, and a range
+        // of ranges is no array.
+        if (args.Length != 4 || args[2] is { IsArray: true, AsArray.References: not null })
+            return FormulaValue.Error(ExcelError.Value);
+        if (args[2].IsError)
+            return args[2];
+        if (args[3].IsError)
+            return args[3];
+
+        // The position comes from the cell of a range that lines up with the formula. Where that
+        // cell holds an error, or there is none, Excel has the same answer.
+        FormulaValue position = args[3];
+        if (position.IsReference)
+        {
+            position = RangeReader.Intersect(position.AsReference, context);
+            if (position.IsError)
+                return FormulaValue.Error(ExcelError.Value);
+        }
+
+        return Forward(context, code, [Prepare(context, args[2], filter), position]);
     }
 
     /// <summary>
@@ -95,29 +119,25 @@ internal static class AggregateFunctions
     /// </summary>
     private readonly record struct Filter(bool IgnoreErrors, bool SkipHidden, bool IgnoreNested, bool SkipFiltered);
 
-    private static FormulaValue Forward(EvalContext context, int code, ReadOnlySpan<FormulaValue> args, Filter filter)
+    /// <summary>
+    /// Runs an aggregate that takes nothing but ranges, any number of them. A computed value or
+    /// array has no rows that could be hidden, and Excel refuses it.
+    /// </summary>
+    private static FormulaValue OverRanges(EvalContext context, int code, ReadOnlySpan<FormulaValue> args, Filter filter)
     {
-        if (code < 1 || code > Dispatch.Length)
-            return FormulaValue.Error(ExcelError.Value);
-
-        FunctionDefinition? target = FunctionRegistry.Resolve(Dispatch[code - 1]);
-        if (target is null)
-            return FormulaValue.Error(ExcelError.Name);
-
         var filtered = new FormulaValue[args.Length];
         for (int i = 0; i < args.Length; i++)
         {
+            if (!args[i].IsReference && args[i] is not { IsArray: true, AsArray.IsRange: true })
+                return args[i].IsError ? args[i] : FormulaValue.Error(ExcelError.Value);
             filtered[i] = Prepare(context, args[i], filter);
-
-            // The dispatcher accepts errors so that AGGREGATE can be told to ignore them; when
-            // it was not, an error handed in whole propagates the way the evaluator would have
-            // propagated it. The target is called directly and never gets the chance.
-            if (!filter.IgnoreErrors && filtered[i].Kind == FormulaValueKind.Scalar && filtered[i].IsError)
-                return filtered[i];
         }
 
-        return target.Handler(context, filtered);
+        return Forward(context, code, filtered);
     }
+
+    private static FormulaValue Forward(EvalContext context, int code, ReadOnlySpan<FormulaValue> args) =>
+        FunctionRegistry.Resolve(Dispatch[code - 1])!.Handler(context, args);
 
     /// <summary>
     /// Materializes an argument for a dispatching aggregate. Cells that hold their own
@@ -126,11 +146,8 @@ internal static class AggregateFunctions
     /// </summary>
     private static FormulaValue Prepare(EvalContext context, in FormulaValue value, Filter filter)
     {
-        if (value.Kind == FormulaValueKind.Scalar)
-            return filter.IgnoreErrors && value.IsError ? FormulaValue.Blank : value;
-
         if (value.Kind != FormulaValueKind.Reference)
-            return filter.IgnoreErrors ? WithoutErrors(context, value) : value;
+            return value.IsArray && filter.IgnoreErrors ? WithoutErrors(context, value) : value;
 
         ReferenceValue reference = value.AsReference;
         var kept = new List<CellValue>();
@@ -154,7 +171,7 @@ internal static class AggregateFunctions
             }
         }
 
-        return FormulaValue.Array(new ArrayValue(1, kept.Count, [.. kept]));
+        return FormulaValue.Array(new ArrayValue(1, kept.Count, [.. kept]) { IsRange = true });
     }
 
     /// <summary>
@@ -170,78 +187,86 @@ internal static class AggregateFunctions
         return filter.SkipHidden || sheet.IsFilteredAway(row);
     }
 
-    private static bool IsNestedAggregate(Worksheet sheet, int row, int column)
-    {
-        string? formula = sheet.Formulas.Get(row, column);
-        if (formula is null)
-            return false;
+    private static bool IsNestedAggregate(Worksheet sheet, int row, int column) =>
+        sheet.Formulas.Get(row, column) is { } formula && CallsAggregate(formula);
 
-        ReadOnlySpan<char> text = formula.AsSpan().TrimStart();
-        return text.StartsWith("SUBTOTAL", StringComparison.OrdinalIgnoreCase) ||
-               text.StartsWith("AGGREGATE", StringComparison.OrdinalIgnoreCase) ||
-               text.StartsWith("_xlfn.AGGREGATE", StringComparison.OrdinalIgnoreCase);
+    /// <summary>
+    /// Whether a formula calls <c>SUBTOTAL</c> or <c>AGGREGATE</c> anywhere, be it as a part of a
+    /// larger expression or in a branch that is not taken: that is all Excel looks at.
+    /// </summary>
+    private static bool CallsAggregate(ReadOnlySpan<char> formula)
+    {
+        if (!formula.Contains("SUBTOTAL(", StringComparison.OrdinalIgnoreCase) &&
+            !formula.Contains("AGGREGATE(", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        for (int i = 0; i < formula.Length; i++)
+        {
+            if (formula[i] is '"' or '\'')
+            {
+                // Text and the names of sheets. A doubled quote inside one reads as two of them.
+                int length = formula[(i + 1)..].IndexOf(formula[i]);
+                if (length < 0)
+                    return false;
+                i += length + 1;
+                continue;
+            }
+
+            int end = i;
+            while (end < formula.Length && (char.IsLetterOrDigit(formula[end]) || formula[end] is '_' or '.'))
+                end++;
+            if (end == i)
+                continue;
+
+            if (end < formula.Length && formula[end] == '(' &&
+                formula[i..end] is var name &&
+                (name.Equals("SUBTOTAL", StringComparison.OrdinalIgnoreCase) ||
+                 name.Equals("AGGREGATE", StringComparison.OrdinalIgnoreCase) ||
+                 name.Equals("_xlfn.AGGREGATE", StringComparison.OrdinalIgnoreCase)))
+            {
+                return true;
+            }
+
+            i = end - 1;
+        }
+
+        return false;
     }
 
     private static FormulaValue WithoutErrors(EvalContext context, in FormulaValue value)
     {
         var kept = new List<CellValue>();
-        foreach (CellValue item in new ArgumentValues(value, context))
+        var items = new ArgumentValues(value, context);
+        while (items.MoveNext())
         {
-            if (!item.IsError)
-                kept.Add(item);
+            if (items.Current.IsError)
+                continue;
+            if (items.Weight > ArrayValue.MaxCells - kept.Count)
+                return FormulaValue.Error(ExcelError.Number);
+            kept.AddRange(Enumerable.Repeat(items.Current, items.Weight));
         }
 
         return FormulaValue.Array(new ArrayValue(1, kept.Count, [.. kept]));
     }
 
-    /// <summary>
-    /// The "A" aggregates count text as zero and logicals as 0/1 instead of skipping them.
-    /// </summary>
-    private static FormulaValue Anything(EvalContext context, ReadOnlySpan<FormulaValue> args, Mode mode)
+    private static FormulaValue AverageOfAnything(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        double sum = 0;
-        double min = double.MaxValue;
-        double max = double.MinValue;
-        int count = 0;
+        Aggregates.Accumulator stats = Aggregates.CollectAnything(context, args, countsTextOfArrays: true);
+        if (stats.Failed)
+            return FormulaValue.Scalar(stats.Error);
+        return stats.Count == 0
+            ? FormulaValue.Error(ExcelError.DivisionByZero)
+            : FormulaValue.Number(stats.Sum / stats.Count);
+    }
 
-        foreach (ref readonly FormulaValue arg in args)
-        {
-            // The A-suffixed aggregates count what the plain ones skip — text as zero, logicals
-            // as one and nothing — but a logical written into an array constant is passed over
-            // even by these, which is why AVERAGEA({1;2;4;"Text";TRUE}) divides by four.
-            bool literalArray = arg.Kind == FormulaValueKind.Array;
-            foreach (CellValue value in new ArgumentValues(arg, context))
-            {
-                if (value.IsError)
-                    return FormulaValue.Scalar(value);
-                if (value.IsBlank || (literalArray && value.IsBoolean))
-                    continue;
-
-                CellValue item = arg.Kind == FormulaValueKind.Scalar && value.IsText
-                    ? Coercion.ParseNumber(value.GetText()) : value;
-                if (item.IsError)
-                    return FormulaValue.Scalar(item);
-                double number = item.Kind switch
-                {
-                    CellValueKind.Number => item.GetNumber(),
-                    CellValueKind.Boolean => item.GetBoolean() ? 1 : 0,
-                    CellValueKind.DateTime or CellValueKind.TimeSpan => item.ToSerialNumber(context.DateSystem),
-                    _ => 0,
-                };
-
-                sum += number;
-                min = Math.Min(min, number);
-                max = Math.Max(max, number);
-                count++;
-            }
-        }
-
-        return mode switch
-        {
-            Mode.Average => count == 0 ? FormulaValue.Error(ExcelError.DivisionByZero) : FormulaValue.Number(sum / count),
-            Mode.Max => FormulaValue.Number(count == 0 ? 0 : max),
-            _ => FormulaValue.Number(count == 0 ? 0 : min),
-        };
+    private static FormulaValue ExtremeOfAnything(EvalContext context, ReadOnlySpan<FormulaValue> args, bool min)
+    {
+        Aggregates.Accumulator stats = Aggregates.CollectAnything(context, args, countsTextOfArrays: false);
+        if (stats.Failed)
+            return FormulaValue.Scalar(stats.Error);
+        return FormulaValue.Number(stats.Count == 0 ? 0 : min ? stats.Min : stats.Max);
     }
 
     /// <summary>
@@ -254,11 +279,11 @@ internal static class AggregateFunctions
             return FormulaValue.Scalar(error);
 
         double significance = 1;
-        if (args.Length > 1 && !args[1].IsBlank && !Args.TryNumber(context, args[1], out significance, out error))
+        if (Args.IsGiven(args, 1) && !Args.TryNumber(context, args[1], out significance, out error))
             return FormulaValue.Scalar(error);
 
         double mode = 0;
-        if (args.Length > 2 && !args[2].IsBlank && !Args.TryNumber(context, args[2], out mode, out error))
+        if (Args.IsGiven(args, 2) && !Args.TryNumber(context, args[2], out mode, out error))
             return FormulaValue.Scalar(error);
 
         if (significance == 0 || number == 0)
@@ -274,22 +299,46 @@ internal static class AggregateFunctions
         return FormulaValue.Number(rounded * significance);
     }
 
-    private static FormulaValue FormulaText(EvalContext context, ReadOnlySpan<FormulaValue> args)
-    {
-        if (args[0].Kind != FormulaValueKind.Reference)
-            return FormulaValue.Error(ExcelError.NotAvailable);
+    private static FormulaValue FormulaText(EvalContext context, ReadOnlySpan<FormulaValue> args) =>
+        PerCell(args[0], static formula => formula is null
+            ? CellValue.Error(ExcelError.NotAvailable)
+            : CellValue.Text(formula));
 
-        ReferenceValue reference = args[0].AsReference;
-        string? formula = reference.Sheet.Formulas.Get(reference.FirstRow, reference.FirstColumn);
-        return formula is null ? FormulaValue.Error(ExcelError.NotAvailable) : FormulaValue.Text("=" + formula);
+    private static FormulaValue IsFormula(EvalContext context, ReadOnlySpan<FormulaValue> args) =>
+        PerCell(args[0], static formula => CellValue.Boolean(formula is not null));
+
+    /// <summary>
+    /// The formula of a cell as the formula bar shows it, or nothing where there is none. One that
+    /// was entered with Ctrl+Shift+Enter is in braces, and is that of every cell it fills; the
+    /// cells a formula of today spills into have none.
+    /// </summary>
+    private static string? FormulaIn(Worksheet sheet, int row, int column)
+    {
+        if (sheet.ArrayFormulas.Count > 0 && sheet.ArrayFormulas.FirstCellOver(new CellRef(row, column)) is { } first)
+            return $"{{={sheet.Formulas.Get(first.Row, first.Column)}}}";
+
+        return sheet.Formulas.Get(row, column) is { } formula ? "=" + formula : null;
     }
 
-    private static FormulaValue IsFormula(EvalContext context, ReadOnlySpan<FormulaValue> args)
+    /// <summary>What there is to say about the formula of every cell of a range, the first one of several.</summary>
+    private static FormulaValue PerCell(in FormulaValue value, Func<string?, CellValue> answer)
     {
-        if (args[0].Kind != FormulaValueKind.Reference)
-            return FormulaValue.Boolean(false);
+        if (!value.IsReference)
+            return value.IsError ? value : FormulaValue.Error(ExcelError.Value);
 
-        ReferenceValue reference = args[0].AsReference;
-        return FormulaValue.Boolean(reference.Sheet.Formulas.Get(reference.FirstRow, reference.FirstColumn) is not null);
+        ReferenceValue range = value.AsReference.Alone;
+        if (range.IsSingleCell)
+            return FormulaValue.Scalar(answer(FormulaIn(range.Sheet, range.FirstRow, range.FirstColumn)));
+        if ((long)range.RowCount * range.ColumnCount > ArrayValue.MaxCells)
+            return FormulaValue.Error(ExcelError.Value);
+
+        var values = new CellValue[range.RowCount * range.ColumnCount];
+        for (int row = range.FirstRow, at = 0; row <= range.LastRow; row++)
+        {
+            for (int column = range.FirstColumn; column <= range.LastColumn; column++)
+                values[at++] = answer(FormulaIn(range.Sheet, row, column));
+        }
+
+        return FormulaValue.Array(new ArrayValue(range.RowCount, range.ColumnCount, values).CutFrom(range));
     }
 }

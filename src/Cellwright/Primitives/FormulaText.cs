@@ -17,7 +17,8 @@ internal static class FormulaText
 {
     /// <summary>
     /// Rewrites every <c>Sheet!</c> prefix naming <paramref name="oldName"/> so that it names
-    /// <paramref name="newName"/>. Returns the original instance when nothing matched.
+    /// <paramref name="newName"/>, be it in front of a cell or of a name. Returns the original
+    /// instance when nothing matched.
     /// </summary>
     public static string? RenameSheet(string? formula, string oldName, string newName)
     {
@@ -28,10 +29,17 @@ internal static class FormulaText
         return Rewrite(formula, ref rewriter);
     }
 
-    /// <summary>Rebinds structured references without interpreting literal text or column headers.</summary>
+    /// <summary>
+    /// Rebinds structured references, and tables named as a whole, without interpreting literal
+    /// text or column headers.
+    /// </summary>
     public static string? RenameTables(string? formula, IReadOnlyDictionary<string, string> names)
     {
-        if (names.Count == 0 || string.IsNullOrEmpty(formula) || !formula.Contains('['))
+        if (names.Count == 0 || string.IsNullOrEmpty(formula))
+            return formula;
+
+        formula = RespellTables(formula, word => names.GetValueOrDefault(word));
+        if (!formula.Contains('['))
             return formula;
 
         ReadOnlySpan<char> text = formula;
@@ -47,6 +55,19 @@ internal static class FormulaText
             copied = bracket;
         }
         return result is null ? formula : result.Append(text[copied..]).ToString();
+    }
+
+    /// <summary>Respells the tables that are named as a whole, as in <c>SUM(Sales)</c>.</summary>
+    /// <param name="formula">Formula text without the leading <c>=</c>.</param>
+    /// <param name="spelling">
+    /// What to write in place of a word, or <see langword="null"/> for one that names no table. It
+    /// is asked about the words that stand alone: neither called nor local to <c>LET</c> or
+    /// <c>LAMBDA</c>, without a sheet in front and without brackets behind.
+    /// </param>
+    public static string RespellTables(string formula, Func<string, string?> spelling)
+    {
+        var rewriter = new TableRespeller(spelling);
+        return Rewrite(formula, ref rewriter);
     }
 
     // A bare [@Column] belongs to the table containing the formula. Its explicit counterpart
@@ -218,10 +239,7 @@ internal static class FormulaText
         return Rewrite(formula, ref rewriter);
     }
 
-    /// <summary>
-    /// Renders a sheet name as a formula prefix, quoting it when Excel would: anything but
-    /// letters, digits and underscores, or a leading digit, needs the apostrophes.
-    /// </summary>
+    /// <summary>Renders a sheet name as a formula prefix, in apostrophes where it needs them.</summary>
     public static string QuoteSheetName(string name)
     {
         if (!NeedsQuoting(name))
@@ -242,15 +260,39 @@ internal static class FormulaText
         return $"'{(book + body).Replace("'", "''", StringComparison.Ordinal)}'";
     }
 
+    /// <summary>
+    /// Whether a sheet name has to stand in apostrophes: anything with a character that is no
+    /// letter, digit or underscore, and whatever begins like a number, a cell or a logical value.
+    /// </summary>
+    /// <remarks>
+    /// Excel refuses a file over a bare <c>R2D2!A1</c>, <c>TRUE!A1</c> or <c>«Total»!A1</c>, and
+    /// reads apostrophes that were not needed without a word.
+    /// </remarks>
     private static bool NeedsQuoting(string name)
     {
         foreach (char c in name)
         {
-            if (!char.IsAsciiLetterOrDigit(c) && c != '_' && c <= 127)
+            if (!char.IsAsciiDigit(c) && !char.IsLetter(c) && c != '_')
                 return true;
         }
 
-        return name.Length > 0 && char.IsAsciiDigit(name[0]);
+        return name.Length > 0 && (char.IsAsciiDigit(name[0]) || BeginsLikeCell(name) ||
+            name.Equals("TRUE", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("FALSE", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Whether a name is a cell, <c>B7</c>, or begins as one in the other notation, <c>R2C3</c>.</summary>
+    private static bool BeginsLikeCell(string name)
+    {
+        int position = 0;
+        if (ReferenceScanner.TryScanPart(name, ref position, out RefPart part) && part.Kind == RefPartKind.Cell)
+            return true;
+
+        // R and C alone, RC, and either of them with a number behind it.
+        int i = name[0] is 'R' or 'r' ? 1 : 0;
+        if (i < name.Length && name[i] is 'C' or 'c')
+            i++;
+        return i > 0 && (i == name.Length || char.IsAsciiDigit(name[i]));
     }
 
     /// <summary>
@@ -268,6 +310,7 @@ internal static class FormulaText
 
         // After LET(a,…,b,… the text a:b names two variables. It would read as two columns here.
         List<Range>? locals = FormulaLocals.Find(formula);
+        bool hasPrefix = formula.Contains('!');
         int nextLocal = 0;
 
         while (position < text.Length)
@@ -310,7 +353,9 @@ internal static class FormulaText
             }
 
             int start = position;
-            if (!TryScanReference(text, ref position, out ReferenceToken token))
+            if (!TryScanReference(text, ref position, out ReferenceToken token) &&
+                (!hasPrefix || !TryScanQualifiedName(text, ref position, out token)) &&
+                (!TRewriter.TakesNames || !TryScanName(text, ref position, out token)))
             {
                 position = SkipIdentifier(text, start);
                 continue;
@@ -379,6 +424,49 @@ internal static class FormulaText
             End = end,
         };
         position = i;
+        return true;
+    }
+
+    /// <summary>
+    /// Reads a name with the sheet it is seen from in front, <c>Sheet1!Rate</c>, unless that is a
+    /// sheet of another workbook, <c>[1]Sheet1!Rate</c>.
+    /// </summary>
+    private static bool TryScanQualifiedName(ReadOnlySpan<char> text, ref int position, out ReferenceToken token)
+    {
+        token = default;
+        int start = position;
+        if (!ReferenceScanner.TryScanSheetPrefix(text, ref start, out string sheet, out string? spanEnd, out int externalBook) ||
+            spanEnd is not null || externalBook > 0 || (position > 0 && text[position - 1] == ']'))
+        {
+            return false;
+        }
+
+        int end = start;
+        while (end < text.Length && ReferenceScanner.IsNameChar(text[end], end == start))
+            end++;
+        if (end == start || (end < text.Length && text[end] == '('))
+            return false;
+
+        token = new ReferenceToken { SheetName = sheet, Name = text[start..end].ToString() };
+        position = end;
+        return true;
+    }
+
+    /// <summary>Reads a name that stands alone: no call, no part of a table, nothing seen from another sheet.</summary>
+    private static bool TryScanName(ReadOnlySpan<char> text, ref int position, out ReferenceToken token)
+    {
+        token = default;
+        int end = position;
+        while (end < text.Length && ReferenceScanner.IsNameChar(text[end], end == position))
+            end++;
+        if (end == position || (end < text.Length && text[end] is '(' or '[' or '!') ||
+            (position > 0 && text[position - 1] == '!'))
+        {
+            return false;
+        }
+
+        token = new ReferenceToken { Name = text[position..end].ToString() };
+        position = end;
         return true;
     }
 
@@ -458,7 +546,7 @@ internal static class FormulaText
     }
 
     private static bool CouldStartReference(char c) =>
-        char.IsAsciiLetterOrDigit(c) || c is '$' or '_' or '\'' or '[' || c > 127;
+        char.IsAsciiLetterOrDigit(c) || c is '$' or '_' or '\\' or '\'' or '[' || c > 127;
 
     /// <summary>One A1 reference found in formula text, in the form a rewriter can edit.</summary>
     internal struct ReferenceToken
@@ -471,6 +559,9 @@ internal static class FormulaText
 
         /// <summary>One-based external book index of a <c>[N]Sheet!</c> prefix, or 0.</summary>
         public int ExternalBook;
+
+        /// <summary>The name that stands in place of cells, or <see langword="null"/>.</summary>
+        public string? Name;
 
         /// <summary>Top-left part of the reference.</summary>
         public RefPart Start;
@@ -492,6 +583,7 @@ internal static class FormulaText
             if (SheetName is { } sheet)
                 builder.Append(QuotePrefix(ExternalBook, sheet, SheetSpanEnd)).Append('!');
 
+            builder.Append(Name);
             AppendPart(builder, Start);
             if (End.Kind != RefPartKind.None)
                 AppendPart(builder.Append(':'), End);
@@ -518,7 +610,24 @@ internal static class FormulaText
     /// <summary>Edits one reference; returns whether the text has to be replaced.</summary>
     private interface IReferenceRewriter
     {
+        /// <summary>Whether names without a sheet in front of them are handed over too.</summary>
+        public static virtual bool TakesNames => false;
+
         public bool Rewrite(ref ReferenceToken token);
+    }
+
+    private readonly struct TableRespeller(Func<string, string?> spelling) : IReferenceRewriter
+    {
+        public static bool TakesNames => true;
+
+        public bool Rewrite(ref ReferenceToken token)
+        {
+            if (token.SheetName is not null || token.Name is not { } name || spelling(name) is not { } replacement)
+                return false;
+
+            token.Name = replacement;
+            return true;
+        }
     }
 
     internal static string? RemoveSheet(string? formula, Worksheet removed)
@@ -594,8 +703,8 @@ internal static class FormulaText
         {
             // A 3-D span names one rectangle across many sheets with their own geometries;
             // no single shift is right for all of them, so the text stays as written. A cell
-            // of another book is not this book's to move either.
-            if (token.SheetSpanEnd is not null || token.ExternalBook > 0)
+            // of another book is not this book's to move either, and a name does not move.
+            if (token.SheetSpanEnd is not null || token.ExternalBook > 0 || token.Name is not null)
                 return false;
 
             string sheet = token.SheetName ?? ownSheet;

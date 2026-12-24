@@ -197,8 +197,36 @@ public sealed class DistributionTests
             $"{formula} gave {actual:E17}, expected {expected:E17}");
     }
 
+    /// <summary>
+    /// A number of successes that cannot come up has no probability, which is not the same as no
+    /// answer, and a population of millions is no reason to count for minutes. The values are Excel's.
+    /// </summary>
+    [Theory]
+    [InlineData("HYPGEOM.DIST(5,4,8,20,FALSE)", 0)]
+    [InlineData("HYPGEOM.DIST(3,8,6,10,TRUE)", 0)]
+    [InlineData("HYPGEOM.DIST(7,8,6,10,TRUE)", 1)]
+    [InlineData("HYPGEOM.DIST(7,8,6,10,FALSE)", 0)]
+    [InlineData("HYPGEOM.DIST(5,8,6,10,TRUE)", 0.8666666666666667)]
+    [InlineData("HYPGEOM.DIST(0,0,3,10,FALSE)", 1)]
+    [InlineData("HYPGEOM.DIST(0,0,0,0,TRUE)", 1)]
+    [InlineData("HYPGEOM.DIST(12,50,40,100,TRUE)", 0.0010082901350048983)]
+    [InlineData("HYPGEOM.DIST(300000,1000000,3000000,10000000,TRUE)", 0.500507768568405)]
+    [InlineData("HYPGEOM.DIST(300000,1000000,3000000,10000000,FALSE)", 0.0009176541353613466)]
+    [InlineData("HYPGEOM.DIST(1000500,2000000,3000000,6000000,TRUE)", 0.8069992487567563)]
+    [InlineData("HYPGEOM.DIST(465661287,1000000000,1000000000,2147483646,TRUE)", 0.4999916744026343)]
+    [InlineData("HYPGEOM.DIST(465600000,1000000000,1000000000,2147483646,FALSE)", 2.536801499054408E-11)]
+    [InlineData("HYPGEOM.DIST(999999999,1000000000,1000000000,2147483646,TRUE)", 1)]
+    [InlineData("HYPGEOM.DIST(0,500,500,1000,TRUE)", 3.69975399781428E-300)]
+    [InlineData("HYPGEOMDIST(1000,1000000000,1000000000,2147483646)", 0)]
+    public void HypergeometricOfAnySize(string formula, double expected)
+    {
+        double actual = Eval(formula).GetNumber();
+        Assert.True(Math.Abs(actual - expected) <= expected * 1e-7, $"{formula} gave {actual:R}, expected {expected:R}");
+    }
+
     /// <summary>Arguments that leave a distribution undefined are refused rather than guessed at.</summary>
     [Theory]
+    [InlineData("HYPGEOM.DIST(2147483647,2,3,100,TRUE)")]
     [InlineData("NORM.DIST(1,0,0,TRUE)")]
     [InlineData("NORM.DIST(1,0,-1,TRUE)")]
     [InlineData("NORM.INV(0,0,1)")]
@@ -219,7 +247,10 @@ public sealed class DistributionTests
     [InlineData("BINOM.DIST(11,10,0.5,TRUE)")]
     [InlineData("BINOM.DIST(1,10,1.5,TRUE)")]
     [InlineData("POISSON.DIST(-1,5,TRUE)")]
-    [InlineData("HYPGEOM.DIST(5,4,8,20,FALSE)")]
+    [InlineData("HYPGEOM.DIST(-1,4,8,20,FALSE)")]
+    [InlineData("HYPGEOM.DIST(1,21,8,20,FALSE)")]
+    [InlineData("HYPGEOM.DIST(1,4,21,20,FALSE)")]
+    [InlineData("HYPGEOM.DIST(1,2,3,2147483647,TRUE)")]
     [InlineData("CONFIDENCE(0,2.5,50)")]
     [InlineData("CONFIDENCE.T(0.05,1,1)")]
     public void ImpossibleArgumentsAreRefused(string formula)

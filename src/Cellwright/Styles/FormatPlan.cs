@@ -10,7 +10,10 @@ internal readonly record struct FormatPlan
     /// <summary>Whether the section spells out a date or a time rather than a number.</summary>
     public bool IsTemporal { get; init; }
 
-    /// <summary>Whether the section shows an elapsed duration, written <c>[h]</c> or <c>[mm]</c>.</summary>
+    /// <summary>
+    /// Whether the section shows an elapsed duration, written <c>[h]</c> or <c>[mm]</c>. Behind a
+    /// day or a year Excel reads the brackets as the plain letters.
+    /// </summary>
     public bool IsElapsed => ElapsedUnit != '\0';
 
     internal char ElapsedUnit { get; init; }
@@ -51,10 +54,31 @@ internal readonly record struct FormatPlan
     /// </summary>
     public bool IsFraction { get; init; }
 
+    /// <summary>
+    /// The unit a part in brackets counts, as <c>[hh]</c> does with hours: one letter for hours,
+    /// minutes or seconds, however often it is repeated. Anything else has none, and the colour
+    /// <c>[Magenta]</c> is not a number of minutes.
+    /// </summary>
+    internal static char ElapsedUnitIn(ReadOnlySpan<char> body)
+    {
+        char unit = body.IsEmpty ? '\0' : char.ToLowerInvariant(body[0]);
+        if (unit is not ('h' or 'm' or 's'))
+            return '\0';
+
+        foreach (char c in body)
+        {
+            if (char.ToLowerInvariant(c) != unit)
+                return '\0';
+        }
+
+        return unit;
+    }
+
     /// <summary>Reads a section and works out how it wants its number laid out.</summary>
     public static FormatPlan Analyze(string section)
     {
         bool temporal = false;
+        bool sawDate = false;
         char elapsedUnit = '\0';
         bool meridiem = false;
         int exponentPosition = 0;
@@ -95,18 +119,21 @@ internal readonly record struct FormatPlan
                 case '[':
                     {
                         int end = NumberFormatRenderer.SkipBracket(section, i);
-                        ReadOnlySpan<char> body = section.AsSpan(i + 1, Math.Max(0, end - i - 1));
-                        if (!body.IsEmpty && char.ToLowerInvariant(body[0]) is 'h' or 'm' or 's')
-                        {
-                            temporal = true;
-                            elapsedUnit = char.ToLowerInvariant(body[0]);
-                        }
+                        char unit = ElapsedUnitIn(section.AsSpan(i + 1, Math.Max(0, end - i - 1)));
+                        temporal |= unit != '\0';
+                        if (unit != '\0' && !sawDate)
+                            elapsedUnit = unit;
 
                         i = end;
                         break;
                     }
 
-                case 'y' or 'Y' or 'd' or 'D' or 'h' or 'H' or 's' or 'S' or NumberFormatRenderer.ExplicitMinute:
+                case 'y' or 'Y' or 'd' or 'D':
+                    temporal = true;
+                    sawDate = true;
+                    break;
+
+                case 'h' or 'H' or 's' or 'S' or NumberFormatRenderer.ExplicitMinute:
                     temporal = true;
                     break;
 

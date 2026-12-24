@@ -11,6 +11,13 @@ internal static class RateSolver
     private const double Tolerance = 1e-10;
 
     /// <summary>
+    /// The lowest rate that is an answer. Payments at the start of a period come to nothing at a
+    /// rate that takes everything away, whatever they are, so close to minus one the balance is
+    /// zero without the flows having come to anything.
+    /// </summary>
+    private const double Lowest = -0.999999;
+
+    /// <summary>
     /// Searches from a guess. Newton reaches the root in a handful of steps whenever the guess
     /// is anywhere near it, but it wanders off on flat or badly scaled problems, so a failed
     /// run falls back to bracketing the root and halving the interval — slower, and it cannot
@@ -27,7 +34,11 @@ internal static class RateSolver
             if (double.IsNaN(value) || double.IsInfinity(value))
                 break;
             if (Math.Abs(value) < Tolerance)
+            {
+                if (rate <= Lowest)
+                    break;
                 return FormulaValue.Number(rate);
+            }
 
             // A numeric slope keeps the caller free to hand over any function it likes, and the
             // derivatives of these two are not worth spelling out for the few steps this takes.
@@ -77,7 +88,7 @@ internal static class RateSolver
     /// ever wider steps for the runaway returns a short venture can show.
     /// </summary>
     private static double Probe(int step) =>
-        step <= 200 ? -0.999999 + (step * 0.01) : Math.Pow(1.2, step - 200);
+        step <= 200 ? Lowest + (step * 0.01) : Math.Pow(1.2, step - 200);
 
     private static bool Usable(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
 

@@ -21,7 +21,13 @@ internal ref struct FormulaParser
     private FormulaLexer _lexer;
     private FormulaToken _current;
     private int _depth;
-    private bool _arrayContext;
+
+    /// <summary>
+    /// Whether a comma joins references into one with several areas. It does between brackets and
+    /// outside of any call, as in the print titles <c>S!$A:$B,S!$1:$2</c>; inside a call it
+    /// separates the arguments.
+    /// </summary>
+    private bool _commaJoins = true;
 
     private FormulaParser(string text, Workbook? workbook)
     {
@@ -70,7 +76,7 @@ internal ref struct FormulaParser
             TokenKind op = _current.Kind;
             Advance();
             ParseExpression(precedence + 1);
-            _builder.EmitOperator(BinaryOpCode(op), _arrayContext);
+            _builder.Emit(BinaryOpCode(op));
         }
 
         _depth--;
@@ -83,35 +89,91 @@ internal ref struct FormulaParser
             TokenKind op = _current.Kind;
             Advance();
             ParseExpression(UnaryPrecedence);
-            _builder.EmitOperator(op == TokenKind.Minus ? OpCode.Negate : OpCode.Plus, _arrayContext);
+            _builder.Emit(op == TokenKind.Minus ? OpCode.Negate : OpCode.Plus);
             return;
         }
 
-        // A leading @ asks for the one value of what follows. It is written as an operator but
-        // it is the SINGLE function, and Excel spells it that way too in older files.
-        if (_current.Kind == TokenKind.At)
+        ParseReference();
+        while (_current.Kind == TokenKind.Percent)
         {
             Advance();
-            ParseExpression(UnaryPrecedence);
-            _builder.EmitCall(FunctionRegistry.Resolve("SINGLE"), "SINGLE", 1);
-            return;
+            _builder.Emit(OpCode.Percent);
+        }
+    }
+
+    /// <summary>
+    /// Parses an operand together with the operators that join references, which bind tighter
+    /// than anything else: <c>(A1,B1+1)</c> adds one to both areas.
+    /// </summary>
+    private void ParseReference()
+    {
+        ParseArea();
+        while (_commaJoins && _current.Kind == TokenKind.Comma && _builder.EndsInReference)
+        {
+            int comma = _current.Start;
+            Advance();
+            ParseArea();
+            if (!_builder.EndsInReference)
+                throw new FormulaParseException("Outside of a call a comma joins references only", _text, comma);
+
+            _builder.Emit(OpCode.Union);
+        }
+    }
+
+    /// <summary>
+    /// Parses an operand with the ranges and intersections it begins: <c>@A1:INDEX(B:B,3)%</c> is
+    /// a percentage of the one cell of a range.
+    /// </summary>
+    private void ParseArea()
+    {
+        // A leading @ asks for the one value of what follows. It is written as an operator but
+        // it is the SINGLE function, and Excel spells it that way too in older files.
+        bool isSingle = _current.Kind == TokenKind.At;
+        if (isSingle)
+            Advance();
+
+        ParseRange();
+        while (_current.Kind == TokenKind.Space)
+        {
+            Advance();
+            if (_current.Kind == TokenKind.At)
+                ParseArea();
+            else
+                ParseRange();
+            _builder.Emit(OpCode.Intersect);
         }
 
-        ParsePrimary();
-        while (_current.Kind is TokenKind.Percent or TokenKind.OpenParen)
+        if (isSingle)
+            _builder.EmitCall(FunctionRegistry.Resolve("SINGLE"), "SINGLE", 1);
+    }
+
+    /// <summary>
+    /// Parses what a colon joins. It binds tighter than the space of an intersection:
+    /// <c>A1:(C2) (C1):C3</c> are the cells two ranges share.
+    /// </summary>
+    private void ParseRange()
+    {
+        ParseOperand();
+        while (_current.Kind == TokenKind.Colon)
         {
-            if (_current.Kind == TokenKind.Percent)
-            {
-                Advance();
-                _builder.EmitOperator(OpCode.Percent, _arrayContext);
-            }
+            Advance();
+            if (_current.Kind == TokenKind.At)
+                ParseArea();
             else
-            {
-                Advance();
-                int argCount = ParseArguments();
-                Expect(TokenKind.CloseParen, ")");
-                _builder.EmitInvoke(argCount);
-            }
+                ParseOperand();
+            _builder.Emit(OpCode.Range);
+        }
+    }
+
+    private void ParseOperand()
+    {
+        ParsePrimary();
+        while (_current.Kind == TokenKind.OpenParen)
+        {
+            Advance();
+            int argCount = ParseArguments();
+            Expect(TokenKind.CloseParen, ")");
+            _builder.EmitInvoke(argCount);
         }
     }
 
@@ -170,18 +232,12 @@ internal ref struct FormulaParser
     private void ParseParenthesized()
     {
         Advance();
+        bool outside = _commaJoins;
+        _commaJoins = true;
         ParseExpression(1);
-
-        // A comma between parentheses joins reference areas; inside a call it separates arguments,
-        // which is why unions are only recognized here.
-        while (_current.Kind == TokenKind.Comma)
-        {
-            Advance();
-            ParseExpression(1);
-            _builder.Emit(OpCode.Union);
-        }
-
+        _commaJoins = outside;
         Expect(TokenKind.CloseParen, ")");
+        _builder.CloseBracket();
     }
 
     private void ParseNameOrCall()
@@ -205,15 +261,15 @@ internal ref struct FormulaParser
             return;
         }
 
-        if (IsLet(name))
+        if (IsLet(name) || IsLambda(name))
         {
-            ParseLet();
-            return;
-        }
-
-        if (IsLambda(name))
-        {
-            ParseLambda();
+            bool outside = _commaJoins;
+            _commaJoins = false;
+            if (IsLet(name))
+                ParseLet();
+            else
+                ParseLambda();
+            _commaJoins = outside;
             return;
         }
 
@@ -223,15 +279,8 @@ internal ref struct FormulaParser
             return;
 
         FunctionDefinition? definition = FunctionRegistry.Resolve(name);
-        // Array-taking functions evaluate expressions such as (A1:A3>0)*B1:B3 element by
-        // element even in a pre-dynamic-array worksheet. Plain SUM(A1:A3*2) does not.
-        bool outer = _arrayContext;
-        _arrayContext |= definition?.Name is "SUMPRODUCT" or "SUMX2MY2" or "SUMX2PY2" or "SUMXMY2"
-            or "MMULT" or "MINVERSE" or "MDETERM" or "TRANSPOSE" or "FREQUENCY"
-            or "FILTER" or "SORT" or "SORTBY" or "UNIQUE" or "XLOOKUP" or "XMATCH";
         Advance();
         int argCount = ParseArguments();
-        _arrayContext = outer;
         Expect(TokenKind.CloseParen, ")");
 
         if (definition is not null && (argCount < definition.MinArgs || argCount > definition.MaxArgs))
@@ -384,6 +433,8 @@ internal ref struct FormulaParser
         if (_current.Kind == TokenKind.CloseParen)
             return 0;
 
+        bool outside = _commaJoins;
+        _commaJoins = false;
         int count = 0;
         while (true)
         {
@@ -394,9 +445,12 @@ internal ref struct FormulaParser
 
             count++;
             if (_current.Kind != TokenKind.Comma)
-                return count;
+                break;
             Advance();
         }
+
+        _commaJoins = outside;
+        return count;
     }
 
     private void ParseArrayLiteral()
@@ -568,7 +622,6 @@ internal ref struct FormulaParser
         TokenKind.Plus or TokenKind.Minus => 3,
         TokenKind.Star or TokenKind.Slash => 4,
         TokenKind.Caret => 5,
-        TokenKind.Colon or TokenKind.Space => 8,
         _ => 0,
     };
 
@@ -586,8 +639,6 @@ internal ref struct FormulaParser
         TokenKind.LessOrEqual => OpCode.LessOrEqual,
         TokenKind.Greater => OpCode.Greater,
         TokenKind.GreaterOrEqual => OpCode.GreaterOrEqual,
-        TokenKind.Colon => OpCode.Range,
-        TokenKind.Space => OpCode.Intersect,
         _ => throw new InvalidOperationException($"{kind} is not a binary operator."),
     };
 }

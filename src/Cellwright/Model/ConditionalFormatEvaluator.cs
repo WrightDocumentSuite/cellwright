@@ -59,6 +59,7 @@ internal sealed class ConditionalFormatEvaluator
     private readonly Dictionary<(CellStyle Stated, DifferentialStyle Format), CellStyle> _overlaid = [];
     private readonly Dictionary<(ConditionalFormatRule Rule, int Index), CellValue?> _operands = [];
     private readonly Dictionary<(ConditionalFormatRule Rule, string Formula), double?> _stopParameters = [];
+    private readonly Dictionary<ConditionalFormatRule, CellRef> _anchors = [];
     private readonly HashSet<string> _unsupported = [];
 
     /// <summary>Prepares the rules of a sheet for evaluation.</summary>
@@ -67,8 +68,8 @@ internal sealed class ConditionalFormatEvaluator
     /// How to evaluate a rule's formula in a cell, or <see langword="null"/> when the caller has
     /// no formula engine. Reference <c>Cellwright.Formulas</c> and pass
     /// <c>(formula, cell) =&gt; sheet.Evaluate(formula, cell.ToString())</c>.
-    /// Relative references have already been copied from the first range's top-left cell to the
-    /// target cell before this delegate is called.
+    /// Relative references have already been copied from the top-left cell of the rule's ranges to
+    /// the target cell before this delegate is called.
     /// </param>
     /// <param name="today">What counts as today for the rules about time periods.</param>
     /// <param name="evaluateRelative">
@@ -425,18 +426,26 @@ internal sealed class ConditionalFormatEvaluator
     }
 
     /// <summary>
-    /// Evaluates a rule formula as copied from the first range's top-left cell to the cell being
-    /// judged. The callback still receives the target as its origin so functions such as ROW()
-    /// and COLUMN() see the right cell.
+    /// Evaluates a rule formula as copied from the top-left cell of the rule's ranges to the cell
+    /// being judged. The callback still receives the target as its origin so functions such as
+    /// ROW() and COLUMN() see the right cell.
     /// </summary>
     private CellValue EvaluateFormula(ConditionalFormatRule rule, CellRef cell, int index)
     {
-        CellRef anchor = rule.Ranges.Count == 0 ? cell : rule.Ranges[0].Start;
+        CellRef anchor = rule.Ranges.Count == 0 ? cell : AnchorOf(rule);
         if (_evaluateRelative is { } evaluateRelative)
             return evaluateRelative(rule.Formulas[index], anchor, cell);
 
         string translated = FormulaText.Translate(rule.Formulas[index], anchor, cell)!;
         return _evaluate!(translated, cell);
+    }
+
+    /// <summary>The cell the formulas of a rule are written for.</summary>
+    private CellRef AnchorOf(ConditionalFormatRule rule)
+    {
+        if (!_anchors.TryGetValue(rule, out CellRef anchor))
+            _anchors[rule] = anchor = RangeRef.Around(rule.Ranges).Start;
+        return anchor;
     }
 
     private bool CanEvaluateFormula => _evaluate is not null || _evaluateRelative is not null;
@@ -526,9 +535,9 @@ internal sealed class ConditionalFormatEvaluator
         if (value.Kind == CellValueKind.Number)
         {
             double serial = value.GetNumber();
-            if (serial >= 1 && serial < 2958466)
+            if (serial >= 1 && ExcelSerialDate.TryToDateTime(serial, DateSystemOf(), out DateTime moment))
             {
-                date = DateOnly.FromDateTime(ExcelSerialDate.ToDateTime(serial, DateSystemOf()));
+                date = DateOnly.FromDateTime(moment);
                 return true;
             }
         }
@@ -679,7 +688,7 @@ internal sealed class ConditionalFormatEvaluator
         if (_stopParameters.TryGetValue((rule, formula), out double? cached))
             return cached ?? fallback;
 
-        CellRef anchor = rule.Ranges.Count == 0 ? new CellRef(1, 1) : rule.Ranges[0].Start;
+        CellRef anchor = rule.Ranges.Count == 0 ? new CellRef(1, 1) : AnchorOf(rule);
         CellValue result = _evaluateRelative is { } evaluateRelative
             ? evaluateRelative(formula, anchor, anchor)
             : _evaluate!(formula, anchor);

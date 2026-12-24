@@ -186,29 +186,49 @@ internal static class DiscreteDistributionFunctions
             return FormulaValue.Scalar(rejected);
 
         double drawnSuccesses = counts[0], drawn = counts[1], successes = counts[2], population = counts[3];
-        if (drawnSuccesses < 0 || drawn <= 0 || successes <= 0 || population <= 0 ||
-            drawn > population || successes > population ||
-            drawnSuccesses > drawn || drawnSuccesses > successes ||
-            drawnSuccesses < drawn - (population - successes))
+        if (drawnSuccesses < 0 || drawn < 0 || successes < 0 || drawnSuccesses >= int.MaxValue ||
+            drawn > population || successes > population || population >= int.MaxValue)
         {
             return FormulaValue.Error(ExcelError.Number);
         }
 
-        if (!cumulative)
-            return DistributionFunctions.Finite(Draw(drawnSuccesses, drawn, successes, population));
+        // Every chance follows from the one beside it, so all of them are measured against the
+        // likeliest number and divided by their sum. That is exact where logarithms of factorials
+        // are not, and short with a population of millions too: from the likeliest number on the
+        // chances fall away and soon count for nothing. A number that cannot come up is no error;
+        // it is only never drawn.
+        double others = population - successes - drawn;
+        double likeliest = Math.Floor((drawn + 1) * (successes + 1) / (population + 2));
+        double all = 1;
+        double below = likeliest <= drawnSuccesses ? 1 : 0;
+        double asked = likeliest == drawnSuccesses ? 1 : 0;
 
-        // The tail is short by construction — it cannot run past the smaller of the two counts —
-        // so summing it outright is cheap and exact.
-        double total = 0;
-        for (double k = Math.Max(0, drawn - (population - successes)); k <= drawnSuccesses; k++)
-            total += Draw(k, drawn, successes, population);
+        // Below the range of normal numbers a chance would not get any smaller: the smallest one,
+        // multiplied by anything above a half, rounds to itself again.
+        const double Nothing = 1e-307;
+        double chance = 1;
+        for (double k = likeliest; chance > Nothing && (k <= drawnSuccesses || chance > all * 1e-17); k++)
+        {
+            chance *= (successes - k) * (drawn - k) / ((k + 1) * (others + k + 1));
+            Count(k + 1);
+        }
 
-        return DistributionFunctions.Finite(total);
+        chance = 1;
+        for (double k = likeliest; chance > Nothing && (k >= drawnSuccesses || chance > below * 1e-17); k--)
+        {
+            chance *= k * (others + k) / ((successes - k + 1) * (drawn - k + 1));
+            Count(k - 1);
+        }
+
+        return FormulaValue.Number((cumulative ? below : asked) / all);
+
+        void Count(double number)
+        {
+            all += chance;
+            if (number <= drawnSuccesses)
+                below += chance;
+            if (number == drawnSuccesses)
+                asked = chance;
+        }
     }
-
-    private static double Draw(double drawnSuccesses, double drawn, double successes, double population) =>
-        Math.Exp(
-            LogChoose(successes, drawnSuccesses) +
-            LogChoose(population - successes, drawn - drawnSuccesses) -
-            LogChoose(population, drawn));
 }

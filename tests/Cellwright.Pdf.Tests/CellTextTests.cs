@@ -33,6 +33,24 @@ public sealed class CellTextTests
         Assert.True(rendered.Lines().Count >= 4, $"the text came out on {rendered.Lines().Count} lines");
     }
 
+    /// <summary>A number the calendar has no date for is shown as Excel shows it, and the page goes on.</summary>
+    [Fact]
+    public void ANumberWithoutADateIsShownAsSigns()
+    {
+        Workbook book = Workbook.Create();
+        Worksheet sheet = Sheet(book);
+        sheet["A1"] = 3_000_000;
+        sheet.Cell("A1").SetStyle(CellStyle.Default with { NumberFormat = "yyyy-mm-dd" });
+        sheet["A2"] = 12;
+        sheet.Cell("A2").SetStyle(CellStyle.Default with { NumberFormat = "General\" kg\"" });
+        sheet.Column("A").SetWidth(20);
+
+        using Rendered rendered = Rendered.Of(book);
+
+        Assert.Contains("#####", rendered.Text(), StringComparison.Ordinal);
+        Assert.Contains("12 kg", rendered.Text(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void AWrappedRowGrowsToHoldItsLines()
     {

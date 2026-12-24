@@ -123,6 +123,28 @@ public sealed class RoundTripTests
         Assert.Equal(new DateTime(2024, 3, 17, 0, 0, 0, DateTimeKind.Unspecified), reloaded.Sheets[0]["A1"].GetDateTime());
     }
 
+    /// <summary>
+    /// A date or a duration is a number with such a format on it, and a number may be larger than
+    /// any date is. It stays a number then, and the rest of the workbook is read all the same.
+    /// </summary>
+    [Theory]
+    [InlineData(45_000, "yyyy-mm-dd", CellValueKind.DateTime)]
+    [InlineData(2_958_465.5, "yyyy-mm-dd", CellValueKind.DateTime)]
+    [InlineData(2_958_466, "yyyy-mm-dd", CellValueKind.Number)]
+    [InlineData(-1, "yyyy-mm-dd", CellValueKind.Number)]
+    [InlineData(1.5, "[h]:mm", CellValueKind.TimeSpan)]
+    [InlineData(1e15, "[h]:mm", CellValueKind.Number)]
+    public async Task ANumberNoCalendarHasStaysANumber(double number, string format, CellValueKind expected)
+    {
+        Workbook original = Workbook.Create();
+        original.Sheets.Add("S").Cell("A1").SetValue(number).SetStyle(CellStyle.Default.NumberFormat(format));
+
+        CellValue read = (await RoundTripAsync(original)).Sheets[0]["A1"];
+
+        Assert.Equal(expected, read.Kind);
+        Assert.Equal(number, read.ToSerialNumber(), tolerance: 1e-9);
+    }
+
     [Fact]
     public async Task StylesSurviveTheirOwnTable()
     {

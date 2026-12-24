@@ -159,6 +159,83 @@ public sealed class EngineeringPackTests
         Assert.Equal(expected, Eval(formula).GetNumber(), precision: 6);
     }
 
+    /// <summary>
+    /// Orders below, at and beyond the argument, and arguments on both sides of where the methods
+    /// change. The values were computed with thirty digits; Excel has seven or eight of them right.
+    /// </summary>
+    [Theory]
+    [InlineData("BESSELJ(12,0)", 0.0476893107968335)]
+    [InlineData("BESSELJ(12.5,3)", 0.110008136314349)]
+    [InlineData("BESSELJ(10,3)", 0.0583793793051868)]
+    [InlineData("BESSELJ(13,12)", 0.261536875410345)]
+    [InlineData("BESSELJ(13,13)", 0.190148876041971)]
+    [InlineData("BESSELJ(13,14)", 0.118760876673597)]
+    [InlineData("BESSELJ(13,40)", 1.41801296294136e-16)]
+    [InlineData("BESSELJ(11.9,30)", 2.02577471551216e-10)]
+    [InlineData("BESSELJ(50,30)", 0.0484342572455094)]
+    [InlineData("BESSELJ(50,60)", 0.00104851959953142)]
+    [InlineData("BESSELJ(100,100)", 0.0963666732958616)]
+    [InlineData("BESSELJ(300,20)", -0.00648115168876277)]
+    [InlineData("BESSELJ(1000,1000)", 0.044730672947964)]
+    [InlineData("BESSELJ(1000,1100)", 2.42614418358931e-15)]
+    [InlineData("BESSELJ(1,100)", 8.43182878962671e-189)]
+    [InlineData("BESSELJ(100000,1)", 0.00184675756288257)]
+    [InlineData("BESSELY(12,0)", -0.225237312634361)]
+    [InlineData("BESSELY(12.1,1)", -0.0787369314513957)]
+    [InlineData("BESSELY(11,15)", -2.44093833547248)]
+    [InlineData("BESSELY(13,40)", -5.93431658861825e+13)]
+    [InlineData("BESSELY(50,30)", -0.116457234935441)]
+    [InlineData("BESSELY(50,60)", -9.19439741899558)]
+    [InlineData("BESSELY(1000,1000)", -0.0774760015207207)]
+    [InlineData("BESSELY(1,100)", -3.77528781011053e+185)]
+    [InlineData("BESSELI(20,3)", 3.45924163409196e+7)]
+    [InlineData("BESSELI(-20,3)", -3.45924163409196e+7)]
+    [InlineData("BESSELI(50,40)", 6.00717897432111e+13)]
+    [InlineData("BESSELI(600,300)", 6.68288441249299e+226)]
+    [InlineData("BESSELI(709,1)", 1.23067888965248e+306)]
+    [InlineData("BESSELI(709.7,700)", 1.06028891105878e+166)]
+    [InlineData("BESSELI(1,100)", 8.47367400813808e-189)]
+    [InlineData("BESSELK(3,0)", 0.0347395043862792)]
+    [InlineData("BESSELK(9.5,2)", 3.67109447706558e-5)]
+    [InlineData("BESSELK(12,3)", 3.15163023413586e-6)]
+    [InlineData("BESSELK(50,40)", 1.29986970919508e-16)]
+    [InlineData("BESSELK(700,1)", 4.67311079670797e-306)]
+    [InlineData("BESSELK(700,400)", 1.09046673899473e-257)]
+    [InlineData("BESSELK(1,100)", 5.90033318363862e+185)]
+    public void BesselOfAnyOrder(string formula, double expected)
+    {
+        double actual = Eval(formula).GetNumber();
+        Assert.True(
+            Math.Abs(actual - expected) <= Math.Abs(expected) * 1e-9,
+            $"{formula} gave {actual:R}, expected {expected:R}");
+    }
+
+    /// <summary>What a double cannot hold is zero or an error, and answered at once.</summary>
+    [Theory]
+    [InlineData("BESSELJ(1,1000)", "0")]
+    [InlineData("BESSELJ(1000,2147483646)", "0")]
+    [InlineData("BESSELI(1,1000)", "0")]
+    [InlineData("BESSELI(700,2147483646)", "0")]
+    [InlineData("BESSELK(745,1)", "0")]
+    [InlineData("BESSELK(1E+300,2147483646)", "0")]
+    [InlineData("ISNUMBER(BESSELJ(134217729.356194,1))", "TRUE")]
+    [InlineData("BESSELJ(134217729.356195,1)", "#NUM!")]
+    [InlineData("ISNUMBER(BESSELJ(134217727.785398,0))", "TRUE")]
+    [InlineData("BESSELJ(134217727.785399,0)", "#NUM!")]
+    [InlineData("ISNUMBER(BESSELY(134217727.785398,3))", "TRUE")]
+    [InlineData("BESSELY(134217727.785399,3)", "#NUM!")]
+    [InlineData("BESSELJ(1,-0.9)", "#NUM!")]
+    [InlineData("BESSELI(1,-1E-100)", "#NUM!")]
+    [InlineData("BESSELY(1E+300,2147483646)", "#NUM!")]
+    [InlineData("BESSELY(0.5,2147483646)", "#NUM!")]
+    [InlineData("BESSELY(1E-300,2)", "#NUM!")]
+    [InlineData("BESSELI(710,700)", "#NUM!")]
+    [InlineData("BESSELK(0.999999,2147483646)", "#NUM!")]
+    [InlineData("BESSELJ(2,2147483647)", "#NUM!")]
+    [InlineData("BESSELK(2,1E+15)", "#NUM!")]
+    public void BesselOutOfRange(string formula, string expected) =>
+        Assert.Equal(expected, Eval(formula).ToString());
+
     [Fact]
     public void BesselDomains()
     {

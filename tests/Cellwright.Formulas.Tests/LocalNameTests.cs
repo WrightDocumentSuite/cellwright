@@ -18,10 +18,6 @@ public sealed class LocalNameTests
     /// Every formula of the survey in one workbook: as it was typed, and again after a save and a
     /// load, when the text has been through the file's spelling and back.
     /// </summary>
-    /// <remarks>
-    /// A file also says which formulas are dynamic arrays, so a formula that is nothing but a
-    /// reference can answer as Excel does once it has been loaded.
-    /// </remarks>
     [Fact]
     public async Task FormulasCalculateToWhatExcelCalculatedBeforeAndAfterSaving()
     {
@@ -32,11 +28,11 @@ public sealed class LocalNameTests
         for (int i = 0; i < answers.Length; i++)
             book.Sheets["S"].Cell(CellOf(i)).SetFormula(answers[i].Formula);
         book.Calculate();
-        AssertAnswers(answers, book, static (answer, actual) => Matches(answer.Cellwright ?? answer.Value!, actual));
+        AssertAnswers(answers, book, IsWhatTheSurveyExpects);
 
         Workbook loaded = await SaveAndLoadAsync(book);
         loaded.Calculate(new CalculateOptions { Force = true });
-        AssertAnswers(answers, loaded, IsExcelsAnswerOrOurs);
+        AssertAnswers(answers, loaded, IsWhatTheSurveyExpects);
     }
 
     /// <summary>
@@ -188,6 +184,9 @@ public sealed class LocalNameTests
 
         Assert.True(failures.Count == 0, $"{failures.Count} of {answers.Length} formulas differ:\n{string.Join("\n", failures)}");
     }
+
+    private static bool IsWhatTheSurveyExpects(FormulaSpellingSurvey.Answer answer, CellValue actual) =>
+        Matches(answer.Cellwright ?? answer.Value!, actual);
 
     private static bool IsExcelsAnswerOrOurs(FormulaSpellingSurvey.Answer answer, CellValue actual) =>
         Matches(answer.Value!, actual) || (answer.Cellwright is { } own && Matches(own, actual));

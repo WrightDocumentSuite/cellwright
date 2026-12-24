@@ -27,8 +27,9 @@ internal static class FinancialFunctions
     /// <summary>
     /// What the account holds after <paramref name="nper"/> periods, before the sign is flipped
     /// to the answer's point of view: <c>pv·(1+r)^n + pmt·(1+r·type)·((1+r)^n − 1)/r</c>. At a
-    /// rate of zero the compounding vanishes and the money simply piles up. A nonzero
-    /// <c>type</c> says each payment falls at the start of its period rather than the end.
+    /// rate of zero the compounding vanishes and the money simply piles up. A
+    /// <paramref name="type"/> of 1 says each payment falls at the start of its period rather
+    /// than the end.
     /// </summary>
     private static double Balance(double rate, double nper, double pmt, double pv, double type)
     {
@@ -49,24 +50,68 @@ internal static class FinancialFunctions
         if (!ReadNumbers(context, args, a, out CellValue error))
             return FormulaValue.Scalar(error);
 
-        return Payment(a[0], a[1], a[2], a[3], a[4]);
+        return Finite(Payment(a[0], a[1], a[2], a[3], a[4]));
     }
 
-    /// <summary>Solves the identity for the payment: <c>PMT(rate, nper, pv, fv, type)</c>.</summary>
-    private static FormulaValue Payment(double rate, double nper, double pv, double fv, double type)
-    {
-        // A loan over no periods is a division by zero, and that is what Excel reports rather
-        // than #NUM! (MS-OI29500 2.1.1016).
-        if (nper == 0)
-            return FormulaValue.Error(ExcelError.DivisionByZero);
-        if (rate == 0)
-            return Finite(-(pv + fv) / nper);
+    /// <summary>
+    /// Solves the identity for the payment: <c>PMT(rate, nper, pv, fv, type)</c>. Not a number
+    /// where there is none.
+    /// </summary>
+    public static double Payment(double rate, double nper, double pv, double fv, double type) =>
+        rate == 0 ? -(pv + fv) / nper : new Loan(rate, nper, pv, fv, type).Payment;
 
-        double growth = Math.Pow(1 + rate, nper);
-        double annuity = Annuity(rate, growth, type);
-        return annuity == 0
-            ? FormulaValue.Error(ExcelError.DivisionByZero)
-            : Finite(-((pv * growth) + fv) / annuity);
+    /// <summary>The identity solved for one payment and for the two parts it splits into.</summary>
+    /// <remarks>
+    /// Over a long term the growth leaves the range of a number, and at a rate close to zero its
+    /// difference to one is all there is. So each power comes from the logarithm of the growth and
+    /// is written to stay below one: counted back from the last payment while money grows, on from
+    /// the first one while a rate below zero makes it shrink. Neither part is taken as the
+    /// difference of two amounts: far below zero these agree in all of their digits.
+    /// </remarks>
+    private readonly struct Loan
+    {
+        private readonly double _nper;
+        private readonly double _total;
+        private readonly double _near;
+        private readonly double _far;
+        private readonly double _share;
+        private readonly double _decay;
+        private readonly bool _shrinks;
+
+        public Loan(double rate, double nper, double pv, double fv, double type)
+        {
+            double growth = rate > -1 ? SpecialFunctions.LogOnePlus(rate) : double.NaN;
+            _nper = nper;
+            _total = pv + fv;
+            _shrinks = nper * growth < 0;
+            _decay = _shrinks ? growth : -growth;
+            (_near, _far) = _shrinks ? (fv, pv) : (pv, fv);
+            _share = (_shrinks ? -rate : rate) / (SpecialFunctions.ExpMinusOne(nper * _decay) * (1 + (rate * type)));
+
+            // Excel divides by the growth and starts with the sum of both amounts. Where one of
+            // them is no number any more, it has no answer.
+            if (double.IsInfinity(Math.Exp(-nper * growth)) || double.IsInfinity(_total))
+                _share = double.NaN;
+        }
+
+        /// <summary>Whether there is a payment at all.</summary>
+        public bool HasPayment => !double.IsNaN(_share);
+
+        /// <summary>One payment.</summary>
+        public double Payment => _share * (_near + (_far * Math.Exp(_nper * _decay)));
+
+        /// <summary>What the payment of a period takes off the debt.</summary>
+        public double Principal(double period) =>
+            _share * _total * Math.Exp((_shrinks ? period - 1 : _nper - period + 1) * _decay);
+
+        /// <summary>What the payment of a period leaves to the interest.</summary>
+        public double Interest(double period)
+        {
+            double before = (period - 1) * _decay;
+            double after = (_nper - period + 1) * _decay;
+            (double near, double far) = _shrinks ? (before, after) : (after, before);
+            return _share * ((_far * Math.Exp(near) * SpecialFunctions.ExpMinusOne(far)) - (_near * SpecialFunctions.ExpMinusOne(near)));
+        }
     }
 
     private static FormulaValue Pv(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -128,30 +173,23 @@ internal static class FinancialFunctions
             return FormulaValue.Scalar(error);
 
         double rate = a[0], per = a[1], nper = a[2], pv = a[3], fv = a[4], type = a[5];
-        if (per < 1 || per > nper)
+        if (rate <= -1 || per < 1 || per >= nper + 1)
             return FormulaValue.Error(ExcelError.Number);
 
-        FormulaValue payment = Payment(rate, nper, pv, fv, type);
-        if (payment.AsScalar.IsError)
-            return payment;
+        // Paid at the start, the first payment is all principal: nothing has earned interest yet.
+        if (per == 1 && type == 1)
+            return principal ? Finite(Payment(rate, nper, pv, fv, type)) : FormulaValue.Number(0);
+        if (double.IsInfinity(pv + fv))
+            return FormulaValue.Error(ExcelError.Number);
+        if (rate == 0)
+            return principal ? Finite(Payment(rate, nper, pv, fv, type)) : FormulaValue.Number(0);
 
-        double pmt = payment.AsScalar.GetNumber();
-        double interest = Interest(rate, per, pmt, pv, type);
-        return Finite(principal ? pmt - interest : interest);
-    }
+        var loan = new Loan(rate, nper, pv, fv, type);
+        if (principal || !loan.HasPayment)
+            return Finite(loan.Principal(per));
 
-    /// <summary>
-    /// Interest of one period: what the balance left by the periods before it earns. A payment
-    /// made at the start of its period earns nothing in the very first one, and every later one
-    /// is discounted by a period against the same figure taken at the end.
-    /// </summary>
-    private static double Interest(double rate, double per, double pmt, double pv, double type)
-    {
-        if (type != 0 && per == 1)
-            return 0;
-
-        double interest = -Balance(rate, per - 1, pmt, pv, type) * rate;
-        return type != 0 ? interest / (1 + rate) : interest;
+        // The first interest is known without the rest: all that was borrowed earns it.
+        return Finite(per == 1 ? -pv * rate : loan.Interest(per));
     }
 
     private static FormulaValue Rate(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -161,10 +199,12 @@ internal static class FinancialFunctions
             return FormulaValue.Scalar(error);
 
         double guess = 0.1;
-        if (args.Length > 5 && !args[5].IsBlank && !Args.TryNumber(context, args[5], out guess, out error))
+        if (Args.IsGiven(args, 5) && !Args.TryNumber(context, args[5], out guess, out error))
             return FormulaValue.Scalar(error);
 
         double nper = a[0], pmt = a[1], pv = a[2], fv = a[3], type = a[4];
+        if (guess <= -1)
+            return FormulaValue.Error(ExcelError.Value);
         if (nper <= 0)
             return FormulaValue.Error(ExcelError.Number);
 
@@ -183,55 +223,65 @@ internal static class FinancialFunctions
         if (rate == -1)
             return FormulaValue.Error(ExcelError.DivisionByZero);
 
+        // The discount may leave the numbers behind at the last amount, but not before one more:
+        // over that many years there is nothing to divide by.
         double total = 0;
         double discount = 1;
+        bool isLost = false;
         foreach (ref readonly FormulaValue arg in args[1..])
         {
-            bool fromRange = arg.Kind != FormulaValueKind.Scalar;
-            foreach (CellValue value in new ArgumentValues(arg, context))
+            var values = new ArgumentValues(arg, context);
+            while (values.MoveNext())
             {
-                if (!Aggregates.TryNumeric(value, fromRange, context, out double amount, out error))
+                if (!Aggregates.TryNumeric(values.Current, values.FromRange, context, out double amount, out error))
                 {
                     if (error.IsError)
                         return FormulaValue.Scalar(error);
                     continue;
                 }
 
-                discount *= 1 + rate;
-                total += amount / discount;
+                for (int left = values.Weight; left > 0 && !isLost; left--)
+                {
+                    isLost = double.IsInfinity(discount);
+                    discount *= 1 + rate;
+                    isLost |= discount == 0;
+                    total += amount / discount;
+                }
             }
         }
 
-        return Finite(total);
+        return isLost ? FormulaValue.Error(ExcelError.DivisionByZero) : Finite(total);
     }
 
     /// <summary>
     /// <c>IRR(values, [guess])</c>: the rate at which the flows come to nothing. Unlike
     /// <c>NPV</c> the first amount sits at period zero, which is why an outlay belongs in the
-    /// range rather than in front of it.
+    /// range rather than in front of it. Whatever error stands among the flows, the answer is
+    /// <c>#VALUE!</c>. Without money going both ways there is no such rate.
     /// </summary>
     private static FormulaValue Irr(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
+        double guess = 0.1;
+        if (Args.IsGiven(args, 1) && !Args.TryNumber(context, args[1], out guess, out CellValue error))
+            return FormulaValue.Scalar(error);
+        if (guess <= -1)
+            return FormulaValue.Error(ExcelError.Value);
+
         var flows = new List<double>();
         foreach (CellValue value in new ArgumentValues(args[0], context))
         {
-            if (Aggregates.TryNumeric(value, fromRange: true, context, out double amount, out CellValue error))
+            if (value.IsError)
+                return FormulaValue.Error(ExcelError.Value);
+            if (Aggregates.TryNumeric(value, fromRange: true, context, out double amount, out _))
                 flows.Add(amount);
-            else if (error.IsError)
-                return FormulaValue.Scalar(error);
         }
 
-        if (flows.Count < 2)
+        if (!flows.Exists(static flow => flow > 0) || !flows.Exists(static flow => flow < 0))
             return FormulaValue.Error(ExcelError.Number);
 
-        double guess = 0.1;
-        if (args.Length > 1 && !args[1].IsBlank &&
-            !Args.TryNumber(context, args[1], out guess, out CellValue failure))
-        {
-            return FormulaValue.Scalar(failure);
-        }
-
-        double[] amounts = [.. flows];
+        // Periods before the first amount change no root, but with them any rate that is large
+        // enough brings the flows to nearly nothing.
+        double[] amounts = [.. flows.SkipWhile(static flow => flow == 0)];
         return RateSolver.Solve(rate => PresentValue(amounts, rate), guess);
     }
 
@@ -252,7 +302,10 @@ internal static class FinancialFunctions
         return total;
     }
 
-    /// <summary>Reads the arguments as numbers, defaulting the optional trailing ones to zero.</summary>
+    /// <summary>
+    /// Reads the arguments as numbers, defaulting the optional trailing ones to zero. The last
+    /// is the type, and to Excel whatever is not zero means the start of the period.
+    /// </summary>
     private static bool ReadNumbers(
         EvalContext context, ReadOnlySpan<FormulaValue> args, Span<double> numbers, out CellValue error)
     {
@@ -271,11 +324,12 @@ internal static class FinancialFunctions
             numbers[i] = number;
         }
 
+        numbers[^1] = numbers[^1] == 0 ? 0 : 1;
         return true;
     }
 
     /// <summary>A result that ran off the end of the number line is <c>#NUM!</c>, not infinity.</summary>
-    private static FormulaValue Finite(double value) =>
+    internal static FormulaValue Finite(double value) =>
         double.IsNaN(value) || double.IsInfinity(value)
             ? FormulaValue.Error(ExcelError.Number)
             : FormulaValue.Number(value);
