@@ -53,8 +53,8 @@ public readonly struct FormulaValue
     /// <summary>Wraps a scalar.</summary>
     public static FormulaValue Scalar(CellValue value) => new(value);
 
-    /// <summary>Wraps a number.</summary>
-    public static FormulaValue Number(double value) => new(CellValue.Number(value));
+    /// <summary>Wraps a number. A negative zero, which Excel does not have, becomes a zero.</summary>
+    public static FormulaValue Number(double value) => new(CellValue.Number(value + 0.0));
 
     /// <summary>Wraps text.</summary>
     public static FormulaValue Text(string value) => new(CellValue.Text(value));

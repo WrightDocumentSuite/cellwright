@@ -45,7 +45,7 @@ internal static class FractionSectionRenderer
         }
 
         var builder = new StringBuilder();
-        if (negative && !sectionSpellsOutSign)
+        if (negative && !sectionSpellsOutSign && (layout.HasWholePart || numerator != 0))
             builder.Append(culture.NumberFormat.NegativeSign);
 
         AppendParts(builder, layout, whole, numerator, denominator, forText, culture);

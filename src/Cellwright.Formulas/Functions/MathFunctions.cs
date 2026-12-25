@@ -19,7 +19,7 @@ internal static class MathFunctions
         builder.Add("LOG", 1, 2, Log);
         builder.Add("MOD", 2, 2, Mod);
         builder.Add("QUOTIENT", 2, 2, Quotient);
-        builder.Add("INT", 1, 1, (c, a) => Args.Map(c, a[0], Math.Floor));
+        builder.Add("INT", 1, 1, (c, a) => Args.Map(c, a[0], static x => Math.Floor(Args.NormalizeStepCount(x))));
         builder.Add("TRUNC", 1, 2, (c, a) => RoundLike(c, a, static (x, d) => Away(x, d, up: false)));
         builder.Add("ROUND", 1, 2, (c, a) => RoundLike(c, a, Args.Round));
         builder.Add("ROUNDUP", 1, 2, (c, a) => RoundLike(c, a, static (x, d) => Away(x, d, up: true)));
@@ -29,9 +29,9 @@ internal static class MathFunctions
         builder.Add("PI", 0, 0, static (_, _) => FormulaValue.Number(Math.PI));
         builder.Add("RAND", 0, 0, static (_, _) => FormulaValue.Number(Random.Shared.NextDouble()), isVolatile: true);
         builder.Add("RANDBETWEEN", 2, 2, RandBetween, isVolatile: true);
-        builder.Add("SIN", 1, 1, (c, a) => Args.Map(c, a[0], Math.Sin));
-        builder.Add("COS", 1, 1, (c, a) => Args.Map(c, a[0], Math.Cos));
-        builder.Add("TAN", 1, 1, (c, a) => Args.Map(c, a[0], Math.Tan));
+        builder.Add("SIN", 1, 1, (c, a) => MapAngle(c, a[0], Math.Sin));
+        builder.Add("COS", 1, 1, (c, a) => MapAngle(c, a[0], Math.Cos));
+        builder.Add("TAN", 1, 1, (c, a) => MapAngle(c, a[0], Math.Tan));
         builder.Add("ASIN", 1, 1, (c, a) => Args.Map(c, a[0], Math.Asin));
         builder.Add("ACOS", 1, 1, (c, a) => Args.Map(c, a[0], Math.Acos));
         builder.Add("ATAN", 1, 1, (c, a) => Args.Map(c, a[0], Math.Atan));
@@ -48,6 +48,7 @@ internal static class MathFunctions
     private static FormulaValue Sum(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
         double total = 0;
+        double before = 0;
         foreach (ref readonly FormulaValue arg in args)
         {
             var values = new ArgumentValues(arg, context);
@@ -60,11 +61,12 @@ internal static class MathFunctions
                     continue;
                 }
 
+                before = total;
                 total += number * values.Weight;
             }
         }
 
-        return FormulaValue.Number(total);
+        return FormulaValue.Number(Precision.Clear(before, total));
     }
 
     private static FormulaValue Product(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -105,13 +107,7 @@ internal static class MathFunctions
             return FormulaValue.Scalar(error);
         }
 
-        // Zero to the zero is one in mathematics and in .NET, and #NUM! in Excel
-        // (MS-OI29500 2.1.1018).
-        if (x == 0 && y == 0)
-            return FormulaValue.Error(ExcelError.Number);
-
-        double result = Math.Pow(x, y);
-        return double.IsNaN(result) ? FormulaValue.Error(ExcelError.Number) : FormulaValue.Number(result);
+        return FormulaValue.Scalar(Precision.Power(x, y, isOperator: false));
     }
 
     private static FormulaValue Log(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -226,15 +222,35 @@ internal static class MathFunctions
 
     private static FormulaValue Factorial(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        if (!Args.TryInteger(context, args[0], out int n, out CellValue error))
+        if (!Args.TryNumber(context, args[0], out double n, out CellValue error))
             return FormulaValue.Scalar(error);
-        if (n is < 0 or > 170)
+        if (n is < 0 or >= 171)
             return FormulaValue.Error(ExcelError.Number);
 
         double result = 1;
         for (int i = 2; i <= n; i++)
             result *= i;
         return FormulaValue.Number(result);
+    }
+
+    private const double LargestAngle = 1 << 27;
+
+    /// <summary>
+    /// Runs a trigonometric function. From 2^27 on an angle has no digits left to tell where in the
+    /// turn it is, and Excel refuses it. The reciprocal of a zero is a division by it.
+    /// </summary>
+    internal static FormulaValue MapAngle(
+        EvalContext context, in FormulaValue value, Func<double, double> map, bool isReciprocal = false)
+    {
+        if (!Args.TryNumber(context, value, out double angle, out CellValue error))
+            return FormulaValue.Scalar(error);
+        if (Math.Abs(angle) >= LargestAngle)
+            return FormulaValue.Error(ExcelError.Number);
+
+        double result = map(angle);
+        if (!isReciprocal)
+            return FormulaValue.Number(result);
+        return result == 0 ? FormulaValue.Error(ExcelError.DivisionByZero) : FormulaValue.Number(1 / result);
     }
 
     /// <summary>Runs GCD or LCM over its numbers. A result no double holds exactly is refused.</summary>

@@ -39,6 +39,8 @@ internal sealed class FormulaProgram
         FunctionNames = functionNames;
         IsVolatile = isVolatile;
         DependsOnVisibility = dependsOnVisibility;
+        EndsInSum = instructions is [.., { Code: OpCode.Add or OpCode.Subtract }] &&
+            (brackets.Length == 0 || brackets[^1] != instructions.Length - 1);
     }
 
     /// <summary>Source text the program was compiled from, without the leading <c>=</c>.</summary>
@@ -74,6 +76,12 @@ internal sealed class FormulaProgram
     /// but the binary formats keep the brackets a person wrote.
     /// </summary>
     internal int[] Brackets { get; }
+
+    /// <summary>
+    /// Whether an addition or a subtraction is the last thing the formula does. Brackets around the
+    /// whole of it count as something more, in Excel as well.
+    /// </summary>
+    internal bool EndsInSum { get; }
 
     /// <summary>Whether the formula must be recalculated on every pass.</summary>
     public bool IsVolatile { get; }

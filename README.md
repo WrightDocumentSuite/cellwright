@@ -278,7 +278,7 @@ The untrusted-input contract is in
 [vba.md](docs/vba.md). In short: charts can be read, created (`Column`, `Bar`, `Line`, `Pie`,
 `Doughnut`, `Area`, `Scatter`, `Bubble`, `Radar`, and combined Cartesian series) and updated via
 `SetTitle`/`SetData`/`RefreshCache`, while untouched loaded charts and pivot tables (which have no
-API) travel into the saved xlsx untouched; there is no R1C1 input;
+API) travel into the saved xlsx untouched; R1C1 references are read only in the text of `INDIRECT`;
 an external workbook is computed from its link cache rather than by opening the file;
 macros are read but never written; package encryption is written but `.xls` encryption is not;
 `.xlsb` is read but not written; binary `.xls` does not preserve the parts it cannot model, and

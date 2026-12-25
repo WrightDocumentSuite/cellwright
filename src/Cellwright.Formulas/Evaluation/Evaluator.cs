@@ -204,7 +204,8 @@ internal sealed class Evaluator
             default:
                 FormulaValue right = Pop();
                 FormulaValue left = Pop();
-                Push(Operators.Binary(instruction.Code, left, right, context));
+                Push(Operators.Binary(
+                    instruction.Code, left, right, context, isLast: program.EndsInSum && ip == program.Instructions.Length - 1));
                 break;
         }
     }
@@ -321,10 +322,10 @@ internal sealed class Evaluator
 
         if (!definition.AcceptsErrors)
         {
-            foreach (ref readonly FormulaValue arg in args)
+            for (int i = 0; i < args.Length; i++)
             {
-                if (arg.IsError)
-                    return arg;
+                if (args[i].IsError)
+                    return IsAnyUnreadable(signature, args[..i], context) ? FormulaValue.Error(ExcelError.Value) : args[i];
             }
 
             if (findsNothing)
@@ -333,6 +334,21 @@ internal sealed class Evaluator
 
         context.CancellationToken.ThrowIfCancellationRequested();
         return definition.Handler(context, args);
+    }
+
+    /// <summary>Whether text among the arguments in front of an error is one itself, where a number belongs.</summary>
+    private static bool IsAnyUnreadable(FunctionSignature signature, ReadOnlySpan<FormulaValue> args, EvalContext context)
+    {
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (signature.ReadsNumberAt(i) && args[i].IsScalar && args[i].AsScalar is { IsText: true } text &&
+                Coercion.ToNumber(text, context.DateSystem).IsError && Coercion.ToBoolean(text).IsError)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

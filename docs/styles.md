@@ -92,7 +92,9 @@ sheet.Column("D").SetStyle(CellStyle.Default.NumberFormat("0.00%"));
 `CellStyle.NumberFormat` is a format code (`""` = General). Codes that match a builtin (for example
 `0.00%`, `#,##0.00`, `m/d/yy h:mm`) are written with a builtin id; others get custom ids (164+).
 On read, date-like formats automatically turn serial numbers into `DateTime`/`TimeSpan`. A number
-too large for either stays a number.
+too large for either stays a number. `GetDateTime()` is even to the millisecond, so 8:30 is just
+that. The value still knows the number of the file to the last digit: `ToSerialNumber()` returns
+it, formulas count with it, and it is saved again unchanged.
 
 The formatted cell and the formula `TEXT(value, mask)` share the numeric, fraction and
 time renderers. For `TEXT`, `General` has an eleven-character budget excluding the sign.
@@ -134,17 +136,19 @@ to get wrong from the documentation alone.
   nothing: `h"x"mm` shows 12x30. Anywhere else, and with three letters or more, it is the month.
 - **Of a part in brackets only the currency is shown.** `[$€-407]` prints `€`: what stands between
   the dollar sign and the first hyphen, each character for itself. The mark of a language behind
-  the hyphen is passed over. Excel shows `[$-419]mmmm` in Russian on every machine; here the
-  names of months and days come in the culture of the output. `[$-F800]` and `[$-F400]`, for
-  which Excel takes the formats of the operating system, are shown as the rest of the code says.
-  Two such parts in one section are no format to Excel; here both are shown.
+  the hyphen [names the months](#languages-of-months-and-days). Two such parts in one section are no
+  format to Excel, and `#VALUE!` in `TEXT`. A cell here shows both, and the first names the language.
 - **`General` may have company**: `General" kg"`, `0;[Red]-General`. A cell shows 15 significant
   digits here, while Excel stops at 11 or at the width of the column. Beside digit placeholders or
   date letters it is no format.
 - **A date no calendar has**, below zero or after 31 December 9999, is `#####` in a cell and
   `#VALUE!` in `TEXT`. Under the 1904 system a number below zero is a date with a minus in front.
-- **A negative value that rounds to zero** has no minus in `TEXT`: `TEXT(-0.001,"0.00")` is
-  `0.00`. A formatted cell keeps it, as the grid in Excel does.
+- **A negative value that rounds to zero** has no minus: −0.001 under `0.00` is `0.00`. A section
+  that shows no digits at all keeps it, `"x"` prints −0.001 as `-x`, and so does a whole part before a
+  fraction: `# ?/?` prints `-0`.
+- **A format may begin with the point.** `.00` shows 0.5 as `.50` and 1234.5 as `1234.50`, `$.00`
+  shows 4 as `$4.00`. In scientific notation the mantissa is below one then: `.00E+00` shows 1234.5
+  as `.12E+04`.
 - **Trailing `#` after the decimal point** shows a digit only while a nonzero digit remains at
   or after it; `0` always shows; `?` leaves a space. So `0.##0` prints 0.5 as `0.50` — the
   middle `#` is filled because the closing `0` has to be.
@@ -157,6 +161,28 @@ to get wrong from the documentation alone.
 - `_x` reserves the width of `x`; in `TEXT` that is one space.
 - A fraction whose numerator is grouped (`#,?/?`) is `#VALUE!` in `TEXT`. Grouping the whole
   part, `#,##0 ?/?`, works.
+
+### Languages of months and days
+
+`[$-419]d mmmm` shows Russian names on every machine and under every culture of the output, and
+`[$-409]` English ones. So do the names of a language, `[$-ru-RU]` or `[$-de]`. Without a mark the
+names are those of the culture. The mark counts for its section, wherever in it it stands, and
+covers months, days, `AM/PM` and the first letter `mmmmm`. Separators stay those of the culture.
+
+The names lie in the library, 107 languages and countries as Excel 16.0 shows them. The cultures of
+.NET would not do: they write `мар.` or `март` where Excel has `мар`, change from one version and
+platform to the next, and are missing in invariant mode. A country that is not among them has the
+names of its language.
+
+- **`[$-FC19]`** is Russian with the months as they stand beside a day, `6 марта`, where `[$-419]`
+  gives `6 Март`. Ukrainian (`FC22`), Belarusian (`FC23`) and Lithuanian (`FC27`) have such a form,
+  too. `[$-F419]` is Russian in small letters.
+- **`[$-F800]` and `[$-F400]`**, for which Excel takes the long date and the time of the operating
+  system, are shown as the rest of the code says, in the culture of the output.
+- **The upper half of a longer number** chooses digits and a calendar. It is passed over:
+  `[$-2000419]` shows Russian names with the usual digits, and `[$-107041E]yyyy` the year 2026 and
+  not the Thai 2569.
+- The weekdays `aaa` and `aaaa` and the Japanese eras `ggge` are not known.
 
 ### Localized formats in TEXT
 

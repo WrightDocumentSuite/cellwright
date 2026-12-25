@@ -54,10 +54,14 @@ internal static class ExtendedStatisticalFunctions
 
         int n = values.Count;
         if (n == 0)
-            return FormulaValue.Error(kind is MomentKind.GeometricMean or MomentKind.HarmonicMean
-                or MomentKind.AverageDeviation or MomentKind.SquaredDeviation
-                ? ExcelError.Number
-                : ExcelError.DivisionByZero);
+        {
+            return FormulaValue.Error(kind switch
+            {
+                MomentKind.HarmonicMean => ExcelError.NotAvailable,
+                MomentKind.GeometricMean or MomentKind.AverageDeviation or MomentKind.SquaredDeviation => ExcelError.Number,
+                _ => ExcelError.DivisionByZero,
+            });
+        }
 
         if (kind == MomentKind.GeometricMean)
         {
@@ -184,13 +188,13 @@ internal static class ExtendedStatisticalFunctions
         List<double> values = [];
         if (CollectNumbers(context, args[0], values) is { IsError: true } error)
             return FormulaValue.Scalar(error);
-        if (significance < 1)
-            return FormulaValue.Error(ExcelError.Number);
 
         int n = values.Count;
         values.Sort();
         if (n == 0 || x < values[0] || x > values[n - 1])
             return FormulaValue.Error(ExcelError.NotAvailable);
+        if (significance < 1)
+            return FormulaValue.Error(ExcelError.Number);
 
         int below = 0;
         while (below < n && values[below] < x)
@@ -308,9 +312,9 @@ internal static class ExtendedStatisticalFunctions
     /// </summary>
     private static FormulaValue RankAverage(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        double order = 0;
+        bool ascending = false;
         if (!Args.TryNumber(context, args[0], out double x, out CellValue error) ||
-            (args.Length > 2 && !Args.TryNumber(context, args[2], out order, out error)))
+            (args.Length > 2 && !Args.TryBoolean(context, args[2], out ascending, out error)))
         {
             return FormulaValue.Scalar(error);
         }
@@ -319,7 +323,6 @@ internal static class ExtendedStatisticalFunctions
         if (CollectNumbers(context, args[1], values) is { IsError: true } bad)
             return FormulaValue.Scalar(bad);
 
-        bool ascending = order != 0;
         int better = 0;
         int ties = 0;
         foreach (double value in values)

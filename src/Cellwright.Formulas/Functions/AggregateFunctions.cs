@@ -258,7 +258,7 @@ internal static class AggregateFunctions
             return FormulaValue.Scalar(stats.Error);
         return stats.Count == 0
             ? FormulaValue.Error(ExcelError.DivisionByZero)
-            : FormulaValue.Number(stats.Sum / stats.Count);
+            : FormulaValue.Number(stats.Mean);
     }
 
     private static FormulaValue ExtremeOfAnything(EvalContext context, ReadOnlySpan<FormulaValue> args, bool min)

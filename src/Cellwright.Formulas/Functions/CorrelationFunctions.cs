@@ -185,7 +185,7 @@ internal static class CorrelationFunctions
             }
         }
 
-        double upperTail = StudentUpperTail(Math.Abs(t), freedom);
+        double upperTail = StudentFunctions.Above(Math.Abs(t), freedom);
         return FormulaValue.Number(tails == 1 ? upperTail : 2 * upperTail);
     }
 
@@ -201,9 +201,7 @@ internal static class CorrelationFunctions
         if (nx < 2 || ny < 2 || varianceX == 0 || varianceY == 0)
             return FormulaValue.Error(ExcelError.DivisionByZero);
 
-        double f = varianceX / varianceY;
-        double below = FisherBelow(f, nx - 1, ny - 1);
-        return FormulaValue.Number(2 * Math.Min(below, 1 - below));
+        return FormulaValue.Number(2 * ChiSquareFunctions.LesserTail(varianceX / varianceY, nx - 1, ny - 1));
     }
 
     /// <summary>
@@ -246,7 +244,7 @@ internal static class CorrelationFunctions
         double rows = actual.FullRows - 1;
         double columns = actual.FullColumns - 1;
         double freedom = rows > 0 && columns > 0 ? rows * columns : rows + columns;
-        return FormulaValue.Number(SpecialFunctions.UpperGamma(freedom / 2, statistic / 2));
+        return FormulaValue.Number(Tail.Gamma(freedom / 2, statistic / 2).Upper);
     }
 
     /// <summary>
@@ -277,16 +275,8 @@ internal static class CorrelationFunctions
             return FormulaValue.Error(ExcelError.DivisionByZero);
 
         double z = (mean - x) / (sigma / Math.Sqrt(n));
-        return FormulaValue.Number(1 - SpecialFunctions.NormalBelow(z));
+        return FormulaValue.Number(SpecialFunctions.NormalBelow(-z));
     }
-
-    /// <summary>P(T &gt; t) for Student's t with the given freedom.</summary>
-    private static double StudentUpperTail(double t, double freedom) =>
-        SpecialFunctions.IncompleteBeta(freedom / 2, 0.5, freedom / (freedom + (t * t))) / 2;
-
-    /// <summary>P(F ≤ f) for Fisher's F with the given freedoms.</summary>
-    private static double FisherBelow(double f, double d1, double d2) =>
-        SpecialFunctions.IncompleteBeta(d1 / 2, d2 / 2, d1 * f / ((d1 * f) + d2));
 
     /// <summary>Count, mean and sample variance of one argument's numbers.</summary>
     /// <param name="context">Where the formula runs.</param>

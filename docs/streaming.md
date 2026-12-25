@@ -70,6 +70,7 @@ Rules:
 - Empty rows are skipped — use `RowData.RowNumber` for position.
 - Serial numbers with date formats arrive as `CellValueKind.DateTime`; duration formats (`[h]:mm:ss`)
   as `TimeSpan`; the 1904 date system is honored. A number too large for either stays a number.
+  `ToSerialNumber(reader.DateSystem)` gives the number of the file to the last digit.
 - Recoverable problems do not throw: subscribe to `XlsxReaderOptions.OnWarning` — codes like
   `BadNumber`, `BadSharedStringIndex` will arrive.
 - The reader is not thread-safe; enumerate sheets sequentially.

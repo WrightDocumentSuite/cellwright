@@ -25,10 +25,6 @@ internal static class DiscreteDistributionFunctions
         builder.Add("HYPGEOMDIST", 4, 4, Hypergeometric);
     }
 
-    /// <summary>The logarithm of a binomial coefficient, which is a ratio of factorials.</summary>
-    private static double LogChoose(double n, double k) =>
-        SpecialFunctions.LogGamma(n + 1) - SpecialFunctions.LogGamma(k + 1) - SpecialFunctions.LogGamma(n - k + 1);
-
     private static FormulaValue Binomial(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
         if (!Args.TryNumber(context, args[0], out double successes, out CellValue error) ||
@@ -41,7 +37,12 @@ internal static class DiscreteDistributionFunctions
 
         successes = Math.Floor(successes);
         trials = Math.Floor(trials);
-        if (successes < 0 || successes > trials || chance is < 0 or > 1)
+        if (successes < 0 || successes > trials || trials >= int.MaxValue || chance is < 0 or > 1)
+            return FormulaValue.Error(ExcelError.Number);
+
+        // Where every trial succeeds, Excel answers zero for some of the successes and refuses
+        // the question for none of them.
+        if (!cumulative && chance == 1 && successes == 0 && trials > 0)
             return FormulaValue.Error(ExcelError.Number);
 
         return DistributionFunctions.Finite(cumulative
@@ -51,37 +52,31 @@ internal static class DiscreteDistributionFunctions
 
     private static double Mass(double successes, double trials, double chance)
     {
-        if (chance == 0)
-            return successes == 0 ? 1 : 0;
-        if (chance == 1)
-            return successes == trials ? 1 : 0;
+        double failures = trials - successes;
+        if (failures == 0)
+            return Math.Pow(chance, trials);
+        if (successes == 0)
+            return Math.Exp(trials * SpecialFunctions.LogOnePlus(-chance));
 
-        return Math.Exp(
-            LogChoose(trials, successes) +
-            (successes * Math.Log(chance)) +
-            ((trials - successes) * Math.Log(1 - chance)));
+        return Tail.BetaHeight(
+            successes, failures, chance, 1 - chance, Math.FusedMultiplyAdd(trials, chance, -successes),
+            successes * failures / trials);
     }
 
     /// <summary>
     /// The chance of no more than <paramref name="successes"/> successes. Stated as an
     /// incomplete beta it costs the same whether the trials number ten or ten million.
     /// </summary>
-    private static double BinomialBelow(double successes, double trials, double chance)
-    {
-        if (successes >= trials)
-            return 1;
-        if (chance == 0)
-            return 1;
-        if (chance == 1)
-            return 0;
-
-        return SpecialFunctions.IncompleteBeta(trials - successes, successes + 1, 1 - chance);
-    }
+    private static double BinomialBelow(double successes, double trials, double chance) =>
+        successes >= trials
+            ? 1
+            : Tail.Beta(
+                trials - successes, successes + 1, 1 - chance, chance,
+                Math.FusedMultiplyAdd(-(trials + 1), chance, successes + 1)).Lower;
 
     /// <summary>
     /// <c>BINOM.INV(trials, chance, alpha)</c>: the fewest successes whose chance of not being
-    /// exceeded reaches <c>alpha</c>. The search walks up from the mean rather than from zero,
-    /// since that is where the answer nearly always is.
+    /// exceeded reaches <c>alpha</c>, found by halving the range.
     /// </summary>
     private static FormulaValue BinomialInverse(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
@@ -93,9 +88,12 @@ internal static class DiscreteDistributionFunctions
         }
 
         trials = Math.Floor(trials);
-        if (trials < 0 || chance is < 0 or > 1 || alpha is <= 0 or >= 1)
+        if (trials is < 0 or >= int.MaxValue || chance is <= 0 or >= 1 || alpha is <= 0 or >= 1)
             return FormulaValue.Error(ExcelError.Number);
 
+        // A share that is exactly one of the distribution's own is reached by it, and must not be
+        // missed for the last digit of a sum.
+        alpha *= 1 - 5e-15;
         long low = 0;
         long high = (long)trials;
         while (low < high)
@@ -126,18 +124,21 @@ internal static class DiscreteDistributionFunctions
 
         failures = Math.Floor(failures);
         successes = Math.Floor(successes);
-        if (failures < 0 || successes < 1 || chance is <= 0 or > 1)
+        if (failures < 0 || successes < 1 || chance is <= 0 or >= 1)
             return FormulaValue.Error(ExcelError.Number);
 
         if (cumulative)
-            return DistributionFunctions.Finite(SpecialFunctions.IncompleteBeta(successes, failures + 1, chance));
+        {
+            return DistributionFunctions.Finite(Tail.Beta(
+                successes, failures + 1, chance, 1 - chance,
+                Math.FusedMultiplyAdd(successes + failures + 1, chance, -successes)).Lower);
+        }
 
-        double density = Math.Exp(
-            LogChoose(failures + successes - 1, successes - 1) +
-            (successes * Math.Log(chance)) +
-            (failures * Math.Log(1 - chance)));
-
-        return DistributionFunctions.Finite(density);
+        return DistributionFunctions.Finite(failures == 0
+            ? Math.Pow(chance, successes)
+            : Tail.BetaHeight(
+                successes, failures, chance, 1 - chance,
+                Math.FusedMultiplyAdd(successes + failures, chance, -successes), failures));
     }
 
     /// <summary>The 1990s spelling, which has no cumulative form.</summary>
@@ -159,12 +160,14 @@ internal static class DiscreteDistributionFunctions
         events = Math.Floor(events);
         if (events < 0 || mean < 0)
             return FormulaValue.Error(ExcelError.Number);
+        if (events == 0)
+            return FormulaValue.Number(Math.Exp(-mean));
         if (mean == 0)
-            return FormulaValue.Number(events == 0 || cumulative ? 1 : 0);
+            return FormulaValue.Number(cumulative ? 1 : 0);
 
         return DistributionFunctions.Finite(cumulative
-            ? SpecialFunctions.UpperGamma(events + 1, mean)
-            : Math.Exp((events * Math.Log(mean)) - mean - SpecialFunctions.LogGamma(events + 1)));
+            ? Tail.Gamma(events + 1, mean).Upper
+            : Tail.GammaHeight(events, mean, events));
     }
 
     /// <summary>

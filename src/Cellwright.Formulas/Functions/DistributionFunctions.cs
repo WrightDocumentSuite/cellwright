@@ -24,7 +24,7 @@ internal static class DistributionFunctions
         builder.Add("NORM.S.INV", 1, 1, (c, a) => Args.Map(c, a[0], SpecialFunctions.NormalQuantile));
         builder.Add("NORMSINV", 1, 1, (c, a) => Args.Map(c, a[0], SpecialFunctions.NormalQuantile));
         builder.Add("PHI", 1, 1, (c, a) => Args.Map(c, a[0], SpecialFunctions.NormalDensity));
-        builder.Add("GAUSS", 1, 1, (c, a) => Args.Map(c, a[0], static z => SpecialFunctions.NormalBelow(z) - 0.5));
+        builder.Add("GAUSS", 1, 1, (c, a) => Args.Map(c, a[0], static z => SpecialFunctions.Erf(z / Math.Sqrt(2)) / 2));
         builder.Add("STANDARDIZE", 3, 3, Standardize);
 
         builder.Add("LOGNORM.DIST", 4, 4, LogNormal);
@@ -94,9 +94,11 @@ internal static class DistributionFunctions
             return FormulaValue.Error(ExcelError.Number);
 
         double z = (x - mean) / deviation;
+        if (!double.IsFinite(z))
+            return FormulaValue.Error(ExcelError.Number);
         return Finite(cumulative
             ? SpecialFunctions.NormalBelow(z)
-            : SpecialFunctions.NormalDensity(z) / deviation);
+            : Precision.Settle(SpecialFunctions.NormalDensity(z) / deviation));
     }
 
     private static FormulaValue NormalInverse(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -137,7 +139,7 @@ internal static class DistributionFunctions
 
         return deviation <= 0
             ? FormulaValue.Error(ExcelError.Number)
-            : Finite((x - mean) / deviation);
+            : Finite(Precision.Settle((x - mean) / deviation));
     }
 
     private static FormulaValue LogNormal(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -193,7 +195,7 @@ internal static class DistributionFunctions
         if (x < 0 || rate <= 0)
             return FormulaValue.Error(ExcelError.Number);
 
-        return Finite(cumulative ? 1 - Math.Exp(-rate * x) : rate * Math.Exp(-rate * x));
+        return Finite(cumulative ? -SpecialFunctions.ExpMinusOne(-rate * x) : rate * Math.Exp(-rate * x));
     }
 
     private static FormulaValue Weibull(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -210,9 +212,20 @@ internal static class DistributionFunctions
             return FormulaValue.Error(ExcelError.Number);
 
         double ratio = Math.Pow(x / scale, shape);
-        return Finite(cumulative
-            ? 1 - Math.Exp(-ratio)
-            : shape / Math.Pow(scale, shape) * Math.Pow(x, shape - 1) * Math.Exp(-ratio));
+        if (double.IsInfinity(ratio))
+            return FormulaValue.Error(ExcelError.Number);
+        if (cumulative)
+            return Finite(-SpecialFunctions.ExpMinusOne(-ratio));
+
+        // Excel divides by the scale raised to the shape, and answers for it where that is out of
+        // range. At zero it answers nothing, even where the curve is at its highest there.
+        double divisor = Math.Pow(scale, shape);
+        if (divisor == 0 || double.IsInfinity(divisor))
+            return FormulaValue.Error(divisor == 0 ? ExcelError.DivisionByZero : ExcelError.Number);
+
+        return x == 0
+            ? FormulaValue.Number(0)
+            : Finite(shape / scale * Math.Pow(x / scale, shape - 1) * Math.Exp(-ratio));
     }
 
     private static FormulaValue GammaDistribution(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -229,9 +242,12 @@ internal static class DistributionFunctions
             return FormulaValue.Error(ExcelError.Number);
 
         double z = x / scale;
-        return Finite(cumulative
-            ? SpecialFunctions.LowerGamma(shape, z)
-            : Math.Exp(((shape - 1) * Math.Log(z)) - z - SpecialFunctions.LogGamma(shape)) / scale);
+        if (cumulative)
+            return Finite(Tail.Gamma(shape, z).Lower);
+        if (x == 0)
+            return shape <= 1 ? FormulaValue.Error(ExcelError.Number) : FormulaValue.Number(0);
+
+        return Finite(Tail.GammaHeight(shape, z, x));
     }
 
     private static FormulaValue GammaInverse(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -248,8 +264,7 @@ internal static class DistributionFunctions
         if (probability == 0)
             return FormulaValue.Number(0);
 
-        double z = SpecialFunctions.Invert(t => SpecialFunctions.LowerGamma(shape, t), probability, 0, shape + 1);
-        return Finite(z * scale);
+        return Finite(Tail.GammaPoint(shape, probability, isUpper: false) * scale);
     }
 
     /// <summary>
@@ -273,14 +288,22 @@ internal static class DistributionFunctions
             return FormulaValue.Error(ExcelError.Number);
 
         double scaled = (x - low) / (high - low);
+        double rest = (high - x) / (high - low);
+        double gap = Tail.Gap(alpha, beta, scaled, rest);
         if (cumulative)
-            return Finite(SpecialFunctions.IncompleteBeta(alpha, beta, scaled));
+            return Finite(Tail.Beta(alpha, beta, scaled, rest, gap).Lower);
 
-        double density = Math.Exp(
-            ((alpha - 1) * Math.Log(scaled)) + ((beta - 1) * Math.Log(1 - scaled)) +
-            SpecialFunctions.LogGamma(alpha + beta) - SpecialFunctions.LogGamma(alpha) - SpecialFunctions.LogGamma(beta));
+        // At the very end the curve may be endlessly high. Excel notices it only from 0 to 1, and
+        // answers 0 at the ends of any other interval.
+        if (scaled == 0 || rest == 0)
+        {
+            bool isUsualEnd = scaled == 0 ? x == 0 : x == 1;
+            return isUsualEnd && (scaled == 0 ? alpha : beta) <= 1
+                ? FormulaValue.Error(ExcelError.Number)
+                : FormulaValue.Number(0);
+        }
 
-        return Finite(density / (high - low));
+        return Finite(Tail.BetaHeight(alpha, beta, scaled, rest, gap, scaled * rest) / (high - low));
     }
 
     /// <summary>The older spelling, which is the cumulative form and nothing else.</summary>
@@ -307,14 +330,13 @@ internal static class DistributionFunctions
         if (!TryBounds(context, args, 3, out double low, out double high, out error))
             return FormulaValue.Scalar(error);
 
-        if (alpha <= 0 || beta <= 0 || high <= low || probability is < 0 or > 1)
+        if (alpha <= 0 || beta <= 0 || high <= low || probability is <= 0 or >= 1)
             return FormulaValue.Error(ExcelError.Number);
 
-        double scaled = SpecialFunctions.Invert(t => SpecialFunctions.IncompleteBeta(alpha, beta, t), probability, 0, 1);
-        if (probability == 0 || probability == 1)
-            scaled = probability;
-
-        return Finite(low + (scaled * (high - low)));
+        double odds = Tail.BetaOdds(alpha, beta, probability, isUpper: false);
+        return odds is > 0 and < double.PositiveInfinity
+            ? Finite(low + (odds / (1 + odds) * (high - low)))
+            : FormulaValue.Error(ExcelError.Number);
     }
 
     /// <summary>Reads the optional pair of bounds a beta distribution may be stretched onto.</summary>

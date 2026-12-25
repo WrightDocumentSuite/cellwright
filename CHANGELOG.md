@@ -6,6 +6,87 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 While the major version is zero, breaking changes may land in minor releases: the public surface
 is not frozen yet.
 
+## [0.4.0] - 2026-12-25
+
+Numbers to the last digit. The functions of securities, rounding, powers, sums that should come to
+nothing, distributions, numbers in text, characters, units and number formats were compared with
+some 200 thousand answers of a running Excel, and corrected where they were off. 19 thousand
+of these answers are now tests. No public member was added, changed or removed, but results do
+change. Read *Changed* before upgrading.
+
+### Changed
+
+- **Text that reads as a number is one everywhere**, by [one set of
+  rules](docs/formulas.md#numbers-in-text): `"1:30"*24` is 1.5 and was `#VALUE!`, and
+  `COUNTIF(A1:A9,">1/1/2020")` finds dates. Three things are no longer accepted, as in Excel:
+  `"1,5"`, which was read as 15, dates with a `T` before the time, and dates with the name of the
+  weekday. Two-digit years from 30 on are in the last century, where they used to begin with 50.
+- **What cancelling leaves over is cleared at the end of a formula**: `0.1+0.2-0.3` and
+  `SUM(0.1,0.2,-0.3)` are 0 and no longer 5.6E-17. No result is a negative zero.
+- **Powers**: `0^0` is `#NUM!` and was 1, `0^-1` is `#DIV/0!`, and `(-8)^(1/3)` is −2.
+- **`INDIRECT` reads references, not formulas.** Functions, brackets, several areas, a blank in
+  front, and names that stand for a formula such as `OFFSET(…)` are `#REF!`, as in Excel. In return
+  it reads R1C1 notation when the second argument is FALSE: `INDIRECT("R3C2",FALSE)` was `#REF!`.
+  A1 notation is no longer read then.
+- **Names of months and days follow the language of the format**: `[$-419]mmmm` is Russian under
+  every culture. It used to follow the culture of the output. See
+  [styles.md](docs/styles.md#languages-of-months-and-days).
+- **`CHAR` and `CODE` above 127 use the code page of `CalculateOptions.FormatCulture`**, and the
+  Western one by default: `CHAR(128)` is `€` and was a control character. `CODE("я")` is 63, the
+  code of the question mark, and was 1103. With `ru-RU` it is 255, as in a Russian Excel. `UNICODE`
+  and `UNICHAR` are not there yet.
+- **The first wrong argument decides the error**: `MOD("x",NA())` and `"abc"+NA()` are `#VALUE!` and
+  were `#N/A`.
+- **A negative number that rounds to nothing is shown without its minus**: −0.001 under `0.00` is
+  `0.00` in PDF, Markdown and formatted CSV. `TEXT` answered that already.
+- `&` and `CONCATENATE` cut a text at 32,767 characters, where they answered `#VALUE!`. `LEFT` and
+  `RIGHT` no longer cut an emoji in half. `UPPER` drops the accents of Greek and leaves `µ`, and
+  `LOWER` ends a Greek word with `ς`.
+- `SIN`, `COS`, `TAN` and their relatives are `#NUM!` for angles from 2²⁷ on. Products and quotients
+  below 2.2·10⁻³⁰⁸ are 0.
+- Arguments Excel refuses are refused: `FACT(-0.9)`, `COMBIN(-0.9,0)`, `QUARTILE(A1:A9,-0.5)`,
+  `SYD(100,-10,5,1)`, `DATE(2020,40000,1)` and `NORM.DIST(1E200,0,1,FALSE)` are `#NUM!`.
+  `REPLACE("abc",40000,1,"x")`, `SUBSTITUTE("aaa","a","b",TRUE)` and `NOT(" TRUE ")` are `#VALUE!`.
+  All of them had an answer. `COT(0)` is `#DIV/0!` and was `#NUM!`.
+- `CELL("address",…)` names the sheet when the cell is on another one. `ADDRESS` puts a sheet named
+  `TRUE` or `FALSE` in apostrophes.
+- Distributions answer with the error Excel has for an argument out of range, and take up to 10¹⁰
+  degrees of freedom. `MINVERSE` inverts a nearly singular matrix instead of answering `#NUM!`.
+- In a workbook with the 1904 date system the functions of securities and `YEARFRAC` count from the
+  day after the one given. Excel does, and the amounts depend on it.
+
+### Added
+
+- `CONVERT` knows areas and volumes: `m2`, `km2`, `ha`, `us_acre`, `ft^2`, `m3`, `in3`, `barrel`,
+  `bushel` and the others were `#N/A`.
+
+### Fixed
+
+- **A number format that begins with the decimal point lost the whole part**: 1234.5 under `.00` was
+  shown as `.50`, in exported cells and in `TEXT`. It is `1234.50`.
+- **`PRICE`, `YIELD`, `DURATION` and `MDURATION` under basis 2** were wrong in every release: the
+  coupon period was taken with the days of the calendar and not with 180. `ACCRINT` was off under
+  basis 1, for FALSE as its last argument, and around the ends of months. `TBILLEQ` was off for
+  bills of more than half a year, and the other functions of securities at the ends of months, in
+  leap years and over odd periods. A blank cell for a date gave a number; it is `#NUM!`. See
+  [formulas.md](docs/formulas.md#securities).
+- `DDB` and `DB` take parts of a period: `DB(1000,100,5,0.5)` was `#NUM!`.
+- `INT(4.35*100)` was 434, `MROUND(0.15,0.1)` was 0.1.
+- `CONVERT(1000,"mK","K")` was 1000. `ACOT(1E10)` had eight right digits and `ACOT(1E16)` none.
+  `GAMMA(171.5)` was right to 12 digits.
+- `IMREAL("5%+2i")` and `IMSUM("3--4i",0)` were `#NUM!`, and so were `FACTDOUBLE(-1)`, which is 1,
+  and `BETA.DIST(2,1,2,FALSE,2,5)`, which is 0.
+- Seconds in text are rounded to the millisecond as in Excel. `TEXT(-0.25,"x")` lost its minus.
+- `VALUE("1 1/2")` was the date 1 January 2002 and is 1.5.
+- Distributions with large parameters: `POISSON.DIST(100000,100000,TRUE)` was 0.67 instead of 0.50,
+  `CHISQ.DIST(1E10,1E10,TRUE)` 0.0017 instead of 0.5, and `BINOM.DIST(5E8,1E9,0.5,TRUE)` below zero.
+  The far tails of `T.DIST.2T` were 0, and small probabilities of `T.INV.2T` `#NUM!`. The largest
+  error found now is 2·10⁻¹³ of the value.
+- **A cell with a date or time format kept its number to the millisecond only.** Formulas counted
+  with the rounded number, and saving the workbook wrote it. The number of the file is now kept to
+  the last digit, and 29 February 1900 stays that day.
+- `COUPPCD` with a coupon date before 1900 made saving the workbook fail.
+
 ## [0.3.0] - 2026-12-25
 
 Formulas over whole ranges. `SUM(IF(A1:A9>0,B1:B9))` and `SUMPRODUCT((MONTH(A1:A9)=7)*B1:B9)` took
@@ -584,7 +665,8 @@ silence. The main ones as of this release:
 
 The full lists are in [docs/](docs/).
 
-[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.0...v0.2.1

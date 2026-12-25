@@ -15,11 +15,25 @@ public readonly partial struct CellValue : IEquatable<CellValue>
     private readonly double _number;
     private readonly string? _text;
 
+    // What the serial number of a date or a duration read from a file had beyond the moment it
+    // stands for: in days, and in steps of the last binary digit what that leaves of an early hour.
+    // Both fit where the struct had room to spare.
+    private readonly float _rest;
+    private readonly short _lastSteps;
+
     private CellValue(CellValueKind kind, double number, string? text)
     {
         Kind = kind;
         _number = number;
         _text = text;
+    }
+
+    private CellValue(CellValueKind kind, long ticks, double moment, double serial)
+        : this(kind, BitConverter.Int64BitsToDouble(ticks), null)
+    {
+        _rest = (float)(serial - moment);
+        long steps = BitConverter.DoubleToInt64Bits(serial) - BitConverter.DoubleToInt64Bits(moment + _rest);
+        _lastSteps = steps is >= short.MinValue and <= short.MaxValue ? (short)steps : (short)0;
     }
 
     /// <summary>Discriminator of the stored value.</summary>
@@ -55,6 +69,18 @@ public readonly partial struct CellValue : IEquatable<CellValue>
     /// <summary>Creates a duration value with full tick precision.</summary>
     public static CellValue TimeSpan(TimeSpan value) =>
         new(CellValueKind.TimeSpan, BitConverter.Int64BitsToDouble(value.Ticks), null);
+
+    /// <summary>
+    /// The date-time a serial number names, which keeps the number: <paramref name="value"/> is
+    /// even to the millisecond, so that half past eight is just that, while a formula and the next
+    /// file are owed the number that was in the cell.
+    /// </summary>
+    internal static CellValue DateTime(DateTime value, double serial, ExcelDateSystem system) =>
+        new(CellValueKind.DateTime, value.Ticks, ExcelSerialDate.FromDateTime(value, system), serial);
+
+    /// <summary>The duration a serial number names, which keeps the number.</summary>
+    internal static CellValue TimeSpan(TimeSpan value, double serial) =>
+        new(CellValueKind.TimeSpan, value.Ticks, ExcelSerialDate.FromTimeSpan(value), serial);
 
     /// <summary>Creates an error value.</summary>
     public static CellValue Error(ExcelError error) => new(CellValueKind.Error, (byte)error, null);
@@ -138,10 +164,15 @@ public readonly partial struct CellValue : IEquatable<CellValue>
     public double ToSerialNumber(ExcelDateSystem system = ExcelDateSystem.Date1900) => Kind switch
     {
         CellValueKind.Number or CellValueKind.Boolean => _number,
-        CellValueKind.DateTime => ExcelSerialDate.FromDateTime(GetDateTime(), system),
-        CellValueKind.TimeSpan => ExcelSerialDate.FromTimeSpan(GetTimeSpan()),
+        CellValueKind.DateTime => WithRest(ExcelSerialDate.FromDateTime(GetDateTime(), system)),
+        CellValueKind.TimeSpan => WithRest(ExcelSerialDate.FromTimeSpan(GetTimeSpan())),
         _ => throw new InvalidCastException($"A {Kind} cell value has no serial number representation."),
     };
+
+    private double WithRest(double moment) =>
+        _lastSteps == 0
+            ? moment + _rest
+            : BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(moment + _rest) + _lastSteps);
 
     /// <inheritdoc/>
     public bool Equals(CellValue other) =>

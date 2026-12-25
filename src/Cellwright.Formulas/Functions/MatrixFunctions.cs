@@ -57,7 +57,11 @@ internal static class MatrixFunctions
         for (int r = 0; r < size; r++)
         {
             for (int c = 0; c < size; c++)
+            {
+                if (!double.IsFinite(inverse[r, c]))
+                    return FormulaValue.Error(ExcelError.Number);
                 values[(r * size) + c] = CellValue.Number(inverse[r, c]);
+            }
         }
 
         return FormulaValue.Array(new ArrayValue(size, size, values));

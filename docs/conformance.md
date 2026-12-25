@@ -91,6 +91,11 @@ They are listed here because nothing short of repeating the experiment would red
 | The rules over several ranges count from the top-left cell of the rectangle around all of them, not from the first range | The same in evaluation and PDF export |
 | A sheet name that looks like a reference or a logical value (`R2D2`, `c5x`, `TRUE`), or holds a character such as `€` or a no-break space, makes the file unreadable without apostrophes | They are added to formulas on write |
 | `HOUR`, `MINUTE` and `SECOND` add half a second to the number, then take off the day, the hours, the minutes and the seconds one after another. A single product with 86,400 rounds other halves up: `SECOND(1777.5/86400)` is 37, `SECOND(39094.5/86400)` is 35 | The same steps in the same order |
+| The addition or subtraction a formula ends with is 0 when its result lies 50 binary places below what stood on its left. `=0.1+0.2-0.3` is 0, `=(0.1+0.2-0.3)` is not. `SUM` and `AVERAGE` do so at their last number, `SUMIF` and `SUMPRODUCT` never | The same — [formulas.md](formulas.md#excel-semantics-implemented-deliberately) |
+| `ACCRINT` counts from the coupon date before the first interest date, both ways, and not in the quasi-coupon periods of 29500 | The same — [formulas.md](formulas.md#securities) |
+| In a 1904 workbook the functions of the Analysis ToolPak get the day after the one given, so 31 August is no end of a month to them | The same, because amounts depend on it |
+| `INDIRECT` takes a defined name only when the name stands for a reference that is written out, a spill or a table, not for a formula that returns one | `#REF!` for the others |
+| `[$-419]mmmm` shows the same names on every machine, `Март` by itself; `[$-FC19]d mmmm` shows them as they stand beside a day, `6 марта` | A table of the names of 107 languages — [styles.md](styles.md#languages-of-months-and-days) |
 | In a `TEXT` format typed under a locale that groups with a space, a space after a digit placeholder scales by a thousand like any group separator | [styles.md](styles.md#localized-formats-in-text) |
 
 ## Where we deliberately depart from the letter of the standard

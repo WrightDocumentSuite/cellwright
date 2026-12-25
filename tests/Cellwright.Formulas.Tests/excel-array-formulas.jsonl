@@ -3437,7 +3437,7 @@
 {"formula": "SUM({0.1,0.2,-0.3})", "now": 0, "dynamic": false, "before": 0, "array": 0}
 {"formula": "SUMPRODUCT({0.1,0.2,-0.3})", "now": 5.551115123125783e-17, "dynamic": false, "before": 5.551115123125783e-17, "array": 5.551115123125783e-17}
 {"formula": "4.35*100=435", "now": true, "dynamic": false, "before": true, "array": true}
-{"formula": "INT(4.35*100)", "now": 435, "dynamic": false, "before": 435, "array": 435, "cellwright": {"now": 434, "before": 434, "array": 434}, "why": "the sixteenth digit"}
+{"formula": "INT(4.35*100)", "now": 435, "dynamic": false, "before": 435, "array": 435}
 {"formula": "1/3*3=1", "now": true, "dynamic": false, "before": true, "array": true}
 {"formula": "SQRT(2)^2=2", "now": true, "dynamic": false, "before": true, "array": true}
 {"formula": "1000000000000000+0.3=1000000000000000", "now": true, "dynamic": false, "before": true, "array": true}
@@ -4480,13 +4480,13 @@
 {"formula": "CHISQ.TEST(A1:A1,C1:C1)", "now": "#N/A", "dynamic": false, "before": "#N/A", "array": "#N/A"}
 {"formula": "CHISQ.TEST(A1:C1,D1:F1)", "now": 0.513417119032592, "dynamic": false, "before": 0.513417119032592, "array": 0.513417119032592}
 {"formula": "CHISQ.TEST(A:A*1,C:C*1)", "now": "#DIV/0!", "dynamic": true, "before": "#DIV/0!", "array": "#DIV/0!"}
-{"formula": "LEN(REPT(\"x\",32767)&\"y\")", "now": 32767, "dynamic": false, "before": 32767, "array": 32767, "cellwright": {"now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}, "why": "Excel cuts text that is too long for a cell"}
-{"formula": "RIGHT(REPT(\"x\",32767)&\"y\",1)", "now": "x", "dynamic": false, "before": "x", "array": "x", "cellwright": {"now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}, "why": "Excel cuts text that is too long for a cell"}
-{"formula": "LEN(CONCATENATE(REPT(\"x\",32767),\"y\"))", "now": 32767, "dynamic": false, "before": 32767, "array": 32767, "cellwright": {"now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}, "why": "Excel cuts text that is too long for a cell"}
-{"formula": "LEN(REPT(\"x\",32767)&REPT(\"y\",32767))", "now": 32767, "dynamic": false, "before": 32767, "array": 32767, "cellwright": {"now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}, "why": "Excel cuts text that is too long for a cell"}
-{"formula": "RIGHT(REPT(\"x\",32767)&REPT(\"y\",32767),1)", "now": "x", "dynamic": false, "before": "x", "array": "x", "cellwright": {"now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}, "why": "Excel cuts text that is too long for a cell"}
-{"formula": "LEN(CONCATENATE(REPT(\"x\",32767),REPT(\"y\",32767),REPT(\"z\",32767)))", "now": 32767, "dynamic": false, "before": 32767, "array": 32767, "cellwright": {"now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}, "why": "Excel cuts text that is too long for a cell"}
-{"formula": "EXACT(REPT(\"x\",32767)&\"y\",REPT(\"x\",32767))", "now": true, "dynamic": false, "before": true, "array": true, "cellwright": {"now": "#VALUE!", "before": "#VALUE!", "array": "#VALUE!"}, "why": "Excel cuts text that is too long for a cell"}
+{"formula": "LEN(REPT(\"x\",32767)&\"y\")", "now": 32767, "dynamic": false, "before": 32767, "array": 32767}
+{"formula": "RIGHT(REPT(\"x\",32767)&\"y\",1)", "now": "x", "dynamic": false, "before": "x", "array": "x"}
+{"formula": "LEN(CONCATENATE(REPT(\"x\",32767),\"y\"))", "now": 32767, "dynamic": false, "before": 32767, "array": 32767}
+{"formula": "LEN(REPT(\"x\",32767)&REPT(\"y\",32767))", "now": 32767, "dynamic": false, "before": 32767, "array": 32767}
+{"formula": "RIGHT(REPT(\"x\",32767)&REPT(\"y\",32767),1)", "now": "x", "dynamic": false, "before": "x", "array": "x"}
+{"formula": "LEN(CONCATENATE(REPT(\"x\",32767),REPT(\"y\",32767),REPT(\"z\",32767)))", "now": 32767, "dynamic": false, "before": 32767, "array": 32767}
+{"formula": "EXACT(REPT(\"x\",32767)&\"y\",REPT(\"x\",32767))", "now": true, "dynamic": false, "before": true, "array": true}
 {"formula": "SWITCH(M1:M2,1,2,3)", "now": [[2], ["#DIV/0!"]], "dynamic": true, "before": "#DIV/0!", "shown": "@SWITCH(@M1:M2,1,2,3)", "array": 2}
 {"formula": "SWITCH(1,M1:M2,2,3)", "now": [[2], ["#DIV/0!"]], "dynamic": true, "before": "#DIV/0!", "shown": "@SWITCH(1,@M1:M2,2,3)", "array": 2}
 {"formula": "SWITCH(1,{1;2},NA(),3)", "now": [["#N/A"], [3]], "dynamic": true, "before": "#N/A", "shown": "@SWITCH(1,{1;2},NA(),3)", "array": "#N/A"}
@@ -4779,23 +4779,23 @@
 {"formula": "DCOUNT(H1:I4,,J1:J2)", "now": 2, "dynamic": false, "before": 2, "array": 2}
 {"formula": "DCOUNT(H1:I4,E1,J1:J2)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "DGET(H1:I4,,J1:J2)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
-{"formula": "ROUND(\"x\",NA())", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!", "cellwright": {"now": "#N/A", "before": "#N/A", "array": "#N/A"}, "why": "Excel reports the first bad argument, this engine an error value before it"}
+{"formula": "ROUND(\"x\",NA())", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "ROUND(NA(),\"x\")", "now": "#N/A", "dynamic": false, "before": "#N/A", "array": "#N/A"}
-{"formula": "ROUND(B1,NA())", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!", "cellwright": {"now": "#N/A", "before": "#N/A", "array": "#N/A"}, "why": "Excel reports the first bad argument, this engine an error value before it"}
+{"formula": "ROUND(B1,NA())", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "MID(NA(),\"x\",1)", "now": "#N/A", "dynamic": false, "before": "#N/A", "array": "#N/A"}
-{"formula": "MID(\"a\",\"x\",NA())", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!", "cellwright": {"now": "#N/A", "before": "#N/A", "array": "#N/A"}, "why": "Excel reports the first bad argument, this engine an error value before it"}
-{"formula": "POWER(\"x\",1/0)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!", "cellwright": {"now": "#DIV/0!", "before": "#DIV/0!", "array": "#DIV/0!"}, "why": "Excel reports the first bad argument, this engine an error value before it"}
-{"formula": "MOD(\"x\",NA())", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!", "cellwright": {"now": "#N/A", "before": "#N/A", "array": "#N/A"}, "why": "Excel reports the first bad argument, this engine an error value before it"}
-{"formula": "DATE(\"x\",1,NA())", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!", "cellwright": {"now": "#N/A", "before": "#N/A", "array": "#N/A"}, "why": "Excel reports the first bad argument, this engine an error value before it"}
+{"formula": "MID(\"a\",\"x\",NA())", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "POWER(\"x\",1/0)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "MOD(\"x\",NA())", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "DATE(\"x\",1,NA())", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "SUBSTITUTE(\"a\",\"b\",\"c\",NA())", "now": "#N/A", "dynamic": false, "before": "#N/A", "array": "#N/A"}
 {"formula": "LARGE(\"x\",NA())", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "LARGE(A1:A3,\"x\")", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "LARGE(M1:M3,\"x\")", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "LARGE(M1:M3,NA())", "now": "#N/A", "dynamic": false, "before": "#N/A", "array": "#N/A"}
 {"formula": "LARGE(M1:M3,1)", "now": "#DIV/0!", "dynamic": false, "before": "#DIV/0!", "array": "#DIV/0!"}
-{"formula": "NPV(\"x\",NA())", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!", "cellwright": {"now": "#N/A", "before": "#N/A", "array": "#N/A"}, "why": "Excel reports the first bad argument, this engine an error value before it"}
+{"formula": "NPV(\"x\",NA())", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "NPV(M2,NA())", "now": "#DIV/0!", "dynamic": false, "before": "#DIV/0!", "array": "#DIV/0!"}
-{"formula": "PMT(\"x\",NA(),1)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!", "cellwright": {"now": "#N/A", "before": "#N/A", "array": "#N/A"}, "why": "Excel reports the first bad argument, this engine an error value before it"}
+{"formula": "PMT(\"x\",NA(),1)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "SUM(M2,\"bad\")", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "SUM(\"bad\",NA())", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "SUM(M1:M4,\"bad\")", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
@@ -4936,7 +4936,7 @@
 {"formula": "PROB(1,1,1)", "now": 1, "dynamic": false, "before": 1, "array": 1}
 {"formula": "PROB(E1,1,1)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "FORECAST(\"x\",A1:A3,C1:C3)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
-{"formula": "FORECAST(\"x\",NA(),C1:C3)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!", "cellwright": {"now": "#N/A", "before": "#N/A", "array": "#N/A"}, "why": "Excel reports the first bad argument, this engine an error value before it"}
+{"formula": "FORECAST(\"x\",NA(),C1:C3)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "FORECAST(1,\"x\",NA())", "now": "#N/A", "dynamic": false, "before": "#N/A", "array": "#N/A"}
 {"formula": "INDEX(A1:A3,1E+30)", "now": "#REF!", "dynamic": true, "before": "#REF!", "shown": "@INDEX(A1:A3,1E+30)", "array": "#REF!"}
 {"formula": "INDEX(A1:A3,2147483648)", "now": "#REF!", "dynamic": true, "before": "#REF!", "shown": "@INDEX(A1:A3,2147483648)", "array": "#REF!"}
@@ -5649,7 +5649,7 @@
 {"formula": "PERCENTRANK(A1:A5,1-2^-49)", "now": "#N/A", "dynamic": false, "before": "#N/A", "array": "#N/A"}
 {"formula": "IF(0.1+0.2-0.3,1,2)", "now": 1, "dynamic": false, "before": 1, "array": 1}
 {"formula": "AND(0.1+0.2-0.3)", "now": true, "dynamic": false, "before": true, "array": true}
-{"formula": "SUM(0.1,0.2,-0.3)=0", "now": true, "dynamic": false, "before": true, "array": true, "cellwright": {"now": false, "before": false, "array": false}, "why": "the sixteenth digit"}
+{"formula": "SUM(0.1,0.2,-0.3)=0", "now": true, "dynamic": false, "before": true, "array": true}
 {"formula": "0.1+0.2-0.3=0", "now": false, "dynamic": false, "before": false, "array": false}
 {"formula": "(0.1+0.2-0.3)*1E+20", "now": 5551.115123125783, "dynamic": false, "before": 5551.115123125783, "shown": "(0.1+0.2-0.3)*100000000000000000000", "array": 5551.115123125783}
 {"formula": "ROWS(+E1)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}

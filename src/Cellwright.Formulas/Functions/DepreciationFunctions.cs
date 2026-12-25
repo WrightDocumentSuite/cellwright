@@ -49,7 +49,8 @@ internal static class DepreciationFunctions
             return FormulaValue.Scalar(error);
         }
 
-        if (life <= 0 || period < 1 || period > life)
+        // There may be less than a whole period, and less than one of life.
+        if (salvage < 0 || life <= 0 || period <= 0 || period > life)
             return FormulaValue.Error(ExcelError.Number);
 
         return Finite((cost - salvage) * (life - period + 1) * 2 / (life * (life + 1)));
@@ -73,17 +74,14 @@ internal static class DepreciationFunctions
         if (args.Length > 4 && !Args.TryNumber(context, args[4], out factor, out error))
             return FormulaValue.Scalar(error);
 
-        if (cost < 0 || salvage < 0 || life <= 0 || period < 1 || period > life || factor <= 0)
+        if (cost < 0 || salvage < 0 || life <= 0 || period <= 0 || period > life || factor <= 0)
             return FormulaValue.Error(ExcelError.Number);
 
-        double rate = Math.Min(factor / life, 1);
-
-        // A part period takes that part of the charge the whole one would have carried.
-        double whole = Math.Ceiling(period);
-        double share = period - whole + 1;
-        double remaining = cost * Math.Pow(1 - rate, whole - 1);
-        double charge = Math.Min(remaining * rate, remaining - salvage);
-        return Finite(Math.Max(charge, 0) * share);
+        // A period need not be whole: the balance is taken that far along the curve, and the first
+        // period starts from the cost however short it is.
+        double rate = factor / life;
+        double remaining = period <= 1 ? cost : rate >= 1 ? 0 : cost * Math.Pow(1 - rate, period - 1);
+        return Finite(Math.Max(Math.Min(remaining * rate, remaining - salvage), 0));
     }
 
     /// <summary>
@@ -105,9 +103,13 @@ internal static class DepreciationFunctions
         if (args.Length > 4 && !Args.TryNumber(context, args[4], out month, out error))
             return FormulaValue.Scalar(error);
 
+        if (cost < 0 || salvage < 0 || life <= 0 || period <= 0)
+            return FormulaValue.Error(ExcelError.Number);
+
+        // Only a first year that was not whole leaves something for a year after the last one.
         month = Math.Floor(month);
         period = Math.Floor(period);
-        if (cost < 0 || salvage < 0 || life < 1 || period < 1 || period > life + 1 || month is < 1 or > 12)
+        if (month is < 1 or > 12 || period > (month == 12 ? life : life + 1))
             return FormulaValue.Error(ExcelError.Number);
         if (cost == 0)
             return FormulaValue.Number(0);
@@ -117,11 +119,11 @@ internal static class DepreciationFunctions
         // The first period is short by however much of the year had already gone, and the last
         // one picks up the remainder of that same year.
         double first = cost * rate * month / 12;
-        if (period == 1)
+        if (period <= 1 && period <= life)
             return Finite(first);
 
         double left = cost - first;
-        double charge = left * Math.Pow(1 - rate, period - 2) * rate;
+        double charge = left * Math.Pow(1 - rate, Math.Max(period - 2, 0)) * rate;
         return Finite(period > life ? charge * (12 - month) / 12 : charge);
     }
 

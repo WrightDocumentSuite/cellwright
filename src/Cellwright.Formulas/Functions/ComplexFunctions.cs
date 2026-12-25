@@ -235,53 +235,50 @@ internal static class ComplexFunctions
             return false;
 
         char last = text[^1];
-        if (last is not ('i' or 'j'))
+        bool isReal = last is not ('i' or 'j');
+        string body = isReal ? text : text[..^1];
+
+        // The split between the real and the imaginary part is the first sign that neither
+        // starts the text nor follows an exponent marker. The imaginary part may have another.
+        int split = -1;
+        for (int i = 1; i < body.Length && split < 0; i++)
         {
-            if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double real))
+            if (body[i] is '+' or '-' && body[i - 1] is not ('e' or 'E'))
+                split = i;
+        }
+
+        // Where such a sign separates two parts, the second has to be imaginary: 1-2 is no date here.
+        if (isReal)
+        {
+            if (split > 0 || !TryParsePart(text, out double real))
                 return false;
             value = new Complex(real, 0);
             return true;
         }
 
         suffix = last;
-        string body = text[..^1];
-
-        // The split between the real and the imaginary part is the last sign that neither
-        // starts the text nor follows an exponent marker.
-        int split = -1;
-        for (int i = body.Length - 1; i > 0; i--)
-        {
-            if (body[i] is not ('+' or '-'))
-                continue;
-            if (body[i - 1] is 'e' or 'E')
-                continue;
-            split = i;
-            break;
-        }
-
-        string realText = split < 0 ? "" : body[..split];
-        string imaginaryText = split < 0 ? body : body[split..];
-        double imaginary = imaginaryText switch
-        {
-            "" or "+" => 1,
-            "-" => -1,
-            _ => double.TryParse(imaginaryText, NumberStyles.Float, CultureInfo.InvariantCulture, out double part)
-                ? part
-                : double.NaN,
-        };
-        if (double.IsNaN(imaginary))
-            return false;
-
         double realPart = 0;
-        if (realText.Length > 0 &&
-            !double.TryParse(realText, NumberStyles.Float, CultureInfo.InvariantCulture, out realPart))
-        {
+        if (split > 0 && !TryParsePart(body[..split], out realPart))
             return false;
+
+        string imaginaryText = split < 0 ? body : body[split..];
+        double imaginary = imaginaryText is "" or "+" ? 1 : -1;
+        if (imaginaryText is not ("" or "+" or "-"))
+        {
+            // Behind the sign between the parts stands a number with or without its own.
+            bool isNegative = split > 0 && body[split] == '-';
+            if (!TryParsePart(split > 0 ? imaginaryText[1..] : imaginaryText, out imaginary))
+                return false;
+            imaginary = isNegative ? -imaginary : imaginary;
         }
 
         value = new Complex(realPart, imaginary);
         return true;
     }
+
+    // Each part is read like any other text that stands for a number, 3% and (3) included.
+    private static bool TryParsePart(string text, out double part) =>
+        NumberText.TryRead(text, ExcelDateSystem.Date1900, out part);
 
     /// <summary>Writes a complex value the way Excel spells one: <c>3-4i</c>, <c>i</c>, <c>0</c>.</summary>
     internal static string Render(Complex z, char suffix)
@@ -305,5 +302,5 @@ internal static class ComplexFunctions
     }
 
     /// <summary>One part of a complex number. Adding zero takes off the sign a product can leave on one.</summary>
-    private static string Number(double value) => (value + 0.0).ToString("G15", CultureInfo.InvariantCulture);
+    private static string Number(double value) => Coercion.FormatNumber(value + 0.0, room: 21);
 }

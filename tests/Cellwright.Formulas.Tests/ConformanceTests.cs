@@ -90,7 +90,8 @@ public sealed class ConformanceTests
     public void CleanStripsBothControlRanges()
     {
         Assert.Equal("ab", Eval("CLEAN(\"a\" & CHAR(7) & \"b\")").GetText());
-        Assert.Equal("ab", Eval("CLEAN(\"a\" & CHAR(133) & \"b\")").GetText());
+        Assert.Equal("ab", Eval("CLEAN(\"a\u0085b\")").GetText());
+        Assert.Equal("a\u2026b", Eval("CLEAN(\"a\" & CHAR(133) & \"b\")").GetText()); // no control character on Windows
     }
 
     /// <summary>

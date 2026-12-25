@@ -252,7 +252,6 @@ public sealed class DistributionTests
     [InlineData("HYPGEOM.DIST(1,4,21,20,FALSE)")]
     [InlineData("HYPGEOM.DIST(1,2,3,2147483647,TRUE)")]
     [InlineData("CONFIDENCE(0,2.5,50)")]
-    [InlineData("CONFIDENCE.T(0.05,1,1)")]
     public void ImpossibleArgumentsAreRefused(string formula)
     {
         Assert.Equal(ExcelError.Number, Eval(formula).GetError());

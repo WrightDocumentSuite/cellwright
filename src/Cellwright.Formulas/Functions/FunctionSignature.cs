@@ -19,8 +19,17 @@ internal sealed record FunctionSignature
 
     private static readonly FunctionSignature Default = new("V", ResultKind.Value);
 
+    /// <summary>The letter of a single value that has to be a number, see <see cref="ReadsNumberAt"/>.</summary>
+    private const char Number = 'N';
+
+    /// <summary>The letter of a range in whose place a single value has to be a number.</summary>
+    private const char Numbers = 'M';
+
     private readonly ParameterKind[] _leading;
     private readonly ParameterKind[] _repeated;
+
+    /// <summary>Which of the leading parameters, and of all behind them, have to be numbers.</summary>
+    private readonly bool[] _numbers;
 
     /// <summary>
     /// Reads a pattern: a letter per parameter, the last of which stands for every further
@@ -35,6 +44,7 @@ internal sealed record FunctionSignature
 
         _leading = [.. leading.Select(KindOf)];
         _repeated = [.. repeated.Select(KindOf)];
+        _numbers = [.. leading.Append(repeated[0]).Select(static letter => letter is Number or Numbers)];
         Result = result;
         IsModern = isModern;
         HandsOnArguments = Array.IndexOf(_repeated, ParameterKind.Choice) >= 0;
@@ -135,6 +145,13 @@ internal sealed record FunctionSignature
     }
 
     /// <summary>
+    /// Whether the argument at a position is read as a number or as a logical value before the
+    /// function looks at the next one. Text that is neither is then an error in front of any that
+    /// is written behind it: <c>MOD("x",NA())</c> is <c>#VALUE!</c>.
+    /// </summary>
+    public bool ReadsNumberAt(int index) => _numbers[Math.Min(index, _numbers.Length - 1)];
+
+    /// <summary>
     /// The error that a reference to several areas is to the function, or <see langword="null"/>
     /// when it works with them or only hands them on.
     /// </summary>
@@ -183,7 +200,7 @@ internal sealed record FunctionSignature
             // One value is a table in which nothing is found, unless it is text that means nothing.
             ParameterKind.LookupTable or ParameterKind.Range =>
                 (ReadsNumbers || kind == ParameterKind.LookupTable) && scalar.IsText &&
-                Coercion.ParseNumber(scalar.GetText()).IsError,
+                Coercion.ParseNumber(scalar.GetText(), ExcelDateSystem.Date1900).IsError,
             _ => false,
         };
         return isRefused ? ExcelError.Value : null;
@@ -199,7 +216,7 @@ internal sealed record FunctionSignature
 
     private static ParameterKind KindOf(char letter) => letter switch
     {
-        'V' => ParameterKind.Value,
+        'V' or Number => ParameterKind.Value,
         'S' => ParameterKind.Strict,
         'G' => ParameterKind.StrictFlag,
         'L' => ParameterKind.FirstCell,
@@ -209,7 +226,7 @@ internal sealed record FunctionSignature
         'C' => ParameterKind.Condition,
         'H' => ParameterKind.Choice,
         'W' => ParameterKind.Fallback,
-        'R' => ParameterKind.Range,
+        'R' or Numbers => ParameterKind.Range,
         'K' => ParameterKind.LookupTable,
         'A' => ParameterKind.Array,
         'B' => ParameterKind.ArrayOrReference,
@@ -243,6 +260,19 @@ internal sealed record FunctionSignature
         Mark("ACCRINT", static signature => signature with { MayBeEmptyAt = 4 });
         Mark("ACCRINTM", static signature => signature with { MayBeEmptyAt = 3 });
 
+        Add("N", ResultKind.Value,
+            "ATAN2 BETA.DIST BETA.INV BETADIST BETAINV BINOM.DIST BINOM.INV BINOMDIST CEILING CEILING.MATH " +
+            "CEILING.PRECISE CHIDIST CHIINV CHISQ.DIST CHISQ.DIST.RT CHISQ.INV CHISQ.INV.RT COMBIN CONFIDENCE " +
+            "CONFIDENCE.NORM CONFIDENCE.T CRITBINOM DATE DATEDIF DAYS360 DB DDB DOLLAR EXPON.DIST EXPONDIST F.DIST " +
+            "F.DIST.RT F.INV F.INV.RT FDIST FINV FIXED FLOOR FLOOR.MATH FLOOR.PRECISE FV GAMMA.DIST GAMMA.INV " +
+            "GAMMADIST GAMMAINV HYPGEOM.DIST HYPGEOMDIST IPMT ISO.CEILING ISPMT LOG LOGINV LOGNORM.DIST LOGNORM.INV " +
+            "LOGNORMDIST MOD NEGBINOM.DIST NEGBINOMDIST NORM.DIST NORM.INV NORM.S.DIST NORMDIST NORMINV NPER PERMUT " +
+            "PMT POISSON POISSON.DIST POWER PPMT PV RATE ROMAN ROUND ROUNDDOWN ROUNDUP SLN STANDARDIZE SYD T.DIST " +
+            "T.DIST.2T T.DIST.RT T.INV T.INV.2T TDIST TIME TINV TRUNC VDB WEEKDAY WEIBULL WEIBULL.DIST");
+        Add("NNNNV", ResultKind.Value, "ADDRESS");
+        Add("VN", ResultKind.Value, "MID");
+        Add("VNNV", ResultKind.Value, "REPLACE");
+
         Add("S", ResultKind.Value, "IMCOSH IMCOT IMCSC IMCSCH IMSEC IMSECH IMSINH");
         Add("SSV", ResultKind.Value, "GETPIVOTDATA");
         Add("R", ResultKind.Value,
@@ -252,7 +282,8 @@ internal sealed record FunctionSignature
         Add("RV", ResultKind.Value,
             "LARGE PERCENTILE PERCENTILE.EXC PERCENTILE.INC PERCENTRANK PERCENTRANK.EXC PERCENTRANK.INC QUARTILE " +
             "QUARTILE.EXC QUARTILE.INC SMALL TRIMMEAN Z.TEST ZTEST");
-        Add("VR", ResultKind.Value, "CUBEVALUE NPV");
+        Add("VR", ResultKind.Value, "CUBEVALUE");
+        Add("NM", ResultKind.Value, "NPV");
         Add("RVR", ResultKind.Value, "TEXTJOIN");
         Add("VRL", ResultKind.Value, "MATCH");
         Add("VRV", ResultKind.Value, "CUBEMEMBER CUBESET TEXTAFTER TEXTBEFORE");
@@ -272,10 +303,11 @@ internal sealed record FunctionSignature
             "CHISQ.TEST CHITEST CORREL COVAR COVARIANCE.P COVARIANCE.S F.TEST FTEST INTERCEPT MDETERM MODE MODE.SNGL " +
             "PEARSON RSQ SLOPE STEYX SUMPRODUCT SUMX2MY2 SUMX2PY2 SUMXMY2");
         Add("AV", ResultKind.Value, "ARRAYTOTEXT");
-        Add("VA", ResultKind.Value, "FORECAST FORECAST.LINEAR");
+        Add("NA", ResultKind.Value, "FORECAST FORECAST.LINEAR");
         Add("AAV", ResultKind.Value, "PROB T.TEST TTEST");
         Add("B", ResultKind.Value, "COLUMNS ROWS SHEETS");
-        Add("BV", ResultKind.Value, "IRR MIRR");
+        Add("BV", ResultKind.Value, "IRR");
+        Add("BN", ResultKind.Value, "MIRR");
         Add("BBV", ResultKind.Value, "FORECAST.ETS.SEASONALITY FORECAST.ETS.STAT");
         Add("VBBV", ResultKind.Value, "FORECAST.ETS FORECAST.ETS.CONFINT");
         Add("VB", ResultKind.Value, "LOOKUP");

@@ -39,6 +39,9 @@ internal readonly record struct FormatPlan
     /// <summary>Whether the section has any digit placeholder at all.</summary>
     public bool HasDigits { get; init; }
 
+    /// <summary>Whether the section has a decimal point, which shows the whole part even without a placeholder.</summary>
+    public bool HasPoint { get; init; }
+
     /// <summary>How many times the number is multiplied by a hundred, from the percent signs.</summary>
     public int PercentScale { get; init; }
 
@@ -224,6 +227,7 @@ internal readonly record struct FormatPlan
             GroupThousands = group,
             ThousandScale = scale + pending,
             HasDigits = sawDigit,
+            HasPoint = afterPoint,
             PercentScale = percent,
             ExponentPosition = exponentPosition,
             IsFraction = ratio && !temporal,

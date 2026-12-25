@@ -1,0 +1,1007 @@
+{"formula": "ISNUMBER(\"1,000,000\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1:30 a\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1.\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"-1:30\"+0)", "excel": false}
+{"formula": "VALUE(\"--1\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"(1.5)\")", "excel": -1.5}
+{"formula": "VALUE(\"%1\")", "excel": 0.01}
+{"formula": "VALUE(\"1 :30\")", "excel": 0.0625}
+{"formula": "VALUE(\"1:30\")", "excel": 0.0625}
+{"formula": "VALUE(\"1 -1/2\")", "excel": 37257}
+{"formula": "VALUE(\"2020/01/15\")", "excel": 43845}
+{"formula": "VALUE(\"2020-01-15\")", "excel": 43845}
+{"formula": "VALUE(\"1,000,000\")", "excel": 1000000}
+{"formula": "\"00/50/01\"*1", "excel": "#VALUE!"}
+{"formula": "\"+2 1/1000\"*1", "excel": 2.001}
+{"formula": "\"9999:05:0\"*1", "excel": 416.62847222222223}
+{"formula": "\"1:60 2020-01-15\"*1", "excel": 43845.083333333336}
+{"formula": "\"1:30 5-5-20\"*1", "excel": 43956.0625}
+{"formula": "\"1-1904\"*1", "excel": 1462}
+{"formula": "\"6/01/32\"*1", "excel": 11841}
+{"formula": "\"28- Jul- 29\"*1", "excel": 47327}
+{"formula": "ISNUMBER(\"(-1)\"+0)", "excel": false}
+{"formula": "ISNUMBER(\".5\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"15/01/2020\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"1 \"+0)", "excel": false}
+{"formula": "VALUE(\".\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"01:03\")", "excel": 0.04375}
+{"formula": "VALUE(\"-.5\")", "excel": -0.5}
+{"formula": "VALUE(\"2020-01-15  1:30\")", "excel": 43845.0625}
+{"formula": "VALUE(\"1:30:15\")", "excel": 0.06267361111111111}
+{"formula": "VALUE(\"1e3\")", "excel": 1000}
+{"formula": "VALUE(\"Jan 2020\")", "excel": 43831}
+{"formula": "\"1e-400\"*1", "excel": "#VALUE!"}
+{"formula": "\"5/5/2020 1:30\"*1", "excel": 43956.0625}
+{"formula": "\"1:30:15 2020/1/15\"*1", "excel": 43845.06267361111}
+{"formula": "\"4/1/50\"*1", "excel": 18354}
+{"formula": "\"July/1900\"*1", "excel": 183}
+{"formula": "\"4-5-99\"*1", "excel": 36255}
+{"formula": "ISNUMBER(\"January 2020\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"(1)\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"Jan 2020\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"2020-1-5\"+0)", "excel": true}
+{"formula": "VALUE(\"1e 3\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"0 1/2\")", "excel": 0.5}
+{"formula": "VALUE(\"1%\")", "excel": 0.01}
+{"formula": "VALUE(\"2020-01-15 1:30\")", "excel": 43845.0625}
+{"formula": "VALUE(\"1 3/4\")", "excel": 1.75}
+{"formula": "VALUE(\"1-2-2020\")", "excel": 43832}
+{"formula": "VALUE(\"5.\")", "excel": 5}
+{"formula": "VALUE(\"2-1-3\")", "excel": 37653}
+{"formula": "VALUE(\"01/15/2020\")", "excel": 43845}
+{"formula": "\"2021-6-001\"*1", "excel": "#VALUE!"}
+{"formula": "\"23:5:59\"*1", "excel": 0.9624884259259259}
+{"formula": "\"1,000.5€\"*1", "excel": 1000.5}
+{"formula": "\"12:5:999\"*1", "excel": 0.5150347222222222}
+{"formula": "\"2-99\"*1", "excel": 36192}
+{"formula": "\"1/Oct/2020\"*1", "excel": 44105}
+{"formula": "\"12/5/1904\"*1", "excel": 1801}
+{"formula": "ISNUMBER(\"1:30 PM\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"2020-13-01\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"01/2020\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"+ 1\"+0)", "excel": true}
+{"formula": "VALUE(\"1 \")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"9999:59:59\")", "excel": 416.6666550925926}
+{"formula": "VALUE(\"100:00:00\")", "excel": 4.166666666666667}
+{"formula": "VALUE(\"(1 1/2)\")", "excel": -1.5}
+{"formula": "VALUE(\"1:30 PM\")", "excel": 0.5625}
+{"formula": "VALUE(\"1-20-5\")", "excel": 38372}
+{"formula": "VALUE(\" 1\")", "excel": 1}
+{"formula": "VALUE(\"15Jan2020\")", "excel": 43845}
+{"formula": "\"999:005\"*1", "excel": "#VALUE!"}
+{"formula": "\"9:05\"*1", "excel": 0.3784722222222222}
+{"formula": "\"-1 1/2\"*1", "excel": -1.5}
+{"formula": "\"1:59\"*1", "excel": 0.08263888888888889}
+{"formula": "\"0 32767/100\"*1", "excel": 327.67}
+{"formula": "\"29  Mar  01\"*1", "excel": 36979}
+{"formula": "\"1/1/28\"*1", "excel": 46753}
+{"formula": "ISNUMBER(\"1 1/2\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"+1\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1:30 A\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"15 Jan 2020\"+0)", "excel": true}
+{"formula": "VALUE(\"+1:30\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"1.5\")", "excel": 1.5}
+{"formula": "VALUE(\"1:30 a\")", "excel": 0.0625}
+{"formula": "VALUE(\"12:30 PM\")", "excel": 0.5208333333333334}
+{"formula": "VALUE(\"-1 1/2\")", "excel": -1.5}
+{"formula": "VALUE(\"€1\")", "excel": 1}
+{"formula": "VALUE(\"1900-01-01\")", "excel": 1}
+{"formula": "VALUE(\"1 \")", "excel": 1}
+{"formula": "\"13/28/2021\"*1", "excel": "#VALUE!"}
+{"formula": "\"12:59:59 a\"*1", "excel": 0.04165509259259259}
+{"formula": "\"1:30 PM 5-5-20\"*1", "excel": 43956.5625}
+{"formula": "\"1:0\"*1", "excel": 0.041666666666666664}
+{"formula": "\"6-29-28\"*1", "excel": 46933}
+{"formula": "\"02-1-2021\"*1", "excel": 44228}
+{"formula": "\"1/5/5\"*1", "excel": 38357}
+{"formula": "ISNUMBER(\"01/15/2020\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"  \"+0)", "excel": false}
+{"formula": "ISNUMBER(\"1 :30\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"0 1/2\"+0)", "excel": true}
+{"formula": "VALUE(\"¥1\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"01.2020\")", "excel": 1.202}
+{"formula": "VALUE(\"1.5%\")", "excel": 0.015}
+{"formula": "VALUE(\"1.2\")", "excel": 1.2}
+{"formula": "VALUE(\"1 1/2\")", "excel": 1.5}
+{"formula": "VALUE(\"01/2020\")", "excel": 43831}
+{"formula": "VALUE(\"- 1\")", "excel": -1}
+{"formula": "\"2020/1/15, 1.5\"*1", "excel": "#VALUE!"}
+{"formula": "\"13:05:61\"*1", "excel": 0.5458449074074074}
+{"formula": "\"5-5-20  1:\"*1", "excel": 43956.041666666664}
+{"formula": "\"1:05\"*1", "excel": 0.04513888888888889}
+{"formula": "\"1/5/13\"*1", "excel": 41279}
+{"formula": "\"6-12-1901\"*1", "excel": 529}
+{"formula": "\"12-31-2100\"*1", "excel": 73415}
+{"formula": "ISNUMBER(\"1+\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"1:59:60\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"+-1\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"10000:00:00\"+0)", "excel": false}
+{"formula": "VALUE(\"'1\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"10 1/200\")", "excel": 10.005}
+{"formula": "VALUE(\"2 13/14\")", "excel": 2.928571428571429}
+{"formula": "VALUE(\"12:30 AM\")", "excel": 0.020833333333333332}
+{"formula": "VALUE(\"0:30 PM\")", "excel": 0.5208333333333334}
+{"formula": "VALUE(\"15 May 2020\")", "excel": 43966}
+{"formula": "VALUE(\"1,000\")", "excel": 1000}
+{"formula": "VALUE(\"(1)\")", "excel": -1}
+{"formula": "VALUE(\"0:00\")", "excel": 0}
+{"formula": "\"-1:999:59\"*1", "excel": "#VALUE!"}
+{"formula": "\"- 1 1/2\"*1", "excel": -1.5}
+{"formula": "\"0:5:5\"*1", "excel": 0.0035300925925925925}
+{"formula": "\"9:999\"*1", "excel": 1.06875}
+{"formula": "\"01:9999:0\"*1", "excel": 6.985416666666667}
+{"formula": "\"6/01/9999\"*1", "excel": 2958252}
+{"formula": "\"1/1/1\"*1", "excel": 36892}
+{"formula": "\"01-99\"*1", "excel": 36161}
+{"formula": "ISNUMBER(\"\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"((1))\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"15 Jan\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1.5\"+0)", "excel": true}
+{"formula": "VALUE(\"01-10000-01\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"1: 30\")", "excel": 0.0625}
+{"formula": "VALUE(\"1 1/2 \")", "excel": 1.5}
+{"formula": "VALUE(\"1:30 2020-01-15\")", "excel": 43845.0625}
+{"formula": "VALUE(\"+1 1/2\")", "excel": 1.5}
+{"formula": "VALUE(\"2/1/3\")", "excel": 37653}
+{"formula": "VALUE(\"+1\")", "excel": 1}
+{"formula": "VALUE(\"1E3\")", "excel": 1000}
+{"formula": "\"4-001-0020\"*1", "excel": "#VALUE!"}
+{"formula": "\"99:5:0\"*1", "excel": 4.128472222222222}
+{"formula": "\"99:59\"*1", "excel": 4.165972222222222}
+{"formula": "\"9:59:999\"*1", "excel": 0.4275347222222222}
+{"formula": "\"01:0:9999\"*1", "excel": 0.15739583333333335}
+{"formula": "\"01-30-2100\"*1", "excel": 73080}
+{"formula": "\"6/29/00\"*1", "excel": 36706}
+{"formula": "\"6/15/2020\"*1", "excel": 43997}
+{"formula": "\"1 0/999\"*1", "excel": 1}
+{"formula": "ISNUMBER(\"2-1\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1:30:15\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"5.\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1:60\"+0)", "excel": true}
+{"formula": "VALUE(\"0x10\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"1 12/5\")", "excel": 3.4}
+{"formula": "VALUE(\"1:\")", "excel": 0.041666666666666664}
+{"formula": "VALUE(\" 1:30 \")", "excel": 0.0625}
+{"formula": "VALUE(\"1:59:60\")", "excel": 0.08333333333333333}
+{"formula": "VALUE(\"( 1 )\")", "excel": -1}
+{"formula": "VALUE(\"1 €\")", "excel": 1}
+{"formula": "VALUE(\"+ 1\")", "excel": 1}
+{"formula": "VALUE(\"01-15-2020\")", "excel": 43845}
+{"formula": "\"13-30-29\"*1", "excel": "#VALUE!"}
+{"formula": "\"%1\"*1", "excel": 0.01}
+{"formula": "\"1.2020\"*1", "excel": 1.202}
+{"formula": "\"1:30\"*1", "excel": 0.0625}
+{"formula": "\"01:5:59\"*1", "excel": 0.045821759259259257}
+{"formula": "\"4-1-01\"*1", "excel": 36982}
+{"formula": "\"6-13-30\"*1", "excel": 11122}
+{"formula": "\"1-12-2021\"*1", "excel": 44208}
+{"formula": "\"24:00 2020-01-15\"*1", "excel": 43846}
+{"formula": "ISNUMBER(\"( 1 )\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1.2\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1-20-5\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1  2/1\"+0)", "excel": false}
+{"formula": "VALUE(\"+-1\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"1.2020\")", "excel": 1.202}
+{"formula": "VALUE(\"2020-01-15 1:30 PM\")", "excel": 43845.5625}
+{"formula": "VALUE(\"25:30\")", "excel": 1.0625}
+{"formula": "VALUE(\"(1%)\")", "excel": -0.01}
+{"formula": "VALUE(\"24:00\")", "excel": 1}
+{"formula": "VALUE(\"2/1/2020\")", "excel": 43862}
+{"formula": "VALUE(\"9999-12-31\")", "excel": 2958465}
+{"formula": "VALUE(\"2020-1-5\")", "excel": 43835}
+{"formula": "\"2100/0/32\"*1", "excel": "#VALUE!"}
+{"formula": "\"12 12/99\"*1", "excel": 12.121212121212121}
+{"formula": "\"0:100\"*1", "excel": 0.06944444444444445}
+{"formula": "\"123456789 5/99\"*1", "excel": 123456789.05050506}
+{"formula": "\"1:\"*1", "excel": 0.041666666666666664}
+{"formula": "\"6/30/30\"*1", "excel": 11139}
+{"formula": "\"12/15/2021\"*1", "excel": 44545}
+{"formula": "\"2021/12/28\"*1", "excel": 44558}
+{"formula": "\"1/01/30\"*1", "excel": 10959}
+{"formula": "ISNUMBER(\"2020-01-15  1:30\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1 -1/2\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1e 3\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"1.2020\"+0)", "excel": true}
+{"formula": "VALUE(\"10000:00:00\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"15.01\")", "excel": 15.01}
+{"formula": "VALUE(\"-1%\")", "excel": -0.01}
+{"formula": "VALUE(\".5\")", "excel": 0.5}
+{"formula": "VALUE(\"1:3\")", "excel": 0.04375}
+{"formula": "VALUE(\"1€\")", "excel": 1}
+{"formula": "VALUE(\"1900-02-29\")", "excel": 60}
+{"formula": "VALUE(\"15 Jan 2020\")", "excel": 43845}
+{"formula": "VALUE(\"1.\")", "excel": 1}
+{"formula": "\"0/0/1901\"*1", "excel": "#VALUE!"}
+{"formula": "\"99:5:\"*1", "excel": 4.128472222222222}
+{"formula": "\"25:00 2020/1/15\"*1", "excel": 43846.041666666664}
+{"formula": "\"1:60 2020/1/15\"*1", "excel": 43845.083333333336}
+{"formula": "\"1:30:15 5/5/2020\"*1", "excel": 43956.06267361111}
+{"formula": "\"1904-2-28\"*1", "excel": 1520}
+{"formula": "\"01/30/1904\"*1", "excel": 1491}
+{"formula": "\"28, November, 1900\"*1", "excel": 333}
+{"formula": "\"01/15/9999\"*1", "excel": 2958115}
+{"formula": "ISNUMBER(\"1e+3\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"\"&CHAR(9)&\"1\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"1:3\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1 1/0\"+0)", "excel": false}
+{"formula": "VALUE(\"2020-13-01\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"1:60\")", "excel": 0.08333333333333333}
+{"formula": "VALUE(\"- 1 1/2\")", "excel": -1.5}
+{"formula": "VALUE(\"1:30 am\")", "excel": 0.0625}
+{"formula": "VALUE(\"2020-01-15 13:30:15\")", "excel": 43845.56267361111}
+{"formula": "VALUE(\"January 2020\")", "excel": 43831}
+{"formula": "VALUE(\"15-Jan-2020\")", "excel": 43845}
+{"formula": "VALUE(\"1e+3\")", "excel": 1000}
+{"formula": "\"--€ 1 000.5\"*1", "excel": "#VALUE!"}
+{"formula": "\"24:05\"*1", "excel": 1.0034722222222223}
+{"formula": "\"01:0\"*1", "excel": 0.041666666666666664}
+{"formula": "\"23:0:9999\"*1", "excel": 1.0740625}
+{"formula": "\"4/28/1901\"*1", "excel": 484}
+{"formula": "\"15-Jan-2020\"*1", "excel": 43845}
+{"formula": "ISNUMBER(\"1:30PM\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"0x10\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"15-Jan-2020\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"9999-12-31\"+0)", "excel": true}
+{"formula": "VALUE(\"1 000\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"0 5/10\")", "excel": 0.5}
+{"formula": "VALUE(\"1:30 pm\")", "excel": 0.5625}
+{"formula": "VALUE(\"1 %\")", "excel": 0.01}
+{"formula": "VALUE(\"1:30 A\")", "excel": 0.0625}
+{"formula": "\"00/13/50\"*1", "excel": "#VALUE!"}
+{"formula": "\"1 PM 2020/1/15\"*1", "excel": 43845.541666666664}
+{"formula": "\"00 12/32767\"*1", "excel": 0.0003662221137119663}
+{"formula": "\"13:5\"*1", "excel": 0.5451388888888888}
+{"formula": "\"9999:5\"*1", "excel": 416.62847222222223}
+{"formula": "\"1/13/1904\"*1", "excel": 1474}
+{"formula": "\"01 - Sep - 29\"*1", "excel": 47362}
+{"formula": "\"1-12-30\"*1", "excel": 10970}
+{"formula": "ISNUMBER(\"1:30 2020-01-15\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1e-400\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"24:00\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"(1 1/2)\"+0)", "excel": true}
+{"formula": "VALUE(\"1-\")", "excel": "#VALUE!"}
+{"formula": "\"15 August 100\"*1", "excel": "#VALUE!"}
+{"formula": "\"99:0:\"*1", "excel": 4.125}
+{"formula": "\"123456789 12/9999\"*1", "excel": 123456789.00120012}
+{"formula": "\"13:5:999\"*1", "excel": 0.5567013888888889}
+{"formula": "\"12:59:0\"*1", "excel": 0.5409722222222222}
+{"formula": "\"28-Jan-30\"*1", "excel": 10986}
+{"formula": "\"1/5/30\"*1", "excel": 10963}
+{"formula": "\"4/1904\"*1", "excel": 1553}
+{"formula": "ISNUMBER(\".\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"2020-01-15Z\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"100:00:00\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"9999:59:59\"+0)", "excel": true}
+{"formula": "VALUE(\"１\")", "excel": "#VALUE!"}
+{"formula": "\"001/1904\"*1", "excel": "#VALUE!"}
+{"formula": "\"9999:59:59\"*1", "excel": 416.6666550925926}
+{"formula": "\"1 PM 5/5/2020\"*1", "excel": 43956.541666666664}
+{"formula": "\"1:60 5/5/2020\"*1", "excel": 43956.083333333336}
+{"formula": "\"00.5\"*1", "excel": 0.5}
+{"formula": "\"12/9999\"*1", "excel": 2958435}
+{"formula": "\"October-00\"*1", "excel": 36800}
+{"formula": "\"6/99\"*1", "excel": 36312}
+{"formula": "\"6/29/0\"*1", "excel": 36706}
+{"formula": "ISNUMBER(\"+1:30\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"2020 Jan 15\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"2020-01-15 13:30:15\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1e400\"+0)", "excel": false}
+{"formula": "VALUE(\"2020-01-15 1\")", "excel": "#VALUE!"}
+{"formula": "\"12 99999/1000\"*1", "excel": "#VALUE!"}
+{"formula": "\"2020-01-15 1:60\"*1", "excel": 43845.083333333336}
+{"formula": "\"-1 99/999\"*1", "excel": -1.0990990990990992}
+{"formula": "\"9:0:\"*1", "excel": 0.375}
+{"formula": "\"23:60:5\"*1", "excel": 1.0000578703703704}
+{"formula": "\"5/5 /2020\"*1", "excel": 43956}
+{"formula": "\"May 50\"*1", "excel": 18384}
+{"formula": "\"2021/02/1\"*1", "excel": 44228}
+{"formula": "ISNUMBER(\"e1\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"-.5\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1 €\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"'1\"+0)", "excel": false}
+{"formula": "VALUE(\"1,00\")", "excel": "#VALUE!"}
+{"formula": "\"01/100/31\"*1", "excel": "#VALUE!"}
+{"formula": "\"5-5-20 25:00\"*1", "excel": 43957.041666666664}
+{"formula": "\"2020/1/15 1:60\"*1", "excel": 43845.083333333336}
+{"formula": "\"13:05\"*1", "excel": 0.5451388888888888}
+{"formula": "\"999:5:0\"*1", "excel": 41.62847222222222}
+{"formula": "\"4-13-29\"*1", "excel": 47221}
+{"formula": "\"May-00\"*1", "excel": 36647}
+{"formula": "\"Mar2100\"*1", "excel": 73110}
+{"formula": "\"15Jan2020\"*1", "excel": 43845}
+{"formula": "ISNUMBER(\"6/5\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"true\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"1 000\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"2020-01-15T13:30:15\"+0)", "excel": false}
+{"formula": "VALUE(\"13:30 PM\")", "excel": "#VALUE!"}
+{"formula": "\"13-13-2020\"*1", "excel": "#VALUE!"}
+{"formula": "\"1:5:60\"*1", "excel": 0.04583333333333333}
+{"formula": "\"1 1/2 €\"*1", "excel": 1.5}
+{"formula": "\"(€ 1.5)\"*1", "excel": -1.5}
+{"formula": "\"01:60:0\"*1", "excel": 0.08333333333333333}
+{"formula": "\"12/01/1\"*1", "excel": 37226}
+{"formula": "\"1/12/01\"*1", "excel": 36903}
+{"formula": "\"29-Mar-5\"*1", "excel": 38440}
+{"formula": "\"01-29-0\"*1", "excel": 36554}
+{"formula": "ISNUMBER(\"2020-01-15 1:30 PM\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"12/31\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1e3\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1 3/4\"+0)", "excel": true}
+{"formula": "VALUE(\"  \")", "excel": "#VALUE!"}
+{"formula": "\"001/01/32\"*1", "excel": "#VALUE!"}
+{"formula": "\"2020/1/15 99:59:59\"*1", "excel": 43849.166655092595}
+{"formula": "\"99:59:59 5/5/2020\"*1", "excel": 43960.166655092595}
+{"formula": "\"100:00 2020-01-15\"*1", "excel": 43849.166666666664}
+{"formula": "\"1:30 PM 2020-01-15\"*1", "excel": 43845.5625}
+{"formula": "\"October 50\"*1", "excel": 18537}
+{"formula": "\"December/1901\"*1", "excel": 701}
+{"formula": "\"12-13-2100\"*1", "excel": 73397}
+{"formula": "\"2-1904\"*1", "excel": 1493}
+{"formula": "ISNUMBER(\"1,00\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"1: 30\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"€1\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1 e3\"+0)", "excel": false}
+{"formula": "VALUE(\"\")", "excel": "#VALUE!"}
+{"formula": "\"+\"*1", "excel": "#VALUE!"}
+{"formula": "\"0:5:60\"*1", "excel": 0.004166666666666667}
+{"formula": "\"2020/1/15  1:30\"*1", "excel": 43845.0625}
+{"formula": "\"1 1/2%\"*1", "excel": 0.015}
+{"formula": "\"1%\"*1", "excel": 0.01}
+{"formula": "\"02-1904\"*1", "excel": 1493}
+{"formula": "\"02/5/99\"*1", "excel": 36196}
+{"formula": "\"13-March-49\"*1", "excel": 17970}
+{"formula": "ISNUMBER(\"2020-01-15 1\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"-+1\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"(1.5)\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"- 1 1/2\"+0)", "excel": true}
+{"formula": "VALUE(\"1900-01-00\")", "excel": "#VALUE!"}
+{"formula": "\"1900 Dec 32\"*1", "excel": "#VALUE!"}
+{"formula": "\"2020-01-15 100:00\"*1", "excel": 43849.166666666664}
+{"formula": "\"1:9999:0\"*1", "excel": 6.985416666666667}
+{"formula": "\"12:100:0\"*1", "excel": 0.5694444444444444}
+{"formula": "\"5/ 5/2020\"*1", "excel": 43956}
+{"formula": "\"6-5-15\"*1", "excel": 42160}
+{"formula": "ISNUMBER(\"13:30 PM\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"-1%\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1\"&CHAR(9)&\"\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"1-\"+0)", "excel": false}
+{"formula": "VALUE(\"(-1)\")", "excel": "#VALUE!"}
+{"formula": "\"Dec 10000\"*1", "excel": "#VALUE!"}
+{"formula": "\"0:60\"*1", "excel": 0.041666666666666664}
+{"formula": "\"12:0:61\"*1", "excel": 0.5007060185185185}
+{"formula": "\"1:59:60\"*1", "excel": 0.08333333333333333}
+{"formula": "\"13:999:59\"*1", "excel": 1.2360995370370371}
+{"formula": "\"5-5-20 24:00\"*1", "excel": 43957}
+{"formula": "\"2021/6/12\"*1", "excel": 44359}
+{"formula": "\"01-2100\"*1", "excel": 73051}
+{"formula": "ISNUMBER(\"1900-01-00\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"1:30 am\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"12:30 PM\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"-1 1/2\"+0)", "excel": true}
+{"formula": "VALUE(\"2020-01-15T13:30\")", "excel": "#VALUE!"}
+{"formula": "\"00/29/999\"*1", "excel": "#VALUE!"}
+{"formula": "\"0:5:9999\"*1", "excel": 0.11920138888888888}
+{"formula": "\"9:60:5\"*1", "excel": 0.41672453703703705}
+{"formula": "\"0 99/16\"*1", "excel": 6.1875}
+{"formula": "\"01.2020\"*1", "excel": 1.202}
+{"formula": "\"01/Aug/01\"*1", "excel": 37104}
+{"formula": "\"Jun-50\"*1", "excel": 18415}
+{"formula": "\"2/12/01\"*1", "excel": 36934}
+{"formula": "ISNUMBER(\"TRUE\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"15.01\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"0 1/99999\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"01:03\"+0)", "excel": true}
+{"formula": "VALUE(\"e1\")", "excel": "#VALUE!"}
+{"formula": "\"9999-2-32\"*1", "excel": "#VALUE!"}
+{"formula": "\"23:05:60\"*1", "excel": 0.9625}
+{"formula": "\"0:100:59\"*1", "excel": 0.07012731481481481}
+{"formula": "\"5/5/2020  99:59:59\"*1", "excel": 43960.166655092595}
+{"formula": "\"1-1901\"*1", "excel": 367}
+{"formula": "\"12/April/9999\"*1", "excel": 2958202}
+{"formula": "\"6-1-1\"*1", "excel": 37043}
+{"formula": "\"Aug  00\"*1", "excel": 36739}
+{"formula": "ISNUMBER(\"1 1/2 \"+0)", "excel": true}
+{"formula": "ISNUMBER(\"１\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"-1e400\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"2/1/2020\"+0)", "excel": true}
+{"formula": "VALUE(\"2020-01-15T13:30:15\")", "excel": "#VALUE!"}
+{"formula": "\"49 January 5\"*1", "excel": "#VALUE!"}
+{"formula": "\"13:\"*1", "excel": 0.5416666666666666}
+{"formula": "\"123456789 99/16\"*1", "excel": 123456795.1875}
+{"formula": "\"12:5\"*1", "excel": 0.5034722222222222}
+{"formula": "\"9:5:61\"*1", "excel": 0.37917824074074075}
+{"formula": "\"4-30-0\"*1", "excel": 36646}
+{"formula": "\"6-1-2020\"*1", "excel": 43983}
+{"formula": "\"1-12-1900\"*1", "excel": 12}
+{"formula": "\"12/31/01\"*1", "excel": 37256}
+{"formula": "ISNUMBER(\"1:\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1.5%\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"2/1\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"10 1/200\"+0)", "excel": true}
+{"formula": "VALUE(\"1_0\")", "excel": "#VALUE!"}
+{"formula": "\"12/10000/0\"*1", "excel": "#VALUE!"}
+{"formula": "\"1:9999\"*1", "excel": 6.985416666666667}
+{"formula": "\"12:59\"*1", "excel": 0.5409722222222222}
+{"formula": "\"99:59:59 2020/1/15\"*1", "excel": 43849.166655092595}
+{"formula": "\"12 Jul 1900\"*1", "excel": 194}
+{"formula": "\"2-1-15\"*1", "excel": 42036}
+{"formula": "ISNUMBER(\"01.2020\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"+1 1/2\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1e\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"0:00\"+0)", "excel": true}
+{"formula": "VALUE(\"1 e3\")", "excel": "#VALUE!"}
+{"formula": "\"(1 5/99999)\"*1", "excel": "#VALUE!"}
+{"formula": "\"24:59\"*1", "excel": 1.0409722222222222}
+{"formula": "\"99:59:59 2020-01-15\"*1", "excel": 43849.166655092595}
+{"formula": "\"13:999:5\"*1", "excel": 1.235474537037037}
+{"formula": "\"-1000 \"*1", "excel": -1000}
+{"formula": "\"01-Aug-30\"*1", "excel": 11171}
+{"formula": "ISNUMBER(\"25:30\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1%\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"15Jan2020\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1899-12-31\"+0)", "excel": false}
+{"formula": "VALUE(\"15/01/2020\")", "excel": "#VALUE!"}
+{"formula": "\"01/32/49\"*1", "excel": "#VALUE!"}
+{"formula": "\"9:999:\"*1", "excel": 1.06875}
+{"formula": "\"1:60\"*1", "excel": 0.08333333333333333}
+{"formula": "\"+.5%\"*1", "excel": 0.005}
+{"formula": "\"1/Jun/0\"*1", "excel": 36678}
+{"formula": "\"1/29/50\"*1", "excel": 18292}
+{"formula": "ISNUMBER(\"1/13\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"2 13/14\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"2/1/3\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"++1\"+0)", "excel": false}
+{"formula": "VALUE(\" 1\")", "excel": "#VALUE!"}
+{"formula": "\"10000:05\"*1", "excel": "#VALUE!"}
+{"formula": "\"13:60\"*1", "excel": 0.5833333333333334}
+{"formula": "\"00 1000/999\"*1", "excel": 1.001001001001001}
+{"formula": "\"25:30\"*1", "excel": 1.0625}
+{"formula": "\"9999:05\"*1", "excel": 416.62847222222223}
+{"formula": "\"12/12/50\"*1", "excel": 18609}
+{"formula": "\"Jan2100\"*1", "excel": 73051}
+{"formula": "\"12/2021\"*1", "excel": 44531}
+{"formula": "\"1/29/2020\"*1", "excel": 43859}
+{"formula": "ISNUMBER(\"%1\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"2020/01/15\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"15/1/2020\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"2-1-3\"+0)", "excel": true}
+{"formula": "VALUE(\"2020-01-15Z\")", "excel": "#VALUE!"}
+{"formula": "\"Nov-10000\"*1", "excel": "#VALUE!"}
+{"formula": "\"-.5%\"*1", "excel": -0.005}
+{"formula": "\"2020-01-15 1:30\"*1", "excel": 43845.0625}
+{"formula": "\"(.5)\"*1", "excel": -0.5}
+{"formula": "\"2020/1/15 1 PM\"*1", "excel": 43845.541666666664}
+{"formula": "\"1/31/30\"*1", "excel": 10989}
+{"formula": "\"1901/02/28\"*1", "excel": 425}
+{"formula": "ISNUMBER(\"0 5/10\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"2020-01-15T13:30\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"2020-01-15 1:30\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"2020-02-30\"+0)", "excel": false}
+{"formula": "VALUE(\"-1:30\")", "excel": "#VALUE!"}
+{"formula": "\"12::0\"*1", "excel": "#VALUE!"}
+{"formula": "\"9999:\"*1", "excel": 416.625}
+{"formula": "\"01:9999\"*1", "excel": 6.985416666666667}
+{"formula": "\"0:30 PM\"*1", "excel": 0.5208333333333334}
+{"formula": "\"23:05:999\"*1", "excel": 0.9733680555555555}
+{"formula": "\"6/01/01\"*1", "excel": 37043}
+{"formula": "\"24:00\"*1", "excel": 1}
+{"formula": "\"02/01/1\"*1", "excel": 36923}
+{"formula": "\"02-01-1904\"*1", "excel": 1493}
+{"formula": "ISNUMBER(\"- 1\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"01-10000-01\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"4/3\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"15 May 2020\"+0)", "excel": true}
+{"formula": "VALUE(\"1  2/1\")", "excel": "#VALUE!"}
+{"formula": "\"10000:0:60\"*1", "excel": "#VALUE!"}
+{"formula": "\"23:99:5\"*1", "excel": 1.0271412037037038}
+{"formula": "\"9:100\"*1", "excel": 0.4444444444444444}
+{"formula": "\"1:30 A\"*1", "excel": 0.0625}
+{"formula": "\"0 9999/16\"*1", "excel": 624.9375}
+{"formula": "\"02/5/1901\"*1", "excel": 402}
+{"formula": "\"5/5/2020  24:00\"*1", "excel": 43957}
+{"formula": "\"2/15/01\"*1", "excel": 36937}
+{"formula": "ISNUMBER(\"1€\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1:30 pm\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1900-02-29\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"£1\"+0)", "excel": false}
+{"formula": "VALUE(\"2020-02-30\")", "excel": "#VALUE!"}
+{"formula": "\"001  December\"*1", "excel": "#VALUE!"}
+{"formula": "\"-%1\"*1", "excel": -0.01}
+{"formula": "\"1:30 PM\"*1", "excel": 0.5625}
+{"formula": "\"+ 1,000.5%\"*1", "excel": 10.005}
+{"formula": "\"999:0\"*1", "excel": 41.625}
+{"formula": "\"4-1901\"*1", "excel": 457}
+{"formula": "\"12/50\"*1", "excel": 18598}
+{"formula": "\"30-October-99\"*1", "excel": 36463}
+{"formula": "ISNUMBER(\"01-15-2020\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"&h10\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"1 \"+0)", "excel": true}
+{"formula": "ISNUMBER(\"--1\"+0)", "excel": false}
+{"formula": "VALUE(\"-1e400\")", "excel": "#VALUE!"}
+{"formula": "\"1e2 1000/16\"*1", "excel": "#VALUE!"}
+{"formula": "\"5-5-20 1:\"*1", "excel": 43956.041666666664}
+{"formula": "\"1 : 30 : 15\"*1", "excel": 0.06267361111111111}
+{"formula": "\"1:30:15.\"*1", "excel": 0.06267361111111111}
+{"formula": "\"0:05:\"*1", "excel": 0.003472222222222222}
+{"formula": "\"Mar1904\"*1", "excel": 1522}
+{"formula": "\"1/1/5\"*1", "excel": 38353}
+{"formula": "\"01-1-00\"*1", "excel": 36526}
+{"formula": "\"9999-1-28\"*1", "excel": 2958128}
+{"formula": "ISNUMBER(\"1,000\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"¥1\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"1 %\"+0)", "excel": true}
+{"formula": "ISNUMBER(\" 1:30 \"+0)", "excel": false}
+{"formula": "VALUE(\"\"&CHAR(9)&\"1\")", "excel": "#VALUE!"}
+{"formula": "\"01/5/1899\"*1", "excel": "#VALUE!"}
+{"formula": "\"12:05:\"*1", "excel": 0.5034722222222222}
+{"formula": "\"5/5/2020 25:00\"*1", "excel": 43957.041666666664}
+{"formula": "\"1:9999:\"*1", "excel": 6.985416666666667}
+{"formula": "\"15.01\"*1", "excel": 15.01}
+{"formula": "\"24:00 5-5-20\"*1", "excel": 43957}
+{"formula": "\"29 - September - 99\"*1", "excel": 36432}
+{"formula": "\"1900/12/1\"*1", "excel": 336}
+{"formula": "\"1904/6/30\"*1", "excel": 1643}
+{"formula": "ISNUMBER(\" 1\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"1900-01-01\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"2020-01-15\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1:30\"+0)", "excel": true}
+{"formula": "VALUE(\"-+1\")", "excel": "#VALUE!"}
+{"formula": "\"23::60\"*1", "excel": "#VALUE!"}
+{"formula": "\"(%1)\"*1", "excel": -0.01}
+{"formula": "\"2020-01-15 1 PM\"*1", "excel": 43845.541666666664}
+{"formula": "\"24:59:0\"*1", "excel": 1.0409722222222222}
+{"formula": "\"2020-01-15 9999:00\"*1", "excel": 44261.625}
+{"formula": "\"01/1/2021\"*1", "excel": 44197}
+{"formula": "\"Sep2100\"*1", "excel": 73294}
+{"formula": "ISNUMBER(\"1%%\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"1_0\"+0)", "excel": false}
+{"formula": "ISNUMBER(\"12:30 AM\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1-2-2020\"+0)", "excel": true}
+{"formula": "VALUE(\"1e400\")", "excel": "#VALUE!"}
+{"formula": "\"13/32/10000\"*1", "excel": "#VALUE!"}
+{"formula": "\"9:9999\"*1", "excel": 7.31875}
+{"formula": "\"12:100\"*1", "excel": 0.5694444444444444}
+{"formula": "\"12:59:\"*1", "excel": 0.5409722222222222}
+{"formula": "\"9:99\"*1", "excel": 0.44375}
+{"formula": "\"4-29-50\"*1", "excel": 18382}
+{"formula": "\"12-1-0\"*1", "excel": 36861}
+{"formula": "\"September 1900\"*1", "excel": 245}
+{"formula": "\"6/29/32\"*1", "excel": 11869}
+{"formula": "ISNUMBER(\"1E3\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"1 12/5\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"(1%)\"+0)", "excel": true}
+{"formula": "ISNUMBER(\"0:30 PM\"+0)", "excel": true}
+{"formula": "VALUE(\"1+\")", "excel": "#VALUE!"}
+{"formula": "\"12/100\"*1", "excel": "#VALUE!"}
+{"formula": "\"00 5/999\"*1", "excel": 0.005005005005005005}
+{"formula": "\"2020/1/15 1:30\"*1", "excel": 43845.0625}
+{"formula": "\"13:59:9999\"*1", "excel": 0.6983680555555556}
+{"formula": "\"12- Aug- 1\"*1", "excel": 37115}
+{"formula": "\"23:59:60\"*1", "excel": 1}
+{"formula": "\"12/28/50\"*1", "excel": 18625}
+{"formula": "\"November/1904\"*1", "excel": 1767}
+{"formula": "ISNUMBER(\" 1\"+0)", "excel": true}
+{"formula": "VALUE(\"15/1/2020\")", "excel": "#VALUE!"}
+{"formula": "\"2-99-001\"*1", "excel": "#VALUE!"}
+{"formula": "\"12:99:59\"*1", "excel": 0.5694328703703704}
+{"formula": "\"2 13/14\"*1", "excel": 2.928571428571429}
+{"formula": "\"1 3/4\"*1", "excel": 1.75}
+{"formula": "\".5\"*1", "excel": 0.5}
+{"formula": "\"June- 00\"*1", "excel": 36678}
+{"formula": "\"12/13/1901\"*1", "excel": 713}
+{"formula": "\"2100/1/13\"*1", "excel": 73063}
+{"formula": "\"4-2020\"*1", "excel": 43922}
+{"formula": "VALUE(\"1%%\")", "excel": "#VALUE!"}
+{"formula": "\"- € 5.€\"*1", "excel": "#VALUE!"}
+{"formula": "\"5/5/2020 1:30:15\"*1", "excel": 43956.06267361111}
+{"formula": "\"1:999\"*1", "excel": 0.7354166666666667}
+{"formula": "\"(1.5)\"*1", "excel": -1.5}
+{"formula": "\"00 1/1000\"*1", "excel": 0.001}
+{"formula": "\"01-2021\"*1", "excel": 44197}
+{"formula": "\"4/29/28\"*1", "excel": 46872}
+{"formula": "\"30-November-01\"*1", "excel": 37225}
+{"formula": "VALUE(\"1e\")", "excel": "#VALUE!"}
+{"formula": "\"0/1/29\"*1", "excel": "#VALUE!"}
+{"formula": "\"12:999\"*1", "excel": 1.19375}
+{"formula": "\"1:30:15\"*1", "excel": 0.06267361111111111}
+{"formula": "\"(1 99/1000)\"*1", "excel": -1.099}
+{"formula": "\"5.%\"*1", "excel": 0.05}
+{"formula": "\"01/15/29\"*1", "excel": 47133}
+{"formula": "\"1901-1-15\"*1", "excel": 381}
+{"formula": "VALUE(\"1e-400\")", "excel": "#VALUE!"}
+{"formula": "\"1/00/1904\"*1", "excel": "#VALUE!"}
+{"formula": "\"12:999:\"*1", "excel": 1.19375}
+{"formula": "\"25:00 5/5/2020\"*1", "excel": 43957.041666666664}
+{"formula": "\"2020/1/15 1:30:15\"*1", "excel": 43845.06267361111}
+{"formula": "\"01:99\"*1", "excel": 0.11041666666666666}
+{"formula": "\"2/5/29\"*1", "excel": 47154}
+{"formula": "\"12/5/01\"*1", "excel": 37230}
+{"formula": "\"1-30-32\"*1", "excel": 11718}
+{"formula": "VALUE(\"2020 Jan 15\")", "excel": "#VALUE!"}
+{"formula": "\"100 Jun 1\"*1", "excel": "#VALUE!"}
+{"formula": "\"- 3 99/7\"*1", "excel": -17.142857142857142}
+{"formula": "\"5-5-20  1:30:15\"*1", "excel": 43956.06267361111}
+{"formula": "\"5-5-20 1:30\"*1", "excel": 43956.0625}
+{"formula": "\"24:05:\"*1", "excel": 1.0034722222222223}
+{"formula": "\"4/5/13\"*1", "excel": 41369}
+{"formula": "VALUE(\"1\"&CHAR(9)&\"\")", "excel": "#VALUE!"}
+{"formula": "\"10000:10000\"*1", "excel": "#VALUE!"}
+{"formula": "\"+€ 1.5 \"*1", "excel": 1.5}
+{"formula": "\"9:0\"*1", "excel": 0.375}
+{"formula": "\"01:5:99\"*1", "excel": 0.04628472222222222}
+{"formula": "\"02-1-01\"*1", "excel": 36923}
+{"formula": "\"12/29/1904\"*1", "excel": 1825}
+{"formula": "\"1-5-32\"*1", "excel": 11693}
+{"formula": "\"01Jan28\"*1", "excel": 46753}
+{"formula": "VALUE(\"0 1/99999\")", "excel": "#VALUE!"}
+{"formula": "\"0020/0/32\"*1", "excel": "#VALUE!"}
+{"formula": "\"13:9999\"*1", "excel": 7.485416666666667}
+{"formula": "\"2020-01-15  1:30\"*1", "excel": 43845.0625}
+{"formula": "\"5-5-20 1:30 PM\"*1", "excel": 43956.5625}
+{"formula": "\"0:99:\"*1", "excel": 0.06875}
+{"formula": "\"1900-1-01\"*1", "excel": 1}
+{"formula": "\"+2 0/16\"*1", "excel": 2}
+{"formula": "\"4/12/29\"*1", "excel": 47220}
+{"formula": "VALUE(\"1899-12-31\")", "excel": "#VALUE!"}
+{"formula": "\"2021/0/31\"*1", "excel": "#VALUE!"}
+{"formula": "\"2020-01-15 13:30:15\"*1", "excel": 43845.56267361111}
+{"formula": "\"1 :30\"*1", "excel": 0.0625}
+{"formula": "\"% 1\"*1", "excel": 0.01}
+{"formula": "\"12:59:60\"*1", "excel": 0.5416666666666666}
+{"formula": "\"February - 0\"*1", "excel": 36557}
+{"formula": "\"2021-01-5\"*1", "excel": 44201}
+{"formula": "\"Sept 2020\"*1", "excel": 44075}
+{"formula": "VALUE(\"1 1/0\")", "excel": "#VALUE!"}
+{"formula": "\"001-0\"*1", "excel": "#VALUE!"}
+{"formula": "\"13:05:\"*1", "excel": 0.5451388888888888}
+{"formula": "\"99:5\"*1", "excel": 4.128472222222222}
+{"formula": "\"13:59:0\"*1", "excel": 0.5826388888888889}
+{"formula": "\"999:5\"*1", "excel": 41.62847222222222}
+{"formula": "\"12/30/1900\"*1", "excel": 365}
+{"formula": "\"4-30-29\"*1", "excel": 47238}
+{"formula": "\"€-1000\"*1", "excel": -1000}
+{"formula": "\"6-2020\"*1", "excel": 43983}
+{"formula": "VALUE(\"TRUE\")", "excel": "#VALUE!"}
+{"formula": "\"999::0\"*1", "excel": "#VALUE!"}
+{"formula": "\"-1 99/100\"*1", "excel": -1.99}
+{"formula": "\"12:0:5\"*1", "excel": 0.5000578703703704}
+{"formula": "\"1901/1/1\"*1", "excel": 367}
+{"formula": "\"4-1-29\"*1", "excel": 47209}
+{"formula": "\"12-15-49\"*1", "excel": 18247}
+{"formula": "VALUE(\"((1))\")", "excel": "#VALUE!"}
+{"formula": "\"01:005\"*1", "excel": "#VALUE!"}
+{"formula": "\"1:60 5-5-20\"*1", "excel": 43956.083333333336}
+{"formula": "\"+2 1/100\"*1", "excel": 2.01}
+{"formula": "\"0:0:999\"*1", "excel": 0.0115625}
+{"formula": "\"23:5\"*1", "excel": 0.9618055555555556}
+{"formula": "\"Feb1900\"*1", "excel": 32}
+{"formula": "\"1Jan00\"*1", "excel": 36526}
+{"formula": "\"6/2021\"*1", "excel": 44348}
+{"formula": "VALUE(\"++1\")", "excel": "#VALUE!"}
+{"formula": "\"30, Jul\"*1", "excel": "#VALUE!"}
+{"formula": "\"12:60:\"*1", "excel": 0.5416666666666666}
+{"formula": "\"-1 99/9999\"*1", "excel": -1.00990099009901}
+{"formula": "\"5/5/2020 1:60\"*1", "excel": 43956.083333333336}
+{"formula": "\"1:0:0\"*1", "excel": 0.041666666666666664}
+{"formula": "\"29 April 12\"*1", "excel": 41028}
+{"formula": "\"01-13-99\"*1", "excel": 36173}
+{"formula": "\"02-5-29\"*1", "excel": 47154}
+{"formula": "\"Feb2100\"*1", "excel": 73082}
+{"formula": "VALUE(\"£1\")", "excel": "#VALUE!"}
+{"formula": "\"6/001/1900\"*1", "excel": "#VALUE!"}
+{"formula": "\"9:0:99\"*1", "excel": 0.37614583333333335}
+{"formula": "\"% (1)\"*1", "excel": -0.01}
+{"formula": "\"2020-01-15  9999:00\"*1", "excel": 44261.625}
+{"formula": "\"99:\"*1", "excel": 4.125}
+{"formula": "\"4/5/1\"*1", "excel": 36986}
+{"formula": "\"Feb / 99\"*1", "excel": 36192}
+{"formula": "\"2-5-9999\"*1", "excel": 2958136}
+{"formula": "VALUE(\"1:30PM\")", "excel": "#VALUE!"}
+{"formula": "\"32 / Jun\"*1", "excel": "#VALUE!"}
+{"formula": "\"+€.5\"*1", "excel": 0.5}
+{"formula": "\"12:05\"*1", "excel": 0.5034722222222222}
+{"formula": "\"1:30 PM 5/5/2020\"*1", "excel": 43956.5625}
+{"formula": "\"5/5/2020 1:\"*1", "excel": 43956.041666666664}
+{"formula": "\"6-12-30\"*1", "excel": 11121}
+{"formula": "\"01/13/5\"*1", "excel": 38365}
+{"formula": "\"1904-12-5\"*1", "excel": 1801}
+{"formula": "\"August49\"*1", "excel": 18111}
+{"formula": "VALUE(\"&h10\")", "excel": "#VALUE!"}
+{"formula": "\"29-0\"*1", "excel": "#VALUE!"}
+{"formula": "\"01:05:60\"*1", "excel": 0.04583333333333333}
+{"formula": "\"13:999:\"*1", "excel": 1.2354166666666666}
+{"formula": "\"1:3\"*1", "excel": 0.04375}
+{"formula": "\"5Jun0\"*1", "excel": 36682}
+{"formula": "\"Jun00\"*1", "excel": 36678}
+{"formula": "\"12-01-0\"*1", "excel": 36861}
+{"formula": "VALUE(\"true\")", "excel": "#VALUE!"}
+{"formula": "\"0020/001\"*1", "excel": "#VALUE!"}
+{"formula": "\"1,000.5 €\"*1", "excel": 1000.5}
+{"formula": "\"12:\"*1", "excel": 0.5}
+{"formula": "\"23:99:59\"*1", "excel": 1.0277662037037036}
+{"formula": "\"1.2\"*1", "excel": 1.2}
+{"formula": "\"2021-1-01\"*1", "excel": 44197}
+{"formula": "\"2021/12/12\"*1", "excel": 44542}
+{"formula": "\"02-001-10000\"*1", "excel": "#VALUE!"}
+{"formula": "\"123456789 99/100\"*1", "excel": 123456789.99}
+{"formula": "\"- 3 5/1000\"*1", "excel": -3.005}
+{"formula": "\"0:59\"*1", "excel": 0.04097222222222222}
+{"formula": "\"12:30 AM\"*1", "excel": 0.020833333333333332}
+{"formula": "\"01Nov29\"*1", "excel": 47423}
+{"formula": "\"28Jan2021\"*1", "excel": 44224}
+{"formula": "\"4-2021\"*1", "excel": 44287}
+{"formula": "\"001/01/2100\"*1", "excel": "#VALUE!"}
+{"formula": "\"23:0:99\"*1", "excel": 0.9594791666666667}
+{"formula": "\"23:\"*1", "excel": 0.9583333333333334}
+{"formula": "\"0:05:5\"*1", "excel": 0.0035300925925925925}
+{"formula": "\"5-5-20 9999:00\"*1", "excel": 44372.625}
+{"formula": "\"02-9999\"*1", "excel": 2958132}
+{"formula": "\"+ 5.\"*1", "excel": 5}
+{"formula": "\"6/1/2020\"*1", "excel": 43983}
+{"formula": "\"01/April/01\"*1", "excel": 36982}
+{"formula": "\"0/13/100\"*1", "excel": "#VALUE!"}
+{"formula": "\"01:99:\"*1", "excel": 0.11041666666666666}
+{"formula": "\"01:0:60\"*1", "excel": 0.04236111111111111}
+{"formula": "\"2020-01-15 25:00\"*1", "excel": 43846.041666666664}
+{"formula": "\"9:\"*1", "excel": 0.375}
+{"formula": "\"15-January-50\"*1", "excel": 18278}
+{"formula": "\"12/12/1904\"*1", "excel": 1808}
+{"formula": "\"0 0/1\"*1", "excel": 0}
+{"formula": "\"6/50\"*1", "excel": 18415}
+{"formula": "\"5/5 1\"*1", "excel": "#VALUE!"}
+{"formula": "\"1:30 a\"*1", "excel": 0.0625}
+{"formula": "\"%1 1/2\"*1", "excel": 0.015}
+{"formula": "\"1,000.5\"*1", "excel": 1000.5}
+{"formula": "\"13:5:99\"*1", "excel": 0.5462847222222222}
+{"formula": "\"30, Apr, 01\"*1", "excel": 37011}
+{"formula": "\"12April2020\"*1", "excel": 43933}
+{"formula": "\"1900/02/1\"*1", "excel": 32}
+{"formula": "\"4-1900\"*1", "excel": 92}
+{"formula": "\"23:100:999\"*1", "excel": "#VALUE!"}
+{"formula": "\"0:5:999\"*1", "excel": 0.015034722222222222}
+{"formula": "\" 1 1/2\"*1", "excel": 1.5}
+{"formula": "\"23:9999\"*1", "excel": 7.902083333333334}
+{"formula": "\"9999:00 2020/1/15\"*1", "excel": 44261.625}
+{"formula": "\"123,456,789,012\"*1", "excel": 123456789012}
+{"formula": "\"+1e3%\"*1", "excel": 10}
+{"formula": "\"6-5-5\"*1", "excel": 38508}
+{"formula": "\"00/49/30\"*1", "excel": "#VALUE!"}
+{"formula": "\"12 PM\"*1", "excel": 0.5}
+{"formula": "\"23:05\"*1", "excel": 0.9618055555555556}
+{"formula": "\"€1 1/2\"*1", "excel": 1.5}
+{"formula": "\"00 100/16\"*1", "excel": 6.25}
+{"formula": "\"29 September 00\"*1", "excel": 36798}
+{"formula": "\"12-99\"*1", "excel": 36495}
+{"formula": "\"02-15-5\"*1", "excel": 38398}
+{"formula": "\"1_0\"*1", "excel": "#VALUE!"}
+{"formula": "\"+2 12/16\"*1", "excel": 2.75}
+{"formula": "\".5%\"*1", "excel": 0.005}
+{"formula": "\"1 99/9999\"*1", "excel": 1.00990099009901}
+{"formula": "\"2020-01-15 1:30 PM\"*1", "excel": 43845.5625}
+{"formula": "\"January 99\"*1", "excel": 36161}
+{"formula": "\"2020/01/29\"*1", "excel": 43859}
+{"formula": "\"0-2020\"*1", "excel": "#VALUE!"}
+{"formula": "\"24:5:59\"*1", "excel": 1.0041550925925926}
+{"formula": "\"13:0\"*1", "excel": 0.5416666666666666}
+{"formula": "\"%-1\"*1", "excel": -0.01}
+{"formula": "\"0:9999:59\"*1", "excel": 6.94443287037037}
+{"formula": "\"01/13/01\"*1", "excel": 36904}
+{"formula": "\"1900/2/01\"*1", "excel": 32}
+{"formula": "\"4/2021\"*1", "excel": 44287}
+{"formula": "\"01-31-9999\"*1", "excel": 2958131}
+{"formula": "\"1/32/99\"*1", "excel": "#VALUE!"}
+{"formula": "\"01:59\"*1", "excel": 0.08263888888888889}
+{"formula": "\"(1 1/99)\"*1", "excel": -1.0101010101010102}
+{"formula": "\"00 12/1000\"*1", "excel": 0.012}
+{"formula": "\"9:9999:\"*1", "excel": 7.31875}
+{"formula": "\"1-20-5\"*1", "excel": 38372}
+{"formula": "\"4/2100\"*1", "excel": 73141}
+{"formula": "\"15Mar00\"*1", "excel": 36600}
+{"formula": "\"June/99\"*1", "excel": 36312}
+{"formula": "\"00-1904\"*1", "excel": "#VALUE!"}
+{"formula": "\"24:5\"*1", "excel": 1.0034722222222223}
+{"formula": "\"+1,000.5€\"*1", "excel": 1000.5}
+{"formula": "\"12:60:5\"*1", "excel": 0.541724537037037}
+{"formula": "\"4/30/30\"*1", "excel": 11078}
+{"formula": "\"02-49\"*1", "excel": 17930}
+{"formula": "\"12-1-30\"*1", "excel": 11293}
+{"formula": "\"02/999\"*1", "excel": "#VALUE!"}
+{"formula": "\"12:9999\"*1", "excel": 7.44375}
+{"formula": "\"5-5-20  1:30 PM\"*1", "excel": 43956.5625}
+{"formula": "\"2020/1/15 1:30 PM\"*1", "excel": 43845.5625}
+{"formula": "\"00 12/9999\"*1", "excel": 0.0012001200120012002}
+{"formula": "\"12 Feb 00\"*1", "excel": 36568}
+{"formula": "\"+1000 %\"*1", "excel": 10}
+{"formula": "\"2-1-00\"*1", "excel": 36557}
+{"formula": "\":60\"*1", "excel": "#VALUE!"}
+{"formula": "\"13:999:0\"*1", "excel": 1.2354166666666666}
+{"formula": "\"1 : 30\"*1", "excel": 0.0625}
+{"formula": "\"2020-01-15  99:59:59\"*1", "excel": 43849.166655092595}
+{"formula": "\"+2 5/9999\"*1", "excel": 2.0005000500050003}
+{"formula": "\"2-1-3\"*1", "excel": 37653}
+{"formula": "\"Jul/9999\"*1", "excel": 2958282}
+{"formula": "\"January/1901\"*1", "excel": 367}
+{"formula": "\"28- May- 1901\"*1", "excel": 514}
+{"formula": "ISNUMBER(\"١\"+0)", "excel": true, "cellwright": false, "why": "digits of other scripts are not read"}
+{"formula": "VALUE(\"١\")", "excel": 1, "cellwright": "#VALUE!", "why": "digits of other scripts are not read"}
+{"formula": "\"١\"*1", "excel": 1, "cellwright": "#VALUE!", "why": "digits of other scripts are not read"}
+{"formula": "COUNTIF(A1:A21,\"1:30\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=1:30\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">1:30\")", "excel": 6, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"<1:30\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"<>1:30\")", "excel": 20, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">=1:30\")", "excel": 7, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\" 1:30\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"= 1:30\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"> 1:30\")", "excel": 10, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"1:30 \")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=1:30 \")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">1:30 \")", "excel": 6, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"25:00\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=25:00\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">25:00\")", "excel": 5, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"1:60\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=1:60\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">1:60\")", "excel": 6, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"2020-01-15\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=2020-01-15\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">2020-01-15\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"<2020-01-15\")", "excel": 6, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"<>2020-01-15\")", "excel": 20, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">=2020-01-15\")", "excel": 3, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\" 2020-01-15\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"= 2020-01-15\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"> 2020-01-15\")", "excel": 10, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"2020-01-15 \")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=2020-01-15 \")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">2020-01-15 \")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"2020-01-15 1:30\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=2020-01-15 1:30\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">2020-01-15 1:30\")", "excel": 1, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\" 2020-01-15 1:30\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"= 2020-01-15 1:30\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"> 2020-01-15 1:30\")", "excel": 10, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"2020-01-15 25:00\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=2020-01-15 25:00\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">2020-01-15 25:00\")", "excel": 1, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"5/5/2020 1:30 PM\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=5/5/2020 1:30 PM\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">5/5/2020 1:30 PM\")", "excel": 1, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"1 1/2\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=1 1/2\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">1 1/2\")", "excel": 4, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"<1 1/2\")", "excel": 4, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"<>1 1/2\")", "excel": 20, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">=1 1/2\")", "excel": 5, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\" 1 1/2\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"= 1 1/2\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"> 1 1/2\")", "excel": 4, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"(1)\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=(1)\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">(1)\")", "excel": 8, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"<(1)\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"<>(1)\")", "excel": 20, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">=(1)\")", "excel": 9, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\" (1)\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"= (1)\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"> (1)\")", "excel": 8, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"€1\")", "excel": 1, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=€1\")", "excel": 1, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">€1\")", "excel": 8, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"<€1\")", "excel": 1, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"<>€1\")", "excel": 20, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">=€1\")", "excel": 9, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\" €1\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"= €1\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"> €1\")", "excel": 10, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"1%\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=1%\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">1%\")", "excel": 7, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"<1%\")", "excel": 1, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"<>1%\")", "excel": 20, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">=1%\")", "excel": 8, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\" 1%\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"= 1%\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"> 1%\")", "excel": 7, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"1\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=1\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">1\")", "excel": 5, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"<1\")", "excel": 3, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"<>1\")", "excel": 20, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">=1\")", "excel": 6, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"43845\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=43845\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">43845\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"43845.5\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=43845.5\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">43845.5\")", "excel": 1, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"0.5\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=0.5\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">0.5\")", "excel": 6, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"1.5\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=1.5\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">1.5\")", "excel": 4, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"1,000\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=1,000\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">1,000\")", "excel": 3, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">5-5\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"Jan 2020\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=Jan 2020\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">Jan 2020\")", "excel": 3, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"abc\")", "excel": 1, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=abc\")", "excel": 1, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">abc\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"\")", "excel": 1, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=\")", "excel": 1, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"1 PM\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=1 PM\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">1 PM\")", "excel": 6, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"- 1\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=- 1\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">- 1\")", "excel": 8, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"1900-02-29\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=1900-02-29\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">1900-02-29\")", "excel": 4, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"1900-01-01\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=1900-01-01\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">1900-01-01\")", "excel": 5, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"9999-12-31\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=9999-12-31\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">9999-12-31\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"99:59:59\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=99:59:59\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">99:59:59\")", "excel": 4, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"0\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=0\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">0\")", "excel": 8, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"60\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=60\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">60\")", "excel": 4, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"(1:30)\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=(1:30)\")", "excel": 0, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">(1:30)\")", "excel": 9, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"1e3\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\"=1e3\")", "excel": 2, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">1e3\")", "excel": 3, "criteria": true}
+{"formula": "COUNTIF(A1:A21,\">TRUE\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"1:30\")", "excel": 0.0625, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"1:30 \")", "excel": 0.0625, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"2020-01-15 1:30\")", "excel": 43845.0625, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"1 1/2\")", "excel": 1.5, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\" 1 1/2\")", "excel": 1.5, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"1%\")", "excel": 0.01, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\" 1%\")", "excel": 0.01, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"1.5\")", "excel": 1.5, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\" 1:30\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"25:00\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"1:60\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"2020-01-15\")", "excel": 43845, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\" 2020-01-15\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"2020-01-15 \")", "excel": 43845, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\" 2020-01-15 1:30\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"2020-01-15 25:00\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"5/5/2020 1:30 PM\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"(1)\")", "excel": -1, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\" (1)\")", "excel": -1, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"€1\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\" €1\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"1\")", "excel": 1, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"43845\")", "excel": 43845, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"43845.5\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"0.5\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"1,000\")", "excel": 1000, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"Jan 2020\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"abc\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"1 PM\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"- 1\")", "excel": -1, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"1900-02-29\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"1900-01-01\")", "excel": 1, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"9999-12-31\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"99:59:59\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"0\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"60\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"(1:30)\")", "excel": 0, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"1e3\")", "excel": 1000, "criteria": true}
+{"formula": "SUMIFS(A1:A21,A1:A21,\"TRUE\")", "excel": 0, "criteria": true}

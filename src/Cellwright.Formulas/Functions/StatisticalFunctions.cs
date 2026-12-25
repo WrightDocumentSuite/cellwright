@@ -96,7 +96,7 @@ internal static class StatisticalFunctions
             return FormulaValue.Scalar(stats.Error);
         return stats.Count == 0
             ? FormulaValue.Error(ExcelError.DivisionByZero)
-            : FormulaValue.Number(stats.Sum / stats.Count);
+            : FormulaValue.Number(stats.Mean);
     }
 
     private static FormulaValue Extreme(EvalContext context, ReadOnlySpan<FormulaValue> args, bool min)
@@ -184,9 +184,9 @@ internal static class StatisticalFunctions
 
     private static FormulaValue Rank(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        double order = 0;
+        bool ascending = false;
         if (!Args.TryNumber(context, args[0], out double target, out CellValue error) ||
-            (args.Length > 2 && !Args.TryNumber(context, args[2], out order, out error)))
+            (args.Length > 2 && !Args.TryBoolean(context, args[2], out ascending, out error)))
         {
             return FormulaValue.Scalar(error);
         }
@@ -195,7 +195,6 @@ internal static class StatisticalFunctions
         if (error.IsError)
             return FormulaValue.Scalar(error);
 
-        bool ascending = order != 0;
         int rank = 1;
         bool found = false;
         foreach (double number in numbers)
@@ -256,11 +255,9 @@ internal static class StatisticalFunctions
 
     private static FormulaValue Quartile(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        if (!Args.TryInteger(context, args[1], out int quart, out CellValue error))
+        if (!Args.TryNumber(context, args[1], out double quart, out CellValue error))
             return FormulaValue.Scalar(error);
-        if (quart is < 0 or > 4)
-            return FormulaValue.Error(ExcelError.Number);
-        return PercentileCore(context, args[..1], quart / 4.0);
+        return PercentileCore(context, args[..1], Math.Floor(quart) / 4);
     }
 
     private static FormulaValue PercentileExclusive(EvalContext context, ReadOnlySpan<FormulaValue> args)

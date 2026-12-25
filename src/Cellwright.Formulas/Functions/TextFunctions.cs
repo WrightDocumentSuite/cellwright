@@ -5,7 +5,7 @@ namespace Cellwright.Formulas.Functions;
 
 /// <summary>
 /// String functions. Positions are 1-based as in Excel, and results longer than a cell can
-/// hold become <c>#VALUE!</c>.
+/// hold become <c>#VALUE!</c>, except for those of <c>CONCATENATE</c>, which are cut.
 /// </summary>
 internal static class TextFunctions
 {
@@ -20,17 +20,15 @@ internal static class TextFunctions
         builder.Add("MID", 3, 3, Mid);
         builder.Add("TRIM", 1, 1, (c, a) => Wrap(Trim(Args.Text(c, a[0]))));
         builder.Add("CLEAN", 1, 1, (c, a) => Wrap(Clean(Args.Text(c, a[0]))));
-        builder.Add("UPPER", 1, 1, (c, a) => Wrap(Args.Text(c, a[0]).ToUpperInvariant()));
-        builder.Add("LOWER", 1, 1, (c, a) => Wrap(Args.Text(c, a[0]).ToLowerInvariant()));
-        builder.Add("PROPER", 1, 1, (c, a) => Wrap(Proper(Args.Text(c, a[0]))));
+        builder.Add("UPPER", 1, 1, (c, a) => FormulaValue.Text(LetterCase.Upper(Args.Text(c, a[0]))));
+        builder.Add("LOWER", 1, 1, (c, a) => FormulaValue.Text(LetterCase.Lower(Args.Text(c, a[0]))));
+        builder.Add("PROPER", 1, 1, (c, a) => FormulaValue.Text(LetterCase.Proper(Args.Text(c, a[0]))));
         builder.Add("SUBSTITUTE", 3, 4, Substitute);
         builder.Add("REPLACE", 4, 4, Replace);
         builder.Add("FIND", 2, 3, (c, a) => Search(c, a, StringComparison.Ordinal, wildcards: false));
         builder.Add("SEARCH", 2, 3, (c, a) => Search(c, a, StringComparison.OrdinalIgnoreCase, wildcards: true));
         builder.Add("REPT", 2, 2, Repeat);
         builder.Add("EXACT", 2, 2, (c, a) => FormulaValue.Boolean(string.Equals(Args.Text(c, a[0]), Args.Text(c, a[1]), StringComparison.Ordinal)));
-        builder.Add("CHAR", 1, 1, Char);
-        builder.Add("CODE", 1, 1, Code);
         builder.Add("VALUE", 1, 1, Value);
         builder.Add("T", 1, 1, (c, a) => Operators.Dereference(a[0], c) is { IsText: true } text ? FormulaValue.Scalar(text) : FormulaValue.Text(""));
         builder.Add("TEXT", 2, 2, Text);
@@ -98,6 +96,10 @@ internal static class TextFunctions
         if (value.IsError)
             return FormulaValue.Scalar(value);
 
+        // Text that stands for a number is formatted as one. A section for text gets the rest.
+        if (value.IsText && Coercion.ToNumber(value, context.DateSystem) is { IsNumber: true } number)
+            value = number;
+
         string code = Args.Text(context, args[1]);
         if (code.Length > LongestFormatted)
             return FormulaValue.Error(ExcelError.Value);
@@ -142,10 +144,10 @@ internal static class TextFunctions
 
     private static FormulaValue Concatenate(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        var builder = new StringBuilder();
+        string text = "";
         foreach (ref readonly FormulaValue arg in args)
-            builder.Append(Args.Text(context, arg));
-        return Wrap(builder.ToString());
+            text = Operators.Join(text, Args.Text(context, arg));
+        return FormulaValue.Text(text);
     }
 
     /// <summary>
@@ -198,6 +200,10 @@ internal static class TextFunctions
         return FormulaValue.Text(builder.ToString());
     }
 
+    /// <summary>
+    /// <c>LEFT</c> and <c>RIGHT</c>. Two halves of a character outside the first 65,536, as those
+    /// of an emoji, count as one here, though <c>LEN</c>, <c>MID</c> and all others count two.
+    /// </summary>
     private static FormulaValue Slice(EvalContext context, ReadOnlySpan<FormulaValue> args, bool fromLeft)
     {
         string text = Args.Text(context, args[0]);
@@ -205,7 +211,14 @@ internal static class TextFunctions
         if (args.Length > 1 && !Args.TryCount(context, args[1], out count, out CellValue error, atMost: text.Length))
             return FormulaValue.Scalar(error);
 
-        return Wrap(fromLeft ? text[..count] : text[^count..]);
+        int taken = 0;
+        for (; count > 0 && taken < text.Length; count--)
+        {
+            int at = fromLeft ? taken : text.Length - taken - 2;
+            taken += at >= 0 && at + 1 < text.Length && char.IsSurrogatePair(text[at], text[at + 1]) ? 2 : 1;
+        }
+
+        return Wrap(fromLeft ? text[..taken] : text[^taken..]);
     }
 
     private static FormulaValue Mid(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -231,16 +244,18 @@ internal static class TextFunctions
         string text = Args.Text(context, args[0]);
         string search = Args.Text(context, args[1]);
         string replacement = Args.Text(context, args[2]);
+        if (args.Length == 3)
+            return Wrap(search.Length == 0 ? text : text.Replace(search, replacement, StringComparison.Ordinal));
+
+        // Which one it is has to be a number: a logical value is not taken for one.
+        if (Operators.Dereference(args[3], context).IsBoolean)
+            return FormulaValue.Error(ExcelError.Value);
+        if (!Args.TryInteger(context, args[3], out int occurrence, out CellValue error, tooLarge: ExcelError.Value))
+            return FormulaValue.Scalar(error);
+        if (occurrence is < 1 or int.MaxValue)
+            return FormulaValue.Error(ExcelError.Value);
         if (search.Length == 0)
             return Wrap(text);
-
-        if (args.Length == 3)
-            return Wrap(text.Replace(search, replacement, StringComparison.Ordinal));
-
-        if (!Args.TryInteger(context, args[3], out int occurrence, out CellValue error))
-            return FormulaValue.Scalar(error);
-        if (occurrence < 1)
-            return FormulaValue.Error(ExcelError.Value);
 
         int position = -1;
         for (int i = 0; i < occurrence; i++)
@@ -263,7 +278,7 @@ internal static class TextFunctions
         }
 
         string replacement = Args.Text(context, args[3]);
-        if (start < 1)
+        if (start is < 1 or > SheetLimits.MaxCellTextLength || count > SheetLimits.MaxCellTextLength)
             return FormulaValue.Error(ExcelError.Value);
 
         int prefix = Math.Min(start - 1, text.Length);
@@ -277,9 +292,11 @@ internal static class TextFunctions
         string needle = Args.Text(context, args[0]);
         string haystack = Args.Text(context, args[1]);
         int start = 1;
-        if (args.Length > 2 && !Args.TryInteger(context, args[2], out start, out CellValue error))
+        if (args.Length > 2 && !Args.TryInteger(context, args[2], out start, out CellValue error, tooLarge: ExcelError.Value))
             return FormulaValue.Scalar(error);
-        if (start < 1 || start > haystack.Length + 1)
+
+        // FIND finds nothing at all right behind the end, and SEARCH does not.
+        if (start < 1 || start > haystack.Length + (wildcards ? 0 : 1))
             return FormulaValue.Error(ExcelError.Value);
 
         int index = wildcards && Wildcard.IsPattern(needle)
@@ -302,21 +319,6 @@ internal static class TextFunctions
         return Wrap(string.Concat(Enumerable.Repeat(text, count)));
     }
 
-    private static FormulaValue Char(EvalContext context, ReadOnlySpan<FormulaValue> args)
-    {
-        if (!Args.TryInteger(context, args[0], out int code, out CellValue error))
-            return FormulaValue.Scalar(error);
-        return code is < 1 or > 255
-            ? FormulaValue.Error(ExcelError.Value)
-            : FormulaValue.Text(((char)code).ToString());
-    }
-
-    private static FormulaValue Code(EvalContext context, ReadOnlySpan<FormulaValue> args)
-    {
-        string text = Args.Text(context, args[0]);
-        return text.Length == 0 ? FormulaValue.Error(ExcelError.Value) : FormulaValue.Number(text[0]);
-    }
-
     private static FormulaValue Value(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
         CellValue value = Operators.Dereference(args[0], context);
@@ -325,14 +327,9 @@ internal static class TextFunctions
         if (value.IsNumber)
             return FormulaValue.Scalar(value);
 
-        string text = Args.Text(context, args[0]).Trim();
-        CellValue number = Coercion.ParseNumber(text);
-        if (!number.IsError)
-            return FormulaValue.Scalar(number);
-
-        return DateTimeFunctions.TryParseDate(text, context.DateSystem, out DateTime date)
-            ? FormulaValue.Number(ExcelSerialDate.FromDateTime(date, context.DateSystem))
-            : FormulaValue.Error(ExcelError.Value);
+        // Only here and in DATEVALUE and TIMEVALUE may blanks stand before a date or a time.
+        string text = Args.Text(context, args[0]).TrimStart(' ');
+        return FormulaValue.Scalar(Coercion.ParseNumber(text, context.DateSystem));
     }
 
     private static string Trim(string text)
@@ -362,25 +359,12 @@ internal static class TextFunctions
         var builder = new StringBuilder(text.Length);
         foreach (char c in text)
         {
-            if (!char.IsControl(c))
+            // The delete character is the one control character that stays.
+            if (!char.IsControl(c) || c == '\u007F')
                 builder.Append(c);
         }
 
         return builder.ToString();
-    }
-
-    private static string Proper(string text)
-    {
-        Span<char> buffer = text.Length <= 256 ? stackalloc char[text.Length] : new char[text.Length];
-        bool startOfWord = true;
-        for (int i = 0; i < text.Length; i++)
-        {
-            char c = text[i];
-            buffer[i] = startOfWord ? char.ToUpperInvariant(c) : char.ToLowerInvariant(c);
-            startOfWord = !char.IsLetter(c);
-        }
-
-        return new string(buffer);
     }
 
     private static FormulaValue Wrap(string text) =>

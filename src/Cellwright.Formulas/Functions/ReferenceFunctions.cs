@@ -180,8 +180,9 @@ internal static class ReferenceFunctions
     private static FormulaValue Indirect(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
         string text = Args.Text(context, args[0]);
-        if (text.Length == 0)
-            return FormulaValue.Error(ExcelError.Reference);
+        bool isA1 = true;
+        if (args.Length > 1 && !Args.TryBoolean(context, args[1], out isA1, out CellValue error))
+            return FormulaValue.Scalar(error);
 
         // A reference longer than this is refused before it is parsed (MS-OI29500 2.1.974).
         // No real reference approaches the limit, and it caps what a hostile formula can ask
@@ -190,14 +191,9 @@ internal static class ReferenceFunctions
         if (text.Length > LongestReference)
             return FormulaValue.Error(ExcelError.Value);
 
-        // Parsed once per distinct target text: an INDIRECT filled down a column repeats the
-        // same handful of strings on every row.
-        Parsing.FormulaProgram? program = context.GetDynamicProgram(text);
-        if (program is null)
-            return FormulaValue.Error(ExcelError.Reference);
-
-        FormulaValue value = context.EvaluateNested(program);
-        return value.IsReference ? value : FormulaValue.Error(ExcelError.Reference);
+        return ReferenceText.Read(context, text, isA1) is { } reference
+            ? FormulaValue.Reference(reference)
+            : FormulaValue.Error(ExcelError.Reference);
     }
 
     /// <summary>
@@ -334,22 +330,55 @@ internal static class ReferenceFunctions
             absolute ? n.ToString(System.Globalization.CultureInfo.InvariantCulture) : n == 0 ? "" : $"[{n}]";
     }
 
-    private static bool NeedsAddressQuotes(string sheet)
+    /// <summary>
+    /// Whether <c>ADDRESS</c> puts a sheet name in apostrophes. It asks for fewer of them than the
+    /// formulas written to a file, which <see cref="FormulaText.QuoteSheetName"/> does.
+    /// </summary>
+    internal static bool NeedsAddressQuotes(string sheet)
     {
         bool external = sheet.StartsWith('[') && sheet.Contains(']');
         foreach (char c in sheet)
         {
-            if (!char.IsLetterOrDigit(c) && c is not ('_' or '.') && !(external && c is '[' or ']'))
+            if (!char.IsLetterOrDigit(c) && !char.IsSurrogate(c) && c is not ('_' or '.' or '\\' or '?') &&
+                !(external && c is '[' or ']'))
+            {
                 return true;
+            }
         }
 
         if (external)
+            return sheet.IndexOf(']', StringComparison.Ordinal) is var end && end + 1 < sheet.Length && char.IsAsciiDigit(sheet[end + 1]);
+        return sheet[0] is '.' or '?' || char.IsAsciiDigit(sheet[0]) || CellRef.TryParse(sheet, null, out _) ||
+            BeginsLikeRowAndColumn(sheet) || bool.TryParse(sheet, out _);
+    }
+
+    /// <summary>
+    /// Whether a name is a row or a column in the other notation, <c>R</c>, <c>C</c> or <c>RC</c>,
+    /// or begins as one with a number, <c>R1C1x</c>.
+    /// </summary>
+    private static bool BeginsLikeRowAndColumn(ReadOnlySpan<char> name)
+    {
+        bool hasNumber = false;
+        int read = 0;
+        if (name[0] is 'R' or 'r' && !TryReadPart(name, SheetLimits.MaxRow, ref read, ref hasNumber))
             return false;
-        if (char.IsAsciiDigit(sheet[0]) || CellRef.TryParse(sheet, null, out _))
+        if (read < name.Length && name[read] is 'C' or 'c' && !TryReadPart(name, SheetLimits.MaxColumn, ref read, ref hasNumber))
+            return hasNumber;
+        return read > 0 && (read == name.Length || hasNumber);
+
+        static bool TryReadPart(ReadOnlySpan<char> name, int limit, ref int read, ref bool hasNumber)
+        {
+            int end = read + 1;
+            while (end < name.Length && char.IsAsciiDigit(name[end]))
+                end++;
+
+            ReadOnlySpan<char> digits = name[(read + 1)..end];
+            if (!digits.IsEmpty && !(digits.Length < 8 && int.Parse(digits, System.Globalization.CultureInfo.InvariantCulture) is var number && number >= 1 && number <= limit))
+                return false;
+
+            read = end;
+            hasNumber = !digits.IsEmpty;
             return true;
-        int column = sheet.AsSpan().IndexOfAny('c', 'C');
-        return sheet[0] is 'R' or 'r' && column > 0 &&
-            !sheet.AsSpan(1, column - 1).ContainsAnyExceptInRange('0', '9') &&
-            !sheet.AsSpan(column + 1).ContainsAnyExceptInRange('0', '9');
+        }
     }
 }

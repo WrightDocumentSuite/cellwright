@@ -138,18 +138,27 @@ public sealed class ConditionalFormatIntegrationTests
         Worksheet sheet = book.Sheets.Add("Report");
         int targets = EvalContext.MaxDynamicPrograms + 500;
         for (int row = 1; row <= targets; row++)
-            sheet[row, 1] = row;
-
-        for (int row = 1; row <= targets; row++)
         {
-            CellValue value = sheet.EvaluateCopied(
-                "INDIRECT(\"A\"&ROW())",
-                new CellRef(1, 2),
-                new CellRef(row, 2));
-            Assert.Equal(row, value.GetNumber());
+            sheet[row, 1] = row;
+            book.Names.Add($"name_{row}", $"Report!$A${row}");
         }
 
-        Assert.Equal(EvalContext.MaxDynamicPrograms + 1, CalculationExtensions.ProgramCountOf(book));
+        // The text of a cell is read as it stands and leaves nothing behind.
+        ReadAll("INDIRECT(\"A\"&ROW())");
+        Assert.Equal(1, CalculationExtensions.ProgramCountOf(book));
+
+        // What a name stands for is a formula, and is kept.
+        ReadAll("INDIRECT(\"name_\"&ROW())");
+        Assert.Equal(EvalContext.MaxDynamicPrograms + 2, CalculationExtensions.ProgramCountOf(book));
+
+        void ReadAll(string formula)
+        {
+            for (int row = 1; row <= targets; row++)
+            {
+                CellValue value = sheet.EvaluateCopied(formula, new CellRef(1, 2), new CellRef(row, 2));
+                Assert.Equal(row, value.GetNumber());
+            }
+        }
     }
 
     [Fact]

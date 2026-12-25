@@ -191,11 +191,14 @@ internal static class DateTimeFunctions
         }
 
         // Years are counted from 1900 unless they are later than that anyway, and months and days
-        // may go on past the end of the year and of the month.
+        // may go on past the end of the year and of the month, but no further than 16 bits go.
         year = Math.Floor(year);
         if (year is >= 0 and < 1900)
             year += 1900;
-        month = (year * 12) + Math.Floor(month) - 1;
+        month = Math.Floor(month);
+        if (month is < short.MinValue or >= short.MaxValue)
+            return FormulaValue.Error(ExcelError.Number);
+        month += (year * 12) - 1;
         int firstYear = context.DateSystem == ExcelDateSystem.Date1904 ? 1904 : 1900;
         if (month < firstYear * 12 || month >= 10_000 * 12)
             return FormulaValue.Error(ExcelError.Number);
@@ -349,10 +352,19 @@ internal static class DateTimeFunctions
             : FormulaValue.Error(ExcelError.Number);
     }
 
-    private static FormulaValue Days(EvalContext context, ReadOnlySpan<FormulaValue> args) =>
-        TryDay(context, args[0], out int end, out CellValue error) && TryDay(context, args[1], out int start, out error)
-            ? FormulaValue.Number(end - start)
-            : FormulaValue.Scalar(error);
+    /// <summary><c>DAYS(end, start)</c>, which passes over blanks before a date written as text.</summary>
+    private static FormulaValue Days(EvalContext context, ReadOnlySpan<FormulaValue> args)
+    {
+        return TryDay(context, WithoutBlanks(args[0]), out int end, out CellValue error) &&
+            TryDay(context, WithoutBlanks(args[1]), out int start, out error)
+                ? FormulaValue.Number(end - start)
+                : FormulaValue.Scalar(error);
+
+        FormulaValue WithoutBlanks(in FormulaValue value) =>
+            Operators.Dereference(value, context) is { IsText: true } text
+                ? FormulaValue.Text(text.GetText().TrimStart(' '))
+                : value;
+    }
 
     /// <summary>
     /// <c>DATEDIF(start, end, unit)</c>. The days beyond whole months or years are counted the way
@@ -387,51 +399,40 @@ internal static class DateTimeFunctions
                 return FormulaValue.Number(months % 12);
 
             case "MD":
-                (int year, int month) = Math.DivRem((end.Year * 12) + end.Month - 1 - unfinished, 12);
-                return FormulaValue.Number(last - (CalendarDay.StartOfMonth(year, month + 1, system) + start.Day - 1));
+                return FormulaValue.Number(DaysOfUnfinished());
 
-            // Before the day has come round again, it is what was left of the first year and what
-            // has gone by of the last one.
+            // The whole months are as long as they were in the first year, the days left over are
+            // those of the last one, so that the leap day of either counts only where it falls.
             case "YD":
-                return FormulaValue.Number(end.Month - unfinished >= start.Month
-                    ? last - (CalendarDay.StartOfMonth(end.Year, start.Month, system) + start.Day - 1)
-                    : CalendarDay.NewYear(start.Year + 1, system) - first + last - CalendarDay.NewYear(end.Year, system));
+                return FormulaValue.Number(
+                    SameDay(start.Year, start.Month + (months % 12)) - first + DaysOfUnfinished());
 
             default:
                 return FormulaValue.Error(ExcelError.Number);
+        }
+
+        int DaysOfUnfinished() => last - SameDay(end.Year, end.Month - unfinished);
+
+        // The number of the first date's day in another month, past its end if it is too short.
+        int SameDay(int year, int month)
+        {
+            (int years, int left) = Math.DivRem((year * 12) + month - 1, 12);
+            return CalendarDay.StartOfMonth(years, left + 1, system) + start.Day - 1;
         }
     }
 
     private static FormulaValue DateValue(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        return TryParseDate(Args.Text(context, args[0]), context.DateSystem, out DateTime date)
-            ? FormulaValue.Number(ExcelSerialDate.FromDateTime(date.Date, context.DateSystem))
+        return NumberText.TryReadMoment(Args.Text(context, args[0]), context.DateSystem, out double serial)
+            ? FormulaValue.Number(Math.Floor(serial))
             : FormulaValue.Error(ExcelError.Value);
     }
 
     private static FormulaValue TimeValue(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        string text = Args.Text(context, args[0]);
-        return DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.NoCurrentDateDefault, out DateTime date)
-            ? FormulaValue.Number(date.TimeOfDay.TotalDays)
+        return NumberText.TryReadMoment(Args.Text(context, args[0]), context.DateSystem, out double serial)
+            ? FormulaValue.Number(serial - Math.Floor(serial))
             : FormulaValue.Error(ExcelError.Value);
-    }
-
-    /// <summary>
-    /// Reads text as a date or a time or both. A time alone is one of the day with the number
-    /// zero, and there is no date before the first day of the date system.
-    /// </summary>
-    internal static bool TryParseDate(string text, ExcelDateSystem dateSystem, out DateTime date)
-    {
-        if (!DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.NoCurrentDateDefault, out date))
-            return false;
-
-        DateTime first = dateSystem == ExcelDateSystem.Date1904 ? new DateTime(1904, 1, 1) : new DateTime(1900, 1, 1);
-        if (date.Date == DateTime.MinValue)
-            date = (dateSystem == ExcelDateSystem.Date1904 ? first : first.AddDays(-1)) + date.TimeOfDay;
-        else if (date < first)
-            return false;
-        return true;
     }
 
     /// <summary>Reads an argument as a whole day, by the number the day has in the workbook's date system.</summary>
@@ -445,15 +446,7 @@ internal static class DateTimeFunctions
     /// <summary>Reads an argument as the number of a day and a time, which has to be one the calendar has.</summary>
     private static bool TrySerial(EvalContext context, in FormulaValue value, out double serial, out CellValue error)
     {
-        CellValue scalar = Operators.Dereference(value, context);
-        if (scalar.IsText && TryParseDate(scalar.GetText(), context.DateSystem, out DateTime date))
-        {
-            serial = ExcelSerialDate.FromDateTime(date, context.DateSystem);
-            error = CellValue.Blank;
-            return true;
-        }
-
-        if (!Args.TryNumber(context, FormulaValue.Scalar(scalar), out serial, out error))
+        if (!Args.TryNumber(context, value, out serial, out error))
             return false;
         if (serial >= 0 && serial < CalendarDay.LastSerial(context.DateSystem) + 1.0)
             return true;
@@ -474,12 +467,6 @@ internal static class DateTimeFunctions
         if (scalar.IsDateTime)
         {
             date = scalar.GetDateTime();
-            error = CellValue.Blank;
-            return true;
-        }
-
-        if (scalar.IsText && TryParseDate(scalar.GetText(), context.DateSystem, out date))
-        {
             error = CellValue.Blank;
             return true;
         }

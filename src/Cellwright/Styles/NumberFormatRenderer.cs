@@ -46,20 +46,28 @@ internal static class NumberFormatRenderer
     private static string? FormatCore(
         in CellValue value, string code, CultureInfo culture, ExcelDateSystem dateSystem, bool forText)
     {
+        // TEXT with an empty format has nothing to show of a number but that it is below zero.
+        if (forText && code.Length == 0 && (value.IsNumber || value.IsDateTime || value.IsTimeSpan))
+            return value.ToSerialNumber(dateSystem) < 0 ? culture.NumberFormat.NegativeSign : "";
+
         if (string.IsNullOrEmpty(code) || code.Equals(GeneralName, StringComparison.OrdinalIgnoreCase))
             return forText && (value.IsNumber || value.IsDateTime || value.IsTimeSpan)
                 ? GeneralText(value.ToSerialNumber(dateSystem), culture)
                 : General(value, culture);
 
         List<string> sections = Split(code);
+        if (forText && sections.Exists(HasTwoLocales))
+            return null;
+
         if (value.IsText || value.IsBoolean || value.IsError)
         {
             // The text section is the fourth one, or the last one when it is the section that
             // says where the text goes. Without either the text passes through.
             string text = value.ToString();
-            if (sections.Count >= 4)
-                return RenderText(sections[3], text, forText);
-            return IndexOf(sections[^1], "@") >= 0 ? RenderText(sections[^1], text, forText) : text;
+            string forTexts = sections[Math.Min(sections.Count, 4) - 1];
+            if (sections.Count < 4 && IndexOf(forTexts, "@") < 0)
+                return text;
+            return forText && MixesTextAndDigits(forTexts) ? null : RenderText(forTexts, text, forText);
         }
 
         if (value.IsBlank)
@@ -80,7 +88,7 @@ internal static class NumberFormatRenderer
         // placeholders it is not a format Excel accepts.
         if (IndexOf(section, "@") >= 0)
         {
-            if (FormatPlan.Analyze(section) is { IsTemporal: false, HasDigits: true })
+            if (MixesTextAndDigits(section))
                 return null;
             section = GeneralName;
         }
@@ -89,6 +97,37 @@ internal static class NumberFormatRenderer
         return general < 0
             ? Render(section, number, culture, dateSystem, ownSign, forText)
             : RenderGeneral(section, general, number, culture, forText);
+    }
+
+    private static bool MixesTextAndDigits(string section) =>
+        IndexOf(section, "@") >= 0 &&
+        FormatPlan.Analyze(section) is { IsTemporal: false } plan && (plan.HasDigits || plan.HasPoint);
+
+    /// <summary>Whether a section has more than one part such as <c>[$€-407]</c>, which is no format to Excel.</summary>
+    private static bool HasTwoLocales(string section)
+    {
+        int count = 0;
+        for (int i = 0; i < section.Length; i++)
+        {
+            switch (section[i])
+            {
+                case '"':
+                    i = SkipQuoted(section, i);
+                    break;
+                case '\\' or '_' or '*':
+                    i++;
+                    break;
+                case '[':
+                    if (section.AsSpan(i + 1).StartsWith("$"))
+                        count++;
+                    i = SkipBracket(section, i);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        return count > 1;
     }
 
     /// <summary>
@@ -102,7 +141,7 @@ internal static class NumberFormatRenderer
         string behind = section[(position + GeneralName.Length)..];
         foreach (string rest in (string[])[before, behind])
         {
-            if (FormatPlan.Analyze(rest) is { IsTemporal: true } or { HasDigits: true } ||
+            if (FormatPlan.Analyze(rest) is { IsTemporal: true } or { HasDigits: true } or { HasPoint: true } ||
                 IndexOf(rest, GeneralName) >= 0)
             {
                 return null;

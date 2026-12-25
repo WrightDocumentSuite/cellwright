@@ -153,6 +153,54 @@ public sealed class NumberFormatRendererTests
         Assert.Equal(expected, Format(CellValue.Number(value), code, dateSystem));
     }
 
+    /// <summary>
+    /// A format without a digit before the point shows the whole part all the same. The answers are
+    /// what Excel 16.0 displays in a cell.
+    /// </summary>
+    [Theory]
+    [InlineData(4, ".00", "4.00")]
+    [InlineData(1234.5, ".00", "1234.50")]
+    [InlineData(-1234.5, ".00", "-1234.50")]
+    [InlineData(0.5, ".00", ".50")]
+    [InlineData(0, ".00", ".00")]
+    [InlineData(4, ".##", "4.")]
+    [InlineData(4, ".", "4.")]
+    [InlineData(0.999, ".00", "1.00")]
+    [InlineData(4, "$.00", "$4.00")]
+    [InlineData(4, ".00%", "400.00%")]
+    [InlineData(-4, ".00;(.00)", "(4.00)")]
+    [InlineData(1234.5, "x.", "x1235.")]
+    [InlineData(1234.5, ".00.00", "1234.50.00")]
+    [InlineData(4, ".00E+00", ".40E+01")]
+    [InlineData(1234.5, ".00E+00", ".12E+04")]
+    [InlineData(0.5, ".00E+00", ".50E+00")]
+    [InlineData(0.004, ".00E+00", ".40E-02")]
+    [InlineData(0.999, ".00E+00", ".10E+01")]
+    [InlineData(0, ".00E+00", ".00E+00")]
+    [InlineData(-12, ".#E+0", "-.1E+2")]
+    public void AFormatMayBeginWithThePoint(double value, string code, string expected) =>
+        Assert.Equal(expected, Format(CellValue.Number(value), code));
+
+    /// <summary>
+    /// A minus goes with the last digit that is rounded away, but not where no digit is shown at
+    /// all, nor where the section writes it.
+    /// </summary>
+    [Theory]
+    [InlineData(-0.004, "0.00", "0.00")]
+    [InlineData(-0.4, "0", "0")]
+    [InlineData(-0.0004, "0.0%", "0.0%")]
+    [InlineData(-0.004, "[$\u20AC-407]0.0", "\u20AC0.0")]
+    [InlineData(-0.004, "0.00;-0.00", "-0.00")]
+    [InlineData(-0.004, "0.00E+00", "-4.00E-03")]
+    [InlineData(-0.004, "?/?", "0/1")]
+    [InlineData(-0.004, "# ?/?", "-0    ")]
+    [InlineData(-0.004, "\"x\"", "-x")]
+    [InlineData(-4, "(\"x\")", "-(x)")]
+    [InlineData(-4, "\"x\";\"z\"", "z")]
+    [InlineData(-0.004, "[<5]\"x\";\"z\"", "-x")]
+    public void TheMinusOfNothing(double value, string code, string expected) =>
+        Assert.Equal(expected, Format(CellValue.Number(value), code));
+
     /// <summary>General shows the number as it is, with whatever stands around it.</summary>
     [Theory]
     [InlineData(1234.5, "General\" kg\"", "1234.5 kg")]

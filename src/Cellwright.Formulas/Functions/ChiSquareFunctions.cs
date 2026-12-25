@@ -28,9 +28,6 @@ internal static class ChiSquareFunctions
         builder.Add("FINV", 3, 3, (c, a) => FisherInverse(c, a, fromRight: true));
     }
 
-    /// <summary>The share of a chi-squared distribution lying below <paramref name="x"/>.</summary>
-    private static double Below(double x, double freedom) => SpecialFunctions.LowerGamma(freedom / 2, x / 2);
-
     private static FormulaValue ChiSquare(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
         if (!Args.TryNumber(context, args[0], out double x, out CellValue error) ||
@@ -40,16 +37,15 @@ internal static class ChiSquareFunctions
             return FormulaValue.Scalar(error);
         }
 
-        if (x < 0 || freedom < 1)
+        freedom = Math.Truncate(freedom);
+        if (x < 0 || freedom is < 1 or > StudentFunctions.MostFreedom)
             return FormulaValue.Error(ExcelError.Number);
         if (cumulative)
-            return DistributionFunctions.Finite(Below(x, freedom));
+            return DistributionFunctions.Finite(Tail.Gamma(freedom / 2, x / 2).Lower);
+        if (x == 0)
+            return freedom < 2 ? FormulaValue.Error(ExcelError.Number) : FormulaValue.Number(freedom == 2 ? 0.5 : 0);
 
-        double half = freedom / 2;
-        double density = Math.Exp(
-            ((half - 1) * Math.Log(x)) - (x / 2) - (half * Math.Log(2)) - SpecialFunctions.LogGamma(half));
-
-        return DistributionFunctions.Finite(density);
+        return DistributionFunctions.Finite(Tail.GammaHeight(freedom / 2, x / 2, x));
     }
 
     private static FormulaValue ChiSquareRight(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -60,10 +56,11 @@ internal static class ChiSquareFunctions
             return FormulaValue.Scalar(error);
         }
 
-        if (x < 0 || freedom < 1)
+        freedom = Math.Truncate(freedom);
+        if (x < 0 || freedom is < 1 or > StudentFunctions.MostFreedom)
             return FormulaValue.Error(ExcelError.Number);
 
-        return DistributionFunctions.Finite(SpecialFunctions.UpperGamma(freedom / 2, x / 2));
+        return DistributionFunctions.Finite(Tail.Gamma(freedom / 2, x / 2).Upper);
     }
 
     private static FormulaValue ChiSquareInverse(EvalContext context, ReadOnlySpan<FormulaValue> args, bool fromRight)
@@ -74,36 +71,39 @@ internal static class ChiSquareFunctions
             return FormulaValue.Scalar(error);
         }
 
-        if (freedom < 1 || probability is < 0 or > 1)
+        freedom = Math.Truncate(freedom);
+        if (freedom < 1 || (!fromRight && freedom > StudentFunctions.MostFreedom))
             return FormulaValue.Error(ExcelError.Number);
 
-        double below = fromRight ? 1 - probability : probability;
-        if (below <= 0)
-            return FormulaValue.Number(0);
-        if (below >= 1)
-            return FormulaValue.Error(ExcelError.Number);
-
-        return DistributionFunctions.Finite(
-            SpecialFunctions.Invert(x => Below(x, freedom), below, 0, freedom + 2));
+        return IsAtEnd(probability, fromRight, out FormulaValue end)
+            ? end
+            : DistributionFunctions.Finite(2 * Tail.GammaPoint(freedom / 2, probability, fromRight));
     }
 
-    /// <summary>The share of an F distribution lying below <paramref name="x"/>.</summary>
-    private static double FisherBelow(double x, double first, double second)
+    /// <summary>
+    /// The shares with no point to look for: nothing lies below zero, and nothing above infinity.
+    /// </summary>
+    private static bool IsAtEnd(double probability, bool fromRight, out FormulaValue end)
     {
-        if (x == 0)
-            return 0;
+        end = probability == (fromRight ? 1 : 0) ? FormulaValue.Number(0) : FormulaValue.Error(ExcelError.Number);
+        return probability is <= 0 or >= 1;
+    }
 
-        // I(z, a, 1) = z^a and I(z, 1, b) = 1 - (1-z)^b. Use these forms
-        // directly: subtracting log-gammas loses precision for large degrees.
-        if (first == 2)
-        {
-            double logTail = -second / 2 * SpecialFunctions.LogOnePlus(2 * (x / second));
-            return logTail < -0.5 ? 1 - Math.Exp(logTail) : -2 * Math.Sinh(logTail / 2) * Math.Exp(logTail / 2);
-        }
-        if (second == 2)
-            return Math.Exp(-first / 2 * SpecialFunctions.LogOnePlus((2 / first) / x));
+    /// <summary>The lesser of the two shares of an F distribution that <paramref name="x"/> parts.</summary>
+    public static double LesserTail(double x, double first, double second)
+    {
+        Tail tail = Fisher(x, first, second);
+        return Math.Min(tail.Lower, tail.Upper);
+    }
 
-        return SpecialFunctions.IncompleteBeta(first / 2, second / 2, first * x / ((first * x) + second));
+    /// <summary>
+    /// The F distribution at <paramref name="x"/>. The gap is formed from <c>x − 1</c>, which is
+    /// where the middle lies.
+    /// </summary>
+    private static Tail Fisher(double x, double first, double second)
+    {
+        double all = (first * x) + second;
+        return Tail.Beta(first / 2, second / 2, first * x / all, second / all, (x - 1) / all * first * (second / 2));
     }
 
     private static FormulaValue FisherDistribution(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -114,18 +114,20 @@ internal static class ChiSquareFunctions
             return FormulaValue.Scalar(error);
 
         if (cumulative)
-            return DistributionFunctions.Finite(FisherBelow(x, first, second));
+        {
+            return double.IsInfinity(first * x)
+                ? FormulaValue.Error(ExcelError.DivisionByZero)
+                : DistributionFunctions.Finite(Fisher(x, first, second).Lower);
+        }
+
         if (x == 0)
             return first < 2 ? FormulaValue.Error(ExcelError.Number) : FormulaValue.Number(first == 2 ? 1 : 0);
+        if (double.IsInfinity(first * x))
+            return FormulaValue.Error(ExcelError.Number);
 
-        double logDensity =
-            (0.5 * ((first * Math.Log(first * x)) + (second * Math.Log(second)) -
-                ((first + second) * Math.Log((first * x) + second)))) -
-            Math.Log(x) -
-            (SpecialFunctions.LogGamma(first / 2) + SpecialFunctions.LogGamma(second / 2) -
-                SpecialFunctions.LogGamma((first + second) / 2));
-
-        return DistributionFunctions.Finite(Math.Exp(logDensity));
+        double all = (first * x) + second;
+        return DistributionFunctions.Finite(Tail.BetaHeight(
+            first / 2, second / 2, first * x / all, second / all, (x - 1) / all * first * (second / 2), x));
     }
 
     private static FormulaValue FisherRight(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -133,7 +135,9 @@ internal static class ChiSquareFunctions
         if (!TryRatio(context, args, out double x, out double first, out double second, out CellValue error))
             return FormulaValue.Scalar(error);
 
-        return DistributionFunctions.Finite(1 - FisherBelow(x, first, second));
+        return double.IsInfinity(first * x)
+            ? FormulaValue.Error(ExcelError.DivisionByZero)
+            : DistributionFunctions.Finite(Fisher(x, first, second).Upper);
     }
 
     private static FormulaValue FisherInverse(EvalContext context, ReadOnlySpan<FormulaValue> args, bool fromRight)
@@ -147,17 +151,12 @@ internal static class ChiSquareFunctions
 
         first = Math.Truncate(first);
         second = Math.Truncate(second);
-        if (first is < 1 or > 1e10 || second is < 1 or > 1e10 || probability is < 0 or > 1)
+        if (first is < 1 or > StudentFunctions.MostFreedom || second is < 1 or > StudentFunctions.MostFreedom)
             return FormulaValue.Error(ExcelError.Number);
 
-        double below = fromRight ? 1 - probability : probability;
-        if (below <= 0)
-            return FormulaValue.Number(0);
-        if (below >= 1)
-            return FormulaValue.Error(ExcelError.Number);
-
-        return DistributionFunctions.Finite(
-            SpecialFunctions.Invert(x => FisherBelow(x, first, second), below, 0, 4));
+        return IsAtEnd(probability, fromRight, out FormulaValue end)
+            ? end
+            : DistributionFunctions.Finite(Tail.BetaOdds(first / 2, second / 2, probability, fromRight) * (second / first));
     }
 
     /// <summary>Reads the point and the two degrees of freedom an F distribution is written with.</summary>
@@ -176,7 +175,7 @@ internal static class ChiSquareFunctions
 
         first = Math.Truncate(first);
         second = Math.Truncate(second);
-        if (x < 0 || first is < 1 or > 1e10 || second is < 1 or > 1e10)
+        if (x < 0 || first is < 1 or > StudentFunctions.MostFreedom || second is < 1 or > StudentFunctions.MostFreedom)
         {
             error = CellValue.Error(ExcelError.Number);
             return false;

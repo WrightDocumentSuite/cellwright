@@ -1,0 +1,2261 @@
+{"serial": 46087.6, "code": "[$-419]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-419]d mmmm", "excel": "6 Март"}
+{"serial": 46087.6, "code": "[$-419]dd\\ mmmm\\ yyyy", "excel": "06 Март 2026"}
+{"serial": 46087.6, "code": "[$-419]mmmm yyyy", "excel": "Март 2026"}
+{"serial": 46087.6, "code": "[$-419]d mmm", "excel": "6 мар"}
+{"serial": 46087.6, "code": "[$-419]mmm", "excel": "мар"}
+{"serial": 46087.6, "code": "[$-419]dddd", "excel": "пятница"}
+{"serial": 46087.6, "code": "[$-419]dddd, d mmmm", "excel": "пятница, 6 Март"}
+{"serial": 46087.6, "code": "[$-419]mmmm d", "excel": "Март 6"}
+{"serial": 46087.6, "code": "[$-419]mmmmm", "excel": "М"}
+{"serial": 46087.6, "code": "[$-419]d mmmmm", "excel": "6 М"}
+{"serial": 46087.6, "code": "[$-419]yyyy mmmm dd", "excel": "2026 Март 06"}
+{"serial": 46087.6, "code": "[$-419]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-419]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-FC19]mmmm", "excel": "марта"}
+{"serial": 46087.6, "code": "[$-FC19]d mmmm", "excel": "6 марта"}
+{"serial": 46087.6, "code": "[$-FC19]dd\\ mmmm\\ yyyy", "excel": "06 марта 2026"}
+{"serial": 46087.6, "code": "[$-FC19]mmmm yyyy", "excel": "марта 2026"}
+{"serial": 46087.6, "code": "[$-FC19]d mmm", "excel": "6 мар"}
+{"serial": 46087.6, "code": "[$-FC19]mmm", "excel": "мар"}
+{"serial": 46087.6, "code": "[$-FC19]dddd", "excel": "пятница"}
+{"serial": 46087.6, "code": "[$-FC19]dddd, d mmmm", "excel": "пятница, 6 марта"}
+{"serial": 46087.6, "code": "[$-FC19]mmmm d", "excel": "марта 6"}
+{"serial": 46087.6, "code": "[$-FC19]mmmmm", "excel": "м"}
+{"serial": 46087.6, "code": "[$-FC19]d mmmmm", "excel": "6 м"}
+{"serial": 46087.6, "code": "[$-FC19]yyyy mmmm dd", "excel": "2026 марта 06"}
+{"serial": 46087.6, "code": "[$-FC19]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-FC19]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-F419]mmmm", "excel": "март"}
+{"serial": 46087.6, "code": "[$-F419]d mmmm", "excel": "6 март"}
+{"serial": 46087.6, "code": "[$-F419]dd\\ mmmm\\ yyyy", "excel": "06 март 2026"}
+{"serial": 46087.6, "code": "[$-F419]mmmm yyyy", "excel": "март 2026"}
+{"serial": 46087.6, "code": "[$-F419]d mmm", "excel": "6 мар"}
+{"serial": 46087.6, "code": "[$-F419]mmm", "excel": "мар"}
+{"serial": 46087.6, "code": "[$-F419]dddd", "excel": "пятница"}
+{"serial": 46087.6, "code": "[$-F419]dddd, d mmmm", "excel": "пятница, 6 март"}
+{"serial": 46087.6, "code": "[$-F419]mmmm d", "excel": "март 6"}
+{"serial": 46087.6, "code": "[$-F419]mmmmm", "excel": "м"}
+{"serial": 46087.6, "code": "[$-F419]d mmmmm", "excel": "6 м"}
+{"serial": 46087.6, "code": "[$-F419]yyyy mmmm dd", "excel": "2026 март 06"}
+{"serial": 46087.6, "code": "[$-F419]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-F419]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-10419]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-10419]d mmmm", "excel": "6 Март"}
+{"serial": 46087.6, "code": "[$-10419]dd\\ mmmm\\ yyyy", "excel": "06 Март 2026"}
+{"serial": 46087.6, "code": "[$-10419]mmmm yyyy", "excel": "Март 2026"}
+{"serial": 46087.6, "code": "[$-10419]d mmm", "excel": "6 мар"}
+{"serial": 46087.6, "code": "[$-10419]mmm", "excel": "мар"}
+{"serial": 46087.6, "code": "[$-10419]dddd", "excel": "пятница"}
+{"serial": 46087.6, "code": "[$-10419]dddd, d mmmm", "excel": "пятница, 6 Март"}
+{"serial": 46087.6, "code": "[$-10419]mmmm d", "excel": "Март 6"}
+{"serial": 46087.6, "code": "[$-10419]mmmmm", "excel": "М"}
+{"serial": 46087.6, "code": "[$-10419]d mmmmm", "excel": "6 М"}
+{"serial": 46087.6, "code": "[$-10419]yyyy mmmm dd", "excel": "2026 Март 06"}
+{"serial": 46087.6, "code": "[$-10419]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-10419]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-2000419]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-2000419]d mmmm", "excel": "٦ Март", "cellwright": "6 Март", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-2000419]dd\\ mmmm\\ yyyy", "excel": "٠٦ Март ٢٠٢٦", "cellwright": "06 Март 2026", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-2000419]mmmm yyyy", "excel": "Март ٢٠٢٦", "cellwright": "Март 2026", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-2000419]d mmm", "excel": "٦ мар", "cellwright": "6 мар", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-2000419]mmm", "excel": "мар"}
+{"serial": 46087.6, "code": "[$-2000419]dddd", "excel": "пятница"}
+{"serial": 46087.6, "code": "[$-2000419]dddd, d mmmm", "excel": "пятница, ٦ Март", "cellwright": "пятница, 6 Март", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-2000419]mmmm d", "excel": "Март ٦", "cellwright": "Март 6", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-2000419]mmmmm", "excel": "М"}
+{"serial": 46087.6, "code": "[$-2000419]d mmmmm", "excel": "٦ М", "cellwright": "6 М", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-2000419]yyyy mmmm dd", "excel": "٢٠٢٦ Март ٠٦", "cellwright": "2026 Март 06", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-2000419]h:mm AM/PM", "excel": "٢:٢٤ PM", "cellwright": "2:24 PM", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-2000419]dd/mm/yyyy", "excel": "٠٦.٠٣.٢٠٢٦", "cellwright": "06.03.2026", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-D000419]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-D000419]d mmmm", "excel": "๖ Март", "cellwright": "6 Март", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-D000419]dd\\ mmmm\\ yyyy", "excel": "๐๖ Март ๒๐๒๖", "cellwright": "06 Март 2026", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-D000419]mmmm yyyy", "excel": "Март ๒๐๒๖", "cellwright": "Март 2026", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-D000419]d mmm", "excel": "๖ мар", "cellwright": "6 мар", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-D000419]mmm", "excel": "мар"}
+{"serial": 46087.6, "code": "[$-D000419]dddd", "excel": "пятница"}
+{"serial": 46087.6, "code": "[$-D000419]dddd, d mmmm", "excel": "пятница, ๖ Март", "cellwright": "пятница, 6 Март", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-D000419]mmmm d", "excel": "Март ๖", "cellwright": "Март 6", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-D000419]mmmmm", "excel": "М"}
+{"serial": 46087.6, "code": "[$-D000419]d mmmmm", "excel": "๖ М", "cellwright": "6 М", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-D000419]yyyy mmmm dd", "excel": "๒๐๒๖ Март ๐๖", "cellwright": "2026 Март 06", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-D000419]h:mm AM/PM", "excel": "๒:๒๔ PM", "cellwright": "2:24 PM", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-D000419]dd/mm/yyyy", "excel": "๐๖.๐๓.๒๐๒๖", "cellwright": "06.03.2026", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-1000419]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-1000419]d mmmm", "excel": "6 Март"}
+{"serial": 46087.6, "code": "[$-1000419]dd\\ mmmm\\ yyyy", "excel": "06 Март 2026"}
+{"serial": 46087.6, "code": "[$-1000419]mmmm yyyy", "excel": "Март 2026"}
+{"serial": 46087.6, "code": "[$-1000419]d mmm", "excel": "6 мар"}
+{"serial": 46087.6, "code": "[$-1000419]mmm", "excel": "мар"}
+{"serial": 46087.6, "code": "[$-1000419]dddd", "excel": "пятница"}
+{"serial": 46087.6, "code": "[$-1000419]dddd, d mmmm", "excel": "пятница, 6 Март"}
+{"serial": 46087.6, "code": "[$-1000419]mmmm d", "excel": "Март 6"}
+{"serial": 46087.6, "code": "[$-1000419]mmmmm", "excel": "М"}
+{"serial": 46087.6, "code": "[$-1000419]d mmmmm", "excel": "6 М"}
+{"serial": 46087.6, "code": "[$-1000419]yyyy mmmm dd", "excel": "2026 Март 06"}
+{"serial": 46087.6, "code": "[$-1000419]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-1000419]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-1010419]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-1010419]d mmmm", "excel": "6 Март"}
+{"serial": 46087.6, "code": "[$-1010419]dd\\ mmmm\\ yyyy", "excel": "06 Март 2026"}
+{"serial": 46087.6, "code": "[$-1010419]mmmm yyyy", "excel": "Март 2026"}
+{"serial": 46087.6, "code": "[$-1010419]d mmm", "excel": "6 мар"}
+{"serial": 46087.6, "code": "[$-1010419]mmm", "excel": "мар"}
+{"serial": 46087.6, "code": "[$-1010419]dddd", "excel": "пятница"}
+{"serial": 46087.6, "code": "[$-1010419]dddd, d mmmm", "excel": "пятница, 6 Март"}
+{"serial": 46087.6, "code": "[$-1010419]mmmm d", "excel": "Март 6"}
+{"serial": 46087.6, "code": "[$-1010419]mmmmm", "excel": "М"}
+{"serial": 46087.6, "code": "[$-1010419]d mmmmm", "excel": "6 М"}
+{"serial": 46087.6, "code": "[$-1010419]yyyy mmmm dd", "excel": "2026 Март 06"}
+{"serial": 46087.6, "code": "[$-1010419]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-1010419]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-409]mmmm", "excel": "March"}
+{"serial": 46087.6, "code": "[$-409]d mmmm", "excel": "6 March"}
+{"serial": 46087.6, "code": "[$-409]dd\\ mmmm\\ yyyy", "excel": "06 March 2026"}
+{"serial": 46087.6, "code": "[$-409]mmmm yyyy", "excel": "March 2026"}
+{"serial": 46087.6, "code": "[$-409]d mmm", "excel": "6 Mar"}
+{"serial": 46087.6, "code": "[$-409]mmm", "excel": "Mar"}
+{"serial": 46087.6, "code": "[$-409]dddd", "excel": "Friday"}
+{"serial": 46087.6, "code": "[$-409]dddd, d mmmm", "excel": "Friday, 6 March"}
+{"serial": 46087.6, "code": "[$-409]mmmm d", "excel": "March 6"}
+{"serial": 46087.6, "code": "[$-409]mmmmm", "excel": "M"}
+{"serial": 46087.6, "code": "[$-409]d mmmmm", "excel": "6 M"}
+{"serial": 46087.6, "code": "[$-409]yyyy mmmm dd", "excel": "2026 March 06"}
+{"serial": 46087.6, "code": "[$-409]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-409]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-422]mmmm", "excel": "березень"}
+{"serial": 46087.6, "code": "[$-422]d mmmm", "excel": "6 березень"}
+{"serial": 46087.6, "code": "[$-422]dd\\ mmmm\\ yyyy", "excel": "06 березень 2026"}
+{"serial": 46087.6, "code": "[$-422]mmmm yyyy", "excel": "березень 2026"}
+{"serial": 46087.6, "code": "[$-422]d mmm", "excel": "6 Бер"}
+{"serial": 46087.6, "code": "[$-422]mmm", "excel": "Бер"}
+{"serial": 46087.6, "code": "[$-422]dddd", "excel": "п'ятниця"}
+{"serial": 46087.6, "code": "[$-422]dddd, d mmmm", "excel": "п'ятниця, 6 березень"}
+{"serial": 46087.6, "code": "[$-422]mmmm d", "excel": "березень 6"}
+{"serial": 46087.6, "code": "[$-422]mmmmm", "excel": "б"}
+{"serial": 46087.6, "code": "[$-422]d mmmmm", "excel": "6 б"}
+{"serial": 46087.6, "code": "[$-422]yyyy mmmm dd", "excel": "2026 березень 06"}
+{"serial": 46087.6, "code": "[$-422]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-422]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-FC22]mmmm", "excel": "березня"}
+{"serial": 46087.6, "code": "[$-FC22]d mmmm", "excel": "6 березня"}
+{"serial": 46087.6, "code": "[$-FC22]dd\\ mmmm\\ yyyy", "excel": "06 березня 2026"}
+{"serial": 46087.6, "code": "[$-FC22]mmmm yyyy", "excel": "березня 2026"}
+{"serial": 46087.6, "code": "[$-FC22]d mmm", "excel": "6 Бер"}
+{"serial": 46087.6, "code": "[$-FC22]mmm", "excel": "Бер"}
+{"serial": 46087.6, "code": "[$-FC22]dddd", "excel": "п'ятниця"}
+{"serial": 46087.6, "code": "[$-FC22]dddd, d mmmm", "excel": "п'ятниця, 6 березня"}
+{"serial": 46087.6, "code": "[$-FC22]mmmm d", "excel": "березня 6"}
+{"serial": 46087.6, "code": "[$-FC22]mmmmm", "excel": "б"}
+{"serial": 46087.6, "code": "[$-FC22]d mmmmm", "excel": "6 б"}
+{"serial": 46087.6, "code": "[$-FC22]yyyy mmmm dd", "excel": "2026 березня 06"}
+{"serial": 46087.6, "code": "[$-FC22]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-FC22]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-415]mmmm", "excel": "marzec"}
+{"serial": 46087.6, "code": "[$-415]d mmmm", "excel": "6 marzec"}
+{"serial": 46087.6, "code": "[$-415]dd\\ mmmm\\ yyyy", "excel": "06 marzec 2026"}
+{"serial": 46087.6, "code": "[$-415]mmmm yyyy", "excel": "marzec 2026"}
+{"serial": 46087.6, "code": "[$-415]d mmm", "excel": "6 mar"}
+{"serial": 46087.6, "code": "[$-415]mmm", "excel": "mar"}
+{"serial": 46087.6, "code": "[$-415]dddd", "excel": "piątek"}
+{"serial": 46087.6, "code": "[$-415]dddd, d mmmm", "excel": "piątek, 6 marzec"}
+{"serial": 46087.6, "code": "[$-415]mmmm d", "excel": "marzec 6"}
+{"serial": 46087.6, "code": "[$-415]mmmmm", "excel": "m"}
+{"serial": 46087.6, "code": "[$-415]d mmmmm", "excel": "6 m"}
+{"serial": 46087.6, "code": "[$-415]yyyy mmmm dd", "excel": "2026 marzec 06"}
+{"serial": 46087.6, "code": "[$-415]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-415]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-FC15]mmmm", "excel": "marzec"}
+{"serial": 46087.6, "code": "[$-FC15]d mmmm", "excel": "6 marzec"}
+{"serial": 46087.6, "code": "[$-FC15]dd\\ mmmm\\ yyyy", "excel": "06 marzec 2026"}
+{"serial": 46087.6, "code": "[$-FC15]mmmm yyyy", "excel": "marzec 2026"}
+{"serial": 46087.6, "code": "[$-FC15]d mmm", "excel": "6 mar"}
+{"serial": 46087.6, "code": "[$-FC15]mmm", "excel": "mar"}
+{"serial": 46087.6, "code": "[$-FC15]dddd", "excel": "piątek"}
+{"serial": 46087.6, "code": "[$-FC15]dddd, d mmmm", "excel": "piątek, 6 marzec"}
+{"serial": 46087.6, "code": "[$-FC15]mmmm d", "excel": "marzec 6"}
+{"serial": 46087.6, "code": "[$-FC15]mmmmm", "excel": "m"}
+{"serial": 46087.6, "code": "[$-FC15]d mmmmm", "excel": "6 m"}
+{"serial": 46087.6, "code": "[$-FC15]yyyy mmmm dd", "excel": "2026 marzec 06"}
+{"serial": 46087.6, "code": "[$-FC15]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-FC15]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-405]mmmm", "excel": "březen"}
+{"serial": 46087.6, "code": "[$-405]d mmmm", "excel": "6 březen"}
+{"serial": 46087.6, "code": "[$-405]dd\\ mmmm\\ yyyy", "excel": "06 březen 2026"}
+{"serial": 46087.6, "code": "[$-405]mmmm yyyy", "excel": "březen 2026"}
+{"serial": 46087.6, "code": "[$-405]d mmm", "excel": "6 III"}
+{"serial": 46087.6, "code": "[$-405]mmm", "excel": "III"}
+{"serial": 46087.6, "code": "[$-405]dddd", "excel": "pátek"}
+{"serial": 46087.6, "code": "[$-405]dddd, d mmmm", "excel": "pátek, 6 březen"}
+{"serial": 46087.6, "code": "[$-405]mmmm d", "excel": "březen 6"}
+{"serial": 46087.6, "code": "[$-405]mmmmm", "excel": "b"}
+{"serial": 46087.6, "code": "[$-405]d mmmmm", "excel": "6 b"}
+{"serial": 46087.6, "code": "[$-405]yyyy mmmm dd", "excel": "2026 březen 06"}
+{"serial": 46087.6, "code": "[$-405]h:mm AM/PM", "excel": "2:24 odp."}
+{"serial": 46087.6, "code": "[$-405]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-FC05]mmmm", "excel": "březen"}
+{"serial": 46087.6, "code": "[$-FC05]d mmmm", "excel": "6 březen"}
+{"serial": 46087.6, "code": "[$-FC05]dd\\ mmmm\\ yyyy", "excel": "06 březen 2026"}
+{"serial": 46087.6, "code": "[$-FC05]mmmm yyyy", "excel": "březen 2026"}
+{"serial": 46087.6, "code": "[$-FC05]d mmm", "excel": "6 III"}
+{"serial": 46087.6, "code": "[$-FC05]mmm", "excel": "III"}
+{"serial": 46087.6, "code": "[$-FC05]dddd", "excel": "pátek"}
+{"serial": 46087.6, "code": "[$-FC05]dddd, d mmmm", "excel": "pátek, 6 březen"}
+{"serial": 46087.6, "code": "[$-FC05]mmmm d", "excel": "březen 6"}
+{"serial": 46087.6, "code": "[$-FC05]mmmmm", "excel": "b"}
+{"serial": 46087.6, "code": "[$-FC05]d mmmmm", "excel": "6 b"}
+{"serial": 46087.6, "code": "[$-FC05]yyyy mmmm dd", "excel": "2026 březen 06"}
+{"serial": 46087.6, "code": "[$-FC05]h:mm AM/PM", "excel": "2:24 odp."}
+{"serial": 46087.6, "code": "[$-FC05]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-408]mmmm", "excel": "Μάρτιος"}
+{"serial": 46087.6, "code": "[$-408]d mmmm", "excel": "6 Μάρτιος"}
+{"serial": 46087.6, "code": "[$-408]dd\\ mmmm\\ yyyy", "excel": "06 Μάρτιος 2026"}
+{"serial": 46087.6, "code": "[$-408]mmmm yyyy", "excel": "Μάρτιος 2026"}
+{"serial": 46087.6, "code": "[$-408]d mmm", "excel": "6 Μαρ"}
+{"serial": 46087.6, "code": "[$-408]mmm", "excel": "Μαρ"}
+{"serial": 46087.6, "code": "[$-408]dddd", "excel": "Παρασκευή"}
+{"serial": 46087.6, "code": "[$-408]dddd, d mmmm", "excel": "Παρασκευή, 6 Μάρτιος"}
+{"serial": 46087.6, "code": "[$-408]mmmm d", "excel": "Μάρτιος 6"}
+{"serial": 46087.6, "code": "[$-408]mmmmm", "excel": "Μ"}
+{"serial": 46087.6, "code": "[$-408]d mmmmm", "excel": "6 Μ"}
+{"serial": 46087.6, "code": "[$-408]yyyy mmmm dd", "excel": "2026 Μάρτιος 06"}
+{"serial": 46087.6, "code": "[$-408]h:mm AM/PM", "excel": "2:24 μμ"}
+{"serial": 46087.6, "code": "[$-408]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-FC08]mmmm", "excel": "Μάρτιος"}
+{"serial": 46087.6, "code": "[$-FC08]d mmmm", "excel": "6 Μάρτιος"}
+{"serial": 46087.6, "code": "[$-FC08]dd\\ mmmm\\ yyyy", "excel": "06 Μάρτιος 2026"}
+{"serial": 46087.6, "code": "[$-FC08]mmmm yyyy", "excel": "Μάρτιος 2026"}
+{"serial": 46087.6, "code": "[$-FC08]d mmm", "excel": "6 Μαρ"}
+{"serial": 46087.6, "code": "[$-FC08]mmm", "excel": "Μαρ"}
+{"serial": 46087.6, "code": "[$-FC08]dddd", "excel": "Παρασκευή"}
+{"serial": 46087.6, "code": "[$-FC08]dddd, d mmmm", "excel": "Παρασκευή, 6 Μάρτιος"}
+{"serial": 46087.6, "code": "[$-FC08]mmmm d", "excel": "Μάρτιος 6"}
+{"serial": 46087.6, "code": "[$-FC08]mmmmm", "excel": "Μ"}
+{"serial": 46087.6, "code": "[$-FC08]d mmmmm", "excel": "6 Μ"}
+{"serial": 46087.6, "code": "[$-FC08]yyyy mmmm dd", "excel": "2026 Μάρτιος 06"}
+{"serial": 46087.6, "code": "[$-FC08]h:mm AM/PM", "excel": "2:24 μμ"}
+{"serial": 46087.6, "code": "[$-FC08]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-F800]mmmm", "excel": "6 марта 2026 г.", "cellwright": "март", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F800]d mmmm", "excel": "6 марта 2026 г.", "cellwright": "6 март", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F800]dd\\ mmmm\\ yyyy", "excel": "6 марта 2026 г.", "cellwright": "06 март 2026", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F800]mmmm yyyy", "excel": "6 марта 2026 г.", "cellwright": "март 2026", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F800]d mmm", "excel": "6 марта 2026 г.", "cellwright": "6 март", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F800]mmm", "excel": "6 марта 2026 г.", "cellwright": "март", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F800]dddd", "excel": "6 марта 2026 г.", "cellwright": "пятница", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F800]dddd, d mmmm", "excel": "6 марта 2026 г.", "cellwright": "пятница, 6 март", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F800]mmmm d", "excel": "6 марта 2026 г.", "cellwright": "март 6", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F800]mmmmm", "excel": "6 марта 2026 г.", "cellwright": "м", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F800]d mmmmm", "excel": "6 марта 2026 г.", "cellwright": "6 м", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F800]yyyy mmmm dd", "excel": "6 марта 2026 г.", "cellwright": "2026 март 06", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F800]h:mm AM/PM", "excel": "6 марта 2026 г.", "cellwright": "2:24 PM", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F800]dd/mm/yyyy", "excel": "6 марта 2026 г.", "cellwright": "06.03.2026", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F400]mmmm", "excel": "14:24:00", "cellwright": "март", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F400]d mmmm", "excel": "14:24:00", "cellwright": "6 март", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F400]dd\\ mmmm\\ yyyy", "excel": "14:24:00", "cellwright": "06 март 2026", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F400]mmmm yyyy", "excel": "14:24:00", "cellwright": "март 2026", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F400]d mmm", "excel": "14:24:00", "cellwright": "6 март", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F400]mmm", "excel": "14:24:00", "cellwright": "март", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F400]dddd", "excel": "14:24:00", "cellwright": "пятница", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F400]dddd, d mmmm", "excel": "14:24:00", "cellwright": "пятница, 6 март", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F400]mmmm d", "excel": "14:24:00", "cellwright": "март 6", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F400]mmmmm", "excel": "14:24:00", "cellwright": "м", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F400]d mmmmm", "excel": "14:24:00", "cellwright": "6 м", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F400]yyyy mmmm dd", "excel": "14:24:00", "cellwright": "2026 март 06", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F400]h:mm AM/PM", "excel": "14:24:00", "cellwright": "2:24 PM", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-F400]dd/mm/yyyy", "excel": "14:24:00", "cellwright": "06.03.2026", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-0]mmmm", "excel": "Март", "cellwright": "март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-0]d mmmm", "excel": "6 Март", "cellwright": "6 март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-0]dd\\ mmmm\\ yyyy", "excel": "06 Март 2026", "cellwright": "06 март 2026", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-0]mmmm yyyy", "excel": "Март 2026", "cellwright": "март 2026", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-0]d mmm", "excel": "6 мар", "cellwright": "6 март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-0]mmm", "excel": "мар", "cellwright": "март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-0]dddd", "excel": "пятница"}
+{"serial": 46087.6, "code": "[$-0]dddd, d mmmm", "excel": "пятница, 6 Март", "cellwright": "пятница, 6 март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-0]mmmm d", "excel": "Март 6", "cellwright": "март 6", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-0]mmmmm", "excel": "М", "cellwright": "м", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-0]d mmmmm", "excel": "6 М", "cellwright": "6 м", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-0]yyyy mmmm dd", "excel": "2026 Март 06", "cellwright": "2026 март 06", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-0]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-0]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-7F]mmmm", "excel": "March", "cellwright": "март", "why": "the language that is none"}
+{"serial": 46087.6, "code": "[$-7F]d mmmm", "excel": "6 March", "cellwright": "6 март", "why": "the language that is none"}
+{"serial": 46087.6, "code": "[$-7F]dd\\ mmmm\\ yyyy", "excel": "06 March 2026", "cellwright": "06 март 2026", "why": "the language that is none"}
+{"serial": 46087.6, "code": "[$-7F]mmmm yyyy", "excel": "March 2026", "cellwright": "март 2026", "why": "the language that is none"}
+{"serial": 46087.6, "code": "[$-7F]d mmm", "excel": "6 Mar", "cellwright": "6 март", "why": "the language that is none"}
+{"serial": 46087.6, "code": "[$-7F]mmm", "excel": "Mar", "cellwright": "март", "why": "the language that is none"}
+{"serial": 46087.6, "code": "[$-7F]dddd", "excel": "Friday", "cellwright": "пятница", "why": "the language that is none"}
+{"serial": 46087.6, "code": "[$-7F]dddd, d mmmm", "excel": "Friday, 6 March", "cellwright": "пятница, 6 март", "why": "the language that is none"}
+{"serial": 46087.6, "code": "[$-7F]mmmm d", "excel": "March 6", "cellwright": "март 6", "why": "the language that is none"}
+{"serial": 46087.6, "code": "[$-7F]mmmmm", "excel": "M", "cellwright": "м", "why": "the language that is none"}
+{"serial": 46087.6, "code": "[$-7F]d mmmmm", "excel": "6 M", "cellwright": "6 м", "why": "the language that is none"}
+{"serial": 46087.6, "code": "[$-7F]yyyy mmmm dd", "excel": "2026 March 06", "cellwright": "2026 март 06", "why": "the language that is none"}
+{"serial": 46087.6, "code": "[$-7F]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-7F]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-9]mmmm", "excel": "March"}
+{"serial": 46087.6, "code": "[$-9]d mmmm", "excel": "6 March"}
+{"serial": 46087.6, "code": "[$-9]dd\\ mmmm\\ yyyy", "excel": "06 March 2026"}
+{"serial": 46087.6, "code": "[$-9]mmmm yyyy", "excel": "March 2026"}
+{"serial": 46087.6, "code": "[$-9]d mmm", "excel": "6 Mar"}
+{"serial": 46087.6, "code": "[$-9]mmm", "excel": "Mar"}
+{"serial": 46087.6, "code": "[$-9]dddd", "excel": "Friday"}
+{"serial": 46087.6, "code": "[$-9]dddd, d mmmm", "excel": "Friday, 6 March"}
+{"serial": 46087.6, "code": "[$-9]mmmm d", "excel": "March 6"}
+{"serial": 46087.6, "code": "[$-9]mmmmm", "excel": "M"}
+{"serial": 46087.6, "code": "[$-9]d mmmmm", "excel": "6 M"}
+{"serial": 46087.6, "code": "[$-9]yyyy mmmm dd", "excel": "2026 March 06"}
+{"serial": 46087.6, "code": "[$-9]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-9]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-19]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-19]d mmmm", "excel": "6 Март"}
+{"serial": 46087.6, "code": "[$-19]dd\\ mmmm\\ yyyy", "excel": "06 Март 2026"}
+{"serial": 46087.6, "code": "[$-19]mmmm yyyy", "excel": "Март 2026"}
+{"serial": 46087.6, "code": "[$-19]d mmm", "excel": "6 мар"}
+{"serial": 46087.6, "code": "[$-19]mmm", "excel": "мар"}
+{"serial": 46087.6, "code": "[$-19]dddd", "excel": "пятница"}
+{"serial": 46087.6, "code": "[$-19]dddd, d mmmm", "excel": "пятница, 6 Март"}
+{"serial": 46087.6, "code": "[$-19]mmmm d", "excel": "Март 6"}
+{"serial": 46087.6, "code": "[$-19]mmmmm", "excel": "М"}
+{"serial": 46087.6, "code": "[$-19]d mmmmm", "excel": "6 М"}
+{"serial": 46087.6, "code": "[$-19]yyyy mmmm dd", "excel": "2026 Март 06"}
+{"serial": 46087.6, "code": "[$-19]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-19]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-1019]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-1019]d mmmm", "excel": "6 Март"}
+{"serial": 46087.6, "code": "[$-1019]dd\\ mmmm\\ yyyy", "excel": "06 Март 2026"}
+{"serial": 46087.6, "code": "[$-1019]mmmm yyyy", "excel": "Март 2026"}
+{"serial": 46087.6, "code": "[$-1019]d mmm", "excel": "6 мар"}
+{"serial": 46087.6, "code": "[$-1019]mmm", "excel": "мар"}
+{"serial": 46087.6, "code": "[$-1019]dddd", "excel": "пятница"}
+{"serial": 46087.6, "code": "[$-1019]dddd, d mmmm", "excel": "пятница, 6 Март"}
+{"serial": 46087.6, "code": "[$-1019]mmmm d", "excel": "Март 6"}
+{"serial": 46087.6, "code": "[$-1019]mmmmm", "excel": "М"}
+{"serial": 46087.6, "code": "[$-1019]d mmmmm", "excel": "6 М"}
+{"serial": 46087.6, "code": "[$-1019]yyyy mmmm dd", "excel": "2026 Март 06"}
+{"serial": 46087.6, "code": "[$-1019]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-1019]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-819]mmmm", "excel": "март"}
+{"serial": 46087.6, "code": "[$-819]d mmmm", "excel": "6 март"}
+{"serial": 46087.6, "code": "[$-819]dd\\ mmmm\\ yyyy", "excel": "06 март 2026"}
+{"serial": 46087.6, "code": "[$-819]mmmm yyyy", "excel": "март 2026"}
+{"serial": 46087.6, "code": "[$-819]d mmm", "excel": "6 март"}
+{"serial": 46087.6, "code": "[$-819]mmm", "excel": "март"}
+{"serial": 46087.6, "code": "[$-819]dddd", "excel": "пятница"}
+{"serial": 46087.6, "code": "[$-819]dddd, d mmmm", "excel": "пятница, 6 март"}
+{"serial": 46087.6, "code": "[$-819]mmmm d", "excel": "март 6"}
+{"serial": 46087.6, "code": "[$-819]mmmmm", "excel": "м"}
+{"serial": 46087.6, "code": "[$-819]d mmmmm", "excel": "6 м"}
+{"serial": 46087.6, "code": "[$-819]yyyy mmmm dd", "excel": "2026 март 06"}
+{"serial": 46087.6, "code": "[$-819]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-819]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-FC23]mmmm", "excel": "сакавіка"}
+{"serial": 46087.6, "code": "[$-FC23]d mmmm", "excel": "6 сакавіка"}
+{"serial": 46087.6, "code": "[$-FC23]dd\\ mmmm\\ yyyy", "excel": "06 сакавіка 2026"}
+{"serial": 46087.6, "code": "[$-FC23]mmmm yyyy", "excel": "сакавіка 2026"}
+{"serial": 46087.6, "code": "[$-FC23]d mmm", "excel": "6 сак"}
+{"serial": 46087.6, "code": "[$-FC23]mmm", "excel": "сак"}
+{"serial": 46087.6, "code": "[$-FC23]dddd", "excel": "пятніца"}
+{"serial": 46087.6, "code": "[$-FC23]dddd, d mmmm", "excel": "пятніца, 6 сакавіка"}
+{"serial": 46087.6, "code": "[$-FC23]mmmm d", "excel": "сакавіка 6"}
+{"serial": 46087.6, "code": "[$-FC23]mmmmm", "excel": "с"}
+{"serial": 46087.6, "code": "[$-FC23]d mmmmm", "excel": "6 с"}
+{"serial": 46087.6, "code": "[$-FC23]yyyy mmmm dd", "excel": "2026 сакавіка 06"}
+{"serial": 46087.6, "code": "[$-FC23]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-FC23]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-423]mmmm", "excel": "сакавік"}
+{"serial": 46087.6, "code": "[$-423]d mmmm", "excel": "6 сакавік"}
+{"serial": 46087.6, "code": "[$-423]dd\\ mmmm\\ yyyy", "excel": "06 сакавік 2026"}
+{"serial": 46087.6, "code": "[$-423]mmmm yyyy", "excel": "сакавік 2026"}
+{"serial": 46087.6, "code": "[$-423]d mmm", "excel": "6 сак"}
+{"serial": 46087.6, "code": "[$-423]mmm", "excel": "сак"}
+{"serial": 46087.6, "code": "[$-423]dddd", "excel": "пятніца"}
+{"serial": 46087.6, "code": "[$-423]dddd, d mmmm", "excel": "пятніца, 6 сакавік"}
+{"serial": 46087.6, "code": "[$-423]mmmm d", "excel": "сакавік 6"}
+{"serial": 46087.6, "code": "[$-423]mmmmm", "excel": "с"}
+{"serial": 46087.6, "code": "[$-423]d mmmmm", "excel": "6 с"}
+{"serial": 46087.6, "code": "[$-423]yyyy mmmm dd", "excel": "2026 сакавік 06"}
+{"serial": 46087.6, "code": "[$-423]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-423]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-41A]mmmm", "excel": "ožujak"}
+{"serial": 46087.6, "code": "[$-41A]d mmmm", "excel": "6 ožujak"}
+{"serial": 46087.6, "code": "[$-41A]dd\\ mmmm\\ yyyy", "excel": "06 ožujak 2026"}
+{"serial": 46087.6, "code": "[$-41A]mmmm yyyy", "excel": "ožujak 2026"}
+{"serial": 46087.6, "code": "[$-41A]d mmm", "excel": "6 ožu"}
+{"serial": 46087.6, "code": "[$-41A]mmm", "excel": "ožu"}
+{"serial": 46087.6, "code": "[$-41A]dddd", "excel": "petak"}
+{"serial": 46087.6, "code": "[$-41A]dddd, d mmmm", "excel": "petak, 6 ožujak"}
+{"serial": 46087.6, "code": "[$-41A]mmmm d", "excel": "ožujak 6"}
+{"serial": 46087.6, "code": "[$-41A]mmmmm", "excel": "o"}
+{"serial": 46087.6, "code": "[$-41A]d mmmmm", "excel": "6 o"}
+{"serial": 46087.6, "code": "[$-41A]yyyy mmmm dd", "excel": "2026 ožujak 06"}
+{"serial": 46087.6, "code": "[$-41A]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-41A]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-FC1A]mmmm", "excel": "ožujak"}
+{"serial": 46087.6, "code": "[$-FC1A]d mmmm", "excel": "6 ožujak"}
+{"serial": 46087.6, "code": "[$-FC1A]dd\\ mmmm\\ yyyy", "excel": "06 ožujak 2026"}
+{"serial": 46087.6, "code": "[$-FC1A]mmmm yyyy", "excel": "ožujak 2026"}
+{"serial": 46087.6, "code": "[$-FC1A]d mmm", "excel": "6 ožu"}
+{"serial": 46087.6, "code": "[$-FC1A]mmm", "excel": "ožu"}
+{"serial": 46087.6, "code": "[$-FC1A]dddd", "excel": "petak"}
+{"serial": 46087.6, "code": "[$-FC1A]dddd, d mmmm", "excel": "petak, 6 ožujak"}
+{"serial": 46087.6, "code": "[$-FC1A]mmmm d", "excel": "ožujak 6"}
+{"serial": 46087.6, "code": "[$-FC1A]mmmmm", "excel": "o"}
+{"serial": 46087.6, "code": "[$-FC1A]d mmmmm", "excel": "6 o"}
+{"serial": 46087.6, "code": "[$-FC1A]yyyy mmmm dd", "excel": "2026 ožujak 06"}
+{"serial": 46087.6, "code": "[$-FC1A]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-FC1A]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-40B]mmmm", "excel": "maaliskuu"}
+{"serial": 46087.6, "code": "[$-40B]d mmmm", "excel": "6 maaliskuu"}
+{"serial": 46087.6, "code": "[$-40B]dd\\ mmmm\\ yyyy", "excel": "06 maaliskuu 2026"}
+{"serial": 46087.6, "code": "[$-40B]mmmm yyyy", "excel": "maaliskuu 2026"}
+{"serial": 46087.6, "code": "[$-40B]d mmm", "excel": "6 maalis"}
+{"serial": 46087.6, "code": "[$-40B]mmm", "excel": "maalis"}
+{"serial": 46087.6, "code": "[$-40B]dddd", "excel": "perjantai"}
+{"serial": 46087.6, "code": "[$-40B]dddd, d mmmm", "excel": "perjantai, 6 maaliskuu"}
+{"serial": 46087.6, "code": "[$-40B]mmmm d", "excel": "maaliskuu 6"}
+{"serial": 46087.6, "code": "[$-40B]mmmmm", "excel": "m"}
+{"serial": 46087.6, "code": "[$-40B]d mmmmm", "excel": "6 m"}
+{"serial": 46087.6, "code": "[$-40B]yyyy mmmm dd", "excel": "2026 maaliskuu 06"}
+{"serial": 46087.6, "code": "[$-40B]h:mm AM/PM", "excel": "2:24 ip."}
+{"serial": 46087.6, "code": "[$-40B]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-FC0B]mmmm", "excel": "maaliskuu"}
+{"serial": 46087.6, "code": "[$-FC0B]d mmmm", "excel": "6 maaliskuu"}
+{"serial": 46087.6, "code": "[$-FC0B]dd\\ mmmm\\ yyyy", "excel": "06 maaliskuu 2026"}
+{"serial": 46087.6, "code": "[$-FC0B]mmmm yyyy", "excel": "maaliskuu 2026"}
+{"serial": 46087.6, "code": "[$-FC0B]d mmm", "excel": "6 maalis"}
+{"serial": 46087.6, "code": "[$-FC0B]mmm", "excel": "maalis"}
+{"serial": 46087.6, "code": "[$-FC0B]dddd", "excel": "perjantai"}
+{"serial": 46087.6, "code": "[$-FC0B]dddd, d mmmm", "excel": "perjantai, 6 maaliskuu"}
+{"serial": 46087.6, "code": "[$-FC0B]mmmm d", "excel": "maaliskuu 6"}
+{"serial": 46087.6, "code": "[$-FC0B]mmmmm", "excel": "m"}
+{"serial": 46087.6, "code": "[$-FC0B]d mmmmm", "excel": "6 m"}
+{"serial": 46087.6, "code": "[$-FC0B]yyyy mmmm dd", "excel": "2026 maaliskuu 06"}
+{"serial": 46087.6, "code": "[$-FC0B]h:mm AM/PM", "excel": "2:24 ip."}
+{"serial": 46087.6, "code": "[$-FC0B]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-402]mmmm", "excel": "март"}
+{"serial": 46087.6, "code": "[$-402]d mmmm", "excel": "6 март"}
+{"serial": 46087.6, "code": "[$-402]dd\\ mmmm\\ yyyy", "excel": "06 март 2026"}
+{"serial": 46087.6, "code": "[$-402]mmmm yyyy", "excel": "март 2026"}
+{"serial": 46087.6, "code": "[$-402]d mmm", "excel": "6 мар"}
+{"serial": 46087.6, "code": "[$-402]mmm", "excel": "мар"}
+{"serial": 46087.6, "code": "[$-402]dddd", "excel": "петък"}
+{"serial": 46087.6, "code": "[$-402]dddd, d mmmm", "excel": "петък, 6 март"}
+{"serial": 46087.6, "code": "[$-402]mmmm d", "excel": "март 6"}
+{"serial": 46087.6, "code": "[$-402]mmmmm", "excel": "м"}
+{"serial": 46087.6, "code": "[$-402]d mmmmm", "excel": "6 м"}
+{"serial": 46087.6, "code": "[$-402]yyyy mmmm dd", "excel": "2026 март 06"}
+{"serial": 46087.6, "code": "[$-402]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-402]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-40D]mmmm", "excel": "מרץ"}
+{"serial": 46087.6, "code": "[$-40D]d mmmm", "excel": "6 מרץ"}
+{"serial": 46087.6, "code": "[$-40D]dd\\ mmmm\\ yyyy", "excel": "06 מרץ 2026"}
+{"serial": 46087.6, "code": "[$-40D]mmmm yyyy", "excel": "מרץ 2026"}
+{"serial": 46087.6, "code": "[$-40D]d mmm", "excel": "6 מרץ"}
+{"serial": 46087.6, "code": "[$-40D]mmm", "excel": "מרץ"}
+{"serial": 46087.6, "code": "[$-40D]dddd", "excel": "יום שישי"}
+{"serial": 46087.6, "code": "[$-40D]dddd, d mmmm", "excel": "יום שישי, 6 מרץ"}
+{"serial": 46087.6, "code": "[$-40D]mmmm d", "excel": "מרץ 6"}
+{"serial": 46087.6, "code": "[$-40D]mmmmm", "excel": "מ"}
+{"serial": 46087.6, "code": "[$-40D]d mmmmm", "excel": "6 מ"}
+{"serial": 46087.6, "code": "[$-40D]yyyy mmmm dd", "excel": "2026 מרץ 06"}
+{"serial": 46087.6, "code": "[$-40D]h:mm AM/PM", "excel": "2:24 PM"}
+{"serial": 46087.6, "code": "[$-40D]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46037.0, "code": "[$-F419]mmmm", "excel": "январь"}
+{"serial": 46068.0, "code": "[$-F419]mmmm", "excel": "февраль"}
+{"serial": 46096.0, "code": "[$-F419]mmmm", "excel": "март"}
+{"serial": 46127.0, "code": "[$-F419]mmmm", "excel": "апрель"}
+{"serial": 46157.0, "code": "[$-F419]mmmm", "excel": "май"}
+{"serial": 46188.0, "code": "[$-F419]mmmm", "excel": "июнь"}
+{"serial": 46218.0, "code": "[$-F419]mmmm", "excel": "июль"}
+{"serial": 46249.0, "code": "[$-F419]mmmm", "excel": "август"}
+{"serial": 46280.0, "code": "[$-F419]mmmm", "excel": "сентябрь"}
+{"serial": 46310.0, "code": "[$-F419]mmmm", "excel": "октябрь"}
+{"serial": 46341.0, "code": "[$-F419]mmmm", "excel": "ноябрь"}
+{"serial": 46371.0, "code": "[$-F419]mmmm", "excel": "декабрь"}
+{"serial": 46037.0, "code": "[$-F419]mmm", "excel": "янв"}
+{"serial": 46068.0, "code": "[$-F419]mmm", "excel": "фев"}
+{"serial": 46096.0, "code": "[$-F419]mmm", "excel": "мар"}
+{"serial": 46127.0, "code": "[$-F419]mmm", "excel": "апр"}
+{"serial": 46157.0, "code": "[$-F419]mmm", "excel": "май"}
+{"serial": 46188.0, "code": "[$-F419]mmm", "excel": "июн"}
+{"serial": 46218.0, "code": "[$-F419]mmm", "excel": "июл"}
+{"serial": 46249.0, "code": "[$-F419]mmm", "excel": "авг"}
+{"serial": 46280.0, "code": "[$-F419]mmm", "excel": "сен"}
+{"serial": 46310.0, "code": "[$-F419]mmm", "excel": "окт"}
+{"serial": 46341.0, "code": "[$-F419]mmm", "excel": "ноя"}
+{"serial": 46371.0, "code": "[$-F419]mmm", "excel": "дек"}
+{"serial": 46037.0, "code": "[$-F422]mmmm", "excel": "ѡічень", "cellwright": "січень", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46068.0, "code": "[$-F422]mmmm", "excel": "ћютий", "cellwright": "лютий", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46096.0, "code": "[$-F422]mmmm", "excel": "ёерезень", "cellwright": "березень", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46127.0, "code": "[$-F422]mmmm", "excel": "њвітень", "cellwright": "квітень", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46157.0, "code": "[$-F422]mmmm", "excel": "Ѣравень", "cellwright": "травень", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46188.0, "code": "[$-F422]mmmm", "excel": "ѧервень", "cellwright": "червень", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46218.0, "code": "[$-F422]mmmm", "excel": "ћипень", "cellwright": "липень", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46249.0, "code": "[$-F422]mmmm", "excel": "ѡерпень", "cellwright": "серпень", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46280.0, "code": "[$-F422]mmmm", "excel": "ђересень", "cellwright": "вересень", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46310.0, "code": "[$-F422]mmmm", "excel": "іовтень", "cellwright": "жовтень", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46341.0, "code": "[$-F422]mmmm", "excel": "ћистопад", "cellwright": "листопад", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46371.0, "code": "[$-F422]mmmm", "excel": "ѓрудень", "cellwright": "грудень", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46037.0, "code": "[$-F422]mmm", "excel": "Січ"}
+{"serial": 46068.0, "code": "[$-F422]mmm", "excel": "Лют"}
+{"serial": 46096.0, "code": "[$-F422]mmm", "excel": "Бер"}
+{"serial": 46127.0, "code": "[$-F422]mmm", "excel": "Кві"}
+{"serial": 46157.0, "code": "[$-F422]mmm", "excel": "Тра"}
+{"serial": 46188.0, "code": "[$-F422]mmm", "excel": "Чер"}
+{"serial": 46218.0, "code": "[$-F422]mmm", "excel": "Лип"}
+{"serial": 46249.0, "code": "[$-F422]mmm", "excel": "Сер"}
+{"serial": 46280.0, "code": "[$-F422]mmm", "excel": "Вер"}
+{"serial": 46310.0, "code": "[$-F422]mmm", "excel": "Жов"}
+{"serial": 46341.0, "code": "[$-F422]mmm", "excel": "Лис"}
+{"serial": 46371.0, "code": "[$-F422]mmm", "excel": "Гру"}
+{"serial": 46037.0, "code": "[$-F409]mmmm", "excel": "January"}
+{"serial": 46068.0, "code": "[$-F409]mmmm", "excel": "February"}
+{"serial": 46096.0, "code": "[$-F409]mmmm", "excel": "March"}
+{"serial": 46127.0, "code": "[$-F409]mmmm", "excel": "April"}
+{"serial": 46157.0, "code": "[$-F409]mmmm", "excel": "May"}
+{"serial": 46188.0, "code": "[$-F409]mmmm", "excel": "June"}
+{"serial": 46218.0, "code": "[$-F409]mmmm", "excel": "July"}
+{"serial": 46249.0, "code": "[$-F409]mmmm", "excel": "August"}
+{"serial": 46280.0, "code": "[$-F409]mmmm", "excel": "September"}
+{"serial": 46310.0, "code": "[$-F409]mmmm", "excel": "October"}
+{"serial": 46341.0, "code": "[$-F409]mmmm", "excel": "November"}
+{"serial": 46371.0, "code": "[$-F409]mmmm", "excel": "December"}
+{"serial": 46037.0, "code": "[$-F409]mmm", "excel": "Jan"}
+{"serial": 46068.0, "code": "[$-F409]mmm", "excel": "Feb"}
+{"serial": 46096.0, "code": "[$-F409]mmm", "excel": "Mar"}
+{"serial": 46127.0, "code": "[$-F409]mmm", "excel": "Apr"}
+{"serial": 46157.0, "code": "[$-F409]mmm", "excel": "May"}
+{"serial": 46188.0, "code": "[$-F409]mmm", "excel": "Jun"}
+{"serial": 46218.0, "code": "[$-F409]mmm", "excel": "Jul"}
+{"serial": 46249.0, "code": "[$-F409]mmm", "excel": "Aug"}
+{"serial": 46280.0, "code": "[$-F409]mmm", "excel": "Sep"}
+{"serial": 46310.0, "code": "[$-F409]mmm", "excel": "Oct"}
+{"serial": 46341.0, "code": "[$-F409]mmm", "excel": "Nov"}
+{"serial": 46371.0, "code": "[$-F409]mmm", "excel": "Dec"}
+{"serial": 46037.0, "code": "[$-F407]mmmm", "excel": "Januar"}
+{"serial": 46068.0, "code": "[$-F407]mmmm", "excel": "Februar"}
+{"serial": 46096.0, "code": "[$-F407]mmmm", "excel": "März"}
+{"serial": 46127.0, "code": "[$-F407]mmmm", "excel": "April"}
+{"serial": 46157.0, "code": "[$-F407]mmmm", "excel": "Mai"}
+{"serial": 46188.0, "code": "[$-F407]mmmm", "excel": "Juni"}
+{"serial": 46218.0, "code": "[$-F407]mmmm", "excel": "Juli"}
+{"serial": 46249.0, "code": "[$-F407]mmmm", "excel": "August"}
+{"serial": 46280.0, "code": "[$-F407]mmmm", "excel": "September"}
+{"serial": 46310.0, "code": "[$-F407]mmmm", "excel": "Oktober"}
+{"serial": 46341.0, "code": "[$-F407]mmmm", "excel": "November"}
+{"serial": 46371.0, "code": "[$-F407]mmmm", "excel": "Dezember"}
+{"serial": 46037.0, "code": "[$-F407]mmm", "excel": "Jan"}
+{"serial": 46068.0, "code": "[$-F407]mmm", "excel": "Feb"}
+{"serial": 46096.0, "code": "[$-F407]mmm", "excel": "Mrz"}
+{"serial": 46127.0, "code": "[$-F407]mmm", "excel": "Apr"}
+{"serial": 46157.0, "code": "[$-F407]mmm", "excel": "Mai"}
+{"serial": 46188.0, "code": "[$-F407]mmm", "excel": "Jun"}
+{"serial": 46218.0, "code": "[$-F407]mmm", "excel": "Jul"}
+{"serial": 46249.0, "code": "[$-F407]mmm", "excel": "Aug"}
+{"serial": 46280.0, "code": "[$-F407]mmm", "excel": "Sep"}
+{"serial": 46310.0, "code": "[$-F407]mmm", "excel": "Okt"}
+{"serial": 46341.0, "code": "[$-F407]mmm", "excel": "Nov"}
+{"serial": 46371.0, "code": "[$-F407]mmm", "excel": "Dez"}
+{"serial": 46037.0, "code": "[$-F423]mmmm", "excel": "ѡтудзень", "cellwright": "студзень", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46068.0, "code": "[$-F423]mmmm", "excel": "ћюты", "cellwright": "люты", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46096.0, "code": "[$-F423]mmmm", "excel": "ѡакавік", "cellwright": "сакавік", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46127.0, "code": "[$-F423]mmmm", "excel": "њрасавік", "cellwright": "красавік", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46157.0, "code": "[$-F423]mmmm", "excel": "ќай", "cellwright": "май", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46188.0, "code": "[$-F423]mmmm", "excel": "ѧэрвень", "cellwright": "чэрвень", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46218.0, "code": "[$-F423]mmmm", "excel": "ћіпень", "cellwright": "ліпень", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46249.0, "code": "[$-F423]mmmm", "excel": "інівень", "cellwright": "жнівень", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46280.0, "code": "[$-F423]mmmm", "excel": "ђерасень", "cellwright": "верасень", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46310.0, "code": "[$-F423]mmmm", "excel": "њастрычнік", "cellwright": "кастрычнік", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46341.0, "code": "[$-F423]mmmm", "excel": "ћістапад", "cellwright": "лістапад", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46371.0, "code": "[$-F423]mmmm", "excel": "ѡнежань", "cellwright": "снежань", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46037.0, "code": "[$-F423]mmm", "excel": "студз"}
+{"serial": 46068.0, "code": "[$-F423]mmm", "excel": "лют"}
+{"serial": 46096.0, "code": "[$-F423]mmm", "excel": "сак"}
+{"serial": 46127.0, "code": "[$-F423]mmm", "excel": "крас"}
+{"serial": 46157.0, "code": "[$-F423]mmm", "excel": "май"}
+{"serial": 46188.0, "code": "[$-F423]mmm", "excel": "чэрв"}
+{"serial": 46218.0, "code": "[$-F423]mmm", "excel": "ліп"}
+{"serial": 46249.0, "code": "[$-F423]mmm", "excel": "жн"}
+{"serial": 46280.0, "code": "[$-F423]mmm", "excel": "вер"}
+{"serial": 46310.0, "code": "[$-F423]mmm", "excel": "кастр"}
+{"serial": 46341.0, "code": "[$-F423]mmm", "excel": "ліст"}
+{"serial": 46371.0, "code": "[$-F423]mmm", "excel": "снеж"}
+{"serial": 46037.0, "code": "[$-F405]mmmm", "excel": "leden"}
+{"serial": 46068.0, "code": "[$-F405]mmmm", "excel": "únor"}
+{"serial": 46096.0, "code": "[$-F405]mmmm", "excel": "březen"}
+{"serial": 46127.0, "code": "[$-F405]mmmm", "excel": "duben"}
+{"serial": 46157.0, "code": "[$-F405]mmmm", "excel": "květen"}
+{"serial": 46188.0, "code": "[$-F405]mmmm", "excel": "červen"}
+{"serial": 46218.0, "code": "[$-F405]mmmm", "excel": "červenec"}
+{"serial": 46249.0, "code": "[$-F405]mmmm", "excel": "srpen"}
+{"serial": 46280.0, "code": "[$-F405]mmmm", "excel": "září"}
+{"serial": 46310.0, "code": "[$-F405]mmmm", "excel": "říjen"}
+{"serial": 46341.0, "code": "[$-F405]mmmm", "excel": "listopad"}
+{"serial": 46371.0, "code": "[$-F405]mmmm", "excel": "prosinec"}
+{"serial": 46037.0, "code": "[$-F405]mmm", "excel": "I"}
+{"serial": 46068.0, "code": "[$-F405]mmm", "excel": "II"}
+{"serial": 46096.0, "code": "[$-F405]mmm", "excel": "III"}
+{"serial": 46127.0, "code": "[$-F405]mmm", "excel": "IV"}
+{"serial": 46157.0, "code": "[$-F405]mmm", "excel": "V"}
+{"serial": 46188.0, "code": "[$-F405]mmm", "excel": "VI"}
+{"serial": 46218.0, "code": "[$-F405]mmm", "excel": "VII"}
+{"serial": 46249.0, "code": "[$-F405]mmm", "excel": "VIII"}
+{"serial": 46280.0, "code": "[$-F405]mmm", "excel": "IX"}
+{"serial": 46310.0, "code": "[$-F405]mmm", "excel": "X"}
+{"serial": 46341.0, "code": "[$-F405]mmm", "excel": "XI"}
+{"serial": 46371.0, "code": "[$-F405]mmm", "excel": "XII"}
+{"serial": 46037.0, "code": "[$-F427]mmmm", "excel": "ausis", "cellwright": "sausis", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46068.0, "code": "[$-F427]mmmm", "excel": "asaris", "cellwright": "vasaris", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46096.0, "code": "[$-F427]mmmm", "excel": "ovas", "cellwright": "kovas", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46127.0, "code": "[$-F427]mmmm", "excel": "alandis", "cellwright": "balandis", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46157.0, "code": "[$-F427]mmmm", "excel": "egužė", "cellwright": "gegužė", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46188.0, "code": "[$-F427]mmmm", "excel": "irželis", "cellwright": "birželis", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46218.0, "code": "[$-F427]mmmm", "excel": "iepa", "cellwright": "liepa", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46249.0, "code": "[$-F427]mmmm", "excel": "ugpjūtis", "cellwright": "rugpjūtis", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46280.0, "code": "[$-F427]mmmm", "excel": "ugsėjis", "cellwright": "rugsėjis", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46310.0, "code": "[$-F427]mmmm", "excel": "palis", "cellwright": "spalis", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46341.0, "code": "[$-F427]mmmm", "excel": "apkritis", "cellwright": "lapkritis", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46371.0, "code": "[$-F427]mmmm", "excel": "ruodis", "cellwright": "gruodis", "why": "the first letter of a name put into small letters by arithmetic"}
+{"serial": 46037.0, "code": "[$-F427]mmm", "excel": "saus."}
+{"serial": 46068.0, "code": "[$-F427]mmm", "excel": "vas."}
+{"serial": 46096.0, "code": "[$-F427]mmm", "excel": "kov."}
+{"serial": 46127.0, "code": "[$-F427]mmm", "excel": "bal."}
+{"serial": 46157.0, "code": "[$-F427]mmm", "excel": "geg."}
+{"serial": 46188.0, "code": "[$-F427]mmm", "excel": "birž."}
+{"serial": 46218.0, "code": "[$-F427]mmm", "excel": "liep."}
+{"serial": 46249.0, "code": "[$-F427]mmm", "excel": "rugp."}
+{"serial": 46280.0, "code": "[$-F427]mmm", "excel": "rugs."}
+{"serial": 46310.0, "code": "[$-F427]mmm", "excel": "spal."}
+{"serial": 46341.0, "code": "[$-F427]mmm", "excel": "lapkr."}
+{"serial": 46371.0, "code": "[$-F427]mmm", "excel": "gruod."}
+{"serial": 46037.0, "code": "[$-FC09]mmmm", "excel": "January"}
+{"serial": 46068.0, "code": "[$-FC09]mmmm", "excel": "February"}
+{"serial": 46096.0, "code": "[$-FC09]mmmm", "excel": "March"}
+{"serial": 46127.0, "code": "[$-FC09]mmmm", "excel": "April"}
+{"serial": 46157.0, "code": "[$-FC09]mmmm", "excel": "May"}
+{"serial": 46188.0, "code": "[$-FC09]mmmm", "excel": "June"}
+{"serial": 46218.0, "code": "[$-FC09]mmmm", "excel": "July"}
+{"serial": 46249.0, "code": "[$-FC09]mmmm", "excel": "August"}
+{"serial": 46280.0, "code": "[$-FC09]mmmm", "excel": "September"}
+{"serial": 46310.0, "code": "[$-FC09]mmmm", "excel": "October"}
+{"serial": 46341.0, "code": "[$-FC09]mmmm", "excel": "November"}
+{"serial": 46371.0, "code": "[$-FC09]mmmm", "excel": "December"}
+{"serial": 46037.0, "code": "[$-FC09]mmm", "excel": "Jan"}
+{"serial": 46068.0, "code": "[$-FC09]mmm", "excel": "Feb"}
+{"serial": 46096.0, "code": "[$-FC09]mmm", "excel": "Mar"}
+{"serial": 46127.0, "code": "[$-FC09]mmm", "excel": "Apr"}
+{"serial": 46157.0, "code": "[$-FC09]mmm", "excel": "May"}
+{"serial": 46188.0, "code": "[$-FC09]mmm", "excel": "Jun"}
+{"serial": 46218.0, "code": "[$-FC09]mmm", "excel": "Jul"}
+{"serial": 46249.0, "code": "[$-FC09]mmm", "excel": "Aug"}
+{"serial": 46280.0, "code": "[$-FC09]mmm", "excel": "Sep"}
+{"serial": 46310.0, "code": "[$-FC09]mmm", "excel": "Oct"}
+{"serial": 46341.0, "code": "[$-FC09]mmm", "excel": "Nov"}
+{"serial": 46371.0, "code": "[$-FC09]mmm", "excel": "Dec"}
+{"serial": 46037.0, "code": "[$-FC07]mmmm", "excel": "Januar"}
+{"serial": 46068.0, "code": "[$-FC07]mmmm", "excel": "Februar"}
+{"serial": 46096.0, "code": "[$-FC07]mmmm", "excel": "März"}
+{"serial": 46127.0, "code": "[$-FC07]mmmm", "excel": "April"}
+{"serial": 46157.0, "code": "[$-FC07]mmmm", "excel": "Mai"}
+{"serial": 46188.0, "code": "[$-FC07]mmmm", "excel": "Juni"}
+{"serial": 46218.0, "code": "[$-FC07]mmmm", "excel": "Juli"}
+{"serial": 46249.0, "code": "[$-FC07]mmmm", "excel": "August"}
+{"serial": 46280.0, "code": "[$-FC07]mmmm", "excel": "September"}
+{"serial": 46310.0, "code": "[$-FC07]mmmm", "excel": "Oktober"}
+{"serial": 46341.0, "code": "[$-FC07]mmmm", "excel": "November"}
+{"serial": 46371.0, "code": "[$-FC07]mmmm", "excel": "Dezember"}
+{"serial": 46037.0, "code": "[$-FC07]mmm", "excel": "Jan"}
+{"serial": 46068.0, "code": "[$-FC07]mmm", "excel": "Feb"}
+{"serial": 46096.0, "code": "[$-FC07]mmm", "excel": "Mrz"}
+{"serial": 46127.0, "code": "[$-FC07]mmm", "excel": "Apr"}
+{"serial": 46157.0, "code": "[$-FC07]mmm", "excel": "Mai"}
+{"serial": 46188.0, "code": "[$-FC07]mmm", "excel": "Jun"}
+{"serial": 46218.0, "code": "[$-FC07]mmm", "excel": "Jul"}
+{"serial": 46249.0, "code": "[$-FC07]mmm", "excel": "Aug"}
+{"serial": 46280.0, "code": "[$-FC07]mmm", "excel": "Sep"}
+{"serial": 46310.0, "code": "[$-FC07]mmm", "excel": "Okt"}
+{"serial": 46341.0, "code": "[$-FC07]mmm", "excel": "Nov"}
+{"serial": 46371.0, "code": "[$-FC07]mmm", "excel": "Dez"}
+{"serial": 46037.0, "code": "[$-FC27]mmmm", "excel": "sausio"}
+{"serial": 46068.0, "code": "[$-FC27]mmmm", "excel": "vasario"}
+{"serial": 46096.0, "code": "[$-FC27]mmmm", "excel": "kovo"}
+{"serial": 46127.0, "code": "[$-FC27]mmmm", "excel": "balandžio"}
+{"serial": 46157.0, "code": "[$-FC27]mmmm", "excel": "gegužės"}
+{"serial": 46188.0, "code": "[$-FC27]mmmm", "excel": "birželio"}
+{"serial": 46218.0, "code": "[$-FC27]mmmm", "excel": "liepos"}
+{"serial": 46249.0, "code": "[$-FC27]mmmm", "excel": "rugpjūčio"}
+{"serial": 46280.0, "code": "[$-FC27]mmmm", "excel": "rugsėjo"}
+{"serial": 46310.0, "code": "[$-FC27]mmmm", "excel": "spalio"}
+{"serial": 46341.0, "code": "[$-FC27]mmmm", "excel": "lapkričio"}
+{"serial": 46371.0, "code": "[$-FC27]mmmm", "excel": "gruodžio"}
+{"serial": 46037.0, "code": "[$-FC27]mmm", "excel": "saus."}
+{"serial": 46068.0, "code": "[$-FC27]mmm", "excel": "vas."}
+{"serial": 46096.0, "code": "[$-FC27]mmm", "excel": "kov."}
+{"serial": 46127.0, "code": "[$-FC27]mmm", "excel": "bal."}
+{"serial": 46157.0, "code": "[$-FC27]mmm", "excel": "geg."}
+{"serial": 46188.0, "code": "[$-FC27]mmm", "excel": "birž."}
+{"serial": 46218.0, "code": "[$-FC27]mmm", "excel": "liep."}
+{"serial": 46249.0, "code": "[$-FC27]mmm", "excel": "rugp."}
+{"serial": 46280.0, "code": "[$-FC27]mmm", "excel": "rugs."}
+{"serial": 46310.0, "code": "[$-FC27]mmm", "excel": "spal."}
+{"serial": 46341.0, "code": "[$-FC27]mmm", "excel": "lapkr."}
+{"serial": 46371.0, "code": "[$-FC27]mmm", "excel": "gruod."}
+{"serial": 46037.0, "code": "[$-E419]mmmm", "excel": "Январь"}
+{"serial": 46068.0, "code": "[$-E419]mmmm", "excel": "Февраль"}
+{"serial": 46096.0, "code": "[$-E419]mmmm", "excel": "Март"}
+{"serial": 46127.0, "code": "[$-E419]mmmm", "excel": "Апрель"}
+{"serial": 46157.0, "code": "[$-E419]mmmm", "excel": "Май"}
+{"serial": 46188.0, "code": "[$-E419]mmmm", "excel": "Июнь"}
+{"serial": 46218.0, "code": "[$-E419]mmmm", "excel": "Июль"}
+{"serial": 46249.0, "code": "[$-E419]mmmm", "excel": "Август"}
+{"serial": 46280.0, "code": "[$-E419]mmmm", "excel": "Сентябрь"}
+{"serial": 46310.0, "code": "[$-E419]mmmm", "excel": "Октябрь"}
+{"serial": 46341.0, "code": "[$-E419]mmmm", "excel": "Ноябрь"}
+{"serial": 46371.0, "code": "[$-E419]mmmm", "excel": "Декабрь"}
+{"serial": 46037.0, "code": "[$-E419]mmm", "excel": "янв"}
+{"serial": 46068.0, "code": "[$-E419]mmm", "excel": "фев"}
+{"serial": 46096.0, "code": "[$-E419]mmm", "excel": "мар"}
+{"serial": 46127.0, "code": "[$-E419]mmm", "excel": "апр"}
+{"serial": 46157.0, "code": "[$-E419]mmm", "excel": "май"}
+{"serial": 46188.0, "code": "[$-E419]mmm", "excel": "июн"}
+{"serial": 46218.0, "code": "[$-E419]mmm", "excel": "июл"}
+{"serial": 46249.0, "code": "[$-E419]mmm", "excel": "авг"}
+{"serial": 46280.0, "code": "[$-E419]mmm", "excel": "сен"}
+{"serial": 46310.0, "code": "[$-E419]mmm", "excel": "окт"}
+{"serial": 46341.0, "code": "[$-E419]mmm", "excel": "ноя"}
+{"serial": 46371.0, "code": "[$-E419]mmm", "excel": "дек"}
+{"serial": 46037.0, "code": "[$-F819]mmmm", "excel": "Января", "cellwright": "Январь", "why": "the months beside a day, for the country and not for the language"}
+{"serial": 46068.0, "code": "[$-F819]mmmm", "excel": "Февраля", "cellwright": "Февраль", "why": "the months beside a day, for the country and not for the language"}
+{"serial": 46096.0, "code": "[$-F819]mmmm", "excel": "Марта", "cellwright": "Март", "why": "the months beside a day, for the country and not for the language"}
+{"serial": 46127.0, "code": "[$-F819]mmmm", "excel": "Апреля", "cellwright": "Апрель", "why": "the months beside a day, for the country and not for the language"}
+{"serial": 46157.0, "code": "[$-F819]mmmm", "excel": "Мая", "cellwright": "Май", "why": "the months beside a day, for the country and not for the language"}
+{"serial": 46188.0, "code": "[$-F819]mmmm", "excel": "Июня", "cellwright": "Июнь", "why": "the months beside a day, for the country and not for the language"}
+{"serial": 46218.0, "code": "[$-F819]mmmm", "excel": "Июля", "cellwright": "Июль", "why": "the months beside a day, for the country and not for the language"}
+{"serial": 46249.0, "code": "[$-F819]mmmm", "excel": "Августа", "cellwright": "Август", "why": "the months beside a day, for the country and not for the language"}
+{"serial": 46280.0, "code": "[$-F819]mmmm", "excel": "Сентября", "cellwright": "Сентябрь", "why": "the months beside a day, for the country and not for the language"}
+{"serial": 46310.0, "code": "[$-F819]mmmm", "excel": "Октября", "cellwright": "Октябрь", "why": "the months beside a day, for the country and not for the language"}
+{"serial": 46341.0, "code": "[$-F819]mmmm", "excel": "Ноября", "cellwright": "Ноябрь", "why": "the months beside a day, for the country and not for the language"}
+{"serial": 46371.0, "code": "[$-F819]mmmm", "excel": "Декабря", "cellwright": "Декабрь", "why": "the months beside a day, for the country and not for the language"}
+{"serial": 46037.0, "code": "[$-F819]mmm", "excel": "янв"}
+{"serial": 46068.0, "code": "[$-F819]mmm", "excel": "фев"}
+{"serial": 46096.0, "code": "[$-F819]mmm", "excel": "мар"}
+{"serial": 46127.0, "code": "[$-F819]mmm", "excel": "апр"}
+{"serial": 46157.0, "code": "[$-F819]mmm", "excel": "май"}
+{"serial": 46188.0, "code": "[$-F819]mmm", "excel": "июн"}
+{"serial": 46218.0, "code": "[$-F819]mmm", "excel": "июл"}
+{"serial": 46249.0, "code": "[$-F819]mmm", "excel": "авг"}
+{"serial": 46280.0, "code": "[$-F819]mmm", "excel": "сен"}
+{"serial": 46310.0, "code": "[$-F819]mmm", "excel": "окт"}
+{"serial": 46341.0, "code": "[$-F819]mmm", "excel": "ноя"}
+{"serial": 46371.0, "code": "[$-F819]mmm", "excel": "дек"}
+{"serial": 46037.0, "code": "[$-0419]mmmm", "excel": "Январь"}
+{"serial": 46068.0, "code": "[$-0419]mmmm", "excel": "Февраль"}
+{"serial": 46096.0, "code": "[$-0419]mmmm", "excel": "Март"}
+{"serial": 46127.0, "code": "[$-0419]mmmm", "excel": "Апрель"}
+{"serial": 46157.0, "code": "[$-0419]mmmm", "excel": "Май"}
+{"serial": 46188.0, "code": "[$-0419]mmmm", "excel": "Июнь"}
+{"serial": 46218.0, "code": "[$-0419]mmmm", "excel": "Июль"}
+{"serial": 46249.0, "code": "[$-0419]mmmm", "excel": "Август"}
+{"serial": 46280.0, "code": "[$-0419]mmmm", "excel": "Сентябрь"}
+{"serial": 46310.0, "code": "[$-0419]mmmm", "excel": "Октябрь"}
+{"serial": 46341.0, "code": "[$-0419]mmmm", "excel": "Ноябрь"}
+{"serial": 46371.0, "code": "[$-0419]mmmm", "excel": "Декабрь"}
+{"serial": 46037.0, "code": "[$-0419]mmm", "excel": "янв"}
+{"serial": 46068.0, "code": "[$-0419]mmm", "excel": "фев"}
+{"serial": 46096.0, "code": "[$-0419]mmm", "excel": "мар"}
+{"serial": 46127.0, "code": "[$-0419]mmm", "excel": "апр"}
+{"serial": 46157.0, "code": "[$-0419]mmm", "excel": "май"}
+{"serial": 46188.0, "code": "[$-0419]mmm", "excel": "июн"}
+{"serial": 46218.0, "code": "[$-0419]mmm", "excel": "июл"}
+{"serial": 46249.0, "code": "[$-0419]mmm", "excel": "авг"}
+{"serial": 46280.0, "code": "[$-0419]mmm", "excel": "сен"}
+{"serial": 46310.0, "code": "[$-0419]mmm", "excel": "окт"}
+{"serial": 46341.0, "code": "[$-0419]mmm", "excel": "ноя"}
+{"serial": 46371.0, "code": "[$-0419]mmm", "excel": "дек"}
+{"serial": 46037.0, "code": "[$-00000419]mmmm", "excel": "Январь"}
+{"serial": 46068.0, "code": "[$-00000419]mmmm", "excel": "Февраль"}
+{"serial": 46096.0, "code": "[$-00000419]mmmm", "excel": "Март"}
+{"serial": 46127.0, "code": "[$-00000419]mmmm", "excel": "Апрель"}
+{"serial": 46157.0, "code": "[$-00000419]mmmm", "excel": "Май"}
+{"serial": 46188.0, "code": "[$-00000419]mmmm", "excel": "Июнь"}
+{"serial": 46218.0, "code": "[$-00000419]mmmm", "excel": "Июль"}
+{"serial": 46249.0, "code": "[$-00000419]mmmm", "excel": "Август"}
+{"serial": 46280.0, "code": "[$-00000419]mmmm", "excel": "Сентябрь"}
+{"serial": 46310.0, "code": "[$-00000419]mmmm", "excel": "Октябрь"}
+{"serial": 46341.0, "code": "[$-00000419]mmmm", "excel": "Ноябрь"}
+{"serial": 46371.0, "code": "[$-00000419]mmmm", "excel": "Декабрь"}
+{"serial": 46037.0, "code": "[$-00000419]mmm", "excel": "янв"}
+{"serial": 46068.0, "code": "[$-00000419]mmm", "excel": "фев"}
+{"serial": 46096.0, "code": "[$-00000419]mmm", "excel": "мар"}
+{"serial": 46127.0, "code": "[$-00000419]mmm", "excel": "апр"}
+{"serial": 46157.0, "code": "[$-00000419]mmm", "excel": "май"}
+{"serial": 46188.0, "code": "[$-00000419]mmm", "excel": "июн"}
+{"serial": 46218.0, "code": "[$-00000419]mmm", "excel": "июл"}
+{"serial": 46249.0, "code": "[$-00000419]mmm", "excel": "авг"}
+{"serial": 46280.0, "code": "[$-00000419]mmm", "excel": "сен"}
+{"serial": 46310.0, "code": "[$-00000419]mmm", "excel": "окт"}
+{"serial": 46341.0, "code": "[$-00000419]mmm", "excel": "ноя"}
+{"serial": 46371.0, "code": "[$-00000419]mmm", "excel": "дек"}
+{"serial": 46037.0, "code": "[$-419]mmmm", "excel": "Январь"}
+{"serial": 46068.0, "code": "[$-419]mmmm", "excel": "Февраль"}
+{"serial": 46096.0, "code": "[$-419]mmmm", "excel": "Март"}
+{"serial": 46127.0, "code": "[$-419]mmmm", "excel": "Апрель"}
+{"serial": 46157.0, "code": "[$-419]mmmm", "excel": "Май"}
+{"serial": 46188.0, "code": "[$-419]mmmm", "excel": "Июнь"}
+{"serial": 46218.0, "code": "[$-419]mmmm", "excel": "Июль"}
+{"serial": 46249.0, "code": "[$-419]mmmm", "excel": "Август"}
+{"serial": 46280.0, "code": "[$-419]mmmm", "excel": "Сентябрь"}
+{"serial": 46310.0, "code": "[$-419]mmmm", "excel": "Октябрь"}
+{"serial": 46341.0, "code": "[$-419]mmmm", "excel": "Ноябрь"}
+{"serial": 46371.0, "code": "[$-419]mmmm", "excel": "Декабрь"}
+{"serial": 46037.0, "code": "[$-419]mmm", "excel": "янв"}
+{"serial": 46068.0, "code": "[$-419]mmm", "excel": "фев"}
+{"serial": 46096.0, "code": "[$-419]mmm", "excel": "мар"}
+{"serial": 46127.0, "code": "[$-419]mmm", "excel": "апр"}
+{"serial": 46157.0, "code": "[$-419]mmm", "excel": "май"}
+{"serial": 46188.0, "code": "[$-419]mmm", "excel": "июн"}
+{"serial": 46218.0, "code": "[$-419]mmm", "excel": "июл"}
+{"serial": 46249.0, "code": "[$-419]mmm", "excel": "авг"}
+{"serial": 46280.0, "code": "[$-419]mmm", "excel": "сен"}
+{"serial": 46310.0, "code": "[$-419]mmm", "excel": "окт"}
+{"serial": 46341.0, "code": "[$-419]mmm", "excel": "ноя"}
+{"serial": 46371.0, "code": "[$-419]mmm", "excel": "дек"}
+{"serial": 46037.0, "code": "[$-0409]mmmm", "excel": "January"}
+{"serial": 46068.0, "code": "[$-0409]mmmm", "excel": "February"}
+{"serial": 46096.0, "code": "[$-0409]mmmm", "excel": "March"}
+{"serial": 46127.0, "code": "[$-0409]mmmm", "excel": "April"}
+{"serial": 46157.0, "code": "[$-0409]mmmm", "excel": "May"}
+{"serial": 46188.0, "code": "[$-0409]mmmm", "excel": "June"}
+{"serial": 46218.0, "code": "[$-0409]mmmm", "excel": "July"}
+{"serial": 46249.0, "code": "[$-0409]mmmm", "excel": "August"}
+{"serial": 46280.0, "code": "[$-0409]mmmm", "excel": "September"}
+{"serial": 46310.0, "code": "[$-0409]mmmm", "excel": "October"}
+{"serial": 46341.0, "code": "[$-0409]mmmm", "excel": "November"}
+{"serial": 46371.0, "code": "[$-0409]mmmm", "excel": "December"}
+{"serial": 46037.0, "code": "[$-0409]mmm", "excel": "Jan"}
+{"serial": 46068.0, "code": "[$-0409]mmm", "excel": "Feb"}
+{"serial": 46096.0, "code": "[$-0409]mmm", "excel": "Mar"}
+{"serial": 46127.0, "code": "[$-0409]mmm", "excel": "Apr"}
+{"serial": 46157.0, "code": "[$-0409]mmm", "excel": "May"}
+{"serial": 46188.0, "code": "[$-0409]mmm", "excel": "Jun"}
+{"serial": 46218.0, "code": "[$-0409]mmm", "excel": "Jul"}
+{"serial": 46249.0, "code": "[$-0409]mmm", "excel": "Aug"}
+{"serial": 46280.0, "code": "[$-0409]mmm", "excel": "Sep"}
+{"serial": 46310.0, "code": "[$-0409]mmm", "excel": "Oct"}
+{"serial": 46341.0, "code": "[$-0409]mmm", "excel": "Nov"}
+{"serial": 46371.0, "code": "[$-0409]mmm", "excel": "Dec"}
+{"serial": 46087.6, "code": "mmmm[$-419]", "excel": "Март"}
+{"serial": 46087.6, "code": "d [$-419]mmmm", "excel": "6 Март"}
+{"serial": 46087.6, "code": "[$€-407]mmmm", "excel": "€März"}
+{"serial": 46087.6, "code": "[$р.-419]mmmm", "excel": "р.Март"}
+{"serial": 46087.6, "code": "[$€]mmmm", "excel": "€Март", "cellwright": "€март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "0;[$-419]mmmm", "excel": "46088"}
+{"serial": 46087.6, "code": "[$-405]h AM/PM", "excel": "2 odp."}
+{"serial": 46087.6, "code": "[$-405]h am/pm", "excel": "2 odp."}
+{"serial": 46087.6, "code": "[$-405]h A/P", "excel": "2 odp."}
+{"serial": 46087.6, "code": "[$-405]h a/p", "excel": "2 odp."}
+{"serial": 46087.6, "code": "[$-404]h A/P", "excel": "2 下午"}
+{"serial": 46087.6, "code": "[$-409]h a/p", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-407]dd/mm/yyyy", "excel": "06.03.2026"}
+{"serial": 46087.6, "code": "[$-409]h:mm", "excel": "14:24"}
+{"serial": 46087.6, "code": "[$-409]mmmm d, yyyy;@", "excel": "March 6, 2026"}
+{"serial": 46087.6, "code": "[$-fc19]mmmm", "excel": "марта"}
+{"serial": 46087.6, "code": "[$-419]\"x\"mmmm", "excel": "xМарт"}
+{"serial": 46087.6, "code": "[Red][$-419]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-419][Red]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-404]yyyy", "excel": "2026"}
+{"serial": 46087.6, "code": "[$-411]ggge", "excel": "令和8", "cellwright": "ggge", "why": "a letter this library does not know"}
+{"serial": 46087.6, "code": "[$-411]e", "excel": "8", "cellwright": "e", "why": "a letter this library does not know"}
+{"serial": 46087.6, "code": "[$-411]aaa", "excel": "金", "cellwright": "aaa", "why": "a letter this library does not know"}
+{"serial": 46087.6, "code": "[$-411]aaaa", "excel": "金曜日", "cellwright": "aaaa", "why": "a letter this library does not know"}
+{"serial": 46087.6, "code": "[$-804]aaaa", "excel": "星期五", "cellwright": "aaaa", "why": "a letter this library does not know"}
+{"serial": 46087.6, "code": "aaaa", "excel": "пятница", "cellwright": "aaaa", "why": "a letter this library does not know"}
+{"serial": 46087.6, "code": "[$-419]aaaa", "excel": "пятница", "cellwright": "aaaa", "why": "a letter this library does not know"}
+{"serial": 46087.6, "code": "[$-409]aaa", "excel": "Fri", "cellwright": "aaa", "why": "a letter this library does not know"}
+{"serial": 46087.6, "code": "[$-xyz]mmmm", "excel": "Март", "cellwright": "март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-]mmmm", "excel": "Март", "cellwright": "март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-41]mmmm", "excel": "Machi"}
+{"serial": 46087.6, "code": "[$-4190]mmmm", "excel": "Март", "cellwright": "март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-419 ]mmmm", "excel": "Март", "cellwright": "март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-ru-RU]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-en-US]mmmm", "excel": "March"}
+{"serial": 46087.6, "code": "[$-de-DE,1]mmmm", "excel": "März"}
+{"serial": 46087.6, "code": "[$-ru-RU,1]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-x-sysdate]mmmm", "excel": "6 марта 2026 г.", "cellwright": "март", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-x-systime]mmmm", "excel": "14:24:00", "cellwright": "март", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-10409]mmmm", "excel": "March"}
+{"serial": 46087.6, "code": "[$-1040A]mmmm", "excel": "marzo"}
+{"serial": 46087.6, "code": "[$-1040A]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-101040A]mmmm", "excel": "marzo"}
+{"serial": 46087.6, "code": "[$-2000000]d", "excel": "٦", "cellwright": "6", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-3000000]d", "excel": "۶", "cellwright": "6", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-4000000]d", "excel": "६", "cellwright": "6", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-B2]d", "excel": "6"}
+{"serial": 46087.6, "code": "[$-1070000]d", "excel": "6"}
+{"serial": 46087.6, "code": "[$-1070419]d mmmm yyyy", "excel": "6 มีนาคม 2569", "cellwright": "6 Март 2026", "why": "another calendar"}
+{"serial": 46087.6, "code": "[$-60407]mmmm yyyy", "excel": "Ramadan 1447", "cellwright": "März 2026", "why": "another calendar"}
+{"serial": 46087.6, "code": "[$-101041E]yyyy", "excel": "2026"}
+{"serial": 46087.6, "code": "[$-107041E]yyyy", "excel": "2569", "cellwright": "2026", "why": "another calendar"}
+{"serial": 46087.6, "code": "[$-41E]yyyy", "excel": "2026"}
+{"serial": 46087.6, "code": "[$-401]yyyy", "excel": "2026"}
+{"serial": 46087.6, "code": "[$-1060401]yyyy", "excel": "1447", "cellwright": "2026", "why": "another calendar"}
+{"serial": 46087.6, "code": "[$-ru-RU,FC19]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-ru-RU,FC19]ddd", "excel": "Пт"}
+{"serial": 46087.6, "code": "[$-ru-RU,FC19]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-ru-RU,F419]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-ru-RU,F419]ddd", "excel": "Пт"}
+{"serial": 46087.6, "code": "[$-ru-RU,F419]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-uk-UA,FC22]mmmm", "excel": "березень"}
+{"serial": 46087.6, "code": "[$-uk-UA,FC22]ddd", "excel": "Пт"}
+{"serial": 46087.6, "code": "[$-uk-UA,FC22]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-ru-RU,419]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-ru-RU,419]ddd", "excel": "Пт"}
+{"serial": 46087.6, "code": "[$-ru-RU,419]h AM/PM", "excel": "२ PM", "cellwright": "2 PM", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-de-DE,FC19]mmmm", "excel": "März"}
+{"serial": 46087.6, "code": "[$-de-DE,FC19]ddd", "excel": "Fr"}
+{"serial": 46087.6, "code": "[$-de-DE,FC19]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-ru]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-ru]ddd", "excel": "Пт"}
+{"serial": 46087.6, "code": "[$-ru]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-en]mmmm", "excel": "March"}
+{"serial": 46087.6, "code": "[$-en]ddd", "excel": "Fri"}
+{"serial": 46087.6, "code": "[$-en]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-de]mmmm", "excel": "März"}
+{"serial": 46087.6, "code": "[$-de]ddd", "excel": "Fr"}
+{"serial": 46087.6, "code": "[$-de]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-fa]mmmm", "excel": "مارس"}
+{"serial": 46087.6, "code": "[$-fa]ddd", "excel": "جمعه"}
+{"serial": 46087.6, "code": "[$-fa]h AM/PM", "excel": "2 ب.ظ"}
+{"serial": 46087.6, "code": "[$-ca]mmmm", "excel": "març"}
+{"serial": 46087.6, "code": "[$-ca]ddd", "excel": "dv."}
+{"serial": 46087.6, "code": "[$-ca]h AM/PM", "excel": "2 p. m."}
+{"serial": 46087.6, "code": "[$-da]mmmm", "excel": "marts"}
+{"serial": 46087.6, "code": "[$-da]ddd", "excel": "fr"}
+{"serial": 46087.6, "code": "[$-da]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-cs]mmmm", "excel": "březen"}
+{"serial": 46087.6, "code": "[$-cs]ddd", "excel": "pá"}
+{"serial": 46087.6, "code": "[$-cs]h AM/PM", "excel": "2 odp."}
+{"serial": 46087.6, "code": "[$-be]mmmm", "excel": "сакавік"}
+{"serial": 46087.6, "code": "[$-be]ddd", "excel": "пт"}
+{"serial": 46087.6, "code": "[$-be]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-ru-MD]mmmm", "excel": "март"}
+{"serial": 46087.6, "code": "[$-ru-MD]ddd", "excel": "пт"}
+{"serial": 46087.6, "code": "[$-ru-MD]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-en-GB]mmmm", "excel": "March"}
+{"serial": 46087.6, "code": "[$-en-GB]ddd", "excel": "Fri"}
+{"serial": 46087.6, "code": "[$-en-GB]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-en-001]mmmm", "excel": "March"}
+{"serial": 46087.6, "code": "[$-en-001]ddd", "excel": "Fri"}
+{"serial": 46087.6, "code": "[$-en-001]h AM/PM", "excel": "2 pm", "cellwright": "2 PM", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-en-AT]mmmm", "excel": "March"}
+{"serial": 46087.6, "code": "[$-en-AT]ddd", "excel": "Fri"}
+{"serial": 46087.6, "code": "[$-en-AT]h AM/PM", "excel": "2 pm", "cellwright": "2 PM", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-en-ZZ]mmmm", "excel": "March"}
+{"serial": 46087.6, "code": "[$-en-ZZ]ddd", "excel": "Fri"}
+{"serial": 46087.6, "code": "[$-en-ZZ]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-xx-YY]mmmm", "excel": "Март", "cellwright": "март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-xx-YY]ddd", "excel": "Пт", "cellwright": "пт", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-xx-YY]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-ja-JP-x-gannen]mmmm", "excel": "3月"}
+{"serial": 46087.6, "code": "[$-ja-JP-x-gannen]ddd", "excel": "金"}
+{"serial": 46087.6, "code": "[$-ja-JP-x-gannen]h AM/PM", "excel": "2 午後"}
+{"serial": 46087.6, "code": "[$-zh-Hans-CN]mmmm", "excel": "三月"}
+{"serial": 46087.6, "code": "[$-zh-Hans-CN]ddd", "excel": "周五"}
+{"serial": 46087.6, "code": "[$-zh-Hans-CN]h AM/PM", "excel": "2 下午"}
+{"serial": 46087.6, "code": "[$-zh-CN]mmmm", "excel": "三月"}
+{"serial": 46087.6, "code": "[$-zh-CN]ddd", "excel": "周五"}
+{"serial": 46087.6, "code": "[$-zh-CN]h AM/PM", "excel": "2 下午"}
+{"serial": 46087.6, "code": "[$-zh-TW]mmmm", "excel": "三月"}
+{"serial": 46087.6, "code": "[$-zh-TW]ddd", "excel": "週五"}
+{"serial": 46087.6, "code": "[$-zh-TW]h AM/PM", "excel": "2 下午"}
+{"serial": 46087.6, "code": "[$-zh-Hant-TW]mmmm", "excel": "三月"}
+{"serial": 46087.6, "code": "[$-zh-Hant-TW]ddd", "excel": "週五"}
+{"serial": 46087.6, "code": "[$-zh-Hant-TW]h AM/PM", "excel": "2 下午"}
+{"serial": 46087.6, "code": "[$-sr-Latn-RS]mmmm", "excel": "mart"}
+{"serial": 46087.6, "code": "[$-sr-Latn-RS]ddd", "excel": "pet"}
+{"serial": 46087.6, "code": "[$-sr-Latn-RS]h AM/PM", "excel": "2 po podne"}
+{"serial": 46087.6, "code": "[$-sr-Cyrl-RS]mmmm", "excel": "март"}
+{"serial": 46087.6, "code": "[$-sr-Cyrl-RS]ddd", "excel": "пет."}
+{"serial": 46087.6, "code": "[$-sr-Cyrl-RS]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-sr]mmmm", "excel": "mart"}
+{"serial": 46087.6, "code": "[$-sr]ddd", "excel": "pet", "cellwright": "pet.", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-sr]h AM/PM", "excel": "2 po podne", "cellwright": "2 PM", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-es-419]mmmm", "excel": "marzo"}
+{"serial": 46087.6, "code": "[$-es-419]ddd", "excel": "vie.", "cellwright": "vi.", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-es-419]h AM/PM", "excel": "2 p.m.", "cellwright": "2 PM", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-es-ES]mmmm", "excel": "marzo"}
+{"serial": 46087.6, "code": "[$-es-ES]ddd", "excel": "vi."}
+{"serial": 46087.6, "code": "[$-es-ES]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-es-ES_tradnl]mmmm", "excel": "marzo"}
+{"serial": 46087.6, "code": "[$-es-ES_tradnl]ddd", "excel": "vi."}
+{"serial": 46087.6, "code": "[$-es-ES_tradnl]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-RU-ru]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-RU-ru]ddd", "excel": "Пт"}
+{"serial": 46087.6, "code": "[$-RU-ru]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-ru_RU]mmmm", "excel": "Март", "cellwright": "март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-ru_RU]ddd", "excel": "Пт", "cellwright": "пт", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-ru_RU]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-ru-RU,10419]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-ru-RU,10419]ddd", "excel": "Пт"}
+{"serial": 46087.6, "code": "[$-ru-RU,10419]h AM/PM", "excel": "२ PM", "cellwright": "2 PM", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-ru-RU,1010419]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-ru-RU,1010419]ddd", "excel": "Пт"}
+{"serial": 46087.6, "code": "[$-ru-RU,1010419]h AM/PM", "excel": "२ PM", "cellwright": "2 PM", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-ru-RU,2000419]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-ru-RU,2000419]ddd", "excel": "Пт"}
+{"serial": 46087.6, "code": "[$-ru-RU,2000419]h AM/PM", "excel": "२ PM", "cellwright": "2 PM", "why": "the digits of another script"}
+{"serial": 46087.6, "code": "[$-ru-RU,2]mmmm", "excel": "March", "cellwright": "Март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-ru-RU,2]ddd", "excel": "Fri", "cellwright": "Пт", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-ru-RU,2]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-ru-RU,x]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-ru-RU,x]ddd", "excel": "Пт"}
+{"serial": 46087.6, "code": "[$-ru-RU,x]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-lt-LT,FC27]mmmm", "excel": "kovas"}
+{"serial": 46087.6, "code": "[$-lt-LT,FC27]ddd", "excel": "pn"}
+{"serial": 46087.6, "code": "[$-lt-LT,FC27]h AM/PM", "excel": "2 popiet"}
+{"serial": 46087.6, "code": "[$-x-sysdate,1]mmmm", "excel": "6 марта 2026 г.", "cellwright": "март", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-x-sysdate,1]ddd", "excel": "6 марта 2026 г.", "cellwright": "пт", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-x-sysdate,1]h AM/PM", "excel": "6 марта 2026 г.", "cellwright": "2 PM", "why": "the system's own long date or time"}
+{"serial": 46087.6, "code": "[$-ru-RU-x]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-ru-RU-x]ddd", "excel": "Пт"}
+{"serial": 46087.6, "code": "[$-ru-RU-x]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-kk-KZ]mmmm", "excel": "Наурыз"}
+{"serial": 46087.6, "code": "[$-kk-KZ]ddd", "excel": "жұм"}
+{"serial": 46087.6, "code": "[$-kk-KZ]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-kk-Cyrl-KZ]mmmm", "excel": "Наурыз"}
+{"serial": 46087.6, "code": "[$-kk-Cyrl-KZ]ddd", "excel": "жұм"}
+{"serial": 46087.6, "code": "[$-kk-Cyrl-KZ]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-uz-Latn-UZ]mmmm", "excel": "Mart"}
+{"serial": 46087.6, "code": "[$-uz-Latn-UZ]ddd", "excel": "Jum"}
+{"serial": 46087.6, "code": "[$-uz-Latn-UZ]h AM/PM", "excel": "2 TK"}
+{"serial": 46087.6, "code": "[$-az-Latn-AZ]mmmm", "excel": "mart"}
+{"serial": 46087.6, "code": "[$-az-Latn-AZ]ddd", "excel": "C."}
+{"serial": 46087.6, "code": "[$-az-Latn-AZ]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-bs-Latn-BA]mmmm", "excel": "mart"}
+{"serial": 46087.6, "code": "[$-bs-Latn-BA]ddd", "excel": "pet"}
+{"serial": 46087.6, "code": "[$-bs-Latn-BA]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-mn-MN]mmmm", "excel": "Гуравдугаар сар"}
+{"serial": 46087.6, "code": "[$-mn-MN]ddd", "excel": "Ба"}
+{"serial": 46087.6, "code": "[$-mn-MN]h AM/PM", "excel": "2 ү.х."}
+{"serial": 46087.6, "code": "[$-fr-FR]mmmm", "excel": "mars"}
+{"serial": 46087.6, "code": "[$-fr-FR]ddd", "excel": "ven."}
+{"serial": 46087.6, "code": "[$-fr-FR]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-fr-CH]mmmm", "excel": "mars"}
+{"serial": 46087.6, "code": "[$-fr-CH]ddd", "excel": "ven."}
+{"serial": 46087.6, "code": "[$-fr-CH]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-no-NO]mmmm", "excel": "mars", "cellwright": "март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-no-NO]ddd", "excel": "fre.", "cellwright": "пт", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-no-NO]h AM/PM", "excel": "2 p.m.", "cellwright": "2 PM", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-nb-NO]mmmm", "excel": "mars"}
+{"serial": 46087.6, "code": "[$-nb-NO]ddd", "excel": "fre"}
+{"serial": 46087.6, "code": "[$-nb-NO]h AM/PM", "excel": "2 p.m."}
+{"serial": 46087.6, "code": "[$-nn-NO]mmmm", "excel": "mars"}
+{"serial": 46087.6, "code": "[$-nn-NO]ddd", "excel": "fre"}
+{"serial": 46087.6, "code": "[$-nn-NO]h AM/PM", "excel": "2 e.m."}
+{"serial": 46087.6, "code": "[$-pt-BR]mmmm", "excel": "março"}
+{"serial": 46087.6, "code": "[$-pt-BR]ddd", "excel": "sex"}
+{"serial": 46087.6, "code": "[$-pt-BR]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-iw-IL]mmmm", "excel": "March", "cellwright": "март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-iw-IL]ddd", "excel": "יום ו", "cellwright": "пт", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-iw-IL]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-he-IL]mmmm", "excel": "מרץ"}
+{"serial": 46087.6, "code": "[$-he-IL]ddd", "excel": "יום ו"}
+{"serial": 46087.6, "code": "[$-he-IL]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-419,1]mmmm", "excel": "Март", "cellwright": "март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-419,1]ddd", "excel": "Пт", "cellwright": "пт", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-419,1]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-FC19,1]mmmm", "excel": "Март", "cellwright": "март", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-FC19,1]ddd", "excel": "Пт", "cellwright": "пт", "why": "a mark that names no language, or a language in more than one way"}
+{"serial": 46087.6, "code": "[$-FC19,1]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-000419]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-000419]ddd", "excel": "Пт"}
+{"serial": 46087.6, "code": "[$-000419]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-0000000419]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-0000000419]ddd", "excel": "Пт"}
+{"serial": 46087.6, "code": "[$-0000000419]h AM/PM", "excel": "2 PM"}
+{"serial": 46087.6, "code": "[$-100000419]mmmm", "excel": "Март"}
+{"serial": 46087.6, "code": "[$-100000419]ddd", "excel": "Пт"}
+{"serial": 46087.6, "code": "[$-100000419]h AM/PM", "excel": "2 PM"}
+{"serial": 46037.0, "code": "[$-401]mmmm", "excel": "يناير"}
+{"serial": 46157.0, "code": "[$-401]mmmm", "excel": "مايو"}
+{"serial": 46310.0, "code": "[$-401]mmmm", "excel": "أكتوبر"}
+{"serial": 46068.0, "code": "[$-401]mmm", "excel": "فبراير"}
+{"serial": 46280.0, "code": "[$-401]mmm", "excel": "سبتمبر"}
+{"serial": 46084.0, "code": "[$-401]dddd", "excel": "الثلاثاء"}
+{"serial": 46088.0, "code": "[$-401]dddd", "excel": "السبت"}
+{"serial": 46085.0, "code": "[$-401]ddd", "excel": "الأربعاء"}
+{"serial": 46082.75, "code": "[$-401]h AM/PM", "excel": "6 م"}
+{"serial": 46037.0, "code": "[$-402]mmmm", "excel": "януари"}
+{"serial": 46157.0, "code": "[$-402]mmmm", "excel": "май"}
+{"serial": 46310.0, "code": "[$-402]mmmm", "excel": "октомври"}
+{"serial": 46068.0, "code": "[$-402]mmm", "excel": "фев"}
+{"serial": 46280.0, "code": "[$-402]mmm", "excel": "сеп"}
+{"serial": 46084.0, "code": "[$-402]dddd", "excel": "вторник"}
+{"serial": 46088.0, "code": "[$-402]dddd", "excel": "събота"}
+{"serial": 46085.0, "code": "[$-402]ddd", "excel": "ср"}
+{"serial": 46082.75, "code": "[$-402]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-403]mmmm", "excel": "gener"}
+{"serial": 46157.0, "code": "[$-403]mmmm", "excel": "maig"}
+{"serial": 46310.0, "code": "[$-403]mmmm", "excel": "octubre"}
+{"serial": 46068.0, "code": "[$-403]mmm", "excel": "febr."}
+{"serial": 46280.0, "code": "[$-403]mmm", "excel": "set."}
+{"serial": 46084.0, "code": "[$-403]dddd", "excel": "dimarts"}
+{"serial": 46088.0, "code": "[$-403]dddd", "excel": "dissabte"}
+{"serial": 46085.0, "code": "[$-403]ddd", "excel": "dc."}
+{"serial": 46082.75, "code": "[$-403]h AM/PM", "excel": "6 p. m."}
+{"serial": 46037.0, "code": "[$-404]mmmm", "excel": "一月"}
+{"serial": 46157.0, "code": "[$-404]mmmm", "excel": "五月"}
+{"serial": 46310.0, "code": "[$-404]mmmm", "excel": "十月"}
+{"serial": 46068.0, "code": "[$-404]mmm", "excel": "二月"}
+{"serial": 46280.0, "code": "[$-404]mmm", "excel": "九月"}
+{"serial": 46084.0, "code": "[$-404]dddd", "excel": "星期二"}
+{"serial": 46088.0, "code": "[$-404]dddd", "excel": "星期六"}
+{"serial": 46085.0, "code": "[$-404]ddd", "excel": "週三"}
+{"serial": 46082.75, "code": "[$-404]h AM/PM", "excel": "6 下午"}
+{"serial": 46037.0, "code": "[$-405]mmmm", "excel": "leden"}
+{"serial": 46157.0, "code": "[$-405]mmmm", "excel": "květen"}
+{"serial": 46310.0, "code": "[$-405]mmmm", "excel": "říjen"}
+{"serial": 46068.0, "code": "[$-405]mmm", "excel": "II"}
+{"serial": 46280.0, "code": "[$-405]mmm", "excel": "IX"}
+{"serial": 46084.0, "code": "[$-405]dddd", "excel": "úterý"}
+{"serial": 46088.0, "code": "[$-405]dddd", "excel": "sobota"}
+{"serial": 46085.0, "code": "[$-405]ddd", "excel": "st"}
+{"serial": 46082.75, "code": "[$-405]h AM/PM", "excel": "6 odp."}
+{"serial": 46037.0, "code": "[$-406]mmmm", "excel": "januar"}
+{"serial": 46157.0, "code": "[$-406]mmmm", "excel": "maj"}
+{"serial": 46310.0, "code": "[$-406]mmmm", "excel": "oktober"}
+{"serial": 46068.0, "code": "[$-406]mmm", "excel": "feb"}
+{"serial": 46280.0, "code": "[$-406]mmm", "excel": "sep"}
+{"serial": 46084.0, "code": "[$-406]dddd", "excel": "tirsdag"}
+{"serial": 46088.0, "code": "[$-406]dddd", "excel": "lørdag"}
+{"serial": 46085.0, "code": "[$-406]ddd", "excel": "on"}
+{"serial": 46082.75, "code": "[$-406]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-407]mmmm", "excel": "Januar"}
+{"serial": 46157.0, "code": "[$-407]mmmm", "excel": "Mai"}
+{"serial": 46310.0, "code": "[$-407]mmmm", "excel": "Oktober"}
+{"serial": 46068.0, "code": "[$-407]mmm", "excel": "Feb"}
+{"serial": 46280.0, "code": "[$-407]mmm", "excel": "Sep"}
+{"serial": 46084.0, "code": "[$-407]dddd", "excel": "Dienstag"}
+{"serial": 46088.0, "code": "[$-407]dddd", "excel": "Samstag"}
+{"serial": 46085.0, "code": "[$-407]ddd", "excel": "Mi"}
+{"serial": 46082.75, "code": "[$-407]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-408]mmmm", "excel": "Ιανουάριος"}
+{"serial": 46157.0, "code": "[$-408]mmmm", "excel": "Μάιος"}
+{"serial": 46310.0, "code": "[$-408]mmmm", "excel": "Οκτώβριος"}
+{"serial": 46068.0, "code": "[$-408]mmm", "excel": "Φεβ"}
+{"serial": 46280.0, "code": "[$-408]mmm", "excel": "Σεπ"}
+{"serial": 46084.0, "code": "[$-408]dddd", "excel": "Τρίτη"}
+{"serial": 46088.0, "code": "[$-408]dddd", "excel": "Σάββατο"}
+{"serial": 46085.0, "code": "[$-408]ddd", "excel": "Τετ"}
+{"serial": 46082.75, "code": "[$-408]h AM/PM", "excel": "6 μμ"}
+{"serial": 46037.0, "code": "[$-409]mmmm", "excel": "January"}
+{"serial": 46157.0, "code": "[$-409]mmmm", "excel": "May"}
+{"serial": 46310.0, "code": "[$-409]mmmm", "excel": "October"}
+{"serial": 46068.0, "code": "[$-409]mmm", "excel": "Feb"}
+{"serial": 46280.0, "code": "[$-409]mmm", "excel": "Sep"}
+{"serial": 46084.0, "code": "[$-409]dddd", "excel": "Tuesday"}
+{"serial": 46088.0, "code": "[$-409]dddd", "excel": "Saturday"}
+{"serial": 46085.0, "code": "[$-409]ddd", "excel": "Wed"}
+{"serial": 46082.75, "code": "[$-409]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-40A]mmmm", "excel": "enero"}
+{"serial": 46157.0, "code": "[$-40A]mmmm", "excel": "mayo"}
+{"serial": 46310.0, "code": "[$-40A]mmmm", "excel": "octubre"}
+{"serial": 46068.0, "code": "[$-40A]mmm", "excel": "feb."}
+{"serial": 46280.0, "code": "[$-40A]mmm", "excel": "sep."}
+{"serial": 46084.0, "code": "[$-40A]dddd", "excel": "martes"}
+{"serial": 46088.0, "code": "[$-40A]dddd", "excel": "sábado"}
+{"serial": 46085.0, "code": "[$-40A]ddd", "excel": "mi."}
+{"serial": 46082.75, "code": "[$-40A]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-40B]mmmm", "excel": "tammikuu"}
+{"serial": 46157.0, "code": "[$-40B]mmmm", "excel": "toukokuu"}
+{"serial": 46310.0, "code": "[$-40B]mmmm", "excel": "lokakuu"}
+{"serial": 46068.0, "code": "[$-40B]mmm", "excel": "helmi"}
+{"serial": 46280.0, "code": "[$-40B]mmm", "excel": "syys"}
+{"serial": 46084.0, "code": "[$-40B]dddd", "excel": "tiistai"}
+{"serial": 46088.0, "code": "[$-40B]dddd", "excel": "lauantai"}
+{"serial": 46085.0, "code": "[$-40B]ddd", "excel": "ke"}
+{"serial": 46082.75, "code": "[$-40B]h AM/PM", "excel": "6 ip."}
+{"serial": 46037.0, "code": "[$-40C]mmmm", "excel": "janvier"}
+{"serial": 46157.0, "code": "[$-40C]mmmm", "excel": "mai"}
+{"serial": 46310.0, "code": "[$-40C]mmmm", "excel": "octobre"}
+{"serial": 46068.0, "code": "[$-40C]mmm", "excel": "févr."}
+{"serial": 46280.0, "code": "[$-40C]mmm", "excel": "sept."}
+{"serial": 46084.0, "code": "[$-40C]dddd", "excel": "mardi"}
+{"serial": 46088.0, "code": "[$-40C]dddd", "excel": "samedi"}
+{"serial": 46085.0, "code": "[$-40C]ddd", "excel": "mer."}
+{"serial": 46082.75, "code": "[$-40C]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-40D]mmmm", "excel": "ינואר"}
+{"serial": 46157.0, "code": "[$-40D]mmmm", "excel": "מאי"}
+{"serial": 46310.0, "code": "[$-40D]mmmm", "excel": "אוקטובר"}
+{"serial": 46068.0, "code": "[$-40D]mmm", "excel": "פבר"}
+{"serial": 46280.0, "code": "[$-40D]mmm", "excel": "ספט"}
+{"serial": 46084.0, "code": "[$-40D]dddd", "excel": "יום שלישי"}
+{"serial": 46088.0, "code": "[$-40D]dddd", "excel": "שבת"}
+{"serial": 46085.0, "code": "[$-40D]ddd", "excel": "יום ד"}
+{"serial": 46082.75, "code": "[$-40D]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-40E]mmmm", "excel": "január"}
+{"serial": 46157.0, "code": "[$-40E]mmmm", "excel": "május"}
+{"serial": 46310.0, "code": "[$-40E]mmmm", "excel": "október"}
+{"serial": 46068.0, "code": "[$-40E]mmm", "excel": "febr."}
+{"serial": 46280.0, "code": "[$-40E]mmm", "excel": "szept."}
+{"serial": 46084.0, "code": "[$-40E]dddd", "excel": "kedd"}
+{"serial": 46088.0, "code": "[$-40E]dddd", "excel": "szombat"}
+{"serial": 46085.0, "code": "[$-40E]ddd", "excel": "Sze"}
+{"serial": 46082.75, "code": "[$-40E]h AM/PM", "excel": "6 du."}
+{"serial": 46037.0, "code": "[$-40F]mmmm", "excel": "janúar"}
+{"serial": 46157.0, "code": "[$-40F]mmmm", "excel": "maí"}
+{"serial": 46310.0, "code": "[$-40F]mmmm", "excel": "október"}
+{"serial": 46068.0, "code": "[$-40F]mmm", "excel": "feb."}
+{"serial": 46280.0, "code": "[$-40F]mmm", "excel": "sep."}
+{"serial": 46084.0, "code": "[$-40F]dddd", "excel": "þriðjudagur"}
+{"serial": 46088.0, "code": "[$-40F]dddd", "excel": "laugardagur"}
+{"serial": 46085.0, "code": "[$-40F]ddd", "excel": "mið."}
+{"serial": 46082.75, "code": "[$-40F]h AM/PM", "excel": "6 e.h."}
+{"serial": 46037.0, "code": "[$-410]mmmm", "excel": "gennaio"}
+{"serial": 46157.0, "code": "[$-410]mmmm", "excel": "maggio"}
+{"serial": 46310.0, "code": "[$-410]mmmm", "excel": "ottobre"}
+{"serial": 46068.0, "code": "[$-410]mmm", "excel": "feb"}
+{"serial": 46280.0, "code": "[$-410]mmm", "excel": "set"}
+{"serial": 46084.0, "code": "[$-410]dddd", "excel": "martedì"}
+{"serial": 46088.0, "code": "[$-410]dddd", "excel": "sabato"}
+{"serial": 46085.0, "code": "[$-410]ddd", "excel": "mer"}
+{"serial": 46082.75, "code": "[$-410]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-411]mmmm", "excel": "1月"}
+{"serial": 46157.0, "code": "[$-411]mmmm", "excel": "5月"}
+{"serial": 46310.0, "code": "[$-411]mmmm", "excel": "10月"}
+{"serial": 46068.0, "code": "[$-411]mmm", "excel": "2"}
+{"serial": 46280.0, "code": "[$-411]mmm", "excel": "9"}
+{"serial": 46084.0, "code": "[$-411]dddd", "excel": "火曜日"}
+{"serial": 46088.0, "code": "[$-411]dddd", "excel": "土曜日"}
+{"serial": 46085.0, "code": "[$-411]ddd", "excel": "水"}
+{"serial": 46082.75, "code": "[$-411]h AM/PM", "excel": "6 午後"}
+{"serial": 46037.0, "code": "[$-412]mmmm", "excel": "1월"}
+{"serial": 46157.0, "code": "[$-412]mmmm", "excel": "5월"}
+{"serial": 46310.0, "code": "[$-412]mmmm", "excel": "10월"}
+{"serial": 46068.0, "code": "[$-412]mmm", "excel": "2"}
+{"serial": 46280.0, "code": "[$-412]mmm", "excel": "9"}
+{"serial": 46084.0, "code": "[$-412]dddd", "excel": "화요일"}
+{"serial": 46088.0, "code": "[$-412]dddd", "excel": "토요일"}
+{"serial": 46085.0, "code": "[$-412]ddd", "excel": "수"}
+{"serial": 46082.75, "code": "[$-412]h AM/PM", "excel": "6 오후"}
+{"serial": 46037.0, "code": "[$-413]mmmm", "excel": "januari"}
+{"serial": 46157.0, "code": "[$-413]mmmm", "excel": "mei"}
+{"serial": 46310.0, "code": "[$-413]mmmm", "excel": "oktober"}
+{"serial": 46068.0, "code": "[$-413]mmm", "excel": "feb"}
+{"serial": 46280.0, "code": "[$-413]mmm", "excel": "sep"}
+{"serial": 46084.0, "code": "[$-413]dddd", "excel": "dinsdag"}
+{"serial": 46088.0, "code": "[$-413]dddd", "excel": "zaterdag"}
+{"serial": 46085.0, "code": "[$-413]ddd", "excel": "wo"}
+{"serial": 46082.75, "code": "[$-413]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-414]mmmm", "excel": "januar"}
+{"serial": 46157.0, "code": "[$-414]mmmm", "excel": "mai"}
+{"serial": 46310.0, "code": "[$-414]mmmm", "excel": "oktober"}
+{"serial": 46068.0, "code": "[$-414]mmm", "excel": "feb"}
+{"serial": 46280.0, "code": "[$-414]mmm", "excel": "sep"}
+{"serial": 46084.0, "code": "[$-414]dddd", "excel": "tirsdag"}
+{"serial": 46088.0, "code": "[$-414]dddd", "excel": "lørdag"}
+{"serial": 46085.0, "code": "[$-414]ddd", "excel": "ons"}
+{"serial": 46082.75, "code": "[$-414]h AM/PM", "excel": "6 p.m."}
+{"serial": 46037.0, "code": "[$-415]mmmm", "excel": "styczeń"}
+{"serial": 46157.0, "code": "[$-415]mmmm", "excel": "maj"}
+{"serial": 46310.0, "code": "[$-415]mmmm", "excel": "październik"}
+{"serial": 46068.0, "code": "[$-415]mmm", "excel": "lut"}
+{"serial": 46280.0, "code": "[$-415]mmm", "excel": "wrz"}
+{"serial": 46084.0, "code": "[$-415]dddd", "excel": "wtorek"}
+{"serial": 46088.0, "code": "[$-415]dddd", "excel": "sobota"}
+{"serial": 46085.0, "code": "[$-415]ddd", "excel": "śr."}
+{"serial": 46082.75, "code": "[$-415]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-416]mmmm", "excel": "janeiro"}
+{"serial": 46157.0, "code": "[$-416]mmmm", "excel": "maio"}
+{"serial": 46310.0, "code": "[$-416]mmmm", "excel": "outubro"}
+{"serial": 46068.0, "code": "[$-416]mmm", "excel": "fev"}
+{"serial": 46280.0, "code": "[$-416]mmm", "excel": "set"}
+{"serial": 46084.0, "code": "[$-416]dddd", "excel": "terça-feira"}
+{"serial": 46088.0, "code": "[$-416]dddd", "excel": "sábado"}
+{"serial": 46085.0, "code": "[$-416]ddd", "excel": "qua"}
+{"serial": 46082.75, "code": "[$-416]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-418]mmmm", "excel": "ianuarie"}
+{"serial": 46157.0, "code": "[$-418]mmmm", "excel": "mai"}
+{"serial": 46310.0, "code": "[$-418]mmmm", "excel": "octombrie"}
+{"serial": 46068.0, "code": "[$-418]mmm", "excel": "feb."}
+{"serial": 46280.0, "code": "[$-418]mmm", "excel": "sept."}
+{"serial": 46084.0, "code": "[$-418]dddd", "excel": "marți"}
+{"serial": 46088.0, "code": "[$-418]dddd", "excel": "sâmbătă"}
+{"serial": 46085.0, "code": "[$-418]ddd", "excel": "mie."}
+{"serial": 46082.75, "code": "[$-418]h AM/PM", "excel": "6 p.m."}
+{"serial": 46084.0, "code": "[$-419]dddd", "excel": "вторник"}
+{"serial": 46088.0, "code": "[$-419]dddd", "excel": "суббота"}
+{"serial": 46085.0, "code": "[$-419]ddd", "excel": "Ср"}
+{"serial": 46082.75, "code": "[$-419]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-41A]mmmm", "excel": "siječanj"}
+{"serial": 46157.0, "code": "[$-41A]mmmm", "excel": "svibanj"}
+{"serial": 46310.0, "code": "[$-41A]mmmm", "excel": "listopad"}
+{"serial": 46068.0, "code": "[$-41A]mmm", "excel": "vlj"}
+{"serial": 46280.0, "code": "[$-41A]mmm", "excel": "ruj"}
+{"serial": 46084.0, "code": "[$-41A]dddd", "excel": "utorak"}
+{"serial": 46088.0, "code": "[$-41A]dddd", "excel": "subota"}
+{"serial": 46085.0, "code": "[$-41A]ddd", "excel": "sri"}
+{"serial": 46082.75, "code": "[$-41A]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-41B]mmmm", "excel": "január"}
+{"serial": 46157.0, "code": "[$-41B]mmmm", "excel": "máj"}
+{"serial": 46310.0, "code": "[$-41B]mmmm", "excel": "október"}
+{"serial": 46068.0, "code": "[$-41B]mmm", "excel": "2"}
+{"serial": 46280.0, "code": "[$-41B]mmm", "excel": "9"}
+{"serial": 46084.0, "code": "[$-41B]dddd", "excel": "utorok"}
+{"serial": 46088.0, "code": "[$-41B]dddd", "excel": "sobota"}
+{"serial": 46085.0, "code": "[$-41B]ddd", "excel": "st"}
+{"serial": 46082.75, "code": "[$-41B]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-41C]mmmm", "excel": "janar"}
+{"serial": 46157.0, "code": "[$-41C]mmmm", "excel": "maj"}
+{"serial": 46310.0, "code": "[$-41C]mmmm", "excel": "tetor"}
+{"serial": 46068.0, "code": "[$-41C]mmm", "excel": "shk"}
+{"serial": 46280.0, "code": "[$-41C]mmm", "excel": "sht"}
+{"serial": 46084.0, "code": "[$-41C]dddd", "excel": "e martë"}
+{"serial": 46088.0, "code": "[$-41C]dddd", "excel": "e shtunë"}
+{"serial": 46085.0, "code": "[$-41C]ddd", "excel": "Mër"}
+{"serial": 46082.75, "code": "[$-41C]h AM/PM", "excel": "6 m.d."}
+{"serial": 46037.0, "code": "[$-41D]mmmm", "excel": "januari"}
+{"serial": 46157.0, "code": "[$-41D]mmmm", "excel": "maj"}
+{"serial": 46310.0, "code": "[$-41D]mmmm", "excel": "oktober"}
+{"serial": 46068.0, "code": "[$-41D]mmm", "excel": "feb"}
+{"serial": 46280.0, "code": "[$-41D]mmm", "excel": "sep"}
+{"serial": 46084.0, "code": "[$-41D]dddd", "excel": "tisdag"}
+{"serial": 46088.0, "code": "[$-41D]dddd", "excel": "lördag"}
+{"serial": 46085.0, "code": "[$-41D]ddd", "excel": "ons"}
+{"serial": 46082.75, "code": "[$-41D]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-41E]mmmm", "excel": "มกราคม"}
+{"serial": 46157.0, "code": "[$-41E]mmmm", "excel": "พฤษภาคม"}
+{"serial": 46310.0, "code": "[$-41E]mmmm", "excel": "ตุลาคม"}
+{"serial": 46068.0, "code": "[$-41E]mmm", "excel": "ก.พ."}
+{"serial": 46280.0, "code": "[$-41E]mmm", "excel": "ก.ย."}
+{"serial": 46084.0, "code": "[$-41E]dddd", "excel": "อังคาร"}
+{"serial": 46088.0, "code": "[$-41E]dddd", "excel": "เสาร์"}
+{"serial": 46085.0, "code": "[$-41E]ddd", "excel": "พ."}
+{"serial": 46082.75, "code": "[$-41E]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-41F]mmmm", "excel": "Ocak"}
+{"serial": 46157.0, "code": "[$-41F]mmmm", "excel": "Mayıs"}
+{"serial": 46310.0, "code": "[$-41F]mmmm", "excel": "Ekim"}
+{"serial": 46068.0, "code": "[$-41F]mmm", "excel": "Şub"}
+{"serial": 46280.0, "code": "[$-41F]mmm", "excel": "Eyl"}
+{"serial": 46084.0, "code": "[$-41F]dddd", "excel": "Salı"}
+{"serial": 46088.0, "code": "[$-41F]dddd", "excel": "Cumartesi"}
+{"serial": 46085.0, "code": "[$-41F]ddd", "excel": "Çar"}
+{"serial": 46082.75, "code": "[$-41F]h AM/PM", "excel": "6 ÖS"}
+{"serial": 46037.0, "code": "[$-420]mmmm", "excel": "جنوری"}
+{"serial": 46157.0, "code": "[$-420]mmmm", "excel": "مئی"}
+{"serial": 46310.0, "code": "[$-420]mmmm", "excel": "اکتوبر"}
+{"serial": 46068.0, "code": "[$-420]mmm", "excel": "فروری"}
+{"serial": 46280.0, "code": "[$-420]mmm", "excel": "ستمبر"}
+{"serial": 46084.0, "code": "[$-420]dddd", "excel": "منگل"}
+{"serial": 46088.0, "code": "[$-420]dddd", "excel": "هفته"}
+{"serial": 46085.0, "code": "[$-420]ddd", "excel": "بدھ"}
+{"serial": 46082.75, "code": "[$-420]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-421]mmmm", "excel": "Januari"}
+{"serial": 46157.0, "code": "[$-421]mmmm", "excel": "Mei"}
+{"serial": 46310.0, "code": "[$-421]mmmm", "excel": "Oktober"}
+{"serial": 46068.0, "code": "[$-421]mmm", "excel": "Feb"}
+{"serial": 46280.0, "code": "[$-421]mmm", "excel": "Sep"}
+{"serial": 46084.0, "code": "[$-421]dddd", "excel": "Selasa"}
+{"serial": 46088.0, "code": "[$-421]dddd", "excel": "Sabtu"}
+{"serial": 46085.0, "code": "[$-421]ddd", "excel": "Rab"}
+{"serial": 46082.75, "code": "[$-421]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-422]mmmm", "excel": "січень"}
+{"serial": 46157.0, "code": "[$-422]mmmm", "excel": "травень"}
+{"serial": 46310.0, "code": "[$-422]mmmm", "excel": "жовтень"}
+{"serial": 46068.0, "code": "[$-422]mmm", "excel": "Лют"}
+{"serial": 46280.0, "code": "[$-422]mmm", "excel": "Вер"}
+{"serial": 46084.0, "code": "[$-422]dddd", "excel": "вівторок"}
+{"serial": 46088.0, "code": "[$-422]dddd", "excel": "субота"}
+{"serial": 46085.0, "code": "[$-422]ddd", "excel": "Ср"}
+{"serial": 46082.75, "code": "[$-422]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-423]mmmm", "excel": "студзень"}
+{"serial": 46157.0, "code": "[$-423]mmmm", "excel": "май"}
+{"serial": 46310.0, "code": "[$-423]mmmm", "excel": "кастрычнік"}
+{"serial": 46068.0, "code": "[$-423]mmm", "excel": "лют"}
+{"serial": 46280.0, "code": "[$-423]mmm", "excel": "вер"}
+{"serial": 46084.0, "code": "[$-423]dddd", "excel": "аўторак"}
+{"serial": 46088.0, "code": "[$-423]dddd", "excel": "субота"}
+{"serial": 46085.0, "code": "[$-423]ddd", "excel": "ср"}
+{"serial": 46082.75, "code": "[$-423]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-424]mmmm", "excel": "januar"}
+{"serial": 46157.0, "code": "[$-424]mmmm", "excel": "maj"}
+{"serial": 46310.0, "code": "[$-424]mmmm", "excel": "oktober"}
+{"serial": 46068.0, "code": "[$-424]mmm", "excel": "feb."}
+{"serial": 46280.0, "code": "[$-424]mmm", "excel": "sep."}
+{"serial": 46084.0, "code": "[$-424]dddd", "excel": "torek"}
+{"serial": 46088.0, "code": "[$-424]dddd", "excel": "sobota"}
+{"serial": 46085.0, "code": "[$-424]ddd", "excel": "sre."}
+{"serial": 46082.75, "code": "[$-424]h AM/PM", "excel": "6 pop."}
+{"serial": 46037.0, "code": "[$-425]mmmm", "excel": "jaanuar"}
+{"serial": 46157.0, "code": "[$-425]mmmm", "excel": "mai"}
+{"serial": 46310.0, "code": "[$-425]mmmm", "excel": "oktoober"}
+{"serial": 46068.0, "code": "[$-425]mmm", "excel": "veebr"}
+{"serial": 46280.0, "code": "[$-425]mmm", "excel": "sept"}
+{"serial": 46084.0, "code": "[$-425]dddd", "excel": "teisipäev"}
+{"serial": 46088.0, "code": "[$-425]dddd", "excel": "laupäev"}
+{"serial": 46085.0, "code": "[$-425]ddd", "excel": "K"}
+{"serial": 46082.75, "code": "[$-425]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-426]mmmm", "excel": "janvāris"}
+{"serial": 46157.0, "code": "[$-426]mmmm", "excel": "maijs"}
+{"serial": 46310.0, "code": "[$-426]mmmm", "excel": "oktobris"}
+{"serial": 46068.0, "code": "[$-426]mmm", "excel": "febr."}
+{"serial": 46280.0, "code": "[$-426]mmm", "excel": "sept."}
+{"serial": 46084.0, "code": "[$-426]dddd", "excel": "otrdiena"}
+{"serial": 46088.0, "code": "[$-426]dddd", "excel": "sestdiena"}
+{"serial": 46085.0, "code": "[$-426]ddd", "excel": "trešd."}
+{"serial": 46082.75, "code": "[$-426]h AM/PM", "excel": "6 pēcp."}
+{"serial": 46037.0, "code": "[$-427]mmmm", "excel": "sausis"}
+{"serial": 46157.0, "code": "[$-427]mmmm", "excel": "gegužė"}
+{"serial": 46310.0, "code": "[$-427]mmmm", "excel": "spalis"}
+{"serial": 46068.0, "code": "[$-427]mmm", "excel": "vas."}
+{"serial": 46280.0, "code": "[$-427]mmm", "excel": "rugs."}
+{"serial": 46084.0, "code": "[$-427]dddd", "excel": "antradienis"}
+{"serial": 46088.0, "code": "[$-427]dddd", "excel": "šeštadienis"}
+{"serial": 46085.0, "code": "[$-427]ddd", "excel": "tr"}
+{"serial": 46082.75, "code": "[$-427]h AM/PM", "excel": "6 popiet"}
+{"serial": 46037.0, "code": "[$-428]mmmm", "excel": "январ"}
+{"serial": 46157.0, "code": "[$-428]mmmm", "excel": "май"}
+{"serial": 46310.0, "code": "[$-428]mmmm", "excel": "октябр"}
+{"serial": 46068.0, "code": "[$-428]mmm", "excel": "фев"}
+{"serial": 46280.0, "code": "[$-428]mmm", "excel": "сен"}
+{"serial": 46084.0, "code": "[$-428]dddd", "excel": "сешанбе"}
+{"serial": 46088.0, "code": "[$-428]dddd", "excel": "шанбе"}
+{"serial": 46085.0, "code": "[$-428]ddd", "excel": "чшб"}
+{"serial": 46082.75, "code": "[$-428]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-429]mmmm", "excel": "ژانويه"}
+{"serial": 46157.0, "code": "[$-429]mmmm", "excel": "مه"}
+{"serial": 46310.0, "code": "[$-429]mmmm", "excel": "اُكتبر"}
+{"serial": 46068.0, "code": "[$-429]mmm", "excel": "فوريه"}
+{"serial": 46280.0, "code": "[$-429]mmm", "excel": "سپتامبر"}
+{"serial": 46084.0, "code": "[$-429]dddd", "excel": "سه شنبه"}
+{"serial": 46088.0, "code": "[$-429]dddd", "excel": "شنبه"}
+{"serial": 46085.0, "code": "[$-429]ddd", "excel": "چهارشنبه"}
+{"serial": 46082.75, "code": "[$-429]h AM/PM", "excel": "6 ب.ظ"}
+{"serial": 46037.0, "code": "[$-42A]mmmm", "excel": "Tháng Giêng"}
+{"serial": 46157.0, "code": "[$-42A]mmmm", "excel": "Tháng Năm"}
+{"serial": 46310.0, "code": "[$-42A]mmmm", "excel": "Tháng Mười"}
+{"serial": 46068.0, "code": "[$-42A]mmm", "excel": "Thg2"}
+{"serial": 46280.0, "code": "[$-42A]mmm", "excel": "Thg9"}
+{"serial": 46084.0, "code": "[$-42A]dddd", "excel": "Thứ Ba"}
+{"serial": 46088.0, "code": "[$-42A]dddd", "excel": "Thứ Bảy"}
+{"serial": 46085.0, "code": "[$-42A]ddd", "excel": "T4"}
+{"serial": 46082.75, "code": "[$-42A]h AM/PM", "excel": "6 CH"}
+{"serial": 46037.0, "code": "[$-42B]mmmm", "excel": "Հունվար"}
+{"serial": 46157.0, "code": "[$-42B]mmmm", "excel": "Մայիս"}
+{"serial": 46310.0, "code": "[$-42B]mmmm", "excel": "Հոկտեմբեր"}
+{"serial": 46068.0, "code": "[$-42B]mmm", "excel": "Փտվ"}
+{"serial": 46280.0, "code": "[$-42B]mmm", "excel": "Սպտ"}
+{"serial": 46084.0, "code": "[$-42B]dddd", "excel": "Երեքշաբթի"}
+{"serial": 46088.0, "code": "[$-42B]dddd", "excel": "Շաբաթ"}
+{"serial": 46085.0, "code": "[$-42B]ddd", "excel": "Չրք"}
+{"serial": 46082.75, "code": "[$-42B]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-42C]mmmm", "excel": "yanvar"}
+{"serial": 46157.0, "code": "[$-42C]mmmm", "excel": "may"}
+{"serial": 46310.0, "code": "[$-42C]mmmm", "excel": "oktyabr"}
+{"serial": 46068.0, "code": "[$-42C]mmm", "excel": "fev"}
+{"serial": 46280.0, "code": "[$-42C]mmm", "excel": "sen"}
+{"serial": 46084.0, "code": "[$-42C]dddd", "excel": "çərşənbə axşamı"}
+{"serial": 46088.0, "code": "[$-42C]dddd", "excel": "şənbə"}
+{"serial": 46085.0, "code": "[$-42C]ddd", "excel": "Ç."}
+{"serial": 46082.75, "code": "[$-42C]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-42D]mmmm", "excel": "urtarrila"}
+{"serial": 46157.0, "code": "[$-42D]mmmm", "excel": "maiatza"}
+{"serial": 46310.0, "code": "[$-42D]mmmm", "excel": "urria"}
+{"serial": 46068.0, "code": "[$-42D]mmm", "excel": "ots."}
+{"serial": 46280.0, "code": "[$-42D]mmm", "excel": "ira."}
+{"serial": 46084.0, "code": "[$-42D]dddd", "excel": "asteartea"}
+{"serial": 46088.0, "code": "[$-42D]dddd", "excel": "larunbata"}
+{"serial": 46085.0, "code": "[$-42D]ddd", "excel": "az."}
+{"serial": 46082.75, "code": "[$-42D]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-42F]mmmm", "excel": "јануари"}
+{"serial": 46157.0, "code": "[$-42F]mmmm", "excel": "мај"}
+{"serial": 46310.0, "code": "[$-42F]mmmm", "excel": "октомври"}
+{"serial": 46068.0, "code": "[$-42F]mmm", "excel": "фев."}
+{"serial": 46280.0, "code": "[$-42F]mmm", "excel": "септ."}
+{"serial": 46084.0, "code": "[$-42F]dddd", "excel": "вторник"}
+{"serial": 46088.0, "code": "[$-42F]dddd", "excel": "сабота"}
+{"serial": 46085.0, "code": "[$-42F]ddd", "excel": "сре."}
+{"serial": 46082.75, "code": "[$-42F]h AM/PM", "excel": "6 попл."}
+{"serial": 46037.0, "code": "[$-436]mmmm", "excel": "Januarie"}
+{"serial": 46157.0, "code": "[$-436]mmmm", "excel": "Mei"}
+{"serial": 46310.0, "code": "[$-436]mmmm", "excel": "Oktober"}
+{"serial": 46068.0, "code": "[$-436]mmm", "excel": "Feb."}
+{"serial": 46280.0, "code": "[$-436]mmm", "excel": "Sep."}
+{"serial": 46084.0, "code": "[$-436]dddd", "excel": "Dinsdag"}
+{"serial": 46088.0, "code": "[$-436]dddd", "excel": "Saterdag"}
+{"serial": 46085.0, "code": "[$-436]ddd", "excel": "Wo."}
+{"serial": 46082.75, "code": "[$-436]h AM/PM", "excel": "6 nm."}
+{"serial": 46037.0, "code": "[$-437]mmmm", "excel": "იანვარი"}
+{"serial": 46157.0, "code": "[$-437]mmmm", "excel": "მაისი"}
+{"serial": 46310.0, "code": "[$-437]mmmm", "excel": "ოქტომბერი"}
+{"serial": 46068.0, "code": "[$-437]mmm", "excel": "თებ"}
+{"serial": 46280.0, "code": "[$-437]mmm", "excel": "სექ"}
+{"serial": 46084.0, "code": "[$-437]dddd", "excel": "სამშაბათი"}
+{"serial": 46088.0, "code": "[$-437]dddd", "excel": "შაბათი"}
+{"serial": 46085.0, "code": "[$-437]ddd", "excel": "ოთხშ."}
+{"serial": 46082.75, "code": "[$-437]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-439]mmmm", "excel": "जनवरी"}
+{"serial": 46157.0, "code": "[$-439]mmmm", "excel": "मई"}
+{"serial": 46310.0, "code": "[$-439]mmmm", "excel": "अक्तूबर"}
+{"serial": 46068.0, "code": "[$-439]mmm", "excel": "फरवरी"}
+{"serial": 46280.0, "code": "[$-439]mmm", "excel": "सितम्बर"}
+{"serial": 46084.0, "code": "[$-439]dddd", "excel": "मंगलवार"}
+{"serial": 46088.0, "code": "[$-439]dddd", "excel": "शनिवार"}
+{"serial": 46085.0, "code": "[$-439]ddd", "excel": "बुध."}
+{"serial": 46082.75, "code": "[$-439]h AM/PM", "excel": "6 अपराह्न"}
+{"serial": 46037.0, "code": "[$-43A]mmmm", "excel": "Jannar"}
+{"serial": 46157.0, "code": "[$-43A]mmmm", "excel": "Mejju"}
+{"serial": 46310.0, "code": "[$-43A]mmmm", "excel": "Ottubru"}
+{"serial": 46068.0, "code": "[$-43A]mmm", "excel": "Fra"}
+{"serial": 46280.0, "code": "[$-43A]mmm", "excel": "Set"}
+{"serial": 46084.0, "code": "[$-43A]dddd", "excel": "It-Tlieta"}
+{"serial": 46088.0, "code": "[$-43A]dddd", "excel": "Is-Sibt"}
+{"serial": 46085.0, "code": "[$-43A]ddd", "excel": "Erb"}
+{"serial": 46082.75, "code": "[$-43A]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-43E]mmmm", "excel": "Januari"}
+{"serial": 46157.0, "code": "[$-43E]mmmm", "excel": "Mei"}
+{"serial": 46310.0, "code": "[$-43E]mmmm", "excel": "Oktober"}
+{"serial": 46068.0, "code": "[$-43E]mmm", "excel": "Feb"}
+{"serial": 46280.0, "code": "[$-43E]mmm", "excel": "Sep"}
+{"serial": 46084.0, "code": "[$-43E]dddd", "excel": "Selasa"}
+{"serial": 46088.0, "code": "[$-43E]dddd", "excel": "Sabtu"}
+{"serial": 46085.0, "code": "[$-43E]ddd", "excel": "Rab"}
+{"serial": 46082.75, "code": "[$-43E]h AM/PM", "excel": "6 PTG"}
+{"serial": 46037.0, "code": "[$-43F]mmmm", "excel": "Қаңтар"}
+{"serial": 46157.0, "code": "[$-43F]mmmm", "excel": "Мамыр"}
+{"serial": 46310.0, "code": "[$-43F]mmmm", "excel": "Қазан"}
+{"serial": 46068.0, "code": "[$-43F]mmm", "excel": "ақп"}
+{"serial": 46280.0, "code": "[$-43F]mmm", "excel": "қыр"}
+{"serial": 46084.0, "code": "[$-43F]dddd", "excel": "сейсенбі"}
+{"serial": 46088.0, "code": "[$-43F]dddd", "excel": "сенбі"}
+{"serial": 46085.0, "code": "[$-43F]ddd", "excel": "сәр"}
+{"serial": 46082.75, "code": "[$-43F]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-440]mmmm", "excel": "Январь"}
+{"serial": 46157.0, "code": "[$-440]mmmm", "excel": "Май"}
+{"serial": 46310.0, "code": "[$-440]mmmm", "excel": "Октябрь"}
+{"serial": 46068.0, "code": "[$-440]mmm", "excel": "Фев"}
+{"serial": 46280.0, "code": "[$-440]mmm", "excel": "Сен"}
+{"serial": 46084.0, "code": "[$-440]dddd", "excel": "шейшемби"}
+{"serial": 46088.0, "code": "[$-440]dddd", "excel": "ишемби"}
+{"serial": 46085.0, "code": "[$-440]ddd", "excel": "шарш."}
+{"serial": 46082.75, "code": "[$-440]h AM/PM", "excel": "6 тк"}
+{"serial": 46037.0, "code": "[$-441]mmmm", "excel": "Januari"}
+{"serial": 46157.0, "code": "[$-441]mmmm", "excel": "Mei"}
+{"serial": 46310.0, "code": "[$-441]mmmm", "excel": "Oktoba"}
+{"serial": 46068.0, "code": "[$-441]mmm", "excel": "Feb"}
+{"serial": 46280.0, "code": "[$-441]mmm", "excel": "Sep"}
+{"serial": 46084.0, "code": "[$-441]dddd", "excel": "Jumanne"}
+{"serial": 46088.0, "code": "[$-441]dddd", "excel": "Jumamosi"}
+{"serial": 46085.0, "code": "[$-441]ddd", "excel": "Jtn"}
+{"serial": 46082.75, "code": "[$-441]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-442]mmmm", "excel": "Ýanwar"}
+{"serial": 46157.0, "code": "[$-442]mmmm", "excel": "Maý"}
+{"serial": 46310.0, "code": "[$-442]mmmm", "excel": "Oktýabr"}
+{"serial": 46068.0, "code": "[$-442]mmm", "excel": "Few"}
+{"serial": 46280.0, "code": "[$-442]mmm", "excel": "Sen"}
+{"serial": 46084.0, "code": "[$-442]dddd", "excel": "Sişenbe"}
+{"serial": 46088.0, "code": "[$-442]dddd", "excel": "Şenbe"}
+{"serial": 46085.0, "code": "[$-442]ddd", "excel": "Çb"}
+{"serial": 46082.75, "code": "[$-442]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-443]mmmm", "excel": "Yanvar"}
+{"serial": 46157.0, "code": "[$-443]mmmm", "excel": "May"}
+{"serial": 46310.0, "code": "[$-443]mmmm", "excel": "Oktabr"}
+{"serial": 46068.0, "code": "[$-443]mmm", "excel": "Fev"}
+{"serial": 46280.0, "code": "[$-443]mmm", "excel": "Sen"}
+{"serial": 46084.0, "code": "[$-443]dddd", "excel": "seshanba"}
+{"serial": 46088.0, "code": "[$-443]dddd", "excel": "shanba"}
+{"serial": 46085.0, "code": "[$-443]ddd", "excel": "Chor"}
+{"serial": 46082.75, "code": "[$-443]h AM/PM", "excel": "6 TK"}
+{"serial": 46037.0, "code": "[$-444]mmmm", "excel": "гыйнвар"}
+{"serial": 46157.0, "code": "[$-444]mmmm", "excel": "май"}
+{"serial": 46310.0, "code": "[$-444]mmmm", "excel": "октябрь"}
+{"serial": 46068.0, "code": "[$-444]mmm", "excel": "фев."}
+{"serial": 46280.0, "code": "[$-444]mmm", "excel": "сен."}
+{"serial": 46084.0, "code": "[$-444]dddd", "excel": "сишәмбе"}
+{"serial": 46088.0, "code": "[$-444]dddd", "excel": "шимбә"}
+{"serial": 46085.0, "code": "[$-444]ddd", "excel": "чәрш."}
+{"serial": 46082.75, "code": "[$-444]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-445]mmmm", "excel": "জানুয়ারী"}
+{"serial": 46157.0, "code": "[$-445]mmmm", "excel": "মে"}
+{"serial": 46310.0, "code": "[$-445]mmmm", "excel": "অক্টোবর"}
+{"serial": 46068.0, "code": "[$-445]mmm", "excel": "ফেব্রু."}
+{"serial": 46280.0, "code": "[$-445]mmm", "excel": "সেপ্টে."}
+{"serial": 46084.0, "code": "[$-445]dddd", "excel": "মঙ্গলবার"}
+{"serial": 46088.0, "code": "[$-445]dddd", "excel": "শনিবার"}
+{"serial": 46085.0, "code": "[$-445]ddd", "excel": "বুধ."}
+{"serial": 46082.75, "code": "[$-445]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-446]mmmm", "excel": "ਜਨਵਰੀ"}
+{"serial": 46157.0, "code": "[$-446]mmmm", "excel": "ਮਈ"}
+{"serial": 46310.0, "code": "[$-446]mmmm", "excel": "ਅਕਤੂਬਰ"}
+{"serial": 46068.0, "code": "[$-446]mmm", "excel": "ਫ਼ਰਵਰੀ"}
+{"serial": 46280.0, "code": "[$-446]mmm", "excel": "ਸਤੰਬਰ"}
+{"serial": 46084.0, "code": "[$-446]dddd", "excel": "ਮੰਗਲਵਾਰ"}
+{"serial": 46088.0, "code": "[$-446]dddd", "excel": "ਸ਼ਨਿੱਚਰਵਾਰ"}
+{"serial": 46085.0, "code": "[$-446]ddd", "excel": "ਬੁੱਧ."}
+{"serial": 46082.75, "code": "[$-446]h AM/PM", "excel": "6 ਸ਼ਾਮ"}
+{"serial": 46037.0, "code": "[$-447]mmmm", "excel": "જાન્યુઆરી"}
+{"serial": 46157.0, "code": "[$-447]mmmm", "excel": "મે"}
+{"serial": 46310.0, "code": "[$-447]mmmm", "excel": "ઑક્ટોબર"}
+{"serial": 46068.0, "code": "[$-447]mmm", "excel": "ફેબ્રુ"}
+{"serial": 46280.0, "code": "[$-447]mmm", "excel": "સપ્ટે"}
+{"serial": 46084.0, "code": "[$-447]dddd", "excel": "મંગળવાર"}
+{"serial": 46088.0, "code": "[$-447]dddd", "excel": "શનિવાર"}
+{"serial": 46085.0, "code": "[$-447]ddd", "excel": "બુધ"}
+{"serial": 46082.75, "code": "[$-447]h AM/PM", "excel": "6 ઉત્તર મધ્યાહ્ન"}
+{"serial": 46037.0, "code": "[$-449]mmmm", "excel": "ஜனவரி"}
+{"serial": 46157.0, "code": "[$-449]mmmm", "excel": "மே"}
+{"serial": 46310.0, "code": "[$-449]mmmm", "excel": "அக்டோபர்"}
+{"serial": 46068.0, "code": "[$-449]mmm", "excel": "பிப்ரவரி"}
+{"serial": 46280.0, "code": "[$-449]mmm", "excel": "செப்டம்பர்"}
+{"serial": 46084.0, "code": "[$-449]dddd", "excel": "செவ்வாய்க்கிழமை"}
+{"serial": 46088.0, "code": "[$-449]dddd", "excel": "சனிக்கிழமை"}
+{"serial": 46085.0, "code": "[$-449]ddd", "excel": "புதன்"}
+{"serial": 46082.75, "code": "[$-449]h AM/PM", "excel": "6 மாலை"}
+{"serial": 46037.0, "code": "[$-44A]mmmm", "excel": "జనవరి"}
+{"serial": 46157.0, "code": "[$-44A]mmmm", "excel": "మే"}
+{"serial": 46310.0, "code": "[$-44A]mmmm", "excel": "అక్టోబర్"}
+{"serial": 46068.0, "code": "[$-44A]mmm", "excel": "ఫిబ్ర"}
+{"serial": 46280.0, "code": "[$-44A]mmm", "excel": "సెప్టెం"}
+{"serial": 46084.0, "code": "[$-44A]dddd", "excel": "మంగళవారం"}
+{"serial": 46088.0, "code": "[$-44A]dddd", "excel": "శనివారం"}
+{"serial": 46085.0, "code": "[$-44A]ddd", "excel": "బుధ"}
+{"serial": 46082.75, "code": "[$-44A]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-44E]mmmm", "excel": "जानेवारी"}
+{"serial": 46157.0, "code": "[$-44E]mmmm", "excel": "मे"}
+{"serial": 46310.0, "code": "[$-44E]mmmm", "excel": "ऑक्टोबर"}
+{"serial": 46068.0, "code": "[$-44E]mmm", "excel": "फेब्रु."}
+{"serial": 46280.0, "code": "[$-44E]mmm", "excel": "सप्टें."}
+{"serial": 46084.0, "code": "[$-44E]dddd", "excel": "मंगळवार"}
+{"serial": 46088.0, "code": "[$-44E]dddd", "excel": "शनिवार"}
+{"serial": 46085.0, "code": "[$-44E]ddd", "excel": "बुध."}
+{"serial": 46082.75, "code": "[$-44E]h AM/PM", "excel": "6 म.नं."}
+{"serial": 46037.0, "code": "[$-450]mmmm", "excel": "Нэгдүгээр сар"}
+{"serial": 46157.0, "code": "[$-450]mmmm", "excel": "Тавдугаар сар"}
+{"serial": 46310.0, "code": "[$-450]mmmm", "excel": "Аравдугаар сар"}
+{"serial": 46068.0, "code": "[$-450]mmm", "excel": "2-р сар"}
+{"serial": 46280.0, "code": "[$-450]mmm", "excel": "9-р сар"}
+{"serial": 46084.0, "code": "[$-450]dddd", "excel": "мягмар"}
+{"serial": 46088.0, "code": "[$-450]dddd", "excel": "бямба"}
+{"serial": 46085.0, "code": "[$-450]ddd", "excel": "Лха"}
+{"serial": 46082.75, "code": "[$-450]h AM/PM", "excel": "6 ү.х."}
+{"serial": 46037.0, "code": "[$-452]mmmm", "excel": "Ionawr"}
+{"serial": 46157.0, "code": "[$-452]mmmm", "excel": "Mai"}
+{"serial": 46310.0, "code": "[$-452]mmmm", "excel": "Hydref"}
+{"serial": 46068.0, "code": "[$-452]mmm", "excel": "Chwef"}
+{"serial": 46280.0, "code": "[$-452]mmm", "excel": "Medi"}
+{"serial": 46084.0, "code": "[$-452]dddd", "excel": "Dydd Mawrth"}
+{"serial": 46088.0, "code": "[$-452]dddd", "excel": "Dydd Sadwrn"}
+{"serial": 46085.0, "code": "[$-452]ddd", "excel": "Mer"}
+{"serial": 46082.75, "code": "[$-452]h AM/PM", "excel": "6 yh"}
+{"serial": 46037.0, "code": "[$-456]mmmm", "excel": "Xaneiro"}
+{"serial": 46157.0, "code": "[$-456]mmmm", "excel": "Maio"}
+{"serial": 46310.0, "code": "[$-456]mmmm", "excel": "Outubro"}
+{"serial": 46068.0, "code": "[$-456]mmm", "excel": "Feb."}
+{"serial": 46280.0, "code": "[$-456]mmm", "excel": "Set."}
+{"serial": 46084.0, "code": "[$-456]dddd", "excel": "martes"}
+{"serial": 46088.0, "code": "[$-456]dddd", "excel": "sábado"}
+{"serial": 46085.0, "code": "[$-456]ddd", "excel": "mér."}
+{"serial": 46082.75, "code": "[$-456]h AM/PM", "excel": "6 p.m."}
+{"serial": 46037.0, "code": "[$-45B]mmmm", "excel": "ජනවාරි"}
+{"serial": 46157.0, "code": "[$-45B]mmmm", "excel": "මැයි"}
+{"serial": 46310.0, "code": "[$-45B]mmmm", "excel": "ඔක්තෝබර්"}
+{"serial": 46068.0, "code": "[$-45B]mmm", "excel": "පෙබ."}
+{"serial": 46280.0, "code": "[$-45B]mmm", "excel": "සැප්."}
+{"serial": 46084.0, "code": "[$-45B]dddd", "excel": "අඟහරුවාදා"}
+{"serial": 46088.0, "code": "[$-45B]dddd", "excel": "සෙනසුරාදා"}
+{"serial": 46085.0, "code": "[$-45B]ddd", "excel": "බදාදා"}
+{"serial": 46082.75, "code": "[$-45B]h AM/PM", "excel": "6 ප.ව."}
+{"serial": 46037.0, "code": "[$-461]mmmm", "excel": "जनवरी"}
+{"serial": 46157.0, "code": "[$-461]mmmm", "excel": "मे"}
+{"serial": 46310.0, "code": "[$-461]mmmm", "excel": "अक्टोबर"}
+{"serial": 46068.0, "code": "[$-461]mmm", "excel": "फेब"}
+{"serial": 46280.0, "code": "[$-461]mmm", "excel": "सेप्ट"}
+{"serial": 46084.0, "code": "[$-461]dddd", "excel": "मङ्गलवार"}
+{"serial": 46088.0, "code": "[$-461]dddd", "excel": "शनिवार"}
+{"serial": 46085.0, "code": "[$-461]ddd", "excel": "बुध"}
+{"serial": 46082.75, "code": "[$-461]h AM/PM", "excel": "6 अपराह्न"}
+{"serial": 46037.0, "code": "[$-462]mmmm", "excel": "Jannewaris"}
+{"serial": 46157.0, "code": "[$-462]mmmm", "excel": "Maaie"}
+{"serial": 46310.0, "code": "[$-462]mmmm", "excel": "Oktober"}
+{"serial": 46068.0, "code": "[$-462]mmm", "excel": "feb"}
+{"serial": 46280.0, "code": "[$-462]mmm", "excel": "sep"}
+{"serial": 46084.0, "code": "[$-462]dddd", "excel": "tiisdei"}
+{"serial": 46088.0, "code": "[$-462]dddd", "excel": "sneon"}
+{"serial": 46085.0, "code": "[$-462]ddd", "excel": "woa"}
+{"serial": 46082.75, "code": "[$-462]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-464]mmmm", "excel": "Enero"}
+{"serial": 46157.0, "code": "[$-464]mmmm", "excel": "Mayo"}
+{"serial": 46310.0, "code": "[$-464]mmmm", "excel": "Oktubre"}
+{"serial": 46068.0, "code": "[$-464]mmm", "excel": "Peb"}
+{"serial": 46280.0, "code": "[$-464]mmm", "excel": "Set"}
+{"serial": 46084.0, "code": "[$-464]dddd", "excel": "Martes"}
+{"serial": 46088.0, "code": "[$-464]dddd", "excel": "Sabado"}
+{"serial": 46085.0, "code": "[$-464]ddd", "excel": "Miy"}
+{"serial": 46082.75, "code": "[$-464]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-46E]mmmm", "excel": "Januar"}
+{"serial": 46157.0, "code": "[$-46E]mmmm", "excel": "Mee"}
+{"serial": 46310.0, "code": "[$-46E]mmmm", "excel": "Oktober"}
+{"serial": 46068.0, "code": "[$-46E]mmm", "excel": "Feb"}
+{"serial": 46280.0, "code": "[$-46E]mmm", "excel": "Sep"}
+{"serial": 46084.0, "code": "[$-46E]dddd", "excel": "Dënschdeg"}
+{"serial": 46088.0, "code": "[$-46E]dddd", "excel": "Samschdeg"}
+{"serial": 46085.0, "code": "[$-46E]ddd", "excel": "Mët"}
+{"serial": 46082.75, "code": "[$-46E]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-483]mmmm", "excel": "ghjennaghju"}
+{"serial": 46157.0, "code": "[$-483]mmmm", "excel": "maghju"}
+{"serial": 46310.0, "code": "[$-483]mmmm", "excel": "ottobre"}
+{"serial": 46068.0, "code": "[$-483]mmm", "excel": "ferr"}
+{"serial": 46280.0, "code": "[$-483]mmm", "excel": "sett"}
+{"serial": 46084.0, "code": "[$-483]dddd", "excel": "marti"}
+{"serial": 46088.0, "code": "[$-483]dddd", "excel": "sabbatu"}
+{"serial": 46085.0, "code": "[$-483]ddd", "excel": "mer."}
+{"serial": 46082.75, "code": "[$-483]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-801]mmmm", "excel": "كانون الثاني"}
+{"serial": 46157.0, "code": "[$-801]mmmm", "excel": "أيار"}
+{"serial": 46310.0, "code": "[$-801]mmmm", "excel": "تشرين الأول"}
+{"serial": 46068.0, "code": "[$-801]mmm", "excel": "شباط"}
+{"serial": 46280.0, "code": "[$-801]mmm", "excel": "أيلول"}
+{"serial": 46084.0, "code": "[$-801]dddd", "excel": "الثلاثاء"}
+{"serial": 46088.0, "code": "[$-801]dddd", "excel": "السبت"}
+{"serial": 46085.0, "code": "[$-801]ddd", "excel": "الأربعاء"}
+{"serial": 46082.75, "code": "[$-801]h AM/PM", "excel": "6 م"}
+{"serial": 46037.0, "code": "[$-804]mmmm", "excel": "一月"}
+{"serial": 46157.0, "code": "[$-804]mmmm", "excel": "五月"}
+{"serial": 46310.0, "code": "[$-804]mmmm", "excel": "十月"}
+{"serial": 46068.0, "code": "[$-804]mmm", "excel": "2月"}
+{"serial": 46280.0, "code": "[$-804]mmm", "excel": "9月"}
+{"serial": 46084.0, "code": "[$-804]dddd", "excel": "星期二"}
+{"serial": 46088.0, "code": "[$-804]dddd", "excel": "星期六"}
+{"serial": 46085.0, "code": "[$-804]ddd", "excel": "周三"}
+{"serial": 46082.75, "code": "[$-804]h AM/PM", "excel": "6 下午"}
+{"serial": 46037.0, "code": "[$-807]mmmm", "excel": "Januar"}
+{"serial": 46157.0, "code": "[$-807]mmmm", "excel": "Mai"}
+{"serial": 46310.0, "code": "[$-807]mmmm", "excel": "Oktober"}
+{"serial": 46068.0, "code": "[$-807]mmm", "excel": "Feb"}
+{"serial": 46280.0, "code": "[$-807]mmm", "excel": "Sep"}
+{"serial": 46084.0, "code": "[$-807]dddd", "excel": "Dienstag"}
+{"serial": 46088.0, "code": "[$-807]dddd", "excel": "Samstag"}
+{"serial": 46085.0, "code": "[$-807]ddd", "excel": "Mi."}
+{"serial": 46082.75, "code": "[$-807]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-809]mmmm", "excel": "January"}
+{"serial": 46157.0, "code": "[$-809]mmmm", "excel": "May"}
+{"serial": 46310.0, "code": "[$-809]mmmm", "excel": "October"}
+{"serial": 46068.0, "code": "[$-809]mmm", "excel": "Feb"}
+{"serial": 46280.0, "code": "[$-809]mmm", "excel": "Sep"}
+{"serial": 46084.0, "code": "[$-809]dddd", "excel": "Tuesday"}
+{"serial": 46088.0, "code": "[$-809]dddd", "excel": "Saturday"}
+{"serial": 46085.0, "code": "[$-809]ddd", "excel": "Wed"}
+{"serial": 46082.75, "code": "[$-809]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-80A]mmmm", "excel": "enero"}
+{"serial": 46157.0, "code": "[$-80A]mmmm", "excel": "mayo"}
+{"serial": 46310.0, "code": "[$-80A]mmmm", "excel": "octubre"}
+{"serial": 46068.0, "code": "[$-80A]mmm", "excel": "feb."}
+{"serial": 46280.0, "code": "[$-80A]mmm", "excel": "sep."}
+{"serial": 46084.0, "code": "[$-80A]dddd", "excel": "martes"}
+{"serial": 46088.0, "code": "[$-80A]dddd", "excel": "sábado"}
+{"serial": 46085.0, "code": "[$-80A]ddd", "excel": "mié."}
+{"serial": 46082.75, "code": "[$-80A]h AM/PM", "excel": "6 p. m."}
+{"serial": 46037.0, "code": "[$-80C]mmmm", "excel": "janvier"}
+{"serial": 46157.0, "code": "[$-80C]mmmm", "excel": "mai"}
+{"serial": 46310.0, "code": "[$-80C]mmmm", "excel": "octobre"}
+{"serial": 46068.0, "code": "[$-80C]mmm", "excel": "févr."}
+{"serial": 46280.0, "code": "[$-80C]mmm", "excel": "sept."}
+{"serial": 46084.0, "code": "[$-80C]dddd", "excel": "mardi"}
+{"serial": 46088.0, "code": "[$-80C]dddd", "excel": "samedi"}
+{"serial": 46085.0, "code": "[$-80C]ddd", "excel": "mer."}
+{"serial": 46082.75, "code": "[$-80C]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-810]mmmm", "excel": "gennaio"}
+{"serial": 46157.0, "code": "[$-810]mmmm", "excel": "maggio"}
+{"serial": 46310.0, "code": "[$-810]mmmm", "excel": "ottobre"}
+{"serial": 46068.0, "code": "[$-810]mmm", "excel": "feb"}
+{"serial": 46280.0, "code": "[$-810]mmm", "excel": "set"}
+{"serial": 46084.0, "code": "[$-810]dddd", "excel": "martedì"}
+{"serial": 46088.0, "code": "[$-810]dddd", "excel": "sabato"}
+{"serial": 46085.0, "code": "[$-810]ddd", "excel": "mer"}
+{"serial": 46082.75, "code": "[$-810]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-813]mmmm", "excel": "januari"}
+{"serial": 46157.0, "code": "[$-813]mmmm", "excel": "mei"}
+{"serial": 46310.0, "code": "[$-813]mmmm", "excel": "oktober"}
+{"serial": 46068.0, "code": "[$-813]mmm", "excel": "feb"}
+{"serial": 46280.0, "code": "[$-813]mmm", "excel": "sep"}
+{"serial": 46084.0, "code": "[$-813]dddd", "excel": "dinsdag"}
+{"serial": 46088.0, "code": "[$-813]dddd", "excel": "zaterdag"}
+{"serial": 46085.0, "code": "[$-813]ddd", "excel": "wo"}
+{"serial": 46082.75, "code": "[$-813]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-814]mmmm", "excel": "januar"}
+{"serial": 46157.0, "code": "[$-814]mmmm", "excel": "mai"}
+{"serial": 46310.0, "code": "[$-814]mmmm", "excel": "oktober"}
+{"serial": 46068.0, "code": "[$-814]mmm", "excel": "feb"}
+{"serial": 46280.0, "code": "[$-814]mmm", "excel": "sep"}
+{"serial": 46084.0, "code": "[$-814]dddd", "excel": "tysdag"}
+{"serial": 46088.0, "code": "[$-814]dddd", "excel": "laurdag"}
+{"serial": 46085.0, "code": "[$-814]ddd", "excel": "ons"}
+{"serial": 46082.75, "code": "[$-814]h AM/PM", "excel": "6 e.m."}
+{"serial": 46037.0, "code": "[$-816]mmmm", "excel": "janeiro"}
+{"serial": 46157.0, "code": "[$-816]mmmm", "excel": "maio"}
+{"serial": 46310.0, "code": "[$-816]mmmm", "excel": "outubro"}
+{"serial": 46068.0, "code": "[$-816]mmm", "excel": "fev"}
+{"serial": 46280.0, "code": "[$-816]mmm", "excel": "set"}
+{"serial": 46084.0, "code": "[$-816]dddd", "excel": "terça-feira"}
+{"serial": 46088.0, "code": "[$-816]dddd", "excel": "sábado"}
+{"serial": 46085.0, "code": "[$-816]ddd", "excel": "qua"}
+{"serial": 46082.75, "code": "[$-816]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-819]mmmm", "excel": "январь"}
+{"serial": 46157.0, "code": "[$-819]mmmm", "excel": "май"}
+{"serial": 46310.0, "code": "[$-819]mmmm", "excel": "октябрь"}
+{"serial": 46068.0, "code": "[$-819]mmm", "excel": "февр."}
+{"serial": 46280.0, "code": "[$-819]mmm", "excel": "сент."}
+{"serial": 46084.0, "code": "[$-819]dddd", "excel": "вторник"}
+{"serial": 46088.0, "code": "[$-819]dddd", "excel": "суббота"}
+{"serial": 46085.0, "code": "[$-819]ddd", "excel": "ср"}
+{"serial": 46082.75, "code": "[$-819]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-81A]mmmm", "excel": "januar"}
+{"serial": 46157.0, "code": "[$-81A]mmmm", "excel": "maj"}
+{"serial": 46310.0, "code": "[$-81A]mmmm", "excel": "oktobar"}
+{"serial": 46068.0, "code": "[$-81A]mmm", "excel": "feb."}
+{"serial": 46280.0, "code": "[$-81A]mmm", "excel": "sept."}
+{"serial": 46084.0, "code": "[$-81A]dddd", "excel": "utorak"}
+{"serial": 46088.0, "code": "[$-81A]dddd", "excel": "subota"}
+{"serial": 46085.0, "code": "[$-81A]ddd", "excel": "sre."}
+{"serial": 46082.75, "code": "[$-81A]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-81D]mmmm", "excel": "januari"}
+{"serial": 46157.0, "code": "[$-81D]mmmm", "excel": "maj"}
+{"serial": 46310.0, "code": "[$-81D]mmmm", "excel": "oktober"}
+{"serial": 46068.0, "code": "[$-81D]mmm", "excel": "feb."}
+{"serial": 46280.0, "code": "[$-81D]mmm", "excel": "sep."}
+{"serial": 46084.0, "code": "[$-81D]dddd", "excel": "tisdag"}
+{"serial": 46088.0, "code": "[$-81D]dddd", "excel": "lördag"}
+{"serial": 46085.0, "code": "[$-81D]ddd", "excel": "ons"}
+{"serial": 46082.75, "code": "[$-81D]h AM/PM", "excel": "6 em"}
+{"serial": 46037.0, "code": "[$-C01]mmmm", "excel": "يناير"}
+{"serial": 46157.0, "code": "[$-C01]mmmm", "excel": "مايو"}
+{"serial": 46310.0, "code": "[$-C01]mmmm", "excel": "أكتوبر"}
+{"serial": 46068.0, "code": "[$-C01]mmm", "excel": "فبراير"}
+{"serial": 46280.0, "code": "[$-C01]mmm", "excel": "سبتمبر"}
+{"serial": 46084.0, "code": "[$-C01]dddd", "excel": "الثلاثاء"}
+{"serial": 46088.0, "code": "[$-C01]dddd", "excel": "السبت"}
+{"serial": 46085.0, "code": "[$-C01]ddd", "excel": "الأربعاء"}
+{"serial": 46082.75, "code": "[$-C01]h AM/PM", "excel": "6 م"}
+{"serial": 46037.0, "code": "[$-C04]mmmm", "excel": "一月"}
+{"serial": 46157.0, "code": "[$-C04]mmmm", "excel": "五月"}
+{"serial": 46310.0, "code": "[$-C04]mmmm", "excel": "十月"}
+{"serial": 46068.0, "code": "[$-C04]mmm", "excel": "二月"}
+{"serial": 46280.0, "code": "[$-C04]mmm", "excel": "九月"}
+{"serial": 46084.0, "code": "[$-C04]dddd", "excel": "星期二"}
+{"serial": 46088.0, "code": "[$-C04]dddd", "excel": "星期六"}
+{"serial": 46085.0, "code": "[$-C04]ddd", "excel": "週三"}
+{"serial": 46082.75, "code": "[$-C04]h AM/PM", "excel": "6 下午"}
+{"serial": 46037.0, "code": "[$-C07]mmmm", "excel": "Jänner"}
+{"serial": 46157.0, "code": "[$-C07]mmmm", "excel": "Mai"}
+{"serial": 46310.0, "code": "[$-C07]mmmm", "excel": "Oktober"}
+{"serial": 46068.0, "code": "[$-C07]mmm", "excel": "Feb"}
+{"serial": 46280.0, "code": "[$-C07]mmm", "excel": "Sep"}
+{"serial": 46084.0, "code": "[$-C07]dddd", "excel": "Dienstag"}
+{"serial": 46088.0, "code": "[$-C07]dddd", "excel": "Samstag"}
+{"serial": 46085.0, "code": "[$-C07]ddd", "excel": "Mi."}
+{"serial": 46082.75, "code": "[$-C07]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-C09]mmmm", "excel": "January"}
+{"serial": 46157.0, "code": "[$-C09]mmmm", "excel": "May"}
+{"serial": 46310.0, "code": "[$-C09]mmmm", "excel": "October"}
+{"serial": 46068.0, "code": "[$-C09]mmm", "excel": "Feb"}
+{"serial": 46280.0, "code": "[$-C09]mmm", "excel": "Sep"}
+{"serial": 46084.0, "code": "[$-C09]dddd", "excel": "Tuesday"}
+{"serial": 46088.0, "code": "[$-C09]dddd", "excel": "Saturday"}
+{"serial": 46085.0, "code": "[$-C09]ddd", "excel": "Wed"}
+{"serial": 46082.75, "code": "[$-C09]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-C0A]mmmm", "excel": "enero"}
+{"serial": 46157.0, "code": "[$-C0A]mmmm", "excel": "mayo"}
+{"serial": 46310.0, "code": "[$-C0A]mmmm", "excel": "octubre"}
+{"serial": 46068.0, "code": "[$-C0A]mmm", "excel": "feb."}
+{"serial": 46280.0, "code": "[$-C0A]mmm", "excel": "sep."}
+{"serial": 46084.0, "code": "[$-C0A]dddd", "excel": "martes"}
+{"serial": 46088.0, "code": "[$-C0A]dddd", "excel": "sábado"}
+{"serial": 46085.0, "code": "[$-C0A]ddd", "excel": "mi."}
+{"serial": 46082.75, "code": "[$-C0A]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-C0C]mmmm", "excel": "janvier"}
+{"serial": 46157.0, "code": "[$-C0C]mmmm", "excel": "mai"}
+{"serial": 46310.0, "code": "[$-C0C]mmmm", "excel": "octobre"}
+{"serial": 46068.0, "code": "[$-C0C]mmm", "excel": "févr."}
+{"serial": 46280.0, "code": "[$-C0C]mmm", "excel": "sept."}
+{"serial": 46084.0, "code": "[$-C0C]dddd", "excel": "mardi"}
+{"serial": 46088.0, "code": "[$-C0C]dddd", "excel": "samedi"}
+{"serial": 46085.0, "code": "[$-C0C]ddd", "excel": "mer."}
+{"serial": 46082.75, "code": "[$-C0C]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-C1A]mmmm", "excel": "јануар"}
+{"serial": 46157.0, "code": "[$-C1A]mmmm", "excel": "мај"}
+{"serial": 46310.0, "code": "[$-C1A]mmmm", "excel": "октобар"}
+{"serial": 46068.0, "code": "[$-C1A]mmm", "excel": "феб."}
+{"serial": 46280.0, "code": "[$-C1A]mmm", "excel": "септ."}
+{"serial": 46084.0, "code": "[$-C1A]dddd", "excel": "уторак"}
+{"serial": 46088.0, "code": "[$-C1A]dddd", "excel": "субота"}
+{"serial": 46085.0, "code": "[$-C1A]ddd", "excel": "ср."}
+{"serial": 46082.75, "code": "[$-C1A]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-1001]mmmm", "excel": "يناير"}
+{"serial": 46157.0, "code": "[$-1001]mmmm", "excel": "مايو"}
+{"serial": 46310.0, "code": "[$-1001]mmmm", "excel": "أكتوبر"}
+{"serial": 46068.0, "code": "[$-1001]mmm", "excel": "فبراير"}
+{"serial": 46280.0, "code": "[$-1001]mmm", "excel": "سبتمبر"}
+{"serial": 46084.0, "code": "[$-1001]dddd", "excel": "الثلاثاء"}
+{"serial": 46088.0, "code": "[$-1001]dddd", "excel": "السبت"}
+{"serial": 46085.0, "code": "[$-1001]ddd", "excel": "الأربعاء"}
+{"serial": 46082.75, "code": "[$-1001]h AM/PM", "excel": "6 م"}
+{"serial": 46037.0, "code": "[$-1004]mmmm", "excel": "一月"}
+{"serial": 46157.0, "code": "[$-1004]mmmm", "excel": "五月"}
+{"serial": 46310.0, "code": "[$-1004]mmmm", "excel": "十月"}
+{"serial": 46068.0, "code": "[$-1004]mmm", "excel": "二月"}
+{"serial": 46280.0, "code": "[$-1004]mmm", "excel": "九月"}
+{"serial": 46084.0, "code": "[$-1004]dddd", "excel": "星期二"}
+{"serial": 46088.0, "code": "[$-1004]dddd", "excel": "星期六"}
+{"serial": 46085.0, "code": "[$-1004]ddd", "excel": "周三"}
+{"serial": 46082.75, "code": "[$-1004]h AM/PM", "excel": "6 下午"}
+{"serial": 46037.0, "code": "[$-1007]mmmm", "excel": "Januar"}
+{"serial": 46157.0, "code": "[$-1007]mmmm", "excel": "Mai"}
+{"serial": 46310.0, "code": "[$-1007]mmmm", "excel": "Oktober"}
+{"serial": 46068.0, "code": "[$-1007]mmm", "excel": "Feb"}
+{"serial": 46280.0, "code": "[$-1007]mmm", "excel": "Sep"}
+{"serial": 46084.0, "code": "[$-1007]dddd", "excel": "Dienstag"}
+{"serial": 46088.0, "code": "[$-1007]dddd", "excel": "Samstag"}
+{"serial": 46085.0, "code": "[$-1007]ddd", "excel": "Mi."}
+{"serial": 46082.75, "code": "[$-1007]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-1009]mmmm", "excel": "January"}
+{"serial": 46157.0, "code": "[$-1009]mmmm", "excel": "May"}
+{"serial": 46310.0, "code": "[$-1009]mmmm", "excel": "October"}
+{"serial": 46068.0, "code": "[$-1009]mmm", "excel": "Feb"}
+{"serial": 46280.0, "code": "[$-1009]mmm", "excel": "Sep"}
+{"serial": 46084.0, "code": "[$-1009]dddd", "excel": "Tuesday"}
+{"serial": 46088.0, "code": "[$-1009]dddd", "excel": "Saturday"}
+{"serial": 46085.0, "code": "[$-1009]ddd", "excel": "Wed"}
+{"serial": 46082.75, "code": "[$-1009]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-100A]mmmm", "excel": "enero"}
+{"serial": 46157.0, "code": "[$-100A]mmmm", "excel": "mayo"}
+{"serial": 46310.0, "code": "[$-100A]mmmm", "excel": "octubre"}
+{"serial": 46068.0, "code": "[$-100A]mmm", "excel": "feb."}
+{"serial": 46280.0, "code": "[$-100A]mmm", "excel": "sep."}
+{"serial": 46084.0, "code": "[$-100A]dddd", "excel": "martes"}
+{"serial": 46088.0, "code": "[$-100A]dddd", "excel": "sábado"}
+{"serial": 46085.0, "code": "[$-100A]ddd", "excel": "mié."}
+{"serial": 46082.75, "code": "[$-100A]h AM/PM", "excel": "6 p. m."}
+{"serial": 46037.0, "code": "[$-100C]mmmm", "excel": "janvier"}
+{"serial": 46157.0, "code": "[$-100C]mmmm", "excel": "mai"}
+{"serial": 46310.0, "code": "[$-100C]mmmm", "excel": "octobre"}
+{"serial": 46068.0, "code": "[$-100C]mmm", "excel": "févr."}
+{"serial": 46280.0, "code": "[$-100C]mmm", "excel": "sept."}
+{"serial": 46084.0, "code": "[$-100C]dddd", "excel": "mardi"}
+{"serial": 46088.0, "code": "[$-100C]dddd", "excel": "samedi"}
+{"serial": 46085.0, "code": "[$-100C]ddd", "excel": "mer."}
+{"serial": 46082.75, "code": "[$-100C]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-101A]mmmm", "excel": "siječanj"}
+{"serial": 46157.0, "code": "[$-101A]mmmm", "excel": "svibanj"}
+{"serial": 46310.0, "code": "[$-101A]mmmm", "excel": "listopad"}
+{"serial": 46068.0, "code": "[$-101A]mmm", "excel": "velj"}
+{"serial": 46280.0, "code": "[$-101A]mmm", "excel": "ruj"}
+{"serial": 46084.0, "code": "[$-101A]dddd", "excel": "utorak"}
+{"serial": 46088.0, "code": "[$-101A]dddd", "excel": "subota"}
+{"serial": 46085.0, "code": "[$-101A]ddd", "excel": "sri"}
+{"serial": 46082.75, "code": "[$-101A]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-1401]mmmm", "excel": "يناير"}
+{"serial": 46157.0, "code": "[$-1401]mmmm", "excel": "مايو"}
+{"serial": 46310.0, "code": "[$-1401]mmmm", "excel": "أكتوبر"}
+{"serial": 46068.0, "code": "[$-1401]mmm", "excel": "فبراير"}
+{"serial": 46280.0, "code": "[$-1401]mmm", "excel": "سبتمبر"}
+{"serial": 46084.0, "code": "[$-1401]dddd", "excel": "الثلاثاء"}
+{"serial": 46088.0, "code": "[$-1401]dddd", "excel": "السبت"}
+{"serial": 46085.0, "code": "[$-1401]ddd", "excel": "الأربعاء"}
+{"serial": 46082.75, "code": "[$-1401]h AM/PM", "excel": "6 م"}
+{"serial": 46037.0, "code": "[$-1407]mmmm", "excel": "Januar"}
+{"serial": 46157.0, "code": "[$-1407]mmmm", "excel": "Mai"}
+{"serial": 46310.0, "code": "[$-1407]mmmm", "excel": "Oktober"}
+{"serial": 46068.0, "code": "[$-1407]mmm", "excel": "Feb"}
+{"serial": 46280.0, "code": "[$-1407]mmm", "excel": "Sep"}
+{"serial": 46084.0, "code": "[$-1407]dddd", "excel": "Dienstag"}
+{"serial": 46088.0, "code": "[$-1407]dddd", "excel": "Samstag"}
+{"serial": 46085.0, "code": "[$-1407]ddd", "excel": "Mi."}
+{"serial": 46082.75, "code": "[$-1407]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-1409]mmmm", "excel": "January"}
+{"serial": 46157.0, "code": "[$-1409]mmmm", "excel": "May"}
+{"serial": 46310.0, "code": "[$-1409]mmmm", "excel": "October"}
+{"serial": 46068.0, "code": "[$-1409]mmm", "excel": "Feb"}
+{"serial": 46280.0, "code": "[$-1409]mmm", "excel": "Sep"}
+{"serial": 46084.0, "code": "[$-1409]dddd", "excel": "Tuesday"}
+{"serial": 46088.0, "code": "[$-1409]dddd", "excel": "Saturday"}
+{"serial": 46085.0, "code": "[$-1409]ddd", "excel": "Wed"}
+{"serial": 46082.75, "code": "[$-1409]h AM/PM", "excel": "6 pm"}
+{"serial": 46037.0, "code": "[$-140A]mmmm", "excel": "enero"}
+{"serial": 46157.0, "code": "[$-140A]mmmm", "excel": "mayo"}
+{"serial": 46310.0, "code": "[$-140A]mmmm", "excel": "octubre"}
+{"serial": 46068.0, "code": "[$-140A]mmm", "excel": "feb."}
+{"serial": 46280.0, "code": "[$-140A]mmm", "excel": "sep."}
+{"serial": 46084.0, "code": "[$-140A]dddd", "excel": "martes"}
+{"serial": 46088.0, "code": "[$-140A]dddd", "excel": "sábado"}
+{"serial": 46085.0, "code": "[$-140A]ddd", "excel": "mié."}
+{"serial": 46082.75, "code": "[$-140A]h AM/PM", "excel": "6 p. m."}
+{"serial": 46037.0, "code": "[$-140C]mmmm", "excel": "janvier"}
+{"serial": 46157.0, "code": "[$-140C]mmmm", "excel": "mai"}
+{"serial": 46310.0, "code": "[$-140C]mmmm", "excel": "octobre"}
+{"serial": 46068.0, "code": "[$-140C]mmm", "excel": "févr."}
+{"serial": 46280.0, "code": "[$-140C]mmm", "excel": "sept."}
+{"serial": 46084.0, "code": "[$-140C]dddd", "excel": "mardi"}
+{"serial": 46088.0, "code": "[$-140C]dddd", "excel": "samedi"}
+{"serial": 46085.0, "code": "[$-140C]ddd", "excel": "mer."}
+{"serial": 46082.75, "code": "[$-140C]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-141A]mmmm", "excel": "januar"}
+{"serial": 46157.0, "code": "[$-141A]mmmm", "excel": "maj"}
+{"serial": 46310.0, "code": "[$-141A]mmmm", "excel": "oktobar"}
+{"serial": 46068.0, "code": "[$-141A]mmm", "excel": "feb"}
+{"serial": 46280.0, "code": "[$-141A]mmm", "excel": "sep"}
+{"serial": 46084.0, "code": "[$-141A]dddd", "excel": "utorak"}
+{"serial": 46088.0, "code": "[$-141A]dddd", "excel": "subota"}
+{"serial": 46085.0, "code": "[$-141A]ddd", "excel": "sri"}
+{"serial": 46082.75, "code": "[$-141A]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-1809]mmmm", "excel": "January"}
+{"serial": 46157.0, "code": "[$-1809]mmmm", "excel": "May"}
+{"serial": 46310.0, "code": "[$-1809]mmmm", "excel": "October"}
+{"serial": 46068.0, "code": "[$-1809]mmm", "excel": "Feb"}
+{"serial": 46280.0, "code": "[$-1809]mmm", "excel": "Sep"}
+{"serial": 46084.0, "code": "[$-1809]dddd", "excel": "Tuesday"}
+{"serial": 46088.0, "code": "[$-1809]dddd", "excel": "Saturday"}
+{"serial": 46085.0, "code": "[$-1809]ddd", "excel": "Wed"}
+{"serial": 46082.75, "code": "[$-1809]h AM/PM", "excel": "6 pm"}
+{"serial": 46037.0, "code": "[$-180A]mmmm", "excel": "enero"}
+{"serial": 46157.0, "code": "[$-180A]mmmm", "excel": "mayo"}
+{"serial": 46310.0, "code": "[$-180A]mmmm", "excel": "octubre"}
+{"serial": 46068.0, "code": "[$-180A]mmm", "excel": "feb."}
+{"serial": 46280.0, "code": "[$-180A]mmm", "excel": "sep."}
+{"serial": 46084.0, "code": "[$-180A]dddd", "excel": "martes"}
+{"serial": 46088.0, "code": "[$-180A]dddd", "excel": "sábado"}
+{"serial": 46085.0, "code": "[$-180A]ddd", "excel": "mié."}
+{"serial": 46082.75, "code": "[$-180A]h AM/PM", "excel": "6 p. m."}
+{"serial": 46037.0, "code": "[$-180C]mmmm", "excel": "janvier"}
+{"serial": 46157.0, "code": "[$-180C]mmmm", "excel": "mai"}
+{"serial": 46310.0, "code": "[$-180C]mmmm", "excel": "octobre"}
+{"serial": 46068.0, "code": "[$-180C]mmm", "excel": "févr."}
+{"serial": 46280.0, "code": "[$-180C]mmm", "excel": "sept."}
+{"serial": 46084.0, "code": "[$-180C]dddd", "excel": "mardi"}
+{"serial": 46088.0, "code": "[$-180C]dddd", "excel": "samedi"}
+{"serial": 46085.0, "code": "[$-180C]ddd", "excel": "mer."}
+{"serial": 46082.75, "code": "[$-180C]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-181A]mmmm", "excel": "januar"}
+{"serial": 46157.0, "code": "[$-181A]mmmm", "excel": "maj"}
+{"serial": 46310.0, "code": "[$-181A]mmmm", "excel": "oktobar"}
+{"serial": 46068.0, "code": "[$-181A]mmm", "excel": "feb"}
+{"serial": 46280.0, "code": "[$-181A]mmm", "excel": "sept"}
+{"serial": 46084.0, "code": "[$-181A]dddd", "excel": "utorak"}
+{"serial": 46088.0, "code": "[$-181A]dddd", "excel": "subota"}
+{"serial": 46085.0, "code": "[$-181A]ddd", "excel": "sri"}
+{"serial": 46082.75, "code": "[$-181A]h AM/PM", "excel": "6 po podne"}
+{"serial": 46037.0, "code": "[$-1C1A]mmmm", "excel": "јануар"}
+{"serial": 46157.0, "code": "[$-1C1A]mmmm", "excel": "мај"}
+{"serial": 46310.0, "code": "[$-1C1A]mmmm", "excel": "октобар"}
+{"serial": 46068.0, "code": "[$-1C1A]mmm", "excel": "феб"}
+{"serial": 46280.0, "code": "[$-1C1A]mmm", "excel": "сеп"}
+{"serial": 46084.0, "code": "[$-1C1A]dddd", "excel": "уторак"}
+{"serial": 46088.0, "code": "[$-1C1A]dddd", "excel": "субота"}
+{"serial": 46085.0, "code": "[$-1C1A]ddd", "excel": "сри"}
+{"serial": 46082.75, "code": "[$-1C1A]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-201A]mmmm", "excel": "јануар"}
+{"serial": 46157.0, "code": "[$-201A]mmmm", "excel": "мај"}
+{"serial": 46310.0, "code": "[$-201A]mmmm", "excel": "октобар"}
+{"serial": 46068.0, "code": "[$-201A]mmm", "excel": "феб"}
+{"serial": 46280.0, "code": "[$-201A]mmm", "excel": "сеп"}
+{"serial": 46084.0, "code": "[$-201A]dddd", "excel": "уторак"}
+{"serial": 46088.0, "code": "[$-201A]dddd", "excel": "субота"}
+{"serial": 46085.0, "code": "[$-201A]ddd", "excel": "сре"}
+{"serial": 46082.75, "code": "[$-201A]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-241A]mmmm", "excel": "januar"}
+{"serial": 46157.0, "code": "[$-241A]mmmm", "excel": "maj"}
+{"serial": 46310.0, "code": "[$-241A]mmmm", "excel": "oktobar"}
+{"serial": 46068.0, "code": "[$-241A]mmm", "excel": "feb"}
+{"serial": 46280.0, "code": "[$-241A]mmm", "excel": "sep"}
+{"serial": 46084.0, "code": "[$-241A]dddd", "excel": "utorak"}
+{"serial": 46088.0, "code": "[$-241A]dddd", "excel": "subota"}
+{"serial": 46085.0, "code": "[$-241A]ddd", "excel": "sre"}
+{"serial": 46082.75, "code": "[$-241A]h AM/PM", "excel": "6 po podne"}
+{"serial": 46037.0, "code": "[$-281A]mmmm", "excel": "јануар"}
+{"serial": 46157.0, "code": "[$-281A]mmmm", "excel": "мај"}
+{"serial": 46310.0, "code": "[$-281A]mmmm", "excel": "октобар"}
+{"serial": 46068.0, "code": "[$-281A]mmm", "excel": "феб."}
+{"serial": 46280.0, "code": "[$-281A]mmm", "excel": "септ."}
+{"serial": 46084.0, "code": "[$-281A]dddd", "excel": "уторак"}
+{"serial": 46088.0, "code": "[$-281A]dddd", "excel": "субота"}
+{"serial": 46085.0, "code": "[$-281A]ddd", "excel": "ср."}
+{"serial": 46082.75, "code": "[$-281A]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-2C1A]mmmm", "excel": "januar"}
+{"serial": 46157.0, "code": "[$-2C1A]mmmm", "excel": "maj"}
+{"serial": 46310.0, "code": "[$-2C1A]mmmm", "excel": "oktobar"}
+{"serial": 46068.0, "code": "[$-2C1A]mmm", "excel": "feb."}
+{"serial": 46280.0, "code": "[$-2C1A]mmm", "excel": "sept."}
+{"serial": 46084.0, "code": "[$-2C1A]dddd", "excel": "utorak"}
+{"serial": 46088.0, "code": "[$-2C1A]dddd", "excel": "subota"}
+{"serial": 46085.0, "code": "[$-2C1A]ddd", "excel": "sr."}
+{"serial": 46082.75, "code": "[$-2C1A]h AM/PM", "excel": "6 po podne"}
+{"serial": 46037.0, "code": "[$-2C0A]mmmm", "excel": "enero"}
+{"serial": 46157.0, "code": "[$-2C0A]mmmm", "excel": "mayo"}
+{"serial": 46310.0, "code": "[$-2C0A]mmmm", "excel": "octubre"}
+{"serial": 46068.0, "code": "[$-2C0A]mmm", "excel": "feb."}
+{"serial": 46280.0, "code": "[$-2C0A]mmm", "excel": "sep."}
+{"serial": 46084.0, "code": "[$-2C0A]dddd", "excel": "martes"}
+{"serial": 46088.0, "code": "[$-2C0A]dddd", "excel": "sábado"}
+{"serial": 46085.0, "code": "[$-2C0A]ddd", "excel": "mié."}
+{"serial": 46082.75, "code": "[$-2C0A]h AM/PM", "excel": "6 p. m."}
+{"serial": 46037.0, "code": "[$-300A]mmmm", "excel": "enero"}
+{"serial": 46157.0, "code": "[$-300A]mmmm", "excel": "mayo"}
+{"serial": 46310.0, "code": "[$-300A]mmmm", "excel": "octubre"}
+{"serial": 46068.0, "code": "[$-300A]mmm", "excel": "feb."}
+{"serial": 46280.0, "code": "[$-300A]mmm", "excel": "sep."}
+{"serial": 46084.0, "code": "[$-300A]dddd", "excel": "martes"}
+{"serial": 46088.0, "code": "[$-300A]dddd", "excel": "sábado"}
+{"serial": 46085.0, "code": "[$-300A]ddd", "excel": "mié."}
+{"serial": 46082.75, "code": "[$-300A]h AM/PM", "excel": "6 p. m."}
+{"serial": 46037.0, "code": "[$-3801]mmmm", "excel": "يناير"}
+{"serial": 46157.0, "code": "[$-3801]mmmm", "excel": "مايو"}
+{"serial": 46310.0, "code": "[$-3801]mmmm", "excel": "أكتوبر"}
+{"serial": 46068.0, "code": "[$-3801]mmm", "excel": "فبراير"}
+{"serial": 46280.0, "code": "[$-3801]mmm", "excel": "سبتمبر"}
+{"serial": 46084.0, "code": "[$-3801]dddd", "excel": "الثلاثاء"}
+{"serial": 46088.0, "code": "[$-3801]dddd", "excel": "السبت"}
+{"serial": 46085.0, "code": "[$-3801]ddd", "excel": "الأربعاء"}
+{"serial": 46082.75, "code": "[$-3801]h AM/PM", "excel": "6 م"}
+{"serial": 46037.0, "code": "[$-3C01]mmmm", "excel": "يناير"}
+{"serial": 46157.0, "code": "[$-3C01]mmmm", "excel": "مايو"}
+{"serial": 46310.0, "code": "[$-3C01]mmmm", "excel": "أكتوبر"}
+{"serial": 46068.0, "code": "[$-3C01]mmm", "excel": "فبراير"}
+{"serial": 46280.0, "code": "[$-3C01]mmm", "excel": "سبتمبر"}
+{"serial": 46084.0, "code": "[$-3C01]dddd", "excel": "الثلاثاء"}
+{"serial": 46088.0, "code": "[$-3C01]dddd", "excel": "السبت"}
+{"serial": 46085.0, "code": "[$-3C01]ddd", "excel": "الأربعاء"}
+{"serial": 46082.75, "code": "[$-3C01]h AM/PM", "excel": "6 م"}
+{"serial": 46037.0, "code": "[$-2C01]mmmm", "excel": "كانون الثاني"}
+{"serial": 46157.0, "code": "[$-2C01]mmmm", "excel": "أيار"}
+{"serial": 46310.0, "code": "[$-2C01]mmmm", "excel": "تشرين الأول"}
+{"serial": 46068.0, "code": "[$-2C01]mmm", "excel": "شباط"}
+{"serial": 46280.0, "code": "[$-2C01]mmm", "excel": "أيلول"}
+{"serial": 46084.0, "code": "[$-2C01]dddd", "excel": "الثلاثاء"}
+{"serial": 46088.0, "code": "[$-2C01]dddd", "excel": "السبت"}
+{"serial": 46085.0, "code": "[$-2C01]ddd", "excel": "الأربعاء"}
+{"serial": 46082.75, "code": "[$-2C01]h AM/PM", "excel": "6 م"}
+{"serial": 46037.0, "code": "[$-2801]mmmm", "excel": "كانون الثاني"}
+{"serial": 46157.0, "code": "[$-2801]mmmm", "excel": "أيار"}
+{"serial": 46310.0, "code": "[$-2801]mmmm", "excel": "تشرين الأول"}
+{"serial": 46068.0, "code": "[$-2801]mmm", "excel": "شباط"}
+{"serial": 46280.0, "code": "[$-2801]mmm", "excel": "أيلول"}
+{"serial": 46084.0, "code": "[$-2801]dddd", "excel": "الثلاثاء"}
+{"serial": 46088.0, "code": "[$-2801]dddd", "excel": "السبت"}
+{"serial": 46085.0, "code": "[$-2801]ddd", "excel": "الأربعاء"}
+{"serial": 46082.75, "code": "[$-2801]h AM/PM", "excel": "6 م"}
+{"serial": 46037.0, "code": "[$-3001]mmmm", "excel": "كانون الثاني"}
+{"serial": 46157.0, "code": "[$-3001]mmmm", "excel": "أيار"}
+{"serial": 46310.0, "code": "[$-3001]mmmm", "excel": "تشرين الأول"}
+{"serial": 46068.0, "code": "[$-3001]mmm", "excel": "شباط"}
+{"serial": 46280.0, "code": "[$-3001]mmm", "excel": "أيلول"}
+{"serial": 46084.0, "code": "[$-3001]dddd", "excel": "الثلاثاء"}
+{"serial": 46088.0, "code": "[$-3001]dddd", "excel": "السبت"}
+{"serial": 46085.0, "code": "[$-3001]ddd", "excel": "الأربعاء"}
+{"serial": 46082.75, "code": "[$-3001]h AM/PM", "excel": "6 م"}
+{"serial": 46037.0, "code": "[$-3401]mmmm", "excel": "يناير"}
+{"serial": 46157.0, "code": "[$-3401]mmmm", "excel": "مايو"}
+{"serial": 46310.0, "code": "[$-3401]mmmm", "excel": "أكتوبر"}
+{"serial": 46068.0, "code": "[$-3401]mmm", "excel": "فبراير"}
+{"serial": 46280.0, "code": "[$-3401]mmm", "excel": "سبتمبر"}
+{"serial": 46084.0, "code": "[$-3401]dddd", "excel": "الثلاثاء"}
+{"serial": 46088.0, "code": "[$-3401]dddd", "excel": "السبت"}
+{"serial": 46085.0, "code": "[$-3401]ddd", "excel": "الأربعاء"}
+{"serial": 46082.75, "code": "[$-3401]h AM/PM", "excel": "6 م"}
+{"serial": 46037.0, "code": "[$-540A]mmmm", "excel": "enero"}
+{"serial": 46157.0, "code": "[$-540A]mmmm", "excel": "mayo"}
+{"serial": 46310.0, "code": "[$-540A]mmmm", "excel": "octubre"}
+{"serial": 46068.0, "code": "[$-540A]mmm", "excel": "feb"}
+{"serial": 46280.0, "code": "[$-540A]mmm", "excel": "sep"}
+{"serial": 46084.0, "code": "[$-540A]dddd", "excel": "martes"}
+{"serial": 46088.0, "code": "[$-540A]dddd", "excel": "sábado"}
+{"serial": 46085.0, "code": "[$-540A]ddd", "excel": "mié"}
+{"serial": 46082.75, "code": "[$-540A]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-82C]mmmm", "excel": "jанвар"}
+{"serial": 46157.0, "code": "[$-82C]mmmm", "excel": "мај"}
+{"serial": 46310.0, "code": "[$-82C]mmmm", "excel": "октјабр"}
+{"serial": 46068.0, "code": "[$-82C]mmm", "excel": "Фев"}
+{"serial": 46280.0, "code": "[$-82C]mmm", "excel": "Сен"}
+{"serial": 46084.0, "code": "[$-82C]dddd", "excel": "чәршәнбә ахшамы"}
+{"serial": 46088.0, "code": "[$-82C]dddd", "excel": "шәнбә"}
+{"serial": 46085.0, "code": "[$-82C]ddd", "excel": "Ч"}
+{"serial": 46082.75, "code": "[$-82C]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-843]mmmm", "excel": "январ"}
+{"serial": 46157.0, "code": "[$-843]mmmm", "excel": "май"}
+{"serial": 46310.0, "code": "[$-843]mmmm", "excel": "октябр"}
+{"serial": 46068.0, "code": "[$-843]mmm", "excel": "фев"}
+{"serial": 46280.0, "code": "[$-843]mmm", "excel": "сен"}
+{"serial": 46084.0, "code": "[$-843]dddd", "excel": "сешанба"}
+{"serial": 46088.0, "code": "[$-843]dddd", "excel": "шанба"}
+{"serial": 46085.0, "code": "[$-843]ddd", "excel": "чор"}
+{"serial": 46082.75, "code": "[$-843]h AM/PM", "excel": "6 ТК"}
+{"serial": 46037.0, "code": "[$-85D]mmmm", "excel": "Jaannuari"}
+{"serial": 46157.0, "code": "[$-85D]mmmm", "excel": "Mai"}
+{"serial": 46310.0, "code": "[$-85D]mmmm", "excel": "Utupiri"}
+{"serial": 46068.0, "code": "[$-85D]mmm", "excel": "Viv"}
+{"serial": 46280.0, "code": "[$-85D]mmm", "excel": "Sii"}
+{"serial": 46084.0, "code": "[$-85D]dddd", "excel": "Aippiq"}
+{"serial": 46088.0, "code": "[$-85D]dddd", "excel": "Sivataarvik"}
+{"serial": 46085.0, "code": "[$-85D]ddd", "excel": "Pi"}
+{"serial": 46082.75, "code": "[$-85D]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-85F]mmmm", "excel": "Yennayer"}
+{"serial": 46157.0, "code": "[$-85F]mmmm", "excel": "Magu"}
+{"serial": 46310.0, "code": "[$-85F]mmmm", "excel": "Tuber"}
+{"serial": 46068.0, "code": "[$-85F]mmm", "excel": "Fur"}
+{"serial": 46280.0, "code": "[$-85F]mmm", "excel": "Cut"}
+{"serial": 46084.0, "code": "[$-85F]dddd", "excel": "ttlata"}
+{"serial": 46088.0, "code": "[$-85F]dddd", "excel": "ssebt"}
+{"serial": 46085.0, "code": "[$-85F]ddd", "excel": "lar"}
+{"serial": 46082.75, "code": "[$-85F]h AM/PM", "excel": "6 PM"}
+{"serial": 46037.0, "code": "[$-FC19]mmmm", "excel": "января"}
+{"serial": 46157.0, "code": "[$-FC19]mmmm", "excel": "мая"}
+{"serial": 46310.0, "code": "[$-FC19]mmmm", "excel": "октября"}
+{"serial": 46037.0, "code": "[$-FC22]mmmm", "excel": "січня"}
+{"serial": 46157.0, "code": "[$-FC22]mmmm", "excel": "травня"}
+{"serial": 46310.0, "code": "[$-FC22]mmmm", "excel": "жовтня"}
+{"serial": 46037.0, "code": "[$-FC23]mmmm", "excel": "студзеня"}
+{"serial": 46157.0, "code": "[$-FC23]mmmm", "excel": "мая"}
+{"serial": 46310.0, "code": "[$-FC23]mmmm", "excel": "кастрычніка"}
+{"serial": 46037.0, "code": "[$-FC1A]mmmm", "excel": "siječanj"}
+{"serial": 46157.0, "code": "[$-FC1A]mmmm", "excel": "svibanj"}
+{"serial": 46310.0, "code": "[$-FC1A]mmmm", "excel": "listopad"}
+{"serial": 46037.0, "code": "[$-FC24]mmmm", "excel": "januar"}
+{"serial": 46157.0, "code": "[$-FC24]mmmm", "excel": "maj"}
+{"serial": 46310.0, "code": "[$-FC24]mmmm", "excel": "oktober"}
+{"serial": 46037.0, "code": "[$-FC2F]mmmm", "excel": "јануари"}
+{"serial": 46157.0, "code": "[$-FC2F]mmmm", "excel": "мај"}
+{"serial": 46310.0, "code": "[$-FC2F]mmmm", "excel": "октомври"}
+{"serial": 46037.0, "code": "[$-FC02]mmmm", "excel": "януари"}
+{"serial": 46157.0, "code": "[$-FC02]mmmm", "excel": "май"}
+{"serial": 46310.0, "code": "[$-FC02]mmmm", "excel": "октомври"}
+{"serial": 46037.0, "code": "[$-FC05]mmmm", "excel": "leden"}
+{"serial": 46157.0, "code": "[$-FC05]mmmm", "excel": "květen"}
+{"serial": 46310.0, "code": "[$-FC05]mmmm", "excel": "říjen"}
+{"serial": 46037.0, "code": "[$-FC15]mmmm", "excel": "styczeń"}
+{"serial": 46157.0, "code": "[$-FC15]mmmm", "excel": "maj"}
+{"serial": 46310.0, "code": "[$-FC15]mmmm", "excel": "październik"}
+{"serial": 46037.0, "code": "[$-FC1B]mmmm", "excel": "január"}
+{"serial": 46157.0, "code": "[$-FC1B]mmmm", "excel": "máj"}
+{"serial": 46310.0, "code": "[$-FC1B]mmmm", "excel": "október"}
+{"serial": 46037.0, "code": "[$-FC08]mmmm", "excel": "Ιανουάριος"}
+{"serial": 46157.0, "code": "[$-FC08]mmmm", "excel": "Μάιος"}
+{"serial": 46310.0, "code": "[$-FC08]mmmm", "excel": "Οκτώβριος"}
+{"serial": 46037.0, "code": "[$-FC2B]mmmm", "excel": "Հունվար"}
+{"serial": 46157.0, "code": "[$-FC2B]mmmm", "excel": "Մայիս"}
+{"serial": 46310.0, "code": "[$-FC2B]mmmm", "excel": "Հոկտեմբեր"}
+{"serial": 46037.0, "code": "[$-FC37]mmmm", "excel": "იანვარი"}
+{"serial": 46157.0, "code": "[$-FC37]mmmm", "excel": "მაისი"}
+{"serial": 46310.0, "code": "[$-FC37]mmmm", "excel": "ოქტომბერი"}
+{"serial": 46037.0, "code": "[$-FC28]mmmm", "excel": "январ"}
+{"serial": 46157.0, "code": "[$-FC28]mmmm", "excel": "май"}
+{"serial": 46310.0, "code": "[$-FC28]mmmm", "excel": "октябр"}
+{"serial": 46037.0, "code": "[$-FC50]mmmm", "excel": "Нэгдүгээр сар"}
+{"serial": 46157.0, "code": "[$-FC50]mmmm", "excel": "Тавдугаар сар"}
+{"serial": 46310.0, "code": "[$-FC50]mmmm", "excel": "Аравдугаар сар"}
+{"serial": 46037.0, "code": "[$-FC3F]mmmm", "excel": "Қаңтар"}
+{"serial": 46157.0, "code": "[$-FC3F]mmmm", "excel": "Мамыр"}
+{"serial": 46310.0, "code": "[$-FC3F]mmmm", "excel": "Қазан"}
+{"serial": 46037.0, "code": "[$-FC26]mmmm", "excel": "janvāris"}
+{"serial": 46157.0, "code": "[$-FC26]mmmm", "excel": "maijs"}
+{"serial": 46310.0, "code": "[$-FC26]mmmm", "excel": "oktobris"}
+{"serial": 46037.0, "code": "[$-FC0E]mmmm", "excel": "január"}
+{"serial": 46157.0, "code": "[$-FC0E]mmmm", "excel": "május"}
+{"serial": 46310.0, "code": "[$-FC0E]mmmm", "excel": "október"}

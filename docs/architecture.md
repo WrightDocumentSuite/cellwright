@@ -88,6 +88,10 @@ temporal values without an explicit style get these automatically.
 
 Number-format classification (date/duration/number) on read uses builtin id and format-code parsing
 (`NumberFormatClassifier`); the same logic turns serial numbers into `DateTime`/`TimeSpan` on read.
+A `DateTime` holds less than the double it came from: it is rounded to the millisecond, and 28 and
+29 February 1900 are one day. `CellValue` therefore keeps what is missing in the bytes its kind
+leaves free, and gives the number of the file back exactly. Two values with the same moment are
+equal whatever remainder they carry.
 
 ## Diagnostics instead of silent failure
 

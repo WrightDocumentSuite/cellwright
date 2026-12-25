@@ -210,6 +210,8 @@ public sealed class ExtendedFunctionTests
     {
         var book = Workbook.Create();
         Worksheet sheet = book.Sheets.Add("S");
+        book.Sheets.Add("Other");
+        book.Sheets.Add("Data 1");
         sheet["B2"] = 42.5;
         sheet.Cell("B2").Style(s => s.NumberFormat("#,##0.00"));
         sheet["B3"] = "text";
@@ -217,6 +219,9 @@ public sealed class ExtendedFunctionTests
         sheet.Cell("B5").SetValue(new DateTime(2026, 7, 28)).Style(s => s.NumberFormat("yyyy-mm-dd"));
 
         Assert.Equal("$B$2", sheet.Evaluate("CELL(\"address\",B2)", "Z1").GetText());
+        Assert.Equal("$B$2", sheet.Evaluate("CELL(\"address\",S!B2)", "Z1").GetText());
+        Assert.Equal("Other!$C$4", sheet.Evaluate("CELL(\"address\",Other!C4:D9)", "Z1").GetText());
+        Assert.Equal("'Data 1'!$A$1", sheet.Evaluate("CELL(\"address\",'Data 1'!A1)", "Z1").GetText());
         Assert.Equal(2.0, sheet.Evaluate("CELL(\"col\",B2)", "Z1").GetNumber());
         Assert.Equal(2.0, sheet.Evaluate("CELL(\"row\",B2)", "Z1").GetNumber());
         Assert.Equal(42.5, sheet.Evaluate("CELL(\"contents\",B2)", "Z1").GetNumber());

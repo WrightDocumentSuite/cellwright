@@ -86,6 +86,7 @@ internal static class FunctionRegistry
         MatrixFunctions.Register(builder);
         LogicalFunctions.Register(builder);
         TextFunctions.Register(builder);
+        CharacterCodes.Register(builder);
         TextSplitFunctions.Register(builder);
         NumberTextFunctions.Register(builder);
         DateTimeFunctions.Register(builder);

@@ -14,12 +14,12 @@ internal static class TemporalValue
     /// </summary>
     public static CellValue AsDate(double serial, ExcelDateSystem dateSystem) =>
         ExcelSerialDate.TryToDateTime(serial, dateSystem, out DateTime date)
-            ? CellValue.DateTime(date)
+            ? CellValue.DateTime(date, serial, dateSystem)
             : CellValue.Number(serial);
 
     /// <summary>Wraps a serial number as an elapsed duration, unless it is longer than a <see cref="TimeSpan"/> can be.</summary>
     public static CellValue AsDuration(double serial) =>
         ExcelSerialDate.TryToTimeSpan(serial, out TimeSpan duration)
-            ? CellValue.TimeSpan(duration)
+            ? CellValue.TimeSpan(duration, serial)
             : CellValue.Number(serial);
 }

@@ -10,6 +10,10 @@
     <InternalsVisibleTo Include="Cellwright.Pdf.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Styles/LanguageNames.txt" LogicalName="Cellwright.Styles.LanguageNames.txt" />
+  </ItemGroup>
+
   <PropertyGroup>
     <RootNamespace>Cellwright</RootNamespace>
     <IsPackable>true</IsPackable>

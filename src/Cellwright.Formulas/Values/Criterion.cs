@@ -78,7 +78,7 @@ internal readonly struct Criterion
             ['=', ..] => (Test.Equal, 1),
             _ => (Test.Equal, 0),
         };
-        CellValue operand = ParseOperand(text[skip..]);
+        CellValue operand = ParseOperand(text[skip..], dateSystem);
         return findsBeginnings && skip == 0 && operand.IsText
             ? new Criterion(Test.Equal, CellValue.Text(text + "*"), dateSystem)
             : new Criterion(test, operand, dateSystem);
@@ -91,7 +91,7 @@ internal readonly struct Criterion
         {
             case Test.Equal:
                 return IsEqual(value) || (value.IsText && !double.IsNaN(_number) &&
-                    Coercion.ParseNumber(value.GetText()) is { IsNumber: true } number &&
+                    Coercion.ParseNumber(value.GetText(), _dateSystem) is { IsNumber: true } number &&
                     Coercion.CompareNumbers(number.GetNumber(), _number) == 0);
 
             case Test.NotEqual:
@@ -136,7 +136,7 @@ internal readonly struct Criterion
 
     private static bool IsNumeric(in CellValue value) => value.IsNumber || value.IsDateTime || value.IsTimeSpan;
 
-    private static CellValue ParseOperand(string text)
+    private static CellValue ParseOperand(string text, ExcelDateSystem dateSystem)
     {
         if (text.Equals("TRUE", StringComparison.OrdinalIgnoreCase))
             return CellValue.Boolean(true);
@@ -145,7 +145,11 @@ internal readonly struct Criterion
         if (text.StartsWith('#') && ExcelErrorText.TryParse(text, out ExcelError error))
             return CellValue.Error(error);
 
-        CellValue number = Coercion.ParseNumber(text);
+        // An amount with its currency is found as text only, though arithmetic reads it.
+        if (text.AsSpan().ContainsAny('$', '€'))
+            return CellValue.Text(text);
+
+        CellValue number = Coercion.ParseNumber(text, dateSystem);
         return number.IsError ? CellValue.Text(text) : number;
     }
 }

@@ -93,6 +93,8 @@ public sealed class CalculationParityTests
     [InlineData("ADDRESS(1,2,4,TRUE,\"A.B\")", "A.B!B1")]
     [InlineData("ADDRESS(1,2,4,TRUE,\"[book]A1\")", "[book]A1!B1")]
     [InlineData("ADDRESS(2,3,4,TRUE,\"R1C1\")", "'R1C1'!C2")]
+    [InlineData("ADDRESS(2,3,4,TRUE,\"True\")", "'True'!C2")]
+    [InlineData("ADDRESS(2,3,4,TRUE,\"Truer\")", "Truer!C2")]
     [InlineData("TEXT(DATE(2025,1,1),\"General\")", "45658")]
     [InlineData("TEXT(TIME(12,0,0),\"General\")", "0.5")]
     [InlineData("TEXT(DATE(1900,2,29),\"yyyy-mm-dd\")", "1900-02-29")]

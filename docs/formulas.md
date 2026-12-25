@@ -323,9 +323,10 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
   `A1=""` yield TRUE, but `ISBLANK` distinguishes them. A formula that returns a reference to an
   empty cell yields 0. A formula returning `""` produces text. For example, `COS(A1)` returns
   1 when A1 is empty and `#VALUE!` when A1 contains `=""`. The same distinction applies to
-  `VALUE(A1)` and arithmetic. Numeric strings may have surrounding spaces, but a string
-  containing only spaces has no numeric value. An empty cell given for an optional argument is 0
+  `VALUE(A1)` and arithmetic. An empty cell given for an optional argument is 0
   and not an argument left out: `FLOOR.MATH(7,A1)` is 0, `FLOOR.MATH(7)` is 7.
+- **Text that reads as a number** is one in arithmetic, in `VALUE` and wherever a function wants a
+  number, [by one set of rules](#numbers-in-text): `"1:30"*24` is 1.5.
 - **Type order**: number < text < FALSE < TRUE. Text compares case-insensitively; `EXACT` is
   case-sensitive.
 - **Text order** is that of words, not of character codes: punctuation, digits, then one alphabet
@@ -333,8 +334,23 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
   apostrophe only after that, so `co-op` stands between `coop` and `cop`. Comparisons, `SORT` and
   every lookup that goes by order share it. It was read off Excel and is built in: the order the
   operating system offers differs between platforms and versions.
-- **Comparisons** look at 15 significant digits: `0.1+0.2=0.3` is TRUE. The difference is not
-  rounded, though. `0.1+0.2-0.3` is 5.6E-17 here, where Excel shows 0.
+- **Comparisons** look at 15 significant digits: `0.1+0.2=0.3` is TRUE.
+- **What cancelling leaves over is cleared at the very end.** `0.1+0.2-0.3` is 0 and not 5.6E-17,
+  because the addition or subtraction the formula ends with gives 0 when its result lies 50
+  binary places or more below what stood on the left. Only that one: `(0.1+0.2-0.3)` in brackets
+  and `(0.1+0.2-0.3)*1` keep 5.6E-17, in Excel as well. `SUM`, `AVERAGE`, `SUBTOTAL` and
+  `AGGREGATE` clear it at their last number, wherever they stand; `SUMIF`, `SUMPRODUCT`, `DSUM`
+  and `NPV` do not. Numbers are added in the order of the cells, so another order can leave
+  another remainder. A result never is a negative zero.
+- **The smallest numbers** are lost where Excel loses them: a product, a quotient or a whole power
+  below 2.2E-308 is 0. What other functions answer is kept, so `EXP(-710)>0` is TRUE.
+- **The first wrong argument decides** which error a function answers with. Arguments are made into
+  numbers from left to right, so `MOD("x",NA())` and `"x"+NA()` are `#VALUE!`, and `MOD(NA(),"x")` is
+  `#N/A`.
+- **Powers**: `^` and `POWER` are the same. `0^0` is `#NUM!`, zero to a negative power `#DIV/0!`.
+  A negative number has a root when one over the exponent is an odd whole number: `(-8)^(1/3)`
+  is −2.
+- **Trigonometric functions** answer `#NUM!` for an angle of 2²⁷ or more either way.
 - **Reference operators** bind tighter than arithmetic: `:` first, then the space that intersects,
   then the comma that joins areas.
 - **Rounding**: `ROUND` rounds halves away from zero (not banker's rounding) and works on the
@@ -343,7 +359,8 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
   step. For example, `FLOOR(3.8,0.2)` returns 3.8. The same significant-digit rule applies
   to the scaled value in `ROUNDUP`, `ROUNDDOWN` and `TRUNC`. With a zero step, classic
   `FLOOR` returns `#DIV/0!` for a nonzero number. `FLOOR(0,0)`, `CEILING` and the
-  `.MATH` and `.PRECISE` variants return zero.
+  `.MATH` and `.PRECISE` variants return zero. `INT(4.35*100)` is 435 by the same rule, and
+  `MROUND` takes a quotient for a half a little before it is one: `MROUND(0.15,0.1)` is 0.2.
 - **Numeric literals** in formulas and array constants keep the first 15 significant digits.
   This happens before evaluation. For instance, Excel reads the literal
   `8.4454801128564974` as `8.44548011285649`. A stored numeric value read from a cell
@@ -353,6 +370,9 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
   variance. When subtracting the squared mean would cancel nearly all of the sum of
   squares, they instead sum squared distances from the mean. Inverse distributions
   keep an exact probability match and otherwise refine the interval to adjacent doubles.
+- **Nearly singular matrices** have an inverse. `MINVERSE` and `MDETERM` go through the operations
+  in Excel's order, and only a pivot of exactly zero is `#NUM!`: the inverse of
+  `{1,2,3;4,5,6;7,8,9}` is made of numbers near 10¹⁶, here and there.
 - **`MOD`** takes the sign of the divisor: `MOD(-3,2)` = 1.
 - **Aggregates**: text and logical values inside a range are skipped, but those written directly
   in the formula are coerced. `SUM(TRUE)` = 1; `SUM(range with TRUE)` ignores it.
@@ -378,10 +398,26 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
   serial 0 as January 0, 1900 and serial 60 as February 29, 1900. DATE counts overflow
   days on that timeline. These two results stay numeric so a DateTime conversion
   cannot merge them with a real calendar date. The 1904 system uses its own epoch.
+  A dated cell read from a file gives the program a `DateTime` even to the millisecond, but
+  formulas count with the number the file holds, to the last digit, and it is saved again as it was.
+- **The functions of securities see 1904 dates a day late.** In a workbook with the 1904 system
+  Excel hands `YEARFRAC`, `COUPDAYS`, `PRICE` and their kin the day after the one given, so 30
+  August ends a month for them and 31 August does not. The number of days between two dates stays
+  what it is. The rule is kept because the amounts in such workbooks depend on it.
 - **Argument errors.** CHOOSE propagates errors from the index and selected argument.
   VLOOKUP and HLOOKUP return `#N/A` for a missing key before checking whether a numeric
   return index would point outside the table. ADDRESS uses type 2 for a fixed row
   and type 3 for a fixed column. Its fourth argument selects A1 or R1C1 output.
+- **`INDIRECT` reads a reference, not a formula.** It takes one cell or range, whole rows or
+  columns, a defined name, or a table with or without its columns, in A1 or, with FALSE for the
+  second argument, in R1C1 notation: `R3C2`, `R[-1]C`, `R2C1:R9C1`, `C5`. A relative part goes
+  round the edge of the sheet. Everything else is `#REF!`: functions, several areas, two operators
+  (`A1:B2:C3`), brackets, another workbook, a blank in front, and a sheet name without the
+  apostrophes it needs. A name has to stand for a reference that is written out; one made with
+  `OFFSET` or `INDEX`, or one that stands for another name, is `#REF!`, as in Excel. Relative
+  parts of a name count from A1. R1C1 is read here only: a formula is always written in A1.
+- **`CELL("address")`** names the sheet when the reference is on another one: `'Data 1'!$A$1`.
+  Excel puts the name of the file in front as well, which a workbook here does not know.
 - **An error as a lookup key** is the answer: `VLOOKUP`, `HLOOKUP`, `MATCH`, `XLOOKUP` and `XMATCH`
   return the key's own error without searching, even when the same error is in the table.
 - **`ERROR.TYPE`** numbers the newer errors as Excel does: 9 `#SPILL!`, 10 `#CONNECT!`,
@@ -454,9 +490,47 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
 - **`AND` and `OR` read range contents, not its size**: empty cells and text inside are skipped, so
   a range padded with empties answers the same as the values in it. A range with nothing to read at
   all yields `#VALUE!`.
-- **Text longer than 32767 characters** becomes `#VALUE!`, from `CONCAT` and `TEXTJOIN` `#CALC!`.
+- **Text holds 32,767 characters.** `&` and `CONCATENATE` cut off what is more. `REPT`, `REPLACE` and
+  `SUBSTITUTE` answer `#VALUE!`, `CONCAT` and `TEXTJOIN` `#CALC!`.
+- **A number as text**, `A1&""`, has up to 15 digits and, once that takes more than 20 characters, an
+  exponent. With an exponent of 99 or more either way it has 14 digits.
+- **An emoji counts as two characters** in `LEN`, `MID`, `FIND`, `SEARCH` and `REPLACE`. `LEFT` and
+  `RIGHT` count it as one and never cut it in half. Excel can count it as one everywhere in a workbook
+  that asks for it (compatibility version 2); this mark is kept in the file but not followed.
+- **`CHAR` and `CODE`** go by the character set of the machine in Excel, and here by that of
+  `CalculateOptions.FormatCulture`: the Western one (code page 1252) unless you set another.
+  `CHAR(128)` is `€`; for `ru-RU` it is `Ђ`, and `€` is `CHAR(136)`. `CODE` of a character outside the
+  set is 63, the code of a question mark.
+- **Capitals**: `UPPER` takes the accents off Greek letters, `LOWER` writes `ς` where a sigma ends the
+  word, and `µ` stays what it is.
 - Formula parsing is culture-independent: in xlsx the argument separator is always `,`, and the
   decimal separator is always `.`.
+
+### Numbers in text
+
+Arithmetic, `VALUE`, the criteria of `COUNTIF` and every argument that wants a number read text in
+the same way. The rules were measured on some 7,000 texts. In Excel the separators and the order of
+day and month are those of the machine; here they are always those of the United States, so a
+workbook gives the same numbers everywhere.
+
+| Text | Number |
+| --- | --- |
+| `" 12.5 "`, `"1E3"`, `"-5"`, `"(5)"`, `"12.5%"`, `"$1,000"`, `"5 €"` | 12.5, 1000, −5, −5, 0.125, 1000, 5 |
+| `"1,5"`: a comma needs three digits or more behind it | `#VALUE!` |
+| `"1 1/2"`, `"0 3/4"` | 1.5, 0.75 |
+| `"1/2"`, `"5-5"`: a day of this year | 2 January, 5 May |
+| `"2/30"`: no such day, so the year | 1 February 1930 |
+| `"2024-02"`, `"2024年1月2日"` | 1 February, 2 January 2024 |
+| `"1/15/2020"`, `"2020-01-15"`, `"15 Jan 2020"`, `"January 15, 2020"` | 43845 |
+| `"1/15/29"`, `"1/15/30"`: two digits are 2000 to 2029 or 1930 to 1999 | 2029, 1930 |
+| `"8:30"`, `"8:30 PM"`, `"36:00"`, `"0:90"`: one part may be past its limit | 0.354…, 0.854…, 1.5, 0.0625 |
+| `"1:30:15.5"`, `"1:30.5"`: with two parts these are minutes and seconds | 0.0626…, 0.00104… |
+| `"2020-01-15 8:30"`, `"8:30 2020-01-15"` | 43845.354… |
+| `"2020-01-15T08:30"`, `"Wed 1/15/2020"`, a tab or a no-break space around it | `#VALUE!` |
+
+Digits after the fifteenth count as zeros, and seconds are rounded to milliseconds. Text of more than
+255 characters is no number, blanks included, nor is one with an exponent above 307 or below −309.
+The digits of other scripts are not read; Excel reads some of them. Criteria take no currency: `COUNTIF(A1:A9,"$5")` looks for that text.
 
 ## Registered functions (472)
 
@@ -504,16 +578,18 @@ RTD return `#N/A` without a data connection. The four locale-specific names `ASC
 - **Hypothesis tests**: TTEST (=T.TEST), FTEST (=F.TEST), CHITEST (=CHISQ.TEST), ZTEST (=Z.TEST).
 - **Engineering**: BIN2DEC/HEX/OCT, DEC2…, HEX2…, OCT2… (ten digits, two's complement),
   DELTA, GESTEP, CONVERT (weight, length, time, pressure, force, energy, power, magnetism,
-  temperature, volume, speed, bits and bytes — with decimal and binary prefixes), complex COMPLEX
-  and IM-family (17 functions; `i`/`j` suffixes are not mixed), Bessel BESSELJ/Y/I/K (true values:
+  temperature, volume, area, speed, bits and bytes — every unit of Excel, with the prefixes it takes:
+  a `km2` is a million `m2`), complex COMPLEX
+  and IM-family (17 functions; `i`/`j` suffixes are not mixed, and each part is
+  [read like other text](#numbers-in-text): `"5%-(3)i"`), Bessel BESSELJ/Y/I/K (true values:
   Excel's own are off in the seventh or eighth digit).
 - **Finance**: PMT, PV, FV, NPER, IPMT, PPMT, RATE, NPV, IRR, XNPV, XIRR, MIRR, SLN, SYD, DDB,
   DB, VDB, EFFECT, NOMINAL, CUMIPMT, CUMPRINC, ISPMT, FVSCHEDULE, DOLLARDE, DOLLARFR,
   AMORLINC, AMORDEGRC.
-- **Securities**: coupon calendar COUPPCD/COUPNCD/COUPNUM/COUPDAYS/COUPDAYBS/COUPDAYSNC (with end-of-month
-  sticking), PRICE, YIELD (bisection on price), DURATION, MDURATION, DISC, PRICEDISC, YIELDDISC,
-  INTRATE, RECEIVED, PRICEMAT, YIELDMAT, TBILLPRICE, TBILLYIELD, TBILLEQ, ACCRINT (quasi-coupon
-  periods), ACCRINTM, ODDFPRICE, ODDFYIELD, ODDLPRICE, ODDLYIELD.
+- **Securities**: COUPPCD, COUPNCD, COUPNUM, COUPDAYS, COUPDAYBS, COUPDAYSNC, PRICE, YIELD,
+  DURATION, MDURATION, DISC, PRICEDISC, YIELDDISC, INTRATE, RECEIVED, PRICEMAT, YIELDMAT,
+  TBILLPRICE, TBILLYIELD, TBILLEQ, ACCRINT, ACCRINTM, ODDFPRICE, ODDFYIELD, ODDLPRICE, ODDLYIELD,
+  [as Excel counts them](#securities).
 - **Database**: DSUM, DAVERAGE, DCOUNT, DCOUNTA, DMAX, DMIN, DPRODUCT, DGET, DSTDEV, DSTDEVP, DVAR,
   DVARP.
 - **Arrays**: SORT, SORTBY, FILTER, UNIQUE, SEQUENCE, RANDARRAY, TRANSPOSE, SINGLE (`@`), VSTACK,
@@ -581,14 +657,39 @@ Of four depreciation methods, two declining ones (`DDB` and `DB`) are defined by
 charge is taken from what the previous one left — but are computed here by closed form, not by
 walking years: the balance falls geometrically until it hits salvage and stops. Otherwise
 `DDB(cost, salvage, 10*365, 1)` with life in days would cost three and a half thousand steps for
-one number. The `DB` rate is additionally rounded to three digits, so `DB` and `DDB` diverge even
-where their rates would otherwise match.
+one number. A period need not be whole: the balance is taken that far along the curve. The `DB` rate
+is additionally rounded to three digits, so `DB` and `DDB` diverge even where their rates would
+otherwise match.
 
 `AMORLINC` and `AMORDEGRC` follow the French accounting rules, and no document describes them in a
 form that could be calculated from. The rules here were worked out from 5,882 answers of Excel and
 reproduce all of them. Three are easily missed. A purchase on the very day the first period ends
 gets a whole first year. `AMORDEGRC` refuses an asset that lives two years or less, and it charges
 half of the rest in the last period but one and all that is left in the last.
+
+### Securities
+
+The standard gives formulas for these functions, and Excel does not follow them in the details that
+decide the last digits of an amount. The rules here were worked out from some 100 thousand answers of
+Excel over the ends of months, leap years, all five bases and both date systems. What surprises most:
+
+- **`ACCRINT`** counts days from the coupon date before the first interest date, not from the last one
+  before the settlement, and from there back to the issue by whole coupons and what is left of one.
+  Under basis 1 the days left over are measured against the coupon period that ends on the first
+  interest date. FALSE for the last argument leaves only the whole coupons before that date out, and
+  the result can be below zero.
+- **Basis 2 (actual/360)** gives a coupon period of 180 days in `PRICE`, `YIELD` and `DURATION`. What
+  is still to come is what is missing from those 180, while `COUPDAYSNC` counts the days of the
+  calendar, 181 to 184. So `COUPDAYS` is not the sum of `COUPDAYBS` and `COUPDAYSNC`.
+- **`YIELD` within the last coupon period** counts real days under bases 2 and 3, `PRICE` does not.
+  The two are not each other's inverse there.
+- **`PRICEMAT` and `YIELDMAT` under basis 1** take every span in years as long as those between issue
+  and settlement, so `YEARFRAC` does not give their fractions.
+- **A blank cell for a date** is day 0 and ends in `#NUM!`.
+
+`YIELD` and `ODDFYIELD` are found by bisection to the last digit. Excel stops at six to ten right
+digits, and at a yield far from the usual ones it gives up with `#NUM!` where there is an answer here.
+[What is known to differ](#v1-limitations) otherwise is listed with the other differences.
 
 ## Distributions
 
@@ -602,6 +703,19 @@ The upper tail is computed with its own expansion, not by subtracting the lower 
 difference shows immediately: `CHISQ.DIST.RT(60,10)` is 3.6·10⁻⁹, and subtracting two numbers
 near one would leave no correct digits. Inverse functions without a closed form are found by
 bisection and checked in tests against their own forward function.
+
+The factor in front of these expansions is not made of logarithms of gamma functions, which for
+thousands of degrees of freedom are large numbers that nearly cancel. It is written with the distance
+of the point from the middle (C. Loader, *Fast and Accurate Computation of Binomial Probabilities*,
+2000), so `POISSON.DIST(100000,100000,TRUE)` and `BINOM.DIST(5E8,1E9,0.5,TRUE)` have all their digits.
+
+Some 15 thousand answers were compared with Excel, and where the two differ in more than the last
+digits, with a calculation in 45 digits. The largest error found here is 2·10⁻¹³ of the value. Excel is
+the one that is off there: from a million degrees of freedom on in the sixth to tenth digit, below a
+probability of about 10⁻¹⁵⁰ altogether, and it answers `#NUM!` for `CHISQ.INV` beyond 10¹⁰ degrees of
+freedom. The functions here do not follow it into these. They do follow its limits and its choice of
+error: up to 10¹⁰ degrees of freedom, `#NUM!` for a probability outside 0 to 1, and a quantile too
+large or too small for a double is `#NUM!`.
 
 Excel renamed this catalog in 2010 — `NORMDIST` became `NORM.DIST`, and so on — but old names
 still work, and both spellings register to one implementation. One trap is worth remembering:
@@ -656,14 +770,16 @@ Three things worth knowing if the engine is used on large workbooks:
 - The regular expressions of `XLOOKUP` and `XMATCH` (match mode 3) are `#VALUE!`. So is
   `CELL("address")` without a reference: there is no active cell to ask about.
 - `FORMULATEXT` shows an old formula without the `@` Excel would put into it.
-- No R1C1 input. `INDIRECT(text,FALSE)` reads its text as A1, too.
+- No R1C1 input except in the text of `INDIRECT`.
+- **`INDIRECT` knows only English words** in a table reference, `Sales[#All]`, and `TRUE` or `FALSE`
+  for its second argument. An Excel in another language reads its own. `INDIRECT("total#")` behind a
+  name is `#REF!`; Excel passes over the `#`.
 - `TEXT` uses invariant format codes by default. Set `CalculateOptions.FormatCulture` to the
   locale the format was typed in to read localized separators and, for Russian, localized date
   letters. See [localized formats](styles.md#localized-formats-in-text) for the rules and
   [number formats](styles.md#number-formats) for precision, fractions, elapsed times and
-  conditions. Date letters of other languages are not translated.
-- **Text that reads as a date, a time or an amount** is not converted in arithmetic: `"1:30"*24` is
-  `#VALUE!`, while Excel answers 36. `VALUE("1:30")` works.
+  conditions. Date letters of other languages are not translated. `CHAR` and `CODE` go by the
+  character set of the same culture.
 - `CELL("width",…)` reports rounded characters. For a stored XLSX column width the
   conversion assumes a seven-pixel digit and five pixels of padding. A different default
   font, zoom or display environment can change the width shown by desktop Excel.
@@ -685,14 +801,23 @@ Where the answer is known to differ from Excel's:
 
 | Formula | Excel | Here |
 | --- | --- | --- |
-| `0^0`, the operator; `POWER(0,0)` agrees | `#NUM!` | 1 |
-| `0^-1`, `POWER(0,-1)` | `#DIV/0!` | `#NUM!` |
-| `(-8)^(1/3)` | −2 | `#NUM!` |
-| `INT(4.35*100)`: Excel rounds the product to 15 digits first | 435 | 434 |
-| `MROUND(0.15,0.1)` | 0.2 | 0.1 |
-| `ACCRINT` with FALSE for its last argument | interest from the coupon date before the first interest date on | from the last coupon date before the settlement, or from the issue |
-| `ACCRINT` under basis 1 | measures the days left over against the coupon period that ends on the first interest date | against the period they lie in |
-| `DDB(1000,100,5,1.5)`, `DB(1000,100,5,0.5)`: parts of a period | 309.84, 369 | 120, `#NUM!` |
+| `COUPDAYS` under basis 1, coupons on the ends of months: `COUPDAYS(38596,39872,4,1)` | 92, up to three days off | 91, the days between the two coupons |
+| `COUPDAYSNC` under basis 0 at the end of February: `COUPDAYSNC(39872,40785,4,0)` | 90 | 92 |
+| `ODDFPRICE`, `ODDFYIELD`, `ODDLPRICE`, `ODDLYIELD` when the odd period ends with the last day of a month: `ODDFPRICE(39411,46022,38904,39447,0.03,0.065,105,1,0)` | 60.74, by no rule that could be found | 64.95, by the definition |
+| `YIELD`, `ODDFYIELD` | right to six to ten digits; `#NUM!` for a yield far from the usual ones | right to the last digit |
+| `ACCRINT`, `PRICE` and the coupon functions over the first months of 1900 | counts 29 February 1900 in some of them | the calendar as it was |
+| securities that end on 31 December 9999 | `#NUM!`, or digits that differ | the value |
+| functions of the Analysis ToolPak, securities among them, in a 1904 workbook with a date written as text: `EDATE("1/1/2009",1)` | moves the date by four years twice | takes it as it stands |
+| distributions [far out](#distributions): `T.INV(1E-300,1E10)` | −77.9 | −37.0, which is right |
+| `POISSON.DIST(0.5,-2,TRUE)` | 7.39 | `#NUM!` |
+| `BINOM.INV` when the share is met exactly: `BINOM.INV(23,0.5,5546382/8388608)` | 13 | 12, by the definition |
+| `(-1.0000001)^1000001` | loses the digits after the tenth | keeps them |
+| `GAUSS`, `FISHERINV`, `ASINH`, `ACOSH`, `ACOTH`, `EFFECT` next to zero or one: `GAUSS(1E-10)` | 3.98943E-11, right to a few digits | 3.98942E-11, right to the last |
+| `SIN`, `COS` and their kin close to 2²⁷ | right to eleven digits | right to the last |
+| `ASINH(1E300)` | `#NUM!` | 691.47 |
+| `ROUND` and its kin with 2³¹ digits or more | 0, or the next whole number | the number |
+| `NETWORKDAYS.INTL` with one number for the holidays: `NETWORKDAYS.INTL(46032,46032,"0000000",46032)`, a Saturday | 1, a holiday counts from Monday to Friday, whatever days are off | 0, a holiday counts on every working day |
+| `UPPER("ⅰ")`, `LOWER("Ა")`: circled letters, Roman numerals, accents of ancient Greek, letters new in Unicode | leaves them alone | changes them |
 | `SUBTOTAL` where the file no longer describes the filter that hid the rows | leaves the rows out | counts them |
 
 A workbook that iterates is compared against a cache that is one recalculation behind. `57535.xlsx`
@@ -720,21 +845,34 @@ mismatch.
   Russian regional format. They lie beside the tests and are held on every run. Where the engine
   knowingly answers something else, the line says so in `cellwright` and gives the reason in
   `why`, and the test asserts that as well: a difference that disappears has to be struck from the
-  file on purpose. Nothing in the files depends on the machine the tests run on.
+  file on purpose. Nothing in the files depends on the machine the tests run on, or on the year.
 
   | File | What Excel was asked |
   | --- | --- |
-  | [excel-array-formulas](../tests/Cellwright.Formulas.Tests/excel-array-formulas.jsonl) | 6,307 formulas, each typed as today, as before dynamic arrays and with Ctrl+Shift+Enter, and whether Excel puts an `@` into it; 139 differ somewhere |
+  | [excel-array-formulas](../tests/Cellwright.Formulas.Tests/excel-array-formulas.jsonl) | 6,307 formulas, each typed as today, as before dynamic arrays and with Ctrl+Shift+Enter, and whether Excel puts an `@` into it; 121 differ somewhere |
   | [excel-array-places](../tests/Cellwright.Formulas.Tests/excel-array-places.jsonl) | 125 formulas once more in five other rows, 1,023 answers: where one value of a range is taken, it depends on the row |
   | [excel-array-arguments](../tests/Cellwright.Formulas.Tests/excel-array-arguments.jsonl) | what each of 1,087 arguments makes of a range, an array, text, a logical value or nothing: 15,201 answers |
   | [excel-array-areas](../tests/Cellwright.Formulas.Tests/excel-array-areas.jsonl) | 153 array formulas over areas of another size than their result |
   | [excel-lookup-searches](../tests/Cellwright.Formulas.Tests/excel-lookup-searches.jsonl) | 17,703 searches in 800 unsorted columns, which is where approximate lookups show how they search |
   | [excel-text-order](../tests/Cellwright.Formulas.Tests/excel-text-order.jsonl) | the order of 2,468 texts |
   | [excel-text-survey](../tests/Cellwright.Formulas.Tests/excel-text-survey.jsonl) | 2,446 `TEXT`, `ARRAYTOTEXT` and `VALUETOTEXT` calls under six separator settings; 165 differ, most of them formats with English letters, which Excel rejects under a Russian locale and the engine reads on purpose |
+  | [excel-securities](../tests/Cellwright.Formulas.Tests/excel-securities.jsonl) | 4,516 calls of the functions of securities and of `YEARFRAC`, a third of them under the 1904 system; 143 differ for the reasons above |
+  | [excel-functions](../tests/Cellwright.Formulas.Tests/excel-functions.jsonl) | 5,646 calls of some 250 functions at the limits of their arguments and with more than one error; all units of `CONVERT`, complex numbers, letters, formats that begin with the point; 59 differ for the reasons above |
+  | [excel-number-rules](../tests/Cellwright.Formulas.Tests/excel-number-rules.jsonl) | 3,511 formulas about rounding, powers, whole steps, depreciation and what cancelling leaves over; 6 differ |
+  | [excel-sums](../tests/Cellwright.Formulas.Tests/excel-sums.jsonl) | 550 sums over cells that should come to nothing, with the cells |
+  | [excel-number-texts](../tests/Cellwright.Formulas.Tests/excel-number-texts.jsonl) | 1,007 texts as numbers, in arithmetic, functions and criteria; 3 differ, digits of other scripts |
+  | [excel-distributions](../tests/Cellwright.Formulas.Tests/excel-distributions.jsonl) | 2,762 distributions and inverses out to 1E-300; 143 differ where Excel is off |
+  | [excel-matrices](../tests/Cellwright.Formulas.Tests/excel-matrices.jsonl) | 368 elements of inverses and determinants, nearly singular matrices among them; 2 differ in the last digit |
+  | [excel-indirect](../tests/Cellwright.Formulas.Tests/excel-indirect.jsonl) | 982 texts for `INDIRECT` in both notations; 26 differ, words of Excel's own language and `#` behind a name |
   | [excel-depreciation](../tests/Cellwright.Formulas.Tests/excel-depreciation.jsonl) | 234 assets under `AMORLINC` and `AMORDEGRC`, with the amounts of all their periods |
   | [excel-dynamic-formulas](../tests/Cellwright.Formulas.Tests/excel-dynamic-formulas.jsonl) | which of 120 formulas the file marks as dynamic arrays |
   | [excel-index-survey](../tests/Cellwright.Formulas.Tests/excel-index-survey.jsonl) | 114 uses of `INDEX`: zero, omitted and single indexes, and what `SUMIF`, `ROW` or the range operator make of the result |
   | [excel-formula-spelling](../tests/excel-formula-spelling.jsonl) | 393 formulas as they are typed and as the file spells them; for 180 the value too, and 16 of these differ |
+
+  Another check runs over 878 workbooks others have saved with Excel to record its answers, 128,989
+  formulas under East Asian settings. They are not part of the tests: many of their answers belong to
+  those settings or to an older build, and where a book and the Excel at hand disagreed, the Excel at
+  hand decided.
 
   6,217 of the formulas also went the whole way, in each of the three forms: saved by the library as
   `.xlsx`, opened and recalculated by Excel. No workbook was refused. The answers were the

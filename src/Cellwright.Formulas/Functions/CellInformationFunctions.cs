@@ -33,7 +33,10 @@ internal static class CellInformationFunctions
         switch (infoType)
         {
             case "address":
-                return FormulaValue.Text(AddressOf(reference, cell));
+                // Excel puts its book in front of another sheet, too. A model has no file name, and
+                // the sheet alone is what INDIRECT can read back.
+                return FormulaValue.Text(
+                    (ReferenceEquals(sheet, context.Sheet) ? "" : FormulaText.QuoteSheetName(sheet.Name) + "!") + AddressOf(reference, cell));
             case "col":
                 return FormulaValue.Number(cell.Column);
             case "row":

@@ -121,6 +121,7 @@ internal static class Aggregates
     public struct Accumulator
     {
         public double Sum;
+        private double _before;
         public double Min = double.MaxValue;
         public double Max = double.MinValue;
         public long Count;
@@ -132,8 +133,15 @@ internal static class Aggregates
 
         public readonly bool Failed => Error.IsError;
 
+        /// <summary>
+        /// The average as <c>AVERAGE</c> has it, which clears what cancelling left over in the last
+        /// addition. The functions with conditions divide the plain sum.
+        /// </summary>
+        public readonly double Mean => Precision.Clear(_before, Sum) / Count;
+
         public void Add(double value, int times = 1)
         {
+            _before = Sum;
             Sum += value * times;
             Min = Math.Min(Min, value);
             Max = Math.Max(Max, value);

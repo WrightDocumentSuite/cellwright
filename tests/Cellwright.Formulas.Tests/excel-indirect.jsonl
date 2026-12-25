@@ -1,0 +1,982 @@
+{"row": 10, "text": "A1", "a1": false, "excel": "#REF!"}
+{"row": 11, "text": "A1", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 12, "text": "a1", "a1": false, "excel": "#REF!"}
+{"row": 13, "text": "a1", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 14, "text": "$A$1", "a1": false, "excel": "#REF!"}
+{"row": 15, "text": "$A$1", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 16, "text": "A$1", "a1": false, "excel": "#REF!"}
+{"row": 17, "text": "A$1", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 18, "text": "$A1", "a1": false, "excel": "#REF!"}
+{"row": 19, "text": "$A1", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 20, "text": "A01", "a1": false, "excel": "#REF!"}
+{"row": 21, "text": "A01", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 22, "text": "$A$01", "a1": false, "excel": "#REF!"}
+{"row": 23, "text": "$A$01", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 24, "text": " A1", "a1": false, "excel": "#REF!"}
+{"row": 25, "text": " A1", "a1": true, "excel": "#REF!"}
+{"row": 26, "text": "A1 ", "a1": false, "excel": "#REF!"}
+{"row": 27, "text": "A1 ", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 28, "text": "  A1  ", "a1": false, "excel": "#REF!"}
+{"row": 29, "text": "  A1  ", "a1": true, "excel": "#REF!"}
+{"row": 30, "text": "A1  ", "a1": false, "excel": "#REF!"}
+{"row": 31, "text": "A1  ", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 32, "text": "A 1", "a1": false, "excel": "#REF!"}
+{"row": 33, "text": "A 1", "a1": true, "excel": "#REF!"}
+{"row": 34, "text": "A1:B2", "a1": false, "excel": "#REF!"}
+{"row": 35, "text": "A1:B2", "a1": true, "excel": "$A$1|2|2|1"}
+{"row": 36, "text": "A1 :B2", "a1": false, "excel": "#REF!"}
+{"row": 37, "text": "A1 :B2", "a1": true, "excel": "$A$1|2|2|1"}
+{"row": 38, "text": "A1: B2", "a1": false, "excel": "#REF!"}
+{"row": 39, "text": "A1: B2", "a1": true, "excel": "$A$1|2|2|1"}
+{"row": 40, "text": "A1 : B2", "a1": false, "excel": "#REF!"}
+{"row": 41, "text": "A1 : B2", "a1": true, "excel": "$A$1|2|2|1"}
+{"row": 42, "text": " A1:B2", "a1": false, "excel": "#REF!"}
+{"row": 43, "text": " A1:B2", "a1": true, "excel": "#REF!"}
+{"row": 44, "text": "A1:B2 ", "a1": false, "excel": "#REF!"}
+{"row": 45, "text": "A1:B2 ", "a1": true, "excel": "$A$1|2|2|1"}
+{"row": 46, "text": "A1:B", "a1": false, "excel": "#REF!"}
+{"row": 47, "text": "A1:B", "a1": true, "excel": "#REF!"}
+{"row": 48, "text": "A1:2", "a1": false, "excel": "#REF!"}
+{"row": 49, "text": "A1:2", "a1": true, "excel": "#REF!"}
+{"row": 50, "text": "A:1", "a1": false, "excel": "#REF!"}
+{"row": 51, "text": "A:1", "a1": true, "excel": "#REF!"}
+{"row": 52, "text": "1:A", "a1": false, "excel": "#REF!"}
+{"row": 53, "text": "1:A", "a1": true, "excel": "#REF!"}
+{"row": 54, "text": "A:A", "a1": false, "excel": "#REF!"}
+{"row": 55, "text": "A:A", "a1": true, "excel": "$A$1|1048576|1|1"}
+{"row": 56, "text": "$A:$A", "a1": false, "excel": "#REF!"}
+{"row": 57, "text": "$A:$A", "a1": true, "excel": "$A$1|1048576|1|1"}
+{"row": 58, "text": "A:$C", "a1": false, "excel": "#REF!"}
+{"row": 59, "text": "A:$C", "a1": true, "excel": "$A$1|1048576|3|1"}
+{"row": 60, "text": "1:1", "a1": false, "excel": "#REF!"}
+{"row": 61, "text": "1:1", "a1": true, "excel": "$A$1|1|16384|1"}
+{"row": 62, "text": "$1:$3", "a1": false, "excel": "#REF!"}
+{"row": 63, "text": "$1:$3", "a1": true, "excel": "$A$1|3|16384|1"}
+{"row": 64, "text": "3:1", "a1": false, "excel": "#REF!"}
+{"row": 65, "text": "3:1", "a1": true, "excel": "$A$1|3|16384|1"}
+{"row": 66, "text": "B2:A1", "a1": false, "excel": "#REF!"}
+{"row": 67, "text": "B2:A1", "a1": true, "excel": "$A$1|2|2|1"}
+{"row": 68, "text": "C:A", "a1": false, "excel": "#REF!"}
+{"row": 69, "text": "C:A", "a1": true, "excel": "$A$1|1048576|3|1"}
+{"row": 70, "text": "A1:B2:C3", "a1": false, "excel": "#REF!"}
+{"row": 71, "text": "A1:B2:C3", "a1": true, "excel": "#REF!"}
+{"row": 72, "text": "A1:A1", "a1": false, "excel": "#REF!"}
+{"row": 73, "text": "A1:A1", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 74, "text": "1", "a1": false, "excel": "#REF!"}
+{"row": 75, "text": "1", "a1": true, "excel": "#REF!"}
+{"row": 76, "text": "A", "a1": false, "excel": "#REF!"}
+{"row": 77, "text": "A", "a1": true, "excel": "#REF!"}
+{"row": 78, "text": "XFD1048576", "a1": false, "excel": "#REF!"}
+{"row": 79, "text": "XFD1048576", "a1": true, "excel": "$XFD$1048576|1|1|1"}
+{"row": 80, "text": "XFE1", "a1": false, "excel": "#REF!"}
+{"row": 81, "text": "XFE1", "a1": true, "excel": "#REF!"}
+{"row": 82, "text": "A1048577", "a1": false, "excel": "#REF!"}
+{"row": 83, "text": "A1048577", "a1": true, "excel": "#REF!"}
+{"row": 84, "text": "A0", "a1": false, "excel": "#REF!"}
+{"row": 85, "text": "A0", "a1": true, "excel": "#REF!"}
+{"row": 86, "text": "1048577:1048577", "a1": false, "excel": "#REF!"}
+{"row": 87, "text": "1048577:1048577", "a1": true, "excel": "#REF!"}
+{"row": 88, "text": "XFE:XFE", "a1": false, "excel": "#REF!"}
+{"row": 89, "text": "XFE:XFE", "a1": true, "excel": "#REF!"}
+{"row": 90, "text": "A1:XFE1", "a1": false, "excel": "#REF!"}
+{"row": 91, "text": "A1:XFE1", "a1": true, "excel": "#REF!"}
+{"row": 92, "text": "(A1)", "a1": false, "excel": "#REF!"}
+{"row": 93, "text": "(A1)", "a1": true, "excel": "#REF!"}
+{"row": 94, "text": "((A1))", "a1": false, "excel": "#REF!"}
+{"row": 95, "text": "((A1))", "a1": true, "excel": "#REF!"}
+{"row": 96, "text": "+A1", "a1": false, "excel": "#REF!"}
+{"row": 97, "text": "+A1", "a1": true, "excel": "#REF!"}
+{"row": 98, "text": "-A1", "a1": false, "excel": "#REF!"}
+{"row": 99, "text": "-A1", "a1": true, "excel": "#REF!"}
+{"row": 100, "text": "=A1", "a1": false, "excel": "#REF!"}
+{"row": 101, "text": "=A1", "a1": true, "excel": "#REF!"}
+{"row": 102, "text": "@A1", "a1": false, "excel": "#REF!"}
+{"row": 103, "text": "@A1", "a1": true, "excel": "#REF!"}
+{"row": 104, "text": "A1#", "a1": false, "excel": "#REF!"}
+{"row": 105, "text": "A1#", "a1": true, "excel": "#REF!"}
+{"row": 106, "text": "A1%", "a1": false, "excel": "#REF!"}
+{"row": 107, "text": "A1%", "a1": true, "excel": "#REF!"}
+{"row": 108, "text": "A1+1", "a1": false, "excel": "#REF!"}
+{"row": 109, "text": "A1+1", "a1": true, "excel": "#REF!"}
+{"row": 110, "text": "A1&\"\"", "a1": false, "excel": "#REF!"}
+{"row": 111, "text": "A1&\"\"", "a1": true, "excel": "#REF!"}
+{"row": 112, "text": "A1,B2", "a1": false, "excel": "#REF!"}
+{"row": 113, "text": "A1,B2", "a1": true, "excel": "#REF!"}
+{"row": 114, "text": "(A1,B2)", "a1": false, "excel": "#REF!"}
+{"row": 115, "text": "(A1,B2)", "a1": true, "excel": "#REF!"}
+{"row": 116, "text": "A1 A1:B2", "a1": false, "excel": "#REF!"}
+{"row": 117, "text": "A1 A1:B2", "a1": true, "excel": "#REF!"}
+{"row": 118, "text": "A1:B2 B2:C3", "a1": false, "excel": "#REF!"}
+{"row": 119, "text": "A1:B2 B2:C3", "a1": true, "excel": "#REF!"}
+{"row": 120, "text": "A1:C3 B:B", "a1": false, "excel": "#REF!"}
+{"row": 121, "text": "A1:C3 B:B", "a1": true, "excel": "#REF!"}
+{"row": 122, "text": "A1.:.B2", "a1": false, "excel": "#REF!"}
+{"row": 123, "text": "A1.:.B2", "a1": true, "excel": "#REF!"}
+{"row": 124, "text": "A1:.B2", "a1": false, "excel": "#REF!"}
+{"row": 125, "text": "A1:.B2", "a1": true, "excel": "#REF!"}
+{"row": 126, "text": "A1.:B2", "a1": false, "excel": "#REF!"}
+{"row": 127, "text": "A1.:B2", "a1": true, "excel": "#REF!"}
+{"row": 128, "text": "A:.A", "a1": false, "excel": "#REF!"}
+{"row": 129, "text": "A:.A", "a1": true, "excel": "#REF!"}
+{"row": 130, "text": "A1:OFFSET(A1,1,1)", "a1": false, "excel": "#REF!"}
+{"row": 131, "text": "A1:OFFSET(A1,1,1)", "a1": true, "excel": "#REF!"}
+{"row": 132, "text": "OFFSET(A1,1,1)", "a1": false, "excel": "#REF!"}
+{"row": 133, "text": "OFFSET(A1,1,1)", "a1": true, "excel": "#REF!"}
+{"row": 134, "text": "INDEX(A1:C3,2,2)", "a1": false, "excel": "#REF!"}
+{"row": 135, "text": "INDEX(A1:C3,2,2)", "a1": true, "excel": "#REF!"}
+{"row": 136, "text": "INDIRECT(\"A1\")", "a1": false, "excel": "#REF!"}
+{"row": 137, "text": "INDIRECT(\"A1\")", "a1": true, "excel": "#REF!"}
+{"row": 138, "text": "CHOOSE(1,A1)", "a1": false, "excel": "#REF!"}
+{"row": 139, "text": "CHOOSE(1,A1)", "a1": true, "excel": "#REF!"}
+{"row": 140, "text": "IF(TRUE,A1)", "a1": false, "excel": "#REF!"}
+{"row": 141, "text": "IF(TRUE,A1)", "a1": true, "excel": "#REF!"}
+{"row": 142, "text": "IF(TRUE,A1,B2)", "a1": false, "excel": "#REF!"}
+{"row": 143, "text": "IF(TRUE,A1,B2)", "a1": true, "excel": "#REF!"}
+{"row": 144, "text": "{1}", "a1": false, "excel": "#REF!"}
+{"row": 145, "text": "{1}", "a1": true, "excel": "#REF!"}
+{"row": 146, "text": "\"A1\"", "a1": false, "excel": "#REF!"}
+{"row": 147, "text": "\"A1\"", "a1": true, "excel": "#REF!"}
+{"row": 148, "text": "TRUE", "a1": false, "excel": "#REF!"}
+{"row": 149, "text": "TRUE", "a1": true, "excel": "#REF!"}
+{"row": 150, "text": "#REF!", "a1": false, "excel": "#REF!"}
+{"row": 151, "text": "#REF!", "a1": true, "excel": "#REF!"}
+{"row": 152, "text": "#N/A", "a1": false, "excel": "#REF!"}
+{"row": 153, "text": "#N/A", "a1": true, "excel": "#REF!"}
+{"row": 154, "text": "5", "a1": false, "excel": "#REF!"}
+{"row": 155, "text": "5", "a1": true, "excel": "#REF!"}
+{"row": 156, "text": "1.5", "a1": false, "excel": "#REF!"}
+{"row": 157, "text": "1.5", "a1": true, "excel": "#REF!"}
+{"row": 158, "text": "A1:", "a1": false, "excel": "#REF!"}
+{"row": 159, "text": "A1:", "a1": true, "excel": "#REF!"}
+{"row": 160, "text": ":A1", "a1": false, "excel": "#REF!"}
+{"row": 161, "text": ":A1", "a1": true, "excel": "#REF!"}
+{"row": 162, "text": "A1:B2:", "a1": false, "excel": "#REF!"}
+{"row": 163, "text": "A1:B2:", "a1": true, "excel": "#REF!"}
+{"row": 164, "text": "A1!", "a1": false, "excel": "#REF!"}
+{"row": 165, "text": "A1!", "a1": true, "excel": "#REF!"}
+{"row": 166, "text": "!A1", "a1": false, "excel": "#REF!"}
+{"row": 167, "text": "!A1", "a1": true, "excel": "#REF!"}
+{"row": 168, "text": "A1)", "a1": false, "excel": "#REF!"}
+{"row": 169, "text": "A1)", "a1": true, "excel": "#REF!"}
+{"row": 170, "text": "(A1", "a1": false, "excel": "#REF!"}
+{"row": 171, "text": "(A1", "a1": true, "excel": "#REF!"}
+{"row": 172, "text": "Main!A1", "a1": false, "excel": "#REF!"}
+{"row": 173, "text": "Main!A1", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 174, "text": "Main!A1:B2", "a1": false, "excel": "#REF!"}
+{"row": 175, "text": "Main!A1:B2", "a1": true, "excel": "$A$1|2|2|1"}
+{"row": 176, "text": "Main!A:A", "a1": false, "excel": "#REF!"}
+{"row": 177, "text": "Main!A:A", "a1": true, "excel": "$A$1|1048576|1|1"}
+{"row": 178, "text": "Main!1:1", "a1": false, "excel": "#REF!"}
+{"row": 179, "text": "Main!1:1", "a1": true, "excel": "$A$1|1|16384|1"}
+{"row": 180, "text": "Main!A1:Main!B2", "a1": false, "excel": "#REF!"}
+{"row": 181, "text": "Main!A1:Main!B2", "a1": true, "excel": "#REF!"}
+{"row": 182, "text": "Main!A1:'Data 1'!B2", "a1": false, "excel": "#REF!"}
+{"row": 183, "text": "Main!A1:'Data 1'!B2", "a1": true, "excel": "#REF!"}
+{"row": 184, "text": "'Data 1'!A1", "a1": false, "excel": "#REF!"}
+{"row": 185, "text": "'Data 1'!A1", "a1": true, "excel": "'Data 1'!$A$1|1|1|1"}
+{"row": 186, "text": "'Data 1'!A1:B2", "a1": false, "excel": "#REF!"}
+{"row": 187, "text": "'Data 1'!A1:B2", "a1": true, "excel": "'Data 1'!$A$1|2|2|1"}
+{"row": 188, "text": "'Data 1'!A1:'Data 1'!B2", "a1": false, "excel": "#REF!"}
+{"row": 189, "text": "'Data 1'!A1:'Data 1'!B2", "a1": true, "excel": "#REF!"}
+{"row": 190, "text": "Data 1!A1", "a1": false, "excel": "#REF!"}
+{"row": 191, "text": "Data 1!A1", "a1": true, "excel": "#REF!"}
+{"row": 192, "text": "'data 1'!a1", "a1": false, "excel": "#REF!"}
+{"row": 193, "text": "'data 1'!a1", "a1": true, "excel": "'Data 1'!$A$1|1|1|1"}
+{"row": 194, "text": "MAIN!A1", "a1": false, "excel": "#REF!"}
+{"row": 195, "text": "MAIN!A1", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 196, "text": "'Main'!A1", "a1": false, "excel": "#REF!"}
+{"row": 197, "text": "'Main'!A1", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 198, "text": "Main! A1", "a1": false, "excel": "#REF!"}
+{"row": 199, "text": "Main! A1", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 200, "text": "Main !A1", "a1": false, "excel": "#REF!"}
+{"row": 201, "text": "Main !A1", "a1": true, "excel": "#REF!"}
+{"row": 202, "text": " Main!A1", "a1": false, "excel": "#REF!"}
+{"row": 203, "text": " Main!A1", "a1": true, "excel": "#REF!"}
+{"row": 204, "text": "Main!A1 ", "a1": false, "excel": "#REF!"}
+{"row": 205, "text": "Main!A1 ", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 206, "text": "'Data 1' !A1", "a1": false, "excel": "#REF!"}
+{"row": 207, "text": "'Data 1' !A1", "a1": true, "excel": "#REF!"}
+{"row": 208, "text": "'Data 1'! A1", "a1": false, "excel": "#REF!"}
+{"row": 209, "text": "'Data 1'! A1", "a1": true, "excel": "'Data 1'!$A$1|1|1|1"}
+{"row": 210, "text": "Nowhere!A1", "a1": false, "excel": "#REF!"}
+{"row": 211, "text": "Nowhere!A1", "a1": true, "excel": "#REF!"}
+{"row": 212, "text": "Main:Main!A1", "a1": false, "excel": "#REF!"}
+{"row": 213, "text": "Main:Main!A1", "a1": true, "excel": "#REF!"}
+{"row": 214, "text": "Main:R1C1x!A1", "a1": false, "excel": "#REF!"}
+{"row": 215, "text": "Main:R1C1x!A1", "a1": true, "excel": "#REF!"}
+{"row": 216, "text": "'Main:Data 1'!A1", "a1": false, "excel": "#REF!"}
+{"row": 217, "text": "'Main:Data 1'!A1", "a1": true, "excel": "#REF!"}
+{"row": 218, "text": "Main:'Data 1'!A1", "a1": false, "excel": "#REF!"}
+{"row": 219, "text": "Main:'Data 1'!A1", "a1": true, "excel": "#REF!"}
+{"row": 220, "text": "R1C1x!A1", "a1": false, "excel": "#REF!"}
+{"row": 221, "text": "R1C1x!A1", "a1": true, "excel": "#REF!"}
+{"row": 222, "text": "'R1C1x'!A1", "a1": false, "excel": "#REF!"}
+{"row": 223, "text": "'R1C1x'!A1", "a1": true, "excel": "'R1C1x'!$A$1|1|1|1"}
+{"row": 224, "text": "Main!(A1)", "a1": false, "excel": "#REF!"}
+{"row": 225, "text": "Main!(A1)", "a1": true, "excel": "#REF!"}
+{"row": 226, "text": "Main!", "a1": false, "excel": "#REF!"}
+{"row": 227, "text": "Main!", "a1": true, "excel": "#REF!"}
+{"row": 228, "text": "Main!$A$1", "a1": false, "excel": "#REF!"}
+{"row": 229, "text": "Main!$A$1", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 230, "text": "Main!#REF!", "a1": false, "excel": "#REF!"}
+{"row": 231, "text": "Main!#REF!", "a1": true, "excel": "#REF!"}
+{"row": 232, "text": "Main!A1,Main!B2", "a1": false, "excel": "#REF!"}
+{"row": 233, "text": "Main!A1,Main!B2", "a1": true, "excel": "#REF!"}
+{"row": 234, "text": "Main!A1 Main!A1", "a1": false, "excel": "#REF!"}
+{"row": 235, "text": "Main!A1 Main!A1", "a1": true, "excel": "#REF!"}
+{"row": 236, "text": "'Main!A1", "a1": false, "excel": "#REF!"}
+{"row": 237, "text": "'Main!A1", "a1": true, "excel": "#REF!"}
+{"row": 238, "text": "Main'!A1", "a1": false, "excel": "#REF!"}
+{"row": 239, "text": "Main'!A1", "a1": true, "excel": "#REF!"}
+{"row": 240, "text": "[Book1]Main!A1", "a1": false, "excel": "#REF!"}
+{"row": 241, "text": "[Book1]Main!A1", "a1": true, "excel": "#REF!"}
+{"row": 242, "text": "[1]Main!A1", "a1": false, "excel": "#REF!"}
+{"row": 243, "text": "[1]Main!A1", "a1": true, "excel": "#REF!"}
+{"row": 244, "text": "'[nope.xlsx]Main'!A1", "a1": false, "excel": "#REF!"}
+{"row": 245, "text": "'[nope.xlsx]Main'!A1", "a1": true, "excel": "#REF!"}
+{"row": 246, "text": "''!A1", "a1": false, "excel": "#REF!"}
+{"row": 247, "text": "''!A1", "a1": true, "excel": "#REF!"}
+{"row": 248, "text": "total", "a1": false, "excel": "$B$2|3|2|1"}
+{"row": 249, "text": "total", "a1": true, "excel": "$B$2|3|2|1"}
+{"row": 250, "text": "TOTAL", "a1": false, "excel": "$B$2|3|2|1"}
+{"row": 251, "text": "TOTAL", "a1": true, "excel": "$B$2|3|2|1"}
+{"row": 252, "text": " total", "a1": false, "excel": "#REF!"}
+{"row": 253, "text": " total", "a1": true, "excel": "#REF!"}
+{"row": 254, "text": "total ", "a1": false, "excel": "$B$2|3|2|1"}
+{"row": 255, "text": "total ", "a1": true, "excel": "$B$2|3|2|1"}
+{"row": 256, "text": "Main!total", "a1": false, "excel": "$B$2|3|2|1"}
+{"row": 257, "text": "Main!total", "a1": true, "excel": "$B$2|3|2|1"}
+{"row": 258, "text": "'Data 1'!total", "a1": false, "excel": "$B$2|3|2|1"}
+{"row": 259, "text": "'Data 1'!total", "a1": true, "excel": "$B$2|3|2|1"}
+{"row": 260, "text": "Nowhere!total", "a1": false, "excel": "#REF!"}
+{"row": 261, "text": "Nowhere!total", "a1": true, "excel": "#REF!"}
+{"row": 262, "text": "own", "a1": false, "excel": "#REF!"}
+{"row": 263, "text": "own", "a1": true, "excel": "#REF!"}
+{"row": 264, "text": "'Data 1'!own", "a1": false, "excel": "'Data 1'!$D$4|1|1|1"}
+{"row": 265, "text": "'Data 1'!own", "a1": true, "excel": "'Data 1'!$D$4|1|1|1"}
+{"row": 266, "text": "near", "a1": false, "excel": "'Data 1'!$B$7|1|1|1"}
+{"row": 267, "text": "near", "a1": true, "excel": "'Data 1'!$B$7|1|1|1"}
+{"row": 268, "text": "moved", "a1": false, "excel": "#REF!"}
+{"row": 269, "text": "moved", "a1": true, "excel": "#REF!"}
+{"row": 270, "text": "Rate", "a1": false, "excel": "#REF!"}
+{"row": 271, "text": "Rate", "a1": true, "excel": "#REF!"}
+{"row": 272, "text": "nothing", "a1": false, "excel": "#REF!"}
+{"row": 273, "text": "nothing", "a1": true, "excel": "#REF!"}
+{"row": 274, "text": "two", "a1": false, "excel": "#REF!"}
+{"row": 275, "text": "two", "a1": true, "excel": "#REF!"}
+{"row": 276, "text": "again", "a1": false, "excel": "#REF!"}
+{"row": 277, "text": "again", "a1": true, "excel": "#REF!"}
+{"row": 278, "text": "braces", "a1": false, "excel": "#REF!"}
+{"row": 279, "text": "braces", "a1": true, "excel": "#REF!"}
+{"row": 280, "text": "cross", "a1": false, "excel": "#REF!"}
+{"row": 281, "text": "cross", "a1": true, "excel": "#REF!"}
+{"row": 282, "text": "shifted", "a1": false, "excel": "$B$2|1|1|1"}
+{"row": 283, "text": "shifted", "a1": true, "excel": "$B$2|1|1|1"}
+{"row": 284, "text": "joined", "a1": false, "excel": "#REF!"}
+{"row": 285, "text": "joined", "a1": true, "excel": "#REF!"}
+{"row": 286, "text": "lost", "a1": false, "excel": "#REF!"}
+{"row": 287, "text": "lost", "a1": true, "excel": "#REF!"}
+{"row": 288, "text": "words", "a1": false, "excel": "#REF!"}
+{"row": 289, "text": "words", "a1": true, "excel": "#REF!"}
+{"row": 290, "text": "whole", "a1": false, "excel": "$B$1|1048576|1|1"}
+{"row": 291, "text": "whole", "a1": true, "excel": "$B$1|1048576|1|1"}
+{"row": 292, "text": "chosen", "a1": false, "excel": "#REF!"}
+{"row": 293, "text": "chosen", "a1": true, "excel": "#REF!"}
+{"row": 294, "text": "plus", "a1": false, "excel": "#REF!"}
+{"row": 295, "text": "plus", "a1": true, "excel": "#REF!"}
+{"row": 296, "text": "total:A9", "a1": false, "excel": "#REF!"}
+{"row": 297, "text": "total:A9", "a1": true, "excel": "#REF!"}
+{"row": 298, "text": "A9:total", "a1": false, "excel": "#REF!"}
+{"row": 299, "text": "A9:total", "a1": true, "excel": "#REF!"}
+{"row": 300, "text": "total total", "a1": false, "excel": "#REF!"}
+{"row": 301, "text": "total total", "a1": true, "excel": "#REF!"}
+{"row": 302, "text": "total:near", "a1": false, "excel": "#REF!"}
+{"row": 303, "text": "total:near", "a1": true, "excel": "#REF!"}
+{"row": 304, "text": "(total)", "a1": false, "excel": "#REF!"}
+{"row": 305, "text": "(total)", "a1": true, "excel": "#REF!"}
+{"row": 306, "text": "+total", "a1": false, "excel": "#REF!"}
+{"row": 307, "text": "+total", "a1": true, "excel": "#REF!"}
+{"row": 308, "text": "total,total", "a1": false, "excel": "#REF!"}
+{"row": 309, "text": "total,total", "a1": true, "excel": "#REF!"}
+{"row": 310, "text": "total#", "a1": false, "excel": "$B$2|3|2|1", "cellwright": "#REF!", "why": "a # behind a name is not looked at by Excel"}
+{"row": 311, "text": "total#", "a1": true, "excel": "$B$2|3|2|1", "cellwright": "#REF!", "why": "a # behind a name is not looked at by Excel"}
+{"row": 312, "text": "Main!two", "a1": false, "excel": "#REF!"}
+{"row": 313, "text": "Main!two", "a1": true, "excel": "#REF!"}
+{"row": 314, "text": "Sales", "a1": false, "excel": "$H$2|2|2|1"}
+{"row": 315, "text": "Sales", "a1": true, "excel": "$H$2|2|2|1"}
+{"row": 316, "text": "sales", "a1": false, "excel": "$H$2|2|2|1"}
+{"row": 317, "text": "sales", "a1": true, "excel": "$H$2|2|2|1"}
+{"row": 318, "text": "Sales[Qty]", "a1": false, "excel": "$H$2|2|1|1"}
+{"row": 319, "text": "Sales[Qty]", "a1": true, "excel": "$H$2|2|1|1"}
+{"row": 320, "text": "Sales[qty]", "a1": false, "excel": "$H$2|2|1|1"}
+{"row": 321, "text": "Sales[qty]", "a1": true, "excel": "$H$2|2|1|1"}
+{"row": 322, "text": "Sales[]", "a1": false, "excel": "$H$2|2|2|1"}
+{"row": 323, "text": "Sales[]", "a1": true, "excel": "$H$2|2|2|1"}
+{"row": 324, "text": "Sales[#All]", "a1": false, "excel": "#REF!", "cellwright": "$H$1|3|2|1", "why": "Excel reads the words of its own language"}
+{"row": 325, "text": "Sales[#All]", "a1": true, "excel": "#REF!", "cellwright": "$H$1|3|2|1", "why": "Excel reads the words of its own language"}
+{"row": 326, "text": "Sales[#Data]", "a1": false, "excel": "#REF!", "cellwright": "$H$2|2|2|1", "why": "Excel reads the words of its own language"}
+{"row": 327, "text": "Sales[#Data]", "a1": true, "excel": "#REF!", "cellwright": "$H$2|2|2|1", "why": "Excel reads the words of its own language"}
+{"row": 328, "text": "Sales[#Headers]", "a1": false, "excel": "#REF!", "cellwright": "$H$1|1|2|1", "why": "Excel reads the words of its own language"}
+{"row": 329, "text": "Sales[#Headers]", "a1": true, "excel": "#REF!", "cellwright": "$H$1|1|2|1", "why": "Excel reads the words of its own language"}
+{"row": 330, "text": "Sales[#Totals]", "a1": false, "excel": "#REF!"}
+{"row": 331, "text": "Sales[#Totals]", "a1": true, "excel": "#REF!"}
+{"row": 332, "text": "Sales[[#All],[Qty]]", "a1": false, "excel": "#REF!", "cellwright": "$H$1|3|1|1", "why": "Excel reads the words of its own language"}
+{"row": 333, "text": "Sales[[#All],[Qty]]", "a1": true, "excel": "#REF!", "cellwright": "$H$1|3|1|1", "why": "Excel reads the words of its own language"}
+{"row": 334, "text": "Sales[[#Headers],[Qty]]", "a1": false, "excel": "#REF!", "cellwright": "$H$1|1|1|1", "why": "Excel reads the words of its own language"}
+{"row": 335, "text": "Sales[[#Headers],[Qty]]", "a1": true, "excel": "#REF!", "cellwright": "$H$1|1|1|1", "why": "Excel reads the words of its own language"}
+{"row": 336, "text": "Sales[[Qty]:[Sum]]", "a1": false, "excel": "$H$2|2|2|1"}
+{"row": 337, "text": "Sales[[Qty]:[Sum]]", "a1": true, "excel": "$H$2|2|2|1"}
+{"row": 338, "text": "Sales[@Qty]", "a1": false, "excel": "#REF!"}
+{"row": 339, "text": "Sales[@Qty]", "a1": true, "excel": "#REF!"}
+{"row": 340, "text": "Sales[@]", "a1": false, "excel": "#REF!"}
+{"row": 341, "text": "Sales[@]", "a1": true, "excel": "#REF!"}
+{"row": 342, "text": "Sales[Nope]", "a1": false, "excel": "#REF!"}
+{"row": 343, "text": "Sales[Nope]", "a1": true, "excel": "#REF!"}
+{"row": 344, "text": "Sales[[Qty]]", "a1": false, "excel": "$H$2|2|1|1"}
+{"row": 345, "text": "Sales[[Qty]]", "a1": true, "excel": "$H$2|2|1|1"}
+{"row": 346, "text": "Sales[ Qty ]", "a1": false, "excel": "#REF!"}
+{"row": 347, "text": "Sales[ Qty ]", "a1": true, "excel": "#REF!"}
+{"row": 348, "text": "Sales[ [Qty] ]", "a1": false, "excel": "$H$2|2|1|1"}
+{"row": 349, "text": "Sales[ [Qty] ]", "a1": true, "excel": "$H$2|2|1|1"}
+{"row": 350, "text": "Main!Sales", "a1": false, "excel": "$H$2|2|2|1"}
+{"row": 351, "text": "Main!Sales", "a1": true, "excel": "$H$2|2|2|1"}
+{"row": 352, "text": "Main!Sales[Qty]", "a1": false, "excel": "$H$2|2|1|1"}
+{"row": 353, "text": "Main!Sales[Qty]", "a1": true, "excel": "$H$2|2|1|1"}
+{"row": 354, "text": "'Data 1'!Sales[Qty]", "a1": false, "excel": "$H$2|2|1|1"}
+{"row": 355, "text": "'Data 1'!Sales[Qty]", "a1": true, "excel": "$H$2|2|1|1"}
+{"row": 356, "text": "[Qty]", "a1": false, "excel": "#REF!"}
+{"row": 357, "text": "[Qty]", "a1": true, "excel": "#REF!"}
+{"row": 358, "text": "[@Qty]", "a1": false, "excel": "#REF!"}
+{"row": 359, "text": "[@Qty]", "a1": true, "excel": "#REF!"}
+{"row": 360, "text": " Sales[Qty]", "a1": false, "excel": "#REF!"}
+{"row": 361, "text": " Sales[Qty]", "a1": true, "excel": "#REF!"}
+{"row": 362, "text": "Sales[Qty] ", "a1": false, "excel": "$H$2|2|1|1"}
+{"row": 363, "text": "Sales[Qty] ", "a1": true, "excel": "$H$2|2|1|1"}
+{"row": 364, "text": "Sales [Qty]", "a1": false, "excel": "#REF!"}
+{"row": 365, "text": "Sales [Qty]", "a1": true, "excel": "#REF!"}
+{"row": 366, "text": "Sales[Qty]:Sales[Sum]", "a1": false, "excel": "#REF!"}
+{"row": 367, "text": "Sales[Qty]:Sales[Sum]", "a1": true, "excel": "#REF!"}
+{"row": 368, "text": "Sales[Qty]:A1", "a1": false, "excel": "#REF!"}
+{"row": 369, "text": "Sales[Qty]:A1", "a1": true, "excel": "#REF!"}
+{"row": 370, "text": "Nope[Qty]", "a1": false, "excel": "#REF!"}
+{"row": 371, "text": "Nope[Qty]", "a1": true, "excel": "#REF!"}
+{"row": 372, "text": "Sales[[#Data],[Qty]]", "a1": false, "excel": "#REF!", "cellwright": "$H$2|2|1|1", "why": "Excel reads the words of its own language"}
+{"row": 373, "text": "Sales[[#Data],[Qty]]", "a1": true, "excel": "#REF!", "cellwright": "$H$2|2|1|1", "why": "Excel reads the words of its own language"}
+{"row": 374, "text": "Sales[[#Headers],[#Data],[Qty]]", "a1": false, "excel": "#REF!", "cellwright": "$H$1|3|1|1", "why": "Excel reads the words of its own language"}
+{"row": 375, "text": "Sales[[#Headers],[#Data],[Qty]]", "a1": true, "excel": "#REF!", "cellwright": "$H$1|3|1|1", "why": "Excel reads the words of its own language"}
+{"row": 376, "formula": "CELL(\"address\",total)&\"|\"&ROWS(total)&\"|\"&COLUMNS(total)&\"|\"&AREAS(total)", "excel": "$B$2|3|2|1"}
+{"row": 377, "formula": "CELL(\"address\",again)&\"|\"&ROWS(again)&\"|\"&COLUMNS(again)&\"|\"&AREAS(again)", "excel": "$B$2|3|2|1"}
+{"row": 378, "formula": "CELL(\"address\",shifted)&\"|\"&ROWS(shifted)&\"|\"&COLUMNS(shifted)&\"|\"&AREAS(shifted)", "excel": "$F$2|1|1|1"}
+{"row": 379, "formula": "CELL(\"address\",whole)&\"|\"&ROWS(whole)&\"|\"&COLUMNS(whole)&\"|\"&AREAS(whole)", "excel": "$B$1|1048576|1|1"}
+{"row": 380, "formula": "CELL(\"address\",joined)&\"|\"&ROWS(joined)&\"|\"&COLUMNS(joined)&\"|\"&AREAS(joined)", "excel": "$A$1|3|3|1"}
+{"row": 381, "formula": "CELL(\"address\",moved)&\"|\"&ROWS(moved)&\"|\"&COLUMNS(moved)&\"|\"&AREAS(moved)", "excel": "$C$3|1|1|1"}
+{"row": 382, "formula": "CELL(\"address\",INDIRECT(\"\"))", "excel": "#REF!"}
+{"row": 383, "formula": "CELL(\"address\",INDIRECT(\"\",FALSE))", "excel": "#REF!"}
+{"row": 384, "formula": "CELL(\"address\",INDIRECT(A900))", "excel": "#REF!"}
+{"row": 385, "formula": "CELL(\"address\",INDIRECT(A900,FALSE))", "excel": "#REF!"}
+{"row": 386, "formula": "CELL(\"address\",INDIRECT(1))", "excel": "#REF!"}
+{"row": 387, "formula": "CELL(\"address\",INDIRECT(1,FALSE))", "excel": "#REF!"}
+{"row": 390, "formula": "CELL(\"address\",INDIRECT({\"A1\",\"B2\"}))", "excel": "$A$1"}
+{"row": 391, "formula": "CELL(\"address\",INDIRECT({\"A1\",\"B2\"},FALSE))", "excel": "#REF!"}
+{"row": 392, "formula": "CELL(\"address\",INDIRECT(\"A\"&1))", "excel": "$A$1"}
+{"row": 393, "formula": "CELL(\"address\",INDIRECT(\"A\"&1,FALSE))", "excel": "#REF!"}
+{"row": 394, "formula": "CELL(\"address\",INDIRECT(TRUE))", "excel": "#REF!"}
+{"row": 395, "formula": "CELL(\"address\",INDIRECT(TRUE,FALSE))", "excel": "#REF!"}
+{"row": 396, "formula": "CELL(\"address\",INDIRECT(#N/A))", "excel": "#N/A"}
+{"row": 397, "formula": "CELL(\"address\",INDIRECT(#N/A,FALSE))", "excel": "#N/A"}
+{"row": 398, "formula": "CELL(\"address\",INDIRECT(REPT(\"A\",300)))", "excel": "#VALUE!"}
+{"row": 399, "formula": "CELL(\"address\",INDIRECT(REPT(\"A\",300),FALSE))", "excel": "#VALUE!"}
+{"row": 400, "formula": "CELL(\"address\",INDIRECT(\"A1\"&REPT(\" \",253)))", "excel": "$A$1"}
+{"row": 401, "formula": "CELL(\"address\",INDIRECT(\"A1\"&REPT(\" \",253),FALSE))", "excel": "#REF!"}
+{"row": 402, "formula": "CELL(\"address\",INDIRECT(\"A1\"&REPT(\" \",254)))", "excel": "#VALUE!"}
+{"row": 403, "formula": "CELL(\"address\",INDIRECT(\"A1\"&REPT(\" \",254),FALSE))", "excel": "#VALUE!"}
+{"row": 404, "formula": "CELL(\"address\",INDIRECT(\"A1\"&CHAR(9)))", "excel": "#REF!"}
+{"row": 405, "formula": "CELL(\"address\",INDIRECT(\"A1\"&CHAR(9),FALSE))", "excel": "#REF!"}
+{"row": 406, "formula": "CELL(\"address\",INDIRECT(\"A1\"&CHAR(10)))", "excel": "$A$1"}
+{"row": 407, "formula": "CELL(\"address\",INDIRECT(\"A1\"&CHAR(10),FALSE))", "excel": "#REF!"}
+{"row": 408, "formula": "CELL(\"address\",INDIRECT(CHAR(10)&\"A1\"))", "excel": "#REF!"}
+{"row": 409, "formula": "CELL(\"address\",INDIRECT(CHAR(10)&\"A1\",FALSE))", "excel": "#REF!"}
+{"row": 410, "formula": "CELL(\"address\",INDIRECT(\"A1\"&CHAR(160)))", "excel": "#REF!"}
+{"row": 411, "formula": "CELL(\"address\",INDIRECT(\"A1\"&CHAR(160),FALSE))", "excel": "#REF!"}
+{"row": 412, "formula": "CELL(\"address\",INDIRECT(\"A1\"&CHAR(13)))", "excel": "#REF!"}
+{"row": 413, "formula": "CELL(\"address\",INDIRECT(\"A1\"&CHAR(13),FALSE))", "excel": "#REF!"}
+{"row": 414, "formula": "CELL(\"address\",INDIRECT(\"A1:\"&CHAR(10)&\"B2\"))", "excel": "$A$1"}
+{"row": 415, "formula": "CELL(\"address\",INDIRECT(\"A1:\"&CHAR(10)&\"B2\",FALSE))", "excel": "#REF!"}
+{"row": 416, "formula": "CELL(\"address\",INDIRECT(\"A1:\"&CHAR(9)&\"B2\"))", "excel": "#REF!"}
+{"row": 417, "formula": "CELL(\"address\",INDIRECT(\"A1:\"&CHAR(9)&\"B2\",FALSE))", "excel": "#REF!"}
+{"row": 418, "formula": "CELL(\"address\",INDIRECT(\"Ａ1\"))", "excel": "#REF!"}
+{"row": 419, "formula": "CELL(\"address\",INDIRECT(\"Ａ1\",FALSE))", "excel": "#REF!"}
+{"row": 420, "formula": "CELL(\"address\",INDIRECT(\"А1\"))", "excel": "#REF!"}
+{"row": 421, "formula": "CELL(\"address\",INDIRECT(\"А1\",FALSE))", "excel": "#REF!"}
+{"row": 422, "text": "R1C1:C3", "a1": false, "excel": "$A$1|1|3|1"}
+{"row": 423, "text": "C3:R1C1", "a1": false, "excel": "#REF!"}
+{"row": 424, "text": "R1C1:RC", "a1": false, "excel": "$A$1|424|5|1"}
+{"row": 425, "text": "R1C1:R", "a1": false, "excel": "#REF!"}
+{"row": 426, "text": "R1C1:C", "a1": false, "excel": "#REF!"}
+{"row": 427, "text": "R:R1C1", "a1": false, "excel": "#REF!"}
+{"row": 428, "text": "C:R1C1", "a1": false, "excel": "#REF!"}
+{"row": 429, "text": "R3:R1C1", "a1": false, "excel": "$A$1|3|1|1"}
+{"row": 430, "text": "R3C3:C1", "a1": false, "excel": "$A$3|1|3|1"}
+{"row": 431, "text": "R3C3:R1", "a1": false, "excel": "#REF!"}
+{"row": 432, "text": "R3C3:C[1]", "a1": false, "excel": "#REF!"}
+{"row": 433, "text": "C1:R1C3", "a1": false, "excel": "#REF!"}
+{"row": 434, "text": "C5:R3C2", "a1": false, "excel": "#REF!"}
+{"row": 435, "text": "R[1]C[1]:C[3]", "a1": false, "excel": "#REF!"}
+{"row": 436, "text": "R[1]C[1]:R[3]", "a1": false, "excel": "#REF!"}
+{"row": 437, "text": "RC:C", "a1": false, "excel": "#REF!"}
+{"row": 438, "text": "RC:R", "a1": false, "excel": "#REF!"}
+{"row": 439, "text": "R1:C", "a1": false, "excel": "#REF!"}
+{"row": 440, "text": "C1:R", "a1": false, "excel": "#REF!"}
+{"row": 441, "text": "R1:R1C1", "a1": false, "excel": "$A$1|1|1|1"}
+{"row": 442, "text": "C1:RC1", "a1": false, "excel": "#REF!"}
+{"row": 443, "text": "R1C1:C3:C4", "a1": false, "excel": "#REF!"}
+{"row": 444, "text": "Main!R1C1:C3", "a1": false, "excel": "$A$1|1|3|1"}
+{"row": 445, "text": "R2C:C5", "a1": false, "excel": "#REF!"}
+{"row": 446, "text": "RC2:C5", "a1": false, "excel": "$B$446|1|4|1"}
+{"row": 447, "text": "C5:R2C", "a1": false, "excel": "#REF!"}
+{"row": 448, "text": "C5:RC2", "a1": false, "excel": "#REF!"}
+{"row": 10, "text": "R1C1", "a1": false, "excel": "$A$1|1|1|1"}
+{"row": 11, "text": "R1C1", "a1": true, "excel": "#REF!"}
+{"row": 12, "text": "r1c1", "a1": false, "excel": "$A$1|1|1|1"}
+{"row": 13, "text": "r1c1", "a1": true, "excel": "#REF!"}
+{"row": 14, "text": "R01C01", "a1": false, "excel": "$A$1|1|1|1"}
+{"row": 15, "text": "R01C01", "a1": true, "excel": "#REF!"}
+{"row": 16, "text": "R001C0001", "a1": false, "excel": "$A$1|1|1|1"}
+{"row": 17, "text": "R001C0001", "a1": true, "excel": "#REF!"}
+{"row": 18, "text": "R[0]C[0]", "a1": false, "excel": "$E$18|1|1|1"}
+{"row": 19, "text": "R[0]C[0]", "a1": true, "excel": "#REF!"}
+{"row": 20, "text": "R[+1]C[+1]", "a1": false, "excel": "$F$21|1|1|1"}
+{"row": 21, "text": "R[+1]C[+1]", "a1": true, "excel": "#REF!"}
+{"row": 22, "text": "R[-1]C[-1]", "a1": false, "excel": "$D$21|1|1|1"}
+{"row": 23, "text": "R[-1]C[-1]", "a1": true, "excel": "#REF!"}
+{"row": 24, "text": "R[ 1]C", "a1": false, "excel": "#REF!"}
+{"row": 25, "text": "R[ 1]C", "a1": true, "excel": "#REF!"}
+{"row": 26, "text": "R[1 ]C", "a1": false, "excel": "#REF!"}
+{"row": 27, "text": "R[1 ]C", "a1": true, "excel": "#REF!"}
+{"row": 28, "text": "R[1]C[ 2]", "a1": false, "excel": "#REF!"}
+{"row": 29, "text": "R[1]C[ 2]", "a1": true, "excel": "#REF!"}
+{"row": 30, "text": "RC", "a1": false, "excel": "$E$30|1|1|1"}
+{"row": 31, "text": "RC", "a1": true, "excel": "#REF!"}
+{"row": 32, "text": "rc", "a1": false, "excel": "$E$32|1|1|1"}
+{"row": 33, "text": "rc", "a1": true, "excel": "#REF!"}
+{"row": 34, "text": "R", "a1": false, "excel": "$A$34|1|16384|1"}
+{"row": 35, "text": "R", "a1": true, "excel": "#REF!"}
+{"row": 36, "text": "C", "a1": false, "excel": "$E$1|1048576|1|1"}
+{"row": 37, "text": "C", "a1": true, "excel": "#REF!"}
+{"row": 38, "text": "R5", "a1": false, "excel": "$A$5|1|16384|1"}
+{"row": 39, "text": "R5", "a1": true, "excel": "$R$5|1|1|1"}
+{"row": 40, "text": "C5", "a1": false, "excel": "$E$1|1048576|1|1"}
+{"row": 41, "text": "C5", "a1": true, "excel": "$C$5|1|1|1"}
+{"row": 42, "text": "R[2]", "a1": false, "excel": "$A$44|1|16384|1"}
+{"row": 43, "text": "R[2]", "a1": true, "excel": "#REF!"}
+{"row": 44, "text": "C[2]", "a1": false, "excel": "$G$1|1048576|1|1"}
+{"row": 45, "text": "C[2]", "a1": true, "excel": "#REF!"}
+{"row": 46, "text": "R[-2]", "a1": false, "excel": "$A$44|1|16384|1"}
+{"row": 47, "text": "R[-2]", "a1": true, "excel": "#REF!"}
+{"row": 48, "text": "C[-2]", "a1": false, "excel": "$C$1|1048576|1|1"}
+{"row": 49, "text": "C[-2]", "a1": true, "excel": "#REF!"}
+{"row": 50, "text": "RC1", "a1": false, "excel": "$A$50|1|1|1"}
+{"row": 51, "text": "RC1", "a1": true, "excel": "$RC$1|1|1|1"}
+{"row": 52, "text": "R1C", "a1": false, "excel": "$E$1|1|1|1"}
+{"row": 53, "text": "R1C", "a1": true, "excel": "#REF!"}
+{"row": 54, "text": "RC[1]", "a1": false, "excel": "$F$54|1|1|1"}
+{"row": 55, "text": "RC[1]", "a1": true, "excel": "#REF!"}
+{"row": 56, "text": "R[1]C", "a1": false, "excel": "$E$57|1|1|1"}
+{"row": 57, "text": "R[1]C", "a1": true, "excel": "#REF!"}
+{"row": 58, "text": "R[1]C1", "a1": false, "excel": "$A$59|1|1|1"}
+{"row": 59, "text": "R[1]C1", "a1": true, "excel": "#REF!"}
+{"row": 60, "text": "R1C[1]", "a1": false, "excel": "$F$1|1|1|1"}
+{"row": 61, "text": "R1C[1]", "a1": true, "excel": "#REF!"}
+{"row": 62, "text": "R[]C[]", "a1": false, "excel": "$E$62|1|1|1"}
+{"row": 63, "text": "R[]C[]", "a1": true, "excel": "#REF!"}
+{"row": 64, "text": "R[]C", "a1": false, "excel": "$E$64|1|1|1"}
+{"row": 65, "text": "R[]C", "a1": true, "excel": "#REF!"}
+{"row": 66, "text": "RC[]", "a1": false, "excel": "$E$66|1|1|1"}
+{"row": 67, "text": "RC[]", "a1": true, "excel": "#REF!"}
+{"row": 68, "text": "R1048576C16384", "a1": false, "excel": "$XFD$1048576|1|1|1"}
+{"row": 69, "text": "R1048576C16384", "a1": true, "excel": "#REF!"}
+{"row": 70, "text": "R1048577C1", "a1": false, "excel": "#REF!"}
+{"row": 71, "text": "R1048577C1", "a1": true, "excel": "#REF!"}
+{"row": 72, "text": "R1C16385", "a1": false, "excel": "#REF!"}
+{"row": 73, "text": "R1C16385", "a1": true, "excel": "#REF!"}
+{"row": 74, "text": "R0C0", "a1": false, "excel": "#REF!"}
+{"row": 75, "text": "R0C0", "a1": true, "excel": "#REF!"}
+{"row": 76, "text": "R0C1", "a1": false, "excel": "#REF!"}
+{"row": 77, "text": "R0C1", "a1": true, "excel": "#REF!"}
+{"row": 78, "text": "R1C0", "a1": false, "excel": "#REF!"}
+{"row": 79, "text": "R1C0", "a1": true, "excel": "#REF!"}
+{"row": 80, "text": "R-1C1", "a1": false, "excel": "#REF!"}
+{"row": 81, "text": "R-1C1", "a1": true, "excel": "#REF!"}
+{"row": 82, "text": "R1C-1", "a1": false, "excel": "#REF!"}
+{"row": 83, "text": "R1C-1", "a1": true, "excel": "#REF!"}
+{"row": 84, "text": "R+1C1", "a1": false, "excel": "#REF!"}
+{"row": 85, "text": "R+1C1", "a1": true, "excel": "#REF!"}
+{"row": 86, "text": "R(1)C(1)", "a1": false, "excel": "#REF!"}
+{"row": 87, "text": "R(1)C(1)", "a1": true, "excel": "#REF!"}
+{"row": 88, "text": "R1.5C1", "a1": false, "excel": "#REF!"}
+{"row": 89, "text": "R1.5C1", "a1": true, "excel": "#REF!"}
+{"row": 90, "text": "R$1C1", "a1": false, "excel": "#REF!"}
+{"row": 91, "text": "R$1C1", "a1": true, "excel": "#REF!"}
+{"row": 92, "text": "$R1C1", "a1": false, "excel": "#REF!"}
+{"row": 93, "text": "$R1C1", "a1": true, "excel": "#REF!"}
+{"row": 94, "text": "R1C1#", "a1": false, "excel": "#REF!"}
+{"row": 95, "text": "R1C1#", "a1": true, "excel": "#REF!"}
+{"row": 96, "text": "@R1C1", "a1": false, "excel": "#REF!"}
+{"row": 97, "text": "@R1C1", "a1": true, "excel": "#REF!"}
+{"row": 98, "text": "=R1C1", "a1": false, "excel": "#REF!"}
+{"row": 99, "text": "=R1C1", "a1": true, "excel": "#REF!"}
+{"row": 100, "text": "+R1C1", "a1": false, "excel": "#REF!"}
+{"row": 101, "text": "+R1C1", "a1": true, "excel": "#REF!"}
+{"row": 102, "text": "-R1C1", "a1": false, "excel": "#REF!"}
+{"row": 103, "text": "-R1C1", "a1": true, "excel": "#REF!"}
+{"row": 104, "text": "(R1C1)", "a1": false, "excel": "#REF!"}
+{"row": 105, "text": "(R1C1)", "a1": true, "excel": "#REF!"}
+{"row": 106, "text": "((R1C1))", "a1": false, "excel": "#REF!"}
+{"row": 107, "text": "((R1C1))", "a1": true, "excel": "#REF!"}
+{"row": 108, "text": "( R1C1 )", "a1": false, "excel": "#REF!"}
+{"row": 109, "text": "( R1C1 )", "a1": true, "excel": "#REF!"}
+{"row": 110, "text": "R[-9]C", "a1": false, "excel": "$E$101|1|1|1"}
+{"row": 111, "text": "R[-9]C", "a1": true, "excel": "#REF!"}
+{"row": 112, "text": "R[-10]C", "a1": false, "excel": "$E$102|1|1|1"}
+{"row": 113, "text": "R[-10]C", "a1": true, "excel": "#REF!"}
+{"row": 114, "text": "R[-20]C", "a1": false, "excel": "$E$94|1|1|1"}
+{"row": 115, "text": "R[-20]C", "a1": true, "excel": "#REF!"}
+{"row": 116, "text": "RC[-4]", "a1": false, "excel": "$A$116|1|1|1"}
+{"row": 117, "text": "RC[-4]", "a1": true, "excel": "#REF!"}
+{"row": 118, "text": "RC[-5]", "a1": false, "excel": "$XFD$118|1|1|1"}
+{"row": 119, "text": "RC[-5]", "a1": true, "excel": "#REF!"}
+{"row": 120, "text": "RC[-6]", "a1": false, "excel": "$XFC$120|1|1|1"}
+{"row": 121, "text": "RC[-6]", "a1": true, "excel": "#REF!"}
+{"row": 122, "text": "R[1048566]C", "a1": false, "excel": "$E$112|1|1|1"}
+{"row": 123, "text": "R[1048566]C", "a1": true, "excel": "#REF!"}
+{"row": 124, "text": "R[1048570]C", "a1": false, "excel": "$E$118|1|1|1"}
+{"row": 125, "text": "R[1048570]C", "a1": true, "excel": "#REF!"}
+{"row": 126, "text": "R[1048580]C", "a1": false, "excel": "#REF!"}
+{"row": 127, "text": "R[1048580]C", "a1": true, "excel": "#REF!"}
+{"row": 128, "text": "RC[16379]", "a1": false, "excel": "$XFD$128|1|1|1"}
+{"row": 129, "text": "RC[16379]", "a1": true, "excel": "#REF!"}
+{"row": 130, "text": "RC[16380]", "a1": false, "excel": "$A$130|1|1|1"}
+{"row": 131, "text": "RC[16380]", "a1": true, "excel": "#REF!"}
+{"row": 132, "text": "RC[16384]", "a1": false, "excel": "#REF!"}
+{"row": 133, "text": "RC[16384]", "a1": true, "excel": "#REF!"}
+{"row": 134, "text": "R[-1048576]C", "a1": false, "excel": "#REF!"}
+{"row": 135, "text": "R[-1048576]C", "a1": true, "excel": "#REF!"}
+{"row": 136, "text": "R[1048576]C", "a1": false, "excel": "#REF!"}
+{"row": 137, "text": "R[1048576]C", "a1": true, "excel": "#REF!"}
+{"row": 138, "text": "R[2000000]C", "a1": false, "excel": "#REF!"}
+{"row": 139, "text": "R[2000000]C", "a1": true, "excel": "#REF!"}
+{"row": 140, "text": "R[-2000000]C", "a1": false, "excel": "#REF!"}
+{"row": 141, "text": "R[-2000000]C", "a1": true, "excel": "#REF!"}
+{"row": 142, "text": "C[-5]", "a1": false, "excel": "$XFD$1|1048576|1|1"}
+{"row": 143, "text": "C[-5]", "a1": true, "excel": "#REF!"}
+{"row": 144, "text": "C[-10]", "a1": false, "excel": "$XEY$1|1048576|1|1"}
+{"row": 145, "text": "C[-10]", "a1": true, "excel": "#REF!"}
+{"row": 146, "text": "R[-10]", "a1": false, "excel": "$A$136|1|16384|1"}
+{"row": 147, "text": "R[-10]", "a1": true, "excel": "#REF!"}
+{"row": 148, "text": "R[-30]", "a1": false, "excel": "$A$118|1|16384|1"}
+{"row": 149, "text": "R[-30]", "a1": true, "excel": "#REF!"}
+{"row": 150, "text": "R1:R3", "a1": false, "excel": "$A$1|3|16384|1"}
+{"row": 151, "text": "R1:R3", "a1": true, "excel": "$R$1|3|1|1"}
+{"row": 152, "text": "C1:C3", "a1": false, "excel": "$A$1|1048576|3|1"}
+{"row": 153, "text": "C1:C3", "a1": true, "excel": "$C$1|3|1|1"}
+{"row": 154, "text": "R1C1:R3C3", "a1": false, "excel": "$A$1|3|3|1"}
+{"row": 155, "text": "R1C1:R3C3", "a1": true, "excel": "#REF!"}
+{"row": 156, "text": "R3C3:R1C1", "a1": false, "excel": "$A$1|3|3|1"}
+{"row": 157, "text": "R3C3:R1C1", "a1": true, "excel": "#REF!"}
+{"row": 158, "text": "R[1]C[1]:R[3]C[3]", "a1": false, "excel": "$F$159|3|3|1"}
+{"row": 159, "text": "R[1]C[1]:R[3]C[3]", "a1": true, "excel": "#REF!"}
+{"row": 160, "text": "R1C1:R[3]C[3]", "a1": false, "excel": "$A$1|163|8|1"}
+{"row": 161, "text": "R1C1:R[3]C[3]", "a1": true, "excel": "#REF!"}
+{"row": 162, "text": "R1:C1", "a1": false, "excel": "#REF!"}
+{"row": 163, "text": "R1:C1", "a1": true, "excel": "$C$1|1|16|1"}
+{"row": 165, "text": "R1C1:C3", "a1": true, "excel": "#REF!"}
+{"row": 166, "text": "R1C1:R3", "a1": false, "excel": "#REF!"}
+{"row": 167, "text": "R1C1:R3", "a1": true, "excel": "#REF!"}
+{"row": 168, "text": "R3:R1", "a1": false, "excel": "$A$1|3|16384|1"}
+{"row": 169, "text": "R3:R1", "a1": true, "excel": "$R$1|3|1|1"}
+{"row": 170, "text": "C3:C1", "a1": false, "excel": "$A$1|1048576|3|1"}
+{"row": 171, "text": "C3:C1", "a1": true, "excel": "$C$1|3|1|1"}
+{"row": 172, "text": "R1:R[2]", "a1": false, "excel": "$A$1|174|16384|1"}
+{"row": 173, "text": "R1:R[2]", "a1": true, "excel": "#REF!"}
+{"row": 174, "text": "R:R", "a1": false, "excel": "$A$174|1|16384|1"}
+{"row": 175, "text": "R:R", "a1": true, "excel": "$R$1|1048576|1|1"}
+{"row": 176, "text": "C:C", "a1": false, "excel": "$E$1|1048576|1|1"}
+{"row": 177, "text": "C:C", "a1": true, "excel": "$C$1|1048576|1|1"}
+{"row": 178, "text": "R:C", "a1": false, "excel": "#REF!"}
+{"row": 179, "text": "R:C", "a1": true, "excel": "$C$1|1048576|16|1"}
+{"row": 180, "text": "RC:RC", "a1": false, "excel": "$E$180|1|1|1"}
+{"row": 181, "text": "RC:RC", "a1": true, "excel": "$RC$1|1048576|1|1"}
+{"row": 182, "text": "R1C1:R1C1", "a1": false, "excel": "$A$1|1|1|1"}
+{"row": 183, "text": "R1C1:R1C1", "a1": true, "excel": "#REF!"}
+{"row": 184, "text": "R1C1:R1C1:R5C5", "a1": false, "excel": "#REF!"}
+{"row": 185, "text": "R1C1:R1C1:R5C5", "a1": true, "excel": "#REF!"}
+{"row": 186, "text": "R[1]:R[3]", "a1": false, "excel": "$A$187|3|16384|1"}
+{"row": 187, "text": "R[1]:R[3]", "a1": true, "excel": "#REF!"}
+{"row": 188, "text": "C[1]:C[3]", "a1": false, "excel": "$F$1|1048576|3|1"}
+{"row": 189, "text": "C[1]:C[3]", "a1": true, "excel": "#REF!"}
+{"row": 190, "text": "R1C1 :R3C3", "a1": false, "excel": "$A$1|3|3|1"}
+{"row": 191, "text": "R1C1 :R3C3", "a1": true, "excel": "#REF!"}
+{"row": 192, "text": "R1C1: R3C3", "a1": false, "excel": "$A$1|3|3|1"}
+{"row": 193, "text": "R1C1: R3C3", "a1": true, "excel": "#REF!"}
+{"row": 194, "text": "R1C1 : R3C3", "a1": false, "excel": "$A$1|3|3|1"}
+{"row": 195, "text": "R1C1 : R3C3", "a1": true, "excel": "#REF!"}
+{"row": 196, "text": "R1C1 R1:R3", "a1": false, "excel": "#REF!"}
+{"row": 197, "text": "R1C1 R1:R3", "a1": true, "excel": "#REF!"}
+{"row": 198, "text": "R1 C1", "a1": false, "excel": "#REF!"}
+{"row": 199, "text": "R1 C1", "a1": true, "excel": "#REF!"}
+{"row": 200, "text": "R1 C", "a1": false, "excel": "#REF!"}
+{"row": 201, "text": "R1 C", "a1": true, "excel": "#REF!"}
+{"row": 202, "text": "R C", "a1": false, "excel": "#REF!"}
+{"row": 203, "text": "R C", "a1": true, "excel": "#REF!"}
+{"row": 204, "text": "R2:R5 C2:C3", "a1": false, "excel": "#REF!"}
+{"row": 205, "text": "R2:R5 C2:C3", "a1": true, "excel": "#REF!"}
+{"row": 206, "text": "R1C1 R2C2", "a1": false, "excel": "#REF!"}
+{"row": 207, "text": "R1C1 R2C2", "a1": true, "excel": "#REF!"}
+{"row": 208, "text": "R1C1,R3C3", "a1": false, "excel": "#REF!"}
+{"row": 209, "text": "R1C1,R3C3", "a1": true, "excel": "#REF!"}
+{"row": 210, "text": "(R1C1,R3C3)", "a1": false, "excel": "#REF!"}
+{"row": 211, "text": "(R1C1,R3C3)", "a1": true, "excel": "#REF!"}
+{"row": 212, "text": "R1C1;R3C3", "a1": false, "excel": "#REF!"}
+{"row": 213, "text": "R1C1;R3C3", "a1": true, "excel": "#REF!"}
+{"row": 214, "text": "(R1C1:R2C2,R3C3)", "a1": false, "excel": "#REF!"}
+{"row": 215, "text": "(R1C1:R2C2,R3C3)", "a1": true, "excel": "#REF!"}
+{"row": 216, "text": " R1C1", "a1": false, "excel": "#REF!"}
+{"row": 217, "text": " R1C1", "a1": true, "excel": "#REF!"}
+{"row": 218, "text": "R1C1 ", "a1": false, "excel": "$A$1|1|1|1"}
+{"row": 219, "text": "R1C1 ", "a1": true, "excel": "#REF!"}
+{"row": 220, "text": "  R1C1  ", "a1": false, "excel": "#REF!"}
+{"row": 221, "text": "  R1C1  ", "a1": true, "excel": "#REF!"}
+{"row": 222, "text": "R1 C1 ", "a1": false, "excel": "#REF!"}
+{"row": 223, "text": "R1 C1 ", "a1": true, "excel": "#REF!"}
+{"row": 224, "text": "R 1C1", "a1": false, "excel": "#REF!"}
+{"row": 225, "text": "R 1C1", "a1": true, "excel": "#REF!"}
+{"row": 226, "text": "R1C 1", "a1": false, "excel": "#REF!"}
+{"row": 227, "text": "R1C 1", "a1": true, "excel": "#REF!"}
+{"row": 228, "text": "R[1] C[1]", "a1": false, "excel": "#REF!"}
+{"row": 229, "text": "R[1] C[1]", "a1": true, "excel": "#REF!"}
+{"row": 230, "formula": "CELL(\"address\",INDIRECT(\"\"&CHAR(9)&\"R1C1\",FALSE))&\"|\"&ROWS(INDIRECT(\"\"&CHAR(9)&\"R1C1\",FALSE))&\"|\"&COLUMNS(INDIRECT(\"\"&CHAR(9)&\"R1C1\",FALSE))&\"|\"&AREAS(INDIRECT(\"\"&CHAR(9)&\"R1C1\",FALSE))", "excel": "#REF!"}
+{"row": 231, "formula": "CELL(\"address\",INDIRECT(\"\"&CHAR(9)&\"R1C1\",TRUE))&\"|\"&ROWS(INDIRECT(\"\"&CHAR(9)&\"R1C1\",TRUE))&\"|\"&COLUMNS(INDIRECT(\"\"&CHAR(9)&\"R1C1\",TRUE))&\"|\"&AREAS(INDIRECT(\"\"&CHAR(9)&\"R1C1\",TRUE))", "excel": "#REF!"}
+{"row": 232, "text": "Main!R1C1", "a1": false, "excel": "$A$1|1|1|1"}
+{"row": 233, "text": "Main!R1C1", "a1": true, "excel": "#REF!"}
+{"row": 234, "text": "Data 1!R1C1", "a1": false, "excel": "#REF!"}
+{"row": 235, "text": "Data 1!R1C1", "a1": true, "excel": "#REF!"}
+{"row": 236, "text": "'Data 1'!R1C1", "a1": false, "excel": "'Data 1'!$A$1|1|1|1"}
+{"row": 237, "text": "'Data 1'!R1C1", "a1": true, "excel": "#REF!"}
+{"row": 238, "text": "'Data 1'!R[1]C[1]", "a1": false, "excel": "'Data 1'!$F$239|1|1|1"}
+{"row": 239, "text": "'Data 1'!R[1]C[1]", "a1": true, "excel": "#REF!"}
+{"row": 240, "text": "'Data 1'!RC", "a1": false, "excel": "'Data 1'!$E$240|1|1|1"}
+{"row": 241, "text": "'Data 1'!RC", "a1": true, "excel": "#REF!"}
+{"row": 242, "text": "'Data 1'!R", "a1": false, "excel": "'Data 1'!$A$242|1|16384|1"}
+{"row": 243, "text": "'Data 1'!R", "a1": true, "excel": "#REF!"}
+{"row": 244, "text": "'Data 1'!C", "a1": false, "excel": "'Data 1'!$E$1|1048576|1|1"}
+{"row": 245, "text": "'Data 1'!C", "a1": true, "excel": "#REF!"}
+{"row": 246, "text": "'Data 1'!R2:R4", "a1": false, "excel": "'Data 1'!$A$2|3|16384|1"}
+{"row": 247, "text": "'Data 1'!R2:R4", "a1": true, "excel": "'Data 1'!$R$2|3|1|1"}
+{"row": 248, "text": "'Data 1'!R1C1:R2C2", "a1": false, "excel": "'Data 1'!$A$1|2|2|1"}
+{"row": 249, "text": "'Data 1'!R1C1:R2C2", "a1": true, "excel": "#REF!"}
+{"row": 250, "text": "'Data 1'!R1C1:'Data 1'!R2C2", "a1": false, "excel": "#REF!"}
+{"row": 251, "text": "'Data 1'!R1C1:'Data 1'!R2C2", "a1": true, "excel": "#REF!"}
+{"row": 252, "text": "'Data 1'!R1C1:Main!R2C2", "a1": false, "excel": "#REF!"}
+{"row": 253, "text": "'Data 1'!R1C1:Main!R2C2", "a1": true, "excel": "#REF!"}
+{"row": 254, "text": "'data 1'!r2c3", "a1": false, "excel": "'Data 1'!$C$2|1|1|1"}
+{"row": 255, "text": "'data 1'!r2c3", "a1": true, "excel": "#REF!"}
+{"row": 256, "text": "Nowhere!R1C1", "a1": false, "excel": "#REF!"}
+{"row": 257, "text": "Nowhere!R1C1", "a1": true, "excel": "#REF!"}
+{"row": 258, "text": "'R1C1x'!R2C2", "a1": false, "excel": "'R1C1x'!$B$2|1|1|1"}
+{"row": 259, "text": "'R1C1x'!R2C2", "a1": true, "excel": "#REF!"}
+{"row": 260, "text": "R1C1x!R2C2", "a1": false, "excel": "#REF!"}
+{"row": 261, "text": "R1C1x!R2C2", "a1": true, "excel": "#REF!"}
+{"row": 262, "text": "Main:Main!R1C1", "a1": false, "excel": "#REF!"}
+{"row": 263, "text": "Main:Main!R1C1", "a1": true, "excel": "#REF!"}
+{"row": 264, "text": "'Main:Data 1'!R1C1", "a1": false, "excel": "#REF!"}
+{"row": 265, "text": "'Main:Data 1'!R1C1", "a1": true, "excel": "#REF!"}
+{"row": 266, "text": "Main:R1C1x!R1C1", "a1": false, "excel": "#REF!"}
+{"row": 267, "text": "Main:R1C1x!R1C1", "a1": true, "excel": "#REF!"}
+{"row": 268, "text": "!R1C1", "a1": false, "excel": "#REF!"}
+{"row": 269, "text": "!R1C1", "a1": true, "excel": "#REF!"}
+{"row": 272, "text": "Main! R1C1", "a1": false, "excel": "$A$1|1|1|1"}
+{"row": 273, "text": "Main! R1C1", "a1": true, "excel": "#REF!"}
+{"row": 274, "text": "Main !R1C1", "a1": false, "excel": "#REF!"}
+{"row": 275, "text": "Main !R1C1", "a1": true, "excel": "#REF!"}
+{"row": 276, "text": "'Main'!R1C1", "a1": false, "excel": "$A$1|1|1|1"}
+{"row": 277, "text": "'Main'!R1C1", "a1": true, "excel": "#REF!"}
+{"row": 278, "text": "'Data 1' !R1C1", "a1": false, "excel": "#REF!"}
+{"row": 279, "text": "'Data 1' !R1C1", "a1": true, "excel": "#REF!"}
+{"row": 280, "text": "[Book1]Main!R1C1", "a1": false, "excel": "#REF!"}
+{"row": 281, "text": "[Book1]Main!R1C1", "a1": true, "excel": "#REF!"}
+{"row": 282, "text": "[1]Main!R1C1", "a1": false, "excel": "#REF!"}
+{"row": 283, "text": "[1]Main!R1C1", "a1": true, "excel": "#REF!"}
+{"row": 284, "text": "[nope.xlsx]Main!R1C1", "a1": false, "excel": "#REF!"}
+{"row": 285, "text": "[nope.xlsx]Main!R1C1", "a1": true, "excel": "#REF!"}
+{"row": 298, "text": "Main!own", "a1": false, "excel": "#REF!"}
+{"row": 299, "text": "Main!own", "a1": true, "excel": "#REF!"}
+{"row": 308, "text": "total:R9C9", "a1": false, "excel": "#REF!"}
+{"row": 309, "text": "total:R9C9", "a1": true, "excel": "#REF!"}
+{"row": 310, "text": "R9C9:total", "a1": false, "excel": "#REF!"}
+{"row": 311, "text": "R9C9:total", "a1": true, "excel": "#REF!"}
+{"row": 312, "text": "total R3", "a1": false, "excel": "#REF!"}
+{"row": 313, "text": "total R3", "a1": true, "excel": "#REF!"}
+{"row": 324, "text": "B5", "a1": false, "excel": "#REF!"}
+{"row": 325, "text": "B5", "a1": true, "excel": "$B$5|1|1|1"}
+{"row": 326, "text": "D4", "a1": false, "excel": "#REF!"}
+{"row": 327, "text": "D4", "a1": true, "excel": "$D$4|1|1|1"}
+{"row": 328, "text": "AA10", "a1": false, "excel": "#REF!"}
+{"row": 329, "text": "AA10", "a1": true, "excel": "$AA$10|1|1|1"}
+{"row": 330, "text": "RC10", "a1": false, "excel": "$J$330|1|1|1"}
+{"row": 331, "text": "RC10", "a1": true, "excel": "$RC$10|1|1|1"}
+{"row": 332, "text": "R1C1x", "a1": false, "excel": "#REF!"}
+{"row": 333, "text": "R1C1x", "a1": true, "excel": "#REF!"}
+{"row": 334, "text": "C1R1", "a1": false, "excel": "#REF!"}
+{"row": 335, "text": "C1R1", "a1": true, "excel": "#REF!"}
+{"row": 336, "text": "CR", "a1": false, "excel": "#REF!"}
+{"row": 337, "text": "CR", "a1": true, "excel": "#REF!"}
+{"row": 338, "text": "RCR", "a1": false, "excel": "#REF!"}
+{"row": 339, "text": "RCR", "a1": true, "excel": "#REF!"}
+{"row": 340, "text": "R1R1", "a1": false, "excel": "#REF!"}
+{"row": 341, "text": "R1R1", "a1": true, "excel": "#REF!"}
+{"row": 342, "text": "C1C1", "a1": false, "excel": "#REF!"}
+{"row": 343, "text": "C1C1", "a1": true, "excel": "#REF!"}
+{"row": 344, "text": "C1C1:R2", "a1": false, "excel": "#REF!"}
+{"row": 345, "text": "C1C1:R2", "a1": true, "excel": "#REF!"}
+{"row": 346, "text": "R1C1C1", "a1": false, "excel": "#REF!"}
+{"row": 347, "text": "R1C1C1", "a1": true, "excel": "#REF!"}
+{"row": 348, "text": "RR", "a1": false, "excel": "#REF!"}
+{"row": 349, "text": "RR", "a1": true, "excel": "#REF!"}
+{"row": 350, "text": "CC", "a1": false, "excel": "#REF!"}
+{"row": 351, "text": "CC", "a1": true, "excel": "#REF!"}
+{"row": 352, "text": "R_1", "a1": false, "excel": "#REF!"}
+{"row": 353, "text": "R_1", "a1": true, "excel": "#REF!"}
+{"row": 354, "text": "x1", "a1": false, "excel": "#REF!"}
+{"row": 355, "text": "x1", "a1": true, "excel": "$X$1|1|1|1"}
+{"row": 356, "text": "OFFSET(R1C1,1,1)", "a1": false, "excel": "#REF!"}
+{"row": 357, "text": "OFFSET(R1C1,1,1)", "a1": true, "excel": "#REF!"}
+{"row": 358, "text": "INDEX(R1C1:R3C3,2,2)", "a1": false, "excel": "#REF!"}
+{"row": 359, "text": "INDEX(R1C1:R3C3,2,2)", "a1": true, "excel": "#REF!"}
+{"row": 360, "text": "INDIRECT(\"R1C1\",FALSE)", "a1": false, "excel": "#REF!"}
+{"row": 361, "text": "INDIRECT(\"R1C1\",FALSE)", "a1": true, "excel": "#REF!"}
+{"row": 362, "text": "CHOOSE(1,R1C1)", "a1": false, "excel": "#REF!"}
+{"row": 363, "text": "CHOOSE(1,R1C1)", "a1": true, "excel": "#REF!"}
+{"row": 364, "text": "IF(TRUE,R1C1)", "a1": false, "excel": "#REF!"}
+{"row": 365, "text": "IF(TRUE,R1C1)", "a1": true, "excel": "#REF!"}
+{"row": 366, "text": "R1C1+1", "a1": false, "excel": "#REF!"}
+{"row": 367, "text": "R1C1+1", "a1": true, "excel": "#REF!"}
+{"row": 370, "text": "\"R1C1\"", "a1": false, "excel": "#REF!"}
+{"row": 371, "text": "\"R1C1\"", "a1": true, "excel": "#REF!"}
+{"row": 380, "text": "{1,2}", "a1": false, "excel": "#REF!"}
+{"row": 381, "text": "{1,2}", "a1": true, "excel": "#REF!"}
+{"row": 382, "text": "R1C1&\"\"", "a1": false, "excel": "#REF!"}
+{"row": 383, "text": "R1C1&\"\"", "a1": true, "excel": "#REF!"}
+{"row": 384, "text": "R1C1%", "a1": false, "excel": "#REF!"}
+{"row": 385, "text": "R1C1%", "a1": true, "excel": "#REF!"}
+{"row": 386, "text": "R1C1:OFFSET(R1C1,1,1)", "a1": false, "excel": "#REF!"}
+{"row": 387, "text": "R1C1:OFFSET(R1C1,1,1)", "a1": true, "excel": "#REF!"}
+{"row": 388, "text": "R1C1/", "a1": false, "excel": "#REF!"}
+{"row": 389, "text": "R1C1/", "a1": true, "excel": "#REF!"}
+{"row": 390, "text": "R1C1)", "a1": false, "excel": "#REF!"}
+{"row": 391, "text": "R1C1)", "a1": true, "excel": "#REF!"}
+{"row": 392, "text": "(R1C1", "a1": false, "excel": "#REF!"}
+{"row": 393, "text": "(R1C1", "a1": true, "excel": "#REF!"}
+{"row": 394, "text": "R1C1!", "a1": false, "excel": "#REF!"}
+{"row": 395, "text": "R1C1!", "a1": true, "excel": "#REF!"}
+{"row": 396, "text": ",R1C1", "a1": false, "excel": "#REF!"}
+{"row": 397, "text": ",R1C1", "a1": true, "excel": "#REF!"}
+{"row": 398, "text": "R1C1,", "a1": false, "excel": "#REF!"}
+{"row": 399, "text": "R1C1,", "a1": true, "excel": "#REF!"}
+{"row": 400, "text": ":R1C1", "a1": false, "excel": "#REF!"}
+{"row": 401, "text": ":R1C1", "a1": true, "excel": "#REF!"}
+{"row": 402, "text": "R1C1:", "a1": false, "excel": "#REF!"}
+{"row": 403, "text": "R1C1:", "a1": true, "excel": "#REF!"}
+{"row": 404, "text": "R1C1.", "a1": false, "excel": "#REF!"}
+{"row": 405, "text": "R1C1.", "a1": true, "excel": "#REF!"}
+{"row": 406, "text": "R1C1.:.R9C9", "a1": false, "excel": "#REF!"}
+{"row": 407, "text": "R1C1.:.R9C9", "a1": true, "excel": "#REF!"}
+{"row": 408, "text": "R1C1:.R9C9", "a1": false, "excel": "#REF!"}
+{"row": 409, "text": "R1C1:.R9C9", "a1": true, "excel": "#REF!"}
+{"row": 410, "text": "R1C1x1", "a1": false, "excel": "#REF!"}
+{"row": 411, "text": "R1C1x1", "a1": true, "excel": "#REF!"}
+{"row": 412, "text": "R1C1_", "a1": false, "excel": "#REF!"}
+{"row": 413, "text": "R1C1_", "a1": true, "excel": "#REF!"}
+{"row": 414, "text": "R1C1a", "a1": false, "excel": "#REF!"}
+{"row": 415, "text": "R1C1a", "a1": true, "excel": "#REF!"}
+{"row": 416, "text": "R1C1?", "a1": false, "excel": "#REF!"}
+{"row": 417, "text": "R1C1?", "a1": true, "excel": "#REF!"}
+{"row": 418, "text": "R1C1[1]", "a1": false, "excel": "#REF!"}
+{"row": 419, "text": "R1C1[1]", "a1": true, "excel": "#REF!"}
+{"row": 420, "text": "R1C1[]", "a1": false, "excel": "#REF!"}
+{"row": 421, "text": "R1C1[]", "a1": true, "excel": "#REF!"}
+{"row": 422, "text": "R[1C1", "a1": false, "excel": "#REF!"}
+{"row": 423, "text": "R[1C1", "a1": true, "excel": "#REF!"}
+{"row": 424, "text": "R1]C1", "a1": false, "excel": "#REF!"}
+{"row": 425, "text": "R1]C1", "a1": true, "excel": "#REF!"}
+{"row": 426, "text": "R[1][1]C", "a1": false, "excel": "#REF!"}
+{"row": 427, "text": "R[1][1]C", "a1": true, "excel": "#REF!"}
+{"row": 428, "text": "R[1]]C", "a1": false, "excel": "#REF!"}
+{"row": 429, "text": "R[1]]C", "a1": true, "excel": "#REF!"}
+{"row": 430, "text": "R[1]1C", "a1": false, "excel": "#REF!"}
+{"row": 431, "text": "R[1]1C", "a1": true, "excel": "#REF!"}
+{"row": 432, "text": "R1[1]C", "a1": false, "excel": "#REF!"}
+{"row": 433, "text": "R1[1]C", "a1": true, "excel": "#REF!"}
+{"row": 434, "text": "R[1]C[1]C", "a1": false, "excel": "#REF!"}
+{"row": 435, "text": "R[1]C[1]C", "a1": true, "excel": "#REF!"}
+{"row": 436, "text": "R[1.5]C", "a1": false, "excel": "#REF!"}
+{"row": 437, "text": "R[1.5]C", "a1": true, "excel": "#REF!"}
+{"row": 438, "text": "R[1.0]C", "a1": false, "excel": "#REF!"}
+{"row": 439, "text": "R[1.0]C", "a1": true, "excel": "#REF!"}
+{"row": 440, "text": "R[1e1]C", "a1": false, "excel": "#REF!"}
+{"row": 441, "text": "R[1e1]C", "a1": true, "excel": "#REF!"}
+{"row": 442, "text": "R[a]C", "a1": false, "excel": "#REF!"}
+{"row": 443, "text": "R[a]C", "a1": true, "excel": "#REF!"}
+{"row": 444, "text": "R[--1]C", "a1": false, "excel": "#REF!"}
+{"row": 445, "text": "R[--1]C", "a1": true, "excel": "#REF!"}
+{"row": 446, "text": "R[-+1]C", "a1": false, "excel": "#REF!"}
+{"row": 447, "text": "R[-+1]C", "a1": true, "excel": "#REF!"}
+{"row": 448, "text": "R[- 1]C", "a1": false, "excel": "#REF!"}
+{"row": 449, "text": "R[- 1]C", "a1": true, "excel": "#REF!"}
+{"row": 450, "text": "R[-0]C", "a1": false, "excel": "$E$450|1|1|1"}
+{"row": 451, "text": "R[-0]C", "a1": true, "excel": "#REF!"}
+{"row": 452, "text": "R[01]C", "a1": false, "excel": "$E$453|1|1|1"}
+{"row": 453, "text": "R[01]C", "a1": true, "excel": "#REF!"}
+{"row": 454, "text": "R[-01]C", "a1": false, "excel": "$E$453|1|1|1"}
+{"row": 455, "text": "R[-01]C", "a1": true, "excel": "#REF!"}
+{"row": 456, "text": "R1e1C1", "a1": false, "excel": "#REF!"}
+{"row": 457, "text": "R1e1C1", "a1": true, "excel": "#REF!"}
+{"row": 458, "text": "R１C1", "a1": false, "excel": "#REF!"}
+{"row": 459, "text": "R１C1", "a1": true, "excel": "#REF!"}
+{"row": 460, "text": "Ｒ1C1", "a1": false, "excel": "#REF!"}
+{"row": 461, "text": "Ｒ1C1", "a1": true, "excel": "#REF!"}
+{"row": 462, "text": "Р1С1", "a1": false, "excel": "#REF!"}
+{"row": 463, "text": "Р1С1", "a1": true, "excel": "#REF!"}
+{"row": 464, "text": "R99999999999C1", "a1": false, "excel": "#REF!"}
+{"row": 465, "text": "R99999999999C1", "a1": true, "excel": "#REF!"}
+{"row": 466, "text": "R[99999999999]C", "a1": false, "excel": "#REF!"}
+{"row": 467, "text": "R[99999999999]C", "a1": true, "excel": "#REF!"}
+{"row": 468, "text": "R1C99999999999", "a1": false, "excel": "#REF!"}
+{"row": 469, "text": "R1C99999999999", "a1": true, "excel": "#REF!"}
+{"row": 470, "text": "R4294967297C1", "a1": false, "excel": "#REF!"}
+{"row": 471, "text": "R4294967297C1", "a1": true, "excel": "#REF!"}
+{"row": 472, "text": "R[4294967297]C", "a1": false, "excel": "#REF!"}
+{"row": 473, "text": "R[4294967297]C", "a1": true, "excel": "#REF!"}
+{"row": 474, "text": "R65537C257", "a1": false, "excel": "$IW$65537|1|1|1"}
+{"row": 475, "text": "R65537C257", "a1": true, "excel": "#REF!"}
+{"row": 476, "text": "R2147483648C1", "a1": false, "excel": "#REF!"}
+{"row": 477, "text": "R2147483648C1", "a1": true, "excel": "#REF!"}
+{"row": 478, "text": "L1C1", "a1": false, "excel": "#REF!"}
+{"row": 479, "text": "L1C1", "a1": true, "excel": "#REF!"}
+{"row": 480, "text": "Z1S1", "a1": false, "excel": "#REF!"}
+{"row": 481, "text": "Z1S1", "a1": true, "excel": "#REF!"}
+{"row": 482, "text": "F1C1", "a1": false, "excel": "#REF!"}
+{"row": 483, "text": "F1C1", "a1": true, "excel": "#REF!"}
+{"row": 484, "text": "r1C1", "a1": false, "excel": "$A$1|1|1|1"}
+{"row": 485, "text": "r1C1", "a1": true, "excel": "#REF!"}
+{"row": 486, "text": "R1c1", "a1": false, "excel": "$A$1|1|1|1"}
+{"row": 487, "text": "R1c1", "a1": true, "excel": "#REF!"}
+{"row": 488, "text": "'Main'!r[1]c[1]", "a1": false, "excel": "$F$489|1|1|1"}
+{"row": 489, "text": "'Main'!r[1]c[1]", "a1": true, "excel": "#REF!"}
+{"row": 490, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",0))", "excel": "$B$3"}
+{"row": 491, "formula": "CELL(\"address\",INDIRECT(\"B3\",0))", "excel": "#REF!"}
+{"row": 492, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",1))", "excel": "#REF!"}
+{"row": 493, "formula": "CELL(\"address\",INDIRECT(\"B3\",1))", "excel": "$B$3"}
+{"row": 494, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",2))", "excel": "#REF!"}
+{"row": 495, "formula": "CELL(\"address\",INDIRECT(\"B3\",2))", "excel": "$B$3"}
+{"row": 496, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",-1))", "excel": "#REF!"}
+{"row": 497, "formula": "CELL(\"address\",INDIRECT(\"B3\",-1))", "excel": "$B$3"}
+{"row": 498, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",0.4))", "excel": "#REF!"}
+{"row": 499, "formula": "CELL(\"address\",INDIRECT(\"B3\",0.4))", "excel": "$B$3"}
+{"row": 500, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",\"FALSE\"))", "excel": "#VALUE!", "cellwright": "$B$3", "why": "Excel reads the words of its own language"}
+{"row": 501, "formula": "CELL(\"address\",INDIRECT(\"B3\",\"FALSE\"))", "excel": "#VALUE!", "cellwright": "#REF!", "why": "Excel reads the words of its own language"}
+{"row": 502, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",\"TRUE\"))", "excel": "#VALUE!", "cellwright": "#REF!", "why": "Excel reads the words of its own language"}
+{"row": 503, "formula": "CELL(\"address\",INDIRECT(\"B3\",\"TRUE\"))", "excel": "#VALUE!", "cellwright": "$B$3", "why": "Excel reads the words of its own language"}
+{"row": 504, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",\"false\"))", "excel": "#VALUE!", "cellwright": "$B$3", "why": "Excel reads the words of its own language"}
+{"row": 505, "formula": "CELL(\"address\",INDIRECT(\"B3\",\"false\"))", "excel": "#VALUE!", "cellwright": "#REF!", "why": "Excel reads the words of its own language"}
+{"row": 506, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",\"0\"))", "excel": "#VALUE!"}
+{"row": 507, "formula": "CELL(\"address\",INDIRECT(\"B3\",\"0\"))", "excel": "#VALUE!"}
+{"row": 508, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",\"x\"))", "excel": "#VALUE!"}
+{"row": 509, "formula": "CELL(\"address\",INDIRECT(\"B3\",\"x\"))", "excel": "#VALUE!"}
+{"row": 510, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",\"\"))", "excel": "#VALUE!"}
+{"row": 511, "formula": "CELL(\"address\",INDIRECT(\"B3\",\"\"))", "excel": "#VALUE!"}
+{"row": 512, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",))", "excel": "$B$3"}
+{"row": 513, "formula": "CELL(\"address\",INDIRECT(\"B3\",))", "excel": "#REF!"}
+{"row": 514, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",A900))", "excel": "$B$3"}
+{"row": 515, "formula": "CELL(\"address\",INDIRECT(\"B3\",A900))", "excel": "#REF!"}
+{"row": 518, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",{0,1}))", "excel": "$B$3"}
+{"row": 519, "formula": "CELL(\"address\",INDIRECT(\"B3\",{0,1}))", "excel": "#REF!"}
+{"row": 520, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",#N/A))", "excel": "#N/A"}
+{"row": 521, "formula": "CELL(\"address\",INDIRECT(\"B3\",#N/A))", "excel": "#N/A"}
+{"row": 522, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",1E-300))", "excel": "#REF!"}
+{"row": 523, "formula": "CELL(\"address\",INDIRECT(\"B3\",1E-300))", "excel": "$B$3"}
+{"row": 524, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",NOT(1)))", "excel": "$B$3"}
+{"row": 525, "formula": "CELL(\"address\",INDIRECT(\"B3\",NOT(1)))", "excel": "#REF!"}
+{"row": 526, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",\"ЛОЖЬ\"))", "excel": "$B$3", "cellwright": "#VALUE!", "why": "Excel reads the words of its own language"}
+{"row": 527, "formula": "CELL(\"address\",INDIRECT(\"B3\",\"ЛОЖЬ\"))", "excel": "#REF!", "cellwright": "#VALUE!", "why": "Excel reads the words of its own language"}
+{"row": 528, "formula": "CELL(\"address\",INDIRECT(\"R3C2\",\"ИСТИНА\"))", "excel": "#REF!", "cellwright": "#VALUE!", "why": "Excel reads the words of its own language"}
+{"row": 529, "formula": "CELL(\"address\",INDIRECT(\"B3\",\"ИСТИНА\"))", "excel": "$B$3", "cellwright": "#VALUE!", "why": "Excel reads the words of its own language"}
+{"row": 10, "text": "col", "a1": false, "excel": "$H$2|2|1|1"}
+{"row": 11, "text": "col", "a1": true, "excel": "$H$2|2|1|1"}
+{"row": 12, "text": "tab", "a1": false, "excel": "$H$2|2|2|1"}
+{"row": 13, "text": "tab", "a1": true, "excel": "$H$2|2|2|1"}
+{"row": 14, "text": "hash", "a1": false, "excel": "$K$1|3|1|1"}
+{"row": 15, "text": "hash", "a1": true, "excel": "$K$1|3|1|1"}
+{"row": 16, "text": "heads", "a1": false, "excel": "$H$1|1|1|1"}
+{"row": 17, "text": "heads", "a1": true, "excel": "$H$1|1|1|1"}
+{"row": 18, "text": "single", "a1": false, "excel": "#REF!"}
+{"row": 19, "text": "single", "a1": true, "excel": "#REF!"}
+{"row": 20, "text": "unq", "a1": false, "excel": "$A$1|1|1|1"}
+{"row": 21, "text": "unq", "a1": true, "excel": "$A$1|1|1|1"}
+{"row": 22, "text": "both", "a1": false, "excel": "#REF!"}
+{"row": 23, "text": "both", "a1": true, "excel": "#REF!"}
+{"row": 24, "text": "K1#", "a1": false, "excel": "#REF!"}
+{"row": 25, "text": "K1#", "a1": true, "excel": "$K$1|3|1|1"}
+{"row": 26, "text": "Main!K1#", "a1": false, "excel": "#REF!"}
+{"row": 27, "text": "Main!K1#", "a1": true, "excel": "$K$1|3|1|1"}
+{"row": 28, "text": "$K$1#", "a1": false, "excel": "#REF!"}
+{"row": 29, "text": "$K$1#", "a1": true, "excel": "$K$1|3|1|1"}
+{"row": 30, "text": "K1 #", "a1": false, "excel": "#REF!"}
+{"row": 31, "text": "K1 #", "a1": true, "excel": "$K$1|3|1|1"}
+{"row": 32, "text": "K2#", "a1": false, "excel": "#REF!"}
+{"row": 33, "text": "K2#", "a1": true, "excel": "#REF!"}
+{"row": 34, "text": "K1# ", "a1": false, "excel": "#REF!"}
+{"row": 35, "text": "K1# ", "a1": true, "excel": "$K$1|3|1|1"}
+{"row": 36, "text": "K1#:K2", "a1": false, "excel": "#REF!"}
+{"row": 37, "text": "K1#:K2", "a1": true, "excel": "#REF!"}
+{"row": 38, "text": "R1C11#", "a1": false, "excel": "$K$1|3|1|1"}
+{"row": 39, "text": "R1:R3C", "a1": false, "excel": "$E$1|3|1|1"}
+{"row": 40, "text": "R1:R3C[1]", "a1": false, "excel": "$F$1|3|1|1"}
+{"row": 41, "text": "R1:R3C1", "a1": false, "excel": "$A$1|3|1|1"}
+{"row": 42, "text": "R[1]:R[3]C1", "a1": false, "excel": "#REF!"}
+{"row": 43, "text": "R[1]:R3C1", "a1": false, "excel": "#REF!"}
+{"row": 44, "text": "R1:R[3]C1", "a1": false, "excel": "#REF!"}
+{"row": 45, "text": "R:RC1", "a1": false, "excel": "#REF!"}
+{"row": 46, "text": "R:R3C1", "a1": false, "excel": "#REF!"}
+{"row": 47, "text": "R1:RC1", "a1": false, "excel": "#REF!"}
+{"row": 48, "text": "R1C:C3", "a1": false, "excel": "#REF!"}
+{"row": 49, "text": "R1C[1]:C3", "a1": false, "excel": "#REF!"}
+{"row": 50, "text": "R1C1:C[3]", "a1": false, "excel": "#REF!"}
+{"row": 51, "text": "R[2]C1:C3", "a1": false, "excel": "$A$53|1|3|1"}
+{"row": 52, "text": "RC1:C3", "a1": false, "excel": "$A$52|1|3|1"}
+{"row": 53, "text": "R1:R3C1:C", "a1": false, "excel": "#REF!"}
+{"row": 54, "text": "R1:R3C:C3", "a1": false, "excel": "#REF!"}
+{"row": 55, "text": "R1:R3C1:C3", "a1": false, "excel": "$A$1|3|3|1"}
+{"row": 56, "text": "R1:R3C3:C1", "a1": false, "excel": "$A$1|3|3|1"}
+{"row": 57, "text": "R3:R1C3:C1", "a1": false, "excel": "$A$1|3|3|1"}
+{"row": 58, "text": "R[1]:R[3]C[1]:C[3]", "a1": false, "excel": "#REF!"}
+{"row": 59, "text": "R1:R3C1:C[3]", "a1": false, "excel": "#REF!"}
+{"row": 60, "text": "R1 : R3C1", "a1": false, "excel": "#REF!"}
+{"row": 61, "text": "R1:R3 C1", "a1": false, "excel": "#REF!"}
+{"row": 62, "text": "R1C1 : C3", "a1": false, "excel": "#REF!"}
+{"row": 63, "text": "R1:R3C1 : C3", "a1": false, "excel": "#REF!"}
+{"row": 64, "text": "R1C1:R1C1:C3", "a1": false, "excel": "#REF!"}
+{"row": 65, "text": "R1:R3C1:R5C5", "a1": false, "excel": "#REF!"}
+{"row": 66, "text": "R1:R3:R5", "a1": false, "excel": "#REF!"}
+{"row": 67, "text": "C1:C3:C5", "a1": false, "excel": "#REF!"}
+{"row": 68, "text": "R1:R3C0", "a1": false, "excel": "#REF!"}
+{"row": 69, "text": "R1:R0C1", "a1": false, "excel": "#REF!"}
+{"row": 70, "text": "R1C1:C16385", "a1": false, "excel": "#REF!"}
+{"row": 71, "text": "C1:C3R1", "a1": false, "excel": "#REF!"}
+{"row": 72, "text": "C1R1:R3", "a1": false, "excel": "#REF!"}
+{"row": 73, "text": "R1:R3C1:", "a1": false, "excel": "#REF!"}
+{"row": 74, "text": "Main!R1:R3C1", "a1": false, "excel": "$A$1|3|1|1"}
+{"row": 75, "text": "R1048576:R1C1", "a1": false, "excel": "$A$1|1048576|1|1"}
+{"row": 76, "text": "R1:R3C1:C3 ", "a1": false, "excel": "$A$1|3|3|1"}
+{"row": 77, "text": "R[-]C[+]", "a1": false, "excel": "$E$77|1|1|1"}
+{"row": 78, "text": "R[+0]C", "a1": false, "excel": "$E$78|1|1|1"}
+{"row": 79, "text": "R[]:R[]", "a1": false, "excel": "$A$79|1|16384|1"}

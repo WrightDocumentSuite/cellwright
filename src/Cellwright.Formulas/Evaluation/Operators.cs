@@ -9,15 +9,21 @@ namespace Cellwright.Formulas;
 internal static class Operators
 {
     /// <summary>Applies a binary operator to two evaluated operands.</summary>
-    public static FormulaValue Binary(OpCode code, in FormulaValue left, in FormulaValue right, EvalContext context)
+    /// <param name="code">The operator.</param>
+    /// <param name="left">What stands before it.</param>
+    /// <param name="right">What stands after it.</param>
+    /// <param name="context">Where the formula runs.</param>
+    /// <param name="isLast">Whether a sum is the whole formula, which then clears what cancelling left over.</param>
+    public static FormulaValue Binary(
+        OpCode code, in FormulaValue left, in FormulaValue right, EvalContext context, bool isLast = false)
     {
         if (code is OpCode.Range or OpCode.Union or OpCode.Intersect)
             return ReferenceOperator(code, left, right);
 
         if (IsMultiValued(left) || IsMultiValued(right))
-            return Broadcast(code, left, right, context);
+            return Broadcast(code, left, right, context, isLast);
 
-        CellValue result = Scalar(code, Dereference(left, context), Dereference(right, context), context);
+        CellValue result = Scalar(code, Dereference(left, context), Dereference(right, context), context, isLast);
         return FormulaValue.Scalar(result);
     }
 
@@ -54,27 +60,35 @@ internal static class Operators
         _ => value.AsArray.Count > 0 ? value.AsArray.Values[0] : CellValue.Error(ExcelError.Value),
     };
 
-    private static CellValue Scalar(OpCode code, in CellValue left, in CellValue right, EvalContext context)
+    private static CellValue Scalar(
+        OpCode code, in CellValue left, in CellValue right, EvalContext context, bool isLast = false)
     {
         if (left.IsError)
             return left;
+
+        // Text that is no number comes before an error behind it: ="x"+NA() is #VALUE!.
+        bool computes = code != OpCode.Concat && code is < OpCode.Equal or > OpCode.GreaterOrEqual;
+        if (computes)
+            return Arithmetic(code, left, right, context, isLast);
         if (right.IsError)
             return right;
 
         if (code == OpCode.Concat)
             return Concat(left, right, context);
 
-        if (code >= OpCode.Equal && code <= OpCode.GreaterOrEqual)
-            return Compare(code, left, right, context);
-
-        return Arithmetic(code, left, right, context);
+        return Compare(code, left, right, context);
     }
 
-    private static CellValue Concat(in CellValue left, in CellValue right, EvalContext context)
-    {
-        string text = Coercion.ToText(left, context.DateSystem) + Coercion.ToText(right, context.DateSystem);
-        return text.Length > SheetLimits.MaxCellTextLength ? CellValue.Error(ExcelError.Value) : CellValue.Text(text);
-    }
+    private static CellValue Concat(in CellValue left, in CellValue right, EvalContext context) =>
+        CellValue.Text(Join(Coercion.ToText(left, context.DateSystem), Coercion.ToText(right, context.DateSystem)));
+
+    /// <summary>
+    /// Puts two texts together. What a cell cannot hold is cut off without a word, unlike with
+    /// <c>CONCAT</c> and <c>TEXTJOIN</c>.
+    /// </summary>
+    public static string Join(string left, string right) => left.Length + right.Length <= SheetLimits.MaxCellTextLength
+        ? left + right
+        : string.Concat(left, right.AsSpan(0, SheetLimits.MaxCellTextLength - left.Length));
 
     private static CellValue Compare(OpCode code, in CellValue left, in CellValue right, EvalContext context)
     {
@@ -92,7 +106,8 @@ internal static class Operators
         return CellValue.Boolean(result);
     }
 
-    private static CellValue Arithmetic(OpCode code, in CellValue left, in CellValue right, EvalContext context)
+    private static CellValue Arithmetic(
+        OpCode code, in CellValue left, in CellValue right, EvalContext context, bool isLast)
     {
         CellValue a = Coercion.ToNumber(left, context.DateSystem);
         if (a.IsError)
@@ -106,20 +121,22 @@ internal static class Operators
         switch (code)
         {
             case OpCode.Add:
-                return CellValue.Number(x + y);
+                return Sum(x, x + y, isLast);
             case OpCode.Subtract:
-                return CellValue.Number(x - y);
+                return Sum(x, x - y, isLast);
             case OpCode.Multiply:
-                return CellValue.Number(x * y);
+                return CellValue.Number(Precision.Settle(x * y));
             case OpCode.Divide:
-                return y == 0 ? CellValue.Error(ExcelError.DivisionByZero) : CellValue.Number(x / y);
+                return Precision.IsLost(y) ? CellValue.Error(ExcelError.DivisionByZero) : CellValue.Number(Precision.Settle(x / y));
             case OpCode.Power:
-                double power = Math.Pow(x, y);
-                return double.IsNaN(power) ? CellValue.Error(ExcelError.Number) : CellValue.Number(power);
+                return Precision.Power(x, y, isOperator: true);
             default:
                 return CellValue.Error(ExcelError.Value);
         }
     }
+
+    private static CellValue Sum(double left, double result, bool isLast) =>
+        CellValue.Number(isLast ? Precision.Clear(left, result) : result);
 
     private static FormulaValue ReferenceOperator(OpCode code, in FormulaValue left, in FormulaValue right)
     {
@@ -158,7 +175,8 @@ internal static class Operators
     private static bool IsMultiValued(in FormulaValue value) =>
         value.IsArray || (value.IsReference && !value.AsReference.IsSingleCell);
 
-    private static FormulaValue Broadcast(OpCode code, in FormulaValue left, in FormulaValue right, EvalContext context)
+    private static FormulaValue Broadcast(
+        OpCode code, in FormulaValue left, in FormulaValue right, EvalContext context, bool isLast)
     {
         if (!TryGetElements(left, context, out ArrayValue a, mayCountOn: true))
             return FormulaValue.Scalar(a.Values[0]);
@@ -187,7 +205,10 @@ internal static class Operators
         for (int row = 0; row < rows; row++)
         {
             for (int column = 0; column < columns; column++)
-                values[(row * columns) + column] = Scalar(code, a.Broadcast(row, column), b.Broadcast(row, column), context);
+            {
+                values[(row * columns) + column] =
+                    Scalar(code, a.Broadcast(row, column), b.Broadcast(row, column), context, isLast);
+            }
         }
 
         return FormulaValue.Array(new ArrayValue(rows, columns, values)

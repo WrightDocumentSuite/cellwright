@@ -9,6 +9,9 @@ namespace Cellwright.Formulas;
 /// </summary>
 internal static class Coercion
 {
+    /// <summary>The characters a number has as text before it gets an exponent.</summary>
+    private const int TextRoom = 20;
+
     /// <summary>Converts to a number, or returns an error value.</summary>
     public static CellValue ToNumber(in CellValue value, ExcelDateSystem dateSystem) => value.Kind switch
     {
@@ -17,7 +20,7 @@ internal static class Coercion
         CellValueKind.Boolean => CellValue.Number(value.GetBoolean() ? 1 : 0),
         CellValueKind.DateTime or CellValueKind.TimeSpan => CellValue.Number(value.ToSerialNumber(dateSystem)),
         CellValueKind.Error => value,
-        _ => ParseNumber(value.GetText()),
+        _ => ParseNumber(value.GetText(), dateSystem),
     };
 
     /// <summary>Converts to text the way <c>&amp;</c> and text functions do.</summary>
@@ -118,29 +121,16 @@ internal static class Coercion
     private static bool BooleanOrFalse(in CellValue value) => value.IsBoolean && value.GetBoolean();
 
     /// <summary>
-    /// Parses text the way arithmetic does. Excel accepts surrounding spaces, a percent suffix
-    /// and thousands separators; anything else is a <c>#VALUE!</c>.
+    /// Parses text the way arithmetic does, see <see cref="NumberText"/>. Text that stands for no
+    /// number is a <c>#VALUE!</c>, empty text included; only an empty cell is a zero.
     /// </summary>
-    public static CellValue ParseNumber(string text)
-    {
-        ReadOnlySpan<char> span = text.AsSpan().Trim();
-        // A missing cell becomes zero in ToNumber. Text must contain a numeric value. Most text
-        // begins with a letter, and all letters come after the digits.
-        if (span.IsEmpty || span[0] > '9')
-            return CellValue.Error(ExcelError.Value);
+    public static CellValue ParseNumber(string text, ExcelDateSystem dateSystem) =>
+        NumberText.TryRead(text, dateSystem, out double number)
+            ? CellValue.Number(Precision.Settle(number))
+            : CellValue.Error(ExcelError.Value);
 
-        bool percent = span[^1] == '%';
-        if (percent)
-            span = span[..^1].TrimEnd();
-
-        const NumberStyles Styles = NumberStyles.Float | NumberStyles.AllowThousands;
-        if (!double.TryParse(span, Styles, CultureInfo.InvariantCulture, out double number) || !double.IsFinite(number))
-            return CellValue.Error(ExcelError.Value);
-
-        return CellValue.Number(percent ? number / 100 : number);
-    }
-
-    private static CellValue ParseBoolean(string text) => text.Trim() switch
+    // Blanks around it make it a text like any other.
+    private static CellValue ParseBoolean(string text) => text switch
     {
         var s when s.Equals("TRUE", StringComparison.OrdinalIgnoreCase) => CellValue.Boolean(true),
         var s when s.Equals("FALSE", StringComparison.OrdinalIgnoreCase) => CellValue.Boolean(false),
@@ -151,22 +141,46 @@ internal static class Coercion
     /// Renders a number the way Excel's General format does for concatenation: up to fifteen
     /// significant digits, no trailing zeros, scientific notation only at the extremes.
     /// </summary>
-    public static string FormatNumber(double value)
+    /// <param name="value">The number.</param>
+    /// <param name="room">How many characters it may have without the sign before it gets an exponent.</param>
+    public static string FormatNumber(double value, int room = TextRoom)
     {
-        if (value == 0)
+        if (value == 0 || Precision.IsLost(value))
             return "0";
 
         double magnitude = Math.Abs(value);
         string digits = value.ToString("G15", CultureInfo.InvariantCulture);
-        // Implicit text conversion has room for 20 characters excluding the sign.
         // G15 switches to exponents much earlier, even for 0.00001.
-        if (magnitude is >= 1e-18 and < 1e20 && digits.Contains('E'))
+        if (magnitude is >= 1e-19 and < 1e21 && digits.Contains('E'))
         {
-            string expanded = value.ToString("0.##################", CultureInfo.InvariantCulture);
-            if (expanded.Length - (value < 0 ? 1 : 0) <= 20 &&
+            string expanded = value.ToString("0.###################", CultureInfo.InvariantCulture);
+            if (expanded.Length - (value < 0 ? 1 : 0) <= room &&
                 double.Parse(expanded, CultureInfo.InvariantCulture) == double.Parse(digits, CultureInfo.InvariantCulture))
                 return expanded;
         }
-        return digits;
+        return room == TextRoom ? WithoutLastDigit(digits) : digits;
+    }
+
+    // An exponent of three digits takes the place of the fifteenth of the number. From 99 on, for
+    // rounding may carry into the exponent.
+    private static string WithoutLastDigit(string digits)
+    {
+        int marker = digits.IndexOf('E', StringComparison.Ordinal);
+        if (marker < 0)
+            return digits;
+
+        int exponent = int.Parse(digits.AsSpan(marker + 1), CultureInfo.InvariantCulture);
+        if (Math.Abs(exponent) < 99)
+            return digits;
+
+        decimal mantissa = Math.Round(
+            decimal.Parse(digits.AsSpan(0, marker), CultureInfo.InvariantCulture), 13, MidpointRounding.AwayFromZero);
+        if (Math.Abs(mantissa) == 10)
+        {
+            mantissa /= 10;
+            exponent++;
+        }
+
+        return string.Create(CultureInfo.InvariantCulture, $"{mantissa:0.#############}E{exponent:+00;-00}");
     }
 }

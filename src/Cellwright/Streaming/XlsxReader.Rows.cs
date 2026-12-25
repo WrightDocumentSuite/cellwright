@@ -286,14 +286,14 @@ public sealed partial class XlsxReader
         {
             case TemporalKind.Date when number >= 0:
                 if (ExcelSerialDate.TryToDateTime(number, DateSystem, out DateTime date))
-                    return CellValue.DateTime(date);
+                    return CellValue.DateTime(date, number, DateSystem);
 
                 Warn("BadDateSerial", $"Serial value {number} does not map to a valid date.", cell);
                 return CellValue.Number(number);
 
             // Excel counts the hours of any number, a TimeSpan ends after 29,000 years.
             case TemporalKind.Duration when ExcelSerialDate.TryToTimeSpan(number, out TimeSpan duration):
-                return CellValue.TimeSpan(duration);
+                return CellValue.TimeSpan(duration, number);
 
             default:
                 return CellValue.Number(number);

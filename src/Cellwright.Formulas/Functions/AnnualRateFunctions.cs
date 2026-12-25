@@ -142,7 +142,7 @@ internal static class AnnualRateFunctions
             return FormulaValue.Scalar(error);
         }
 
-        double fraction = Math.Truncate(baseRaw);
+        double fraction = Math.Floor(baseRaw);
         if (fraction < 0)
             return FormulaValue.Error(ExcelError.Number);
         if (fraction == 0)

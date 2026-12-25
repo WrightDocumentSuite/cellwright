@@ -2,21 +2,15 @@ namespace Cellwright.Formulas.Functions;
 
 /// <summary>
 /// The handful of mathematical functions every statistical distribution is built out of: the
-/// gamma function and its two incomplete forms, the incomplete beta, and the error function.
+/// gamma function, the error function and the normal distribution, and the logarithms that keep
+/// their digits beside one.
 /// </summary>
 /// <remarks>
-/// Nothing here is a worksheet function. Between them these four cover every continuous
-/// distribution Excel offers — the normal is the error function, chi-squared and Poisson are
-/// the incomplete gamma, and the t, F and binomial families are the incomplete beta — so the
-/// accuracy of the whole catalog rests on these.
+/// Nothing here is a worksheet function. The incomplete gamma and beta, which cover every other
+/// continuous distribution Excel offers, are in <see cref="Tail"/>.
 /// </remarks>
 internal static class SpecialFunctions
 {
-    /// <summary>Where a series or a continued fraction is close enough to have converged.</summary>
-    private const double Tolerance = 1e-15;
-
-    private const int MaxIterations = 300;
-
     /// <summary>
     /// <c>ln(1 + x)</c>. Forming <c>1 + x</c> first would cut the digits of a small
     /// <paramref name="x"/>.
@@ -27,221 +21,192 @@ internal static class SpecialFunctions
     public static double ExpMinusOne(double x) => Math.Tanh(x / 2) * (Math.Exp(x) + 1);
 
     /// <summary>
-    /// Natural logarithm of the gamma function, by the Lanczos approximation. The logarithm
-    /// rather than the value itself because the value overflows a double past about 170, while
-    /// every use of it here is a ratio that stays small.
+    /// Natural logarithm of the gamma function. The logarithm rather than the value itself because
+    /// the value overflows a double past about 170.
     /// </summary>
     public static double LogGamma(double x)
     {
-        if (x <= 0)
+        if (!(x > 0))
             return double.NaN;
+        if (x > 16)
+            return ((x - 0.5) * Math.Log(x)) - x + (0.5 * Math.Log(2 * Math.PI)) + StirlingError(x);
+        if (x < 0.5)
+            return LogGammaNearTwo(x) - LogOnePlus(x) - Math.Log(x);
 
-        // Chi-square distributions frequently use small integer and half-integer
-        // shapes. Their recurrence factors through 15! or 29!! fit exactly in a
-        // double. Avoid cancellation in the Lanczos sum near a rounding boundary.
-        if (x <= 16 && 2 * x == Math.Truncate(2 * x))
+        // Stepping down to between a half and two and a half keeps whole arguments exact: what
+        // is multiplied up on the way is their factorial.
+        double product = 1;
+        while (x > 2.5)
         {
-            double product = 1;
-            while (x > 1)
-            {
-                x -= 1;
-                product *= x;
-            }
-            return x == 1 ? Math.Log(product) : Math.Log(product) + 0.5 * Math.Log(Math.PI);
+            x -= 1;
+            product *= x;
         }
 
-        // The approximation is stated for the right half-plane; the reflection formula covers
-        // the rest, though nothing in this catalog asks for it.
-        double sum = Lanczos[0];
-        for (int i = 1; i < Lanczos.Length; i++)
-            sum += Lanczos[i] / (x + i - 1);
-
-        double t = x + Lanczos.Length - 2.5;
-        return (0.5 * Math.Log(2 * Math.PI)) + ((x - 0.5) * Math.Log(t)) - t + Math.Log(sum);
+        return x >= 1.5
+            ? Math.Log(product) + LogGammaNearTwo(x - 2)
+            : LogGammaNearTwo(x - 1) - LogOnePlus(x - 1);
     }
 
-    private static readonly double[] Lanczos =
+    /// <summary>
+    /// <c>ln Γ(2 + e)</c> for an <paramref name="e"/> within a half of zero, by its power series.
+    /// The function passes through zero there, and only a series keeps the digits beside it.
+    /// </summary>
+    private static double LogGammaNearTwo(double e) => e * (0.42278433509846713939 + (e * Polynomial(e, ZetaSeries)));
+
+    /// <summary><c>(−1)^k (ζ(k) − 1) / k</c> from the second on.</summary>
+    private static readonly double[] ZetaSeries =
     [
-        0.99999999999980993, 676.5203681218851, -1259.1392167224028,
-        771.32342877765313, -176.61502916214059, 12.507343278686905,
-        -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7,
+        0.322467033424113218, -0.0673523010531980951, 0.0205808084277845479, -0.00738555102867398527,
+        0.00289051033074152329, -0.00119275391170326098, 5.09669524743042422e-4, -2.2315475845357938e-4,
+        9.94575127818085337e-5, -4.49262367381331417e-5, 2.05072127756706916e-5, -9.4394882752683959e-6,
+        4.3748667899074878e-6, -2.03921575380136624e-6, 9.55141213040741983e-7, -4.49246919876456604e-7,
+        2.12071848055546659e-7, -1.00432248239680996e-7, 4.76981016936398057e-8, -2.27110946089431649e-8,
+        1.08386592148969541e-8, -5.18347504197004666e-9, 2.48367454380247832e-9, -1.19214014058609121e-9,
+        5.73136724167886201e-10, -2.75952288512423315e-10,
     ];
+
+    /// <summary>
+    /// What Stirling's formula leaves of <c>ln Γ(n + 1)</c>: the difference between it and
+    /// <c>(n + ½)ln n − n + ½ln 2π</c>. Small where the two are large, so it is worked out by itself.
+    /// </summary>
+    public static double StirlingError(double n)
+    {
+        // A distribution of a test statistic asks for halves and whole numbers over and over.
+        double doubled = 2 * n;
+        return doubled < StirlingErrorsOfHalves.Length && doubled == Math.Truncate(doubled) && doubled > 0
+            ? StirlingErrorsOfHalves[(int)doubled]
+            : ComputeStirlingError(n);
+    }
+
+    // Above the errors, which are worked out from it when the class is first used.
+    private static readonly double[] StirlingSeries =
+        [1 / 12.0, -1 / 360.0, 1 / 1260.0, -1 / 1680.0, 1 / 1188.0, -691 / 360360.0, 1 / 156.0];
+
+    private static readonly double[] StirlingErrorsOfHalves =
+        [0, .. Enumerable.Range(1, 40).Select(static doubled => ComputeStirlingError(doubled / 2.0))];
+
+    private static double ComputeStirlingError(double n)
+    {
+        double sum = 0;
+        for (; n < 12; n++)
+        {
+            // From one number to the next it falls by (n + ½)ln(1 + 1/n) − 1.
+            double s = 1 / ((2 * n) + 1);
+            if (s > 0.4)
+            {
+                sum += ((n + 0.5) * LogOnePlus(1 / n)) - 1;
+                continue;
+            }
+
+            double square = s * s;
+            double power = square;
+            for (int k = 3; power > 1e-18; k += 2)
+            {
+                sum += power / k;
+                power *= square;
+            }
+        }
+
+        double inverse = 1 / n;
+        return sum + (inverse * Polynomial(inverse * inverse, StirlingSeries));
+    }
 
     /// <summary>Gamma itself, for the arguments small enough to have one.</summary>
     public static double Gamma(double x)
     {
         if (x <= 0 && x == Math.Floor(x))
             return double.NaN;
-        if (x < 0)
-            return Math.PI / (Math.Sin(Math.PI * x) * Math.Exp(LogGamma(1 - x)));
-
-        return Math.Exp(LogGamma(x));
-    }
-
-    /// <summary>
-    /// The regularized lower incomplete gamma, <c>P(shape, x)</c>: the share of a gamma
-    /// distribution lying below <paramref name="x"/>.
-    /// </summary>
-    /// <remarks>
-    /// Two expansions cover it between them. The series converges quickly while x sits below
-    /// the shape and slowly beyond it; the continued fraction for the upper tail behaves the
-    /// other way round, so each is used where the other would crawl.
-    /// </remarks>
-    public static double LowerGamma(double shape, double x)
-    {
-        if (shape <= 0 || x < 0)
-            return double.NaN;
-        if (x == 0)
+        if (x > 172)
+            return double.PositiveInfinity;
+        // So far below zero, what is left between two poles is smaller than any double.
+        if (x < -185)
             return 0;
 
-        return x < shape + 1 ? GammaSeries(shape, x) : 1 - GammaFraction(shape, x);
-    }
-
-    /// <summary>
-    /// The regularized upper incomplete gamma. Computed from its own expansion rather than by
-    /// subtracting the lower one from one, which would throw away every digit of a small tail.
-    /// </summary>
-    public static double UpperGamma(double shape, double x)
-    {
-        if (shape <= 0 || x < 0)
-            return double.NaN;
-        if (x == 0)
-            return 1;
-
-        return x < shape + 1 ? 1 - GammaSeries(shape, x) : GammaFraction(shape, x);
-    }
-
-    private static double GammaSeries(double shape, double x)
-    {
-        double term = 1.0 / shape;
-        double sum = term;
-        for (int i = 1; i < MaxIterations; i++)
+        // Whole arguments up to 23 come out exact: the factorial fits a double. Close to the largest
+        // double the product alone would run over, and a quarter of it does not.
+        double scale = x > 170 ? 0.25 : 1;
+        double product = scale;
+        double from = x;
+        for (int i = 1; from > 2; i++)
         {
-            term *= x / (shape + i);
-            sum += term;
-            if (Math.Abs(term) < Math.Abs(sum) * Tolerance)
-                break;
+            from = x - i;
+            product *= from;
         }
 
-        return sum * Math.Exp(-x + (shape * Math.Log(x)) - LogGamma(shape));
-    }
-
-    /// <summary>The upper tail by the modified Lentz method, which evaluates the fraction forwards.</summary>
-    private static double GammaFraction(double shape, double x)
-    {
-        const double Tiny = 1e-300;
-        double b = x + 1 - shape;
-        double c = 1 / Tiny;
-        double d = 1 / b;
-        double result = d;
-
-        for (int i = 1; i < MaxIterations; i++)
+        double divisor = 1;
+        for (int i = 1; from < 1; i++)
         {
-            double a = -i * (i - shape);
-            b += 2;
-            d = (a * d) + b;
-            if (Math.Abs(d) < Tiny)
-                d = Tiny;
-            c = b + (a / c);
-            if (Math.Abs(c) < Tiny)
-                c = Tiny;
-            d = 1 / d;
-
-            double step = d * c;
-            result *= step;
-            if (Math.Abs(step - 1) < Tolerance)
-                break;
+            divisor *= from;
+            from = x + i;
         }
 
-        return result * Math.Exp(-x + (shape * Math.Log(x)) - LogGamma(shape));
-    }
-
-    /// <summary>
-    /// The regularized incomplete beta, <c>I_x(a, b)</c>. The continued fraction converges
-    /// briskly on one side of the distribution's centre, so the far side is reached by
-    /// symmetry rather than by pushing the fraction where it struggles.
-    /// </summary>
-    public static double IncompleteBeta(double a, double b, double x)
-    {
-        if (a <= 0 || b <= 0 || x < 0 || x > 1)
-            return double.NaN;
-        if (x == 0 || x == 1)
-            return x;
-
-        double front = Math.Exp(
-            LogGamma(a + b) - LogGamma(a) - LogGamma(b) + (a * Math.Log(x)) + (b * Math.Log(1 - x)));
-
-        return x < (a + 1) / (a + b + 2)
-            ? front * BetaFraction(a, b, x) / a
-            : 1 - (Math.Exp(
-                LogGamma(a + b) - LogGamma(a) - LogGamma(b) + (b * Math.Log(1 - x)) + (a * Math.Log(x)))
-                * BetaFraction(b, a, 1 - x) / b);
-    }
-
-    private static double BetaFraction(double a, double b, double x)
-    {
-        const double Tiny = 1e-300;
-        double c = 1;
-        double d = 1 - ((a + b) * x / (a + 1));
-        if (Math.Abs(d) < Tiny)
-            d = Tiny;
-        d = 1 / d;
-        double result = d;
-
-        for (int i = 1; i <= MaxIterations; i++)
-        {
-            // The fraction's terms alternate in form, one for each half of a step.
-            double even = i * (b - i) * x / ((a + (2 * i) - 1) * (a + (2 * i)));
-            result *= Advance(even, ref c, ref d);
-
-            double odd = -(a + i) * (a + b + i) * x / ((a + (2 * i)) * (a + (2 * i) + 1));
-            double step = Advance(odd, ref c, ref d);
-            result *= step;
-            if (Math.Abs(step - 1) < Tolerance)
-                break;
-        }
-
-        return result;
-    }
-
-    private static double Advance(double numerator, ref double c, ref double d)
-    {
-        const double Tiny = 1e-300;
-        d = 1 + (numerator * d);
-        if (Math.Abs(d) < Tiny)
-            d = Tiny;
-        d = 1 / d;
-
-        c = 1 + (numerator / c);
-        if (Math.Abs(c) < Tiny)
-            c = Tiny;
-
-        return c * d;
+        double rest = from <= 1.5 ? LogGammaNearTwo(from - 1) - LogOnePlus(from - 1) : LogGammaNearTwo(from - 2);
+        return product * Math.Exp(rest) / divisor / scale;
     }
 
     /// <summary>The standard normal distribution below <paramref name="z"/>.</summary>
-    public static double NormalBelow(double z) => 0.5 * Erfc(-z / Math.Sqrt(2));
-
-    /// <summary>The height of the standard normal curve at <paramref name="z"/>.</summary>
-    public static double NormalDensity(double z) => Math.Exp(-0.5 * z * z) / Math.Sqrt(2 * Math.PI);
-
-    /// <summary>
-    /// The error function. It is the incomplete gamma at a half in disguise, and taking it from
-    /// there rather than from a fitted polynomial keeps the whole normal family accurate to the
-    /// last digit a double holds.
-    /// </summary>
-    public static double Erf(double x)
+    public static double NormalBelow(double z)
     {
-        double magnitude = LowerGamma(0.5, x * x);
-        return x >= 0 ? magnitude : -magnitude;
+        double square = z * z;
+        double tail = 0.5 * HalfTail(
+            Math.Abs(z) / Math.Sqrt(2), square / 2, Math.FusedMultiplyAdd(z, z, -square) / 2);
+
+        return z > 0 ? 1 - tail : tail;
     }
 
     /// <summary>
-    /// The complementary error function. The far tail is taken from the upper expansion, where
-    /// subtracting the lower one from a whole would have left nothing but rounding.
+    /// The height of the standard normal curve at <paramref name="z"/>, and nothing where the
+    /// square of it is out of range.
     /// </summary>
-    public static double Erfc(double x) =>
-        x >= 0 ? UpperGamma(0.5, x * x) : 1 + LowerGamma(0.5, x * x);
+    public static double NormalDensity(double z)
+    {
+        double square = z * z;
+        if (double.IsInfinity(square))
+            return double.NaN;
+        return Math.Exp(-0.5 * square) * (1 - Rest(Math.FusedMultiplyAdd(z, z, -square) / 2)) / Math.Sqrt(2 * Math.PI);
+    }
+
+    /// <summary>The error function, by its series near zero and from its complement elsewhere.</summary>
+    public static double Erf(double x)
+    {
+        double square = x * x;
+        return square < 1.5
+            ? HalfSeries(x, square)
+            : Math.CopySign(1 - HalfTail(Math.Abs(x), square, 0), x);
+    }
+
+    /// <summary>
+    /// The complementary error function. The far tail is taken from its own expansion, where
+    /// subtracting the error function from one would have left nothing but rounding.
+    /// </summary>
+    public static double Erfc(double x)
+    {
+        double square = x * x;
+        double tail = HalfTail(Math.Abs(x), square, Math.FusedMultiplyAdd(x, x, -square));
+        return x >= 0 ? tail : 2 - tail;
+    }
+
+    /// <summary>The share of a gamma distribution of shape one half that lies above <paramref name="z"/>.</summary>
+    public static double UpperHalf(double z) => HalfTail(Math.Sqrt(z), z, 0);
+
+    /// <summary>
+    /// That share again, with the root of the point given beside it, and what the point lost when
+    /// it was squared: at the far end the logarithm of the answer is as large as the point, and its
+    /// last digit is worth several of the answer's.
+    /// </summary>
+    private static double HalfTail(double root, double square, double lost)
+    {
+        if (square < 1.5)
+            return 1 - HalfSeries(root, square);
+        double height = Math.Exp(-square);
+        return height == 0 ? 0 : root / Math.Sqrt(Math.PI) * height * (1 - Rest(lost)) * Tail.GammaFraction(0.5, square);
+    }
+
+    private static double HalfSeries(double root, double square) =>
+        2 / Math.Sqrt(Math.PI) * root * Math.Exp(-square) * Tail.GammaSeries(0.5, square);
+
+    /// <summary>What a square lost, unless it was too large to be squared at all.</summary>
+    private static double Rest(double lost) => double.IsFinite(lost) ? lost : 0;
 
     /// <summary>
     /// The point below which a given share of a standard normal distribution lies, by the
@@ -269,7 +234,8 @@ internal static class SpecialFunctions
         return q < 0 ? -value : value;
     }
 
-    private static double Polynomial(double x, double[] coefficients)
+    /// <summary>A polynomial whose coefficients run from the constant term upwards.</summary>
+    public static double Polynomial(double x, double[] coefficients)
     {
         double result = coefficients[^1];
         for (int i = coefficients.Length - 2; i >= 0; i--)
@@ -319,42 +285,4 @@ internal static class SpecialFunctions
         7.868691311456132591e-4, 1.8463183175100546818e-5, 1.4215117583164458887e-7,
         2.04426310338993978564e-15,
     ];
-
-    /// <summary>
-    /// Finds the point at which a rising distribution reaches a given share, by bracketing it
-    /// and halving. Every family without a formula of its own is inverted this way.
-    /// </summary>
-    /// <param name="below">The share of the distribution lying below a point.</param>
-    /// <param name="probability">The share to find the point for.</param>
-    /// <param name="low">A point known to sit at or below the answer.</param>
-    /// <param name="high">A point to start expanding the search from.</param>
-    public static double Invert(Func<double, double> below, double probability, double low, double high)
-    {
-        if (probability is <= 0 or >= 1)
-            return double.NaN;
-
-        // The upper end is a guess, so it is pushed out until it really is above the answer.
-        for (int i = 0; i < 200 && below(high) < probability; i++)
-            high = low + ((high - low) * 2);
-
-        for (int i = 0; i < 200; i++)
-        {
-            double middle = (low + high) / 2;
-            // Stopping at a fixed relative tolerance can put ROUND of a quantile
-            // on the wrong side of a decimal midpoint. Stop at adjacent doubles.
-            if (middle == low || middle == high)
-                break;
-            double value = below(middle);
-            // Adjacent inputs can share exactly the same probability. Keep an exact
-            // match instead of moving the result to the lower edge of that plateau.
-            if (value == probability)
-                return middle;
-            if (value < probability)
-                low = middle;
-            else
-                high = middle;
-        }
-
-        return (low + high) / 2;
-    }
 }

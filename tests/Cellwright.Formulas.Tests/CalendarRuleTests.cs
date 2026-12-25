@@ -84,6 +84,65 @@ public sealed class CalendarRuleTests
     public void TimesRoundToTheSecond(string formula, string expected) =>
         Assert.Equal(expected, Evaluate(formula, ExcelDateSystem.Date1900));
 
+    /// <summary>Not among the recorded answers of Excel, which would be wrong with the next year.</summary>
+    [Theory]
+    [InlineData("4/3", 4, 3, 0)]
+    [InlineData("1/13", 1, 13, 0)]
+    [InlineData("12/31", 12, 31, 0)]
+    [InlineData("01/2", 1, 2, 0)]
+    [InlineData("6-29", 6, 29, 0)]
+    [InlineData("15 - Jul", 7, 15, 0)]
+    [InlineData("01 / Nov", 11, 1, 0)]
+    [InlineData("28Dec", 12, 28, 0)]
+    [InlineData("30  January", 1, 30, 0)]
+    [InlineData("28/February", 2, 28, 0)]
+    [InlineData("5/5 1 PM", 5, 5, 13)]
+    [InlineData("5/5  1:30", 5, 5, 1.5)]
+    [InlineData("1:30 PM 5/5", 5, 5, 13.5)]
+    [InlineData("1:60 5/5", 5, 5, 2)]
+    [InlineData("5/5 100:00", 5, 5, 100)]
+    [InlineData("9999:00 5/5", 5, 5, 9999)]
+    public void ADateWithoutAYearIsOfThisYear(string text, int month, int day, double hours)
+    {
+        var book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("Sheet1");
+        double expected = new DateTime(DateTime.Today.Year, month, day).ToOADate() + hours / 24;
+        sheet["A1"] = expected;
+        sheet["B1"] = text;
+        sheet.Cell("C1").SetFormula("B1*1");
+        sheet.Cell("C2").SetFormula("VALUE(B1)=A1");
+        sheet.Cell("C3").SetFormula("COUNTIF(A1:A1,B1)");
+        book.Calculate();
+
+        Assert.Equal(expected, sheet["C1"].GetNumber(), 1e-9);
+        Assert.True(sheet["C2"].GetBoolean());
+        Assert.Equal(1, sheet["C3"].GetNumber());
+    }
+
+    /// <summary>Which text is a time, and that its seconds have three decimals and no more.</summary>
+    [Theory]
+    [InlineData("ROUND(VALUE(\"0:0:3.4994\")*86400000,6)", "3499")]
+    [InlineData("ROUND(VALUE(\"0:0:3.4995\")*86400000,6)", "3500")]
+    [InlineData("SECOND(\"1:2:3.4999\")", "4")]
+    [InlineData("VALUE(\"23:59:59.9995\")", "1")]
+    [InlineData("TIMEVALUE(\"23:59:59.9995\")", "0")]
+    [InlineData("DATEVALUE(\"2024-01-01 23:59:59.9995\")=DATE(2024,1,2)", "TRUE")]
+    [InlineData("ROUND(VALUE(\"1:2.\")*86400,6)", "3720")]
+    [InlineData("ROUND(VALUE(\"1:2.5\")*86400,6)", "62.5")]
+    [InlineData("ROUND(VALUE(\"1:2.5:\")*86400,6)", "62.5")]
+    [InlineData("ROUND(VALUE(\"1:2.5 AM\")*86400,6)", "62.5")]
+    [InlineData("HOUR(\"1:15 PM.\")", "13")]
+    [InlineData("HOUR(\"1:15 P.\")", "13")]
+    [InlineData("HOUR(\"12 AM.\")", "0")]
+    [InlineData("HOUR(\"1:15 P.M.\")", "#VALUE!")]
+    [InlineData("HOUR(\"1:2: AM\")", "#VALUE!")]
+    [InlineData("HOUR(\"1:2. AM\")", "#VALUE!")]
+    [InlineData("HOUR(\"1:2:3. AM\")", "#VALUE!")]
+    [InlineData("VALUE(\"2024\u5E741\u67082\u65E5\")=DATE(2024,1,2)", "TRUE")]
+    [InlineData("VALUE(\"2024\u5E741\u67082\u65E5 12:30\")", "#VALUE!")]
+    public void TimesAreReadFromTextAsExcelReadsThem(string formula, string expected) =>
+        Assert.Equal(expected, Evaluate(formula, ExcelDateSystem.Date1900));
+
     /// <summary>Half way between two seconds the last digits decide, and Excel 16.0 (build 20326) goes either way.</summary>
     [Theory]
     [InlineData("SECOND(0.5/86400)", "1")]

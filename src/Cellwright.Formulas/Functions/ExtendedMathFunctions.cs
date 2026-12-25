@@ -8,19 +8,19 @@ internal static class ExtendedMathFunctions
 {
     public static void Register(FunctionRegistryBuilder builder)
     {
-        builder.Add("SINH", 1, 1, (c, a) => Args.Map(c, a[0], Math.Sinh));
-        builder.Add("COSH", 1, 1, (c, a) => Args.Map(c, a[0], Math.Cosh));
+        builder.Add("SINH", 1, 1, (c, a) => Args.Map(c, a[0], static x => Hyperbolic(x, Math.Sinh)));
+        builder.Add("COSH", 1, 1, (c, a) => Args.Map(c, a[0], static x => Hyperbolic(x, Math.Cosh)));
         builder.Add("TANH", 1, 1, (c, a) => Args.Map(c, a[0], Math.Tanh));
         builder.Add("ASINH", 1, 1, (c, a) => Args.Map(c, a[0], Math.Asinh));
         builder.Add("ACOSH", 1, 1, (c, a) => Args.Map(c, a[0], Math.Acosh));
         builder.Add("ATANH", 1, 1, (c, a) => Args.Map(c, a[0], Math.Atanh));
-        builder.Add("SEC", 1, 1, (c, a) => Args.Map(c, a[0], static x => 1 / Math.Cos(x)));
-        builder.Add("CSC", 1, 1, (c, a) => Args.Map(c, a[0], static x => 1 / Math.Sin(x)));
-        builder.Add("COT", 1, 1, (c, a) => Args.Map(c, a[0], static x => Math.Cos(x) / Math.Sin(x)));
-        builder.Add("SECH", 1, 1, (c, a) => Args.Map(c, a[0], static x => 1 / Math.Cosh(x)));
-        builder.Add("CSCH", 1, 1, (c, a) => Args.Map(c, a[0], static x => 1 / Math.Sinh(x)));
-        builder.Add("COTH", 1, 1, (c, a) => Args.Map(c, a[0], static x => Math.Cosh(x) / Math.Sinh(x)));
-        builder.Add("ACOT", 1, 1, (c, a) => Args.Map(c, a[0], static x => (Math.PI / 2) - Math.Atan(x)));
+        builder.Add("SEC", 1, 1, (c, a) => MathFunctions.MapAngle(c, a[0], Math.Cos, isReciprocal: true));
+        builder.Add("CSC", 1, 1, (c, a) => MathFunctions.MapAngle(c, a[0], Math.Sin, isReciprocal: true));
+        builder.Add("COT", 1, 1, (c, a) => MathFunctions.MapAngle(c, a[0], Math.Tan, isReciprocal: true));
+        builder.Add("SECH", 1, 1, (c, a) => Args.Map(c, a[0], static x => Precision.Settle(1 / Math.Cosh(x))));
+        builder.Add("CSCH", 1, 1, (c, a) => Reciprocal(c, a[0], Math.Sinh));
+        builder.Add("COTH", 1, 1, (c, a) => Reciprocal(c, a[0], Math.Tanh));
+        builder.Add("ACOT", 1, 1, (c, a) => Args.Map(c, a[0], ArcCotangent));
         builder.Add("ACOTH", 1, 1, (c, a) => Args.Map(c, a[0], static x => Math.Atanh(1 / x)));
         builder.Add("COMBIN", 2, 2, Combin);
         builder.Add("PERMUT", 2, 2, Permut);
@@ -39,6 +39,28 @@ internal static class ExtendedMathFunctions
     /// <c>COMBIN(n, k)</c> — ways to choose <c>k</c> of <c>n</c> without order. Computed as a
     /// running product to stay exact far past what factorials of doubles would allow.
     /// </summary>
+    /// <summary>
+    /// Excel puts the two powers of e together and refuses what is out of range for either of them,
+    /// a little before the function itself is.
+    /// </summary>
+    private static double Hyperbolic(double x, Func<double, double> function) =>
+        double.IsFinite(Math.Exp(Math.Abs(x))) ? function(x) : double.NaN;
+
+    private static FormulaValue Reciprocal(EvalContext context, in FormulaValue value, Func<double, double> function)
+    {
+        if (!Args.TryNumber(context, value, out double x, out CellValue error))
+            return FormulaValue.Scalar(error);
+
+        double divisor = function(x);
+        return divisor == 0
+            ? FormulaValue.Error(ExcelError.DivisionByZero)
+            : FormulaValue.Number(Precision.Settle(1 / divisor));
+    }
+
+    // Taken from a quarter turn, the small angle of a large number would lose its digits.
+    private static double ArcCotangent(double x) =>
+        x > 1 ? Math.Atan(1 / x) : (Math.PI / 2) - Math.Atan(x);
+
     private static FormulaValue Combin(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
         if (!Args.TryNumber(context, args[0], out double nRaw, out CellValue error) ||
@@ -47,8 +69,8 @@ internal static class ExtendedMathFunctions
             return FormulaValue.Scalar(error);
         }
 
-        double n = Math.Truncate(nRaw);
-        double k = Math.Truncate(kRaw);
+        double n = Math.Floor(nRaw);
+        double k = Math.Floor(kRaw);
         if (n is < 0 or > int.MaxValue || k < 0 || n < k)
             return FormulaValue.Error(ExcelError.Number);
 
@@ -81,8 +103,8 @@ internal static class ExtendedMathFunctions
             return FormulaValue.Scalar(error);
         }
 
-        double n = Math.Truncate(nRaw);
-        double k = Math.Truncate(kRaw);
+        double n = Math.Floor(nRaw);
+        double k = Math.Floor(kRaw);
         if (n is < 0 or > int.MaxValue || k < 0 || n < k)
             return FormulaValue.Error(ExcelError.Number);
 
@@ -109,7 +131,10 @@ internal static class ExtendedMathFunctions
         if (Math.Sign(number) != Math.Sign(multiple))
             return FormulaValue.Error(ExcelError.Number);
 
-        return FormulaValue.Number(Math.Round(number / multiple, MidpointRounding.AwayFromZero) * multiple);
+        // The quotient counts as half way a few binary digits early, as 1.005/0.01 is.
+        double steps = number / multiple;
+        double whole = Math.Floor(steps);
+        return FormulaValue.Number((steps - whole >= 0.5 - 5E-15 ? whole + 1 : whole) * multiple);
     }
 
     private static FormulaValue FactDouble(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -117,8 +142,9 @@ internal static class ExtendedMathFunctions
         if (!Args.TryNumber(context, args[0], out double raw, out CellValue error))
             return FormulaValue.Scalar(error);
 
-        double n = Math.Truncate(raw);
-        if (n < 0)
+        // The double factorial of -1 is 1, which keeps n!! = n * (n-2)!! true for 1 as well.
+        double n = Math.Floor(raw);
+        if (n < -1)
             return FormulaValue.Error(ExcelError.Number);
 
         double result = 1;
@@ -178,8 +204,10 @@ internal static class ExtendedMathFunctions
 
             for (int left = coefficient == 0 ? 1 : values.Weight; left > 0; left--)
             {
+                // A power of a negative number that is no real one adds nothing.
                 double power = n + (index * m);
-                total += x == 0 && power == 0 ? double.NaN : coefficient * Math.Pow(x, power);
+                bool isReal = x >= 0 || power == Math.Floor(power);
+                total += x == 0 && power == 0 ? double.NaN : isReal ? coefficient * Math.Pow(x, power) : 0;
                 index++;
             }
         }

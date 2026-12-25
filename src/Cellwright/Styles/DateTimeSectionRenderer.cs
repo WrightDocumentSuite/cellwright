@@ -16,7 +16,7 @@ internal static class DateTimeSectionRenderer
     /// <param name="section">The section of the format code.</param>
     /// <param name="serial">The number, without its sign where the section writes the sign itself.</param>
     /// <param name="plan">What the section asks for.</param>
-    /// <param name="culture">The culture of the names and separators.</param>
+    /// <param name="culture">The culture of the separators, and of the names where the section names no language.</param>
     /// <param name="dateSystem">The date system of the workbook.</param>
     /// <param name="sectionSpellsOutSign">Whether the number is a negative one that came without its sign.</param>
     /// <param name="forText">Whether the result is the text of <c>TEXT</c>, where a reserved width is a space.</param>
@@ -67,6 +67,7 @@ internal static class DateTimeSectionRenderer
         if (serial < 0)
             builder.Append(culture.NumberFormat.NegativeSign);
 
+        LanguageNames? names = LanguageNames.In(section);
         int hour = plan.HasMeridiem ? TwelveHour(moment.Hour) : moment.Hour;
 
         // Hours or seconds went before, and no m has used them up yet: the next one is minutes,
@@ -117,7 +118,7 @@ internal static class DateTimeSectionRenderer
                     break;
 
                 case 'd' or 'D':
-                    i = AppendDay(builder, section, i, day, weekday, culture);
+                    i = AppendDay(builder, section, i, day, weekday, names, culture);
                     break;
 
                 case 'h' or 'H' or 'm' or 'M' or 's' or 'S' when char.ToLowerInvariant(c) == plan.ElapsedUnit:
@@ -162,13 +163,13 @@ internal static class DateTimeSectionRenderer
                     if (width <= 2 && (minutesAreNext || SecondsFollow(section, i + width)))
                         AppendPadded(builder, section, i, moment.Minute);
                     else
-                        AppendMonth(builder, width, moment, culture);
+                        AppendMonth(builder, width, moment, names, culture);
                     minutesAreNext = false;
                     i += width - 1;
                     break;
 
                 case 'A' or 'a':
-                    int consumed = AppendMeridiem(builder, section, i, moment);
+                    int consumed = AppendMeridiem(builder, section, i, moment, names);
                     if (consumed == 0)
                         builder.Append(c);
                     i += consumed;
@@ -219,15 +220,16 @@ internal static class DateTimeSectionRenderer
         return position + count - 1;
     }
 
-    private static int AppendDay(StringBuilder builder, string section, int position, int day, int weekday, CultureInfo culture)
+    private static int AppendDay(
+        StringBuilder builder, string section, int position, int day, int weekday, LanguageNames? names, CultureInfo culture)
     {
         int count = Run(section, position);
         builder.Append(count switch
         {
             1 => day.ToString(culture),
             2 => day.ToString("00", culture),
-            3 => culture.DateTimeFormat.AbbreviatedDayNames[weekday],
-            _ => culture.DateTimeFormat.DayNames[weekday],
+            3 => (names?.ShortDays ?? culture.DateTimeFormat.AbbreviatedDayNames)[weekday],
+            _ => (names?.Days ?? culture.DateTimeFormat.DayNames)[weekday],
         });
         return position + count - 1;
     }
@@ -239,14 +241,15 @@ internal static class DateTimeSectionRenderer
         return position + count - 1;
     }
 
-    private static void AppendMonth(StringBuilder builder, int width, DateTime moment, CultureInfo culture) =>
+    private static void AppendMonth(
+        StringBuilder builder, int width, DateTime moment, LanguageNames? names, CultureInfo culture) =>
         builder.Append(width switch
         {
             1 => moment.Month.ToString(culture),
             2 => moment.Month.ToString("00", culture),
-            3 => culture.DateTimeFormat.AbbreviatedMonthNames[moment.Month - 1],
-            4 => culture.DateTimeFormat.MonthNames[moment.Month - 1],
-            _ => culture.DateTimeFormat.MonthNames[moment.Month - 1][..1],
+            3 => (names?.ShortMonths ?? culture.DateTimeFormat.AbbreviatedMonthNames)[moment.Month - 1],
+            4 => (names?.Months ?? culture.DateTimeFormat.MonthNames)[moment.Month - 1],
+            _ => (names?.Months ?? culture.DateTimeFormat.MonthNames)[moment.Month - 1][..1],
         });
 
     /// <summary>
@@ -305,10 +308,12 @@ internal static class DateTimeSectionRenderer
     }
 
     /// <summary>Writes the meridiem marker and returns how many extra characters it consumed.</summary>
-    private static int AppendMeridiem(StringBuilder builder, string section, int position, DateTime moment)
+    private static int AppendMeridiem(StringBuilder builder, string section, int position, DateTime moment, LanguageNames? names)
     {
         int extra = MeridiemLength(section, position);
-        if (extra == "AM/PM".Length - 1)
+        if (extra > 0 && names is not null)
+            builder.Append(names.Meridiem[moment.Hour < 12 ? 0 : 1]);
+        else if (extra == "AM/PM".Length - 1)
             builder.Append(moment.Hour < 12 ? "AM" : "PM");
         else if (extra > 0)
             builder.Append(moment.Hour < 12 ? section[position] : section[position + 2]);

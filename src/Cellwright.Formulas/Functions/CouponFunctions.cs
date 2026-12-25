@@ -66,38 +66,82 @@ internal readonly struct CouponSchedule
     /// </summary>
     public static DateTime AddMonthsPinned(DateTime anchor, int months)
     {
-        if ((anchor.Year * 12) + anchor.Month + months > 9999 * 12 + 12)
+        if (IsPastCalendar(anchor, months))
             return DateTime.MaxValue.Date;
 
         DateTime moved = anchor.AddMonths(months);
-        bool anchorAtEnd = anchor.Day == DateTime.DaysInMonth(anchor.Year, anchor.Month);
-        return anchorAtEnd
+        return IsMonthEnd(anchor)
             ? new DateTime(moved.Year, moved.Month, DateTime.DaysInMonth(moved.Year, moved.Month))
             : moved;
     }
 
-    /// <summary>Days in the coupon period holding settlement — COUPDAYS.</summary>
-    public double PeriodLength => Basis switch
+    /// <summary>
+    /// Goes from one coupon date to another the way <c>ACCRINT</c> and the odd last period do, each
+    /// from the one before: a 30th becomes the 28th in February and stays it from then on.
+    /// </summary>
+    /// <param name="date">The coupon date to start from.</param>
+    /// <param name="months">How many months to go, back when below zero.</param>
+    /// <param name="onMonthEnds">Whether all of the dates are last days of their months.</param>
+    public static DateTime Step(DateTime date, int months, bool onMonthEnds = false)
     {
-        1 => (NextCoupon - PreviousCoupon).Days,
-        3 => 365.0 / Frequency,
-        _ => 360.0 / Frequency,
+        if (onMonthEnds)
+            return AddMonthsPinned(date, months);
+
+        return IsPastCalendar(date, months) ? DateTime.MaxValue.Date : date.AddMonths(months);
+    }
+
+    /// <summary>Whether going on by so many months leaves the year 9999 behind.</summary>
+    public static bool IsPastCalendar(DateTime date, int months) =>
+        (date.Year * 12) + date.Month + months > (9999 * 12) + 12;
+
+    /// <summary>
+    /// Whether a date is before the first one a workbook can have. Excel has no such coupon dates
+    /// when dates start in 1900 and refuses most of what needs one. A blank cell where a date belongs
+    /// ends up here.
+    /// </summary>
+    public static bool IsBeforeCalendar(DateTime date, ExcelDateSystem system) =>
+        system == ExcelDateSystem.Date1900 && date.Year < 1900;
+
+    /// <summary>Whether a date is the last day of its month.</summary>
+    public static bool IsMonthEnd(DateTime date) => date.Day == DateTime.DaysInMonth(date.Year, date.Month);
+
+    /// <summary>
+    /// The days of a whole coupon period: those between its ends under basis 1, an even part of the
+    /// year under the others.
+    /// </summary>
+    public static double LengthOf(DateTime start, DateTime end, int frequency, int basis) => basis switch
+    {
+        1 => (end - start).Days,
+        3 => 365.0 / frequency,
+        _ => 360.0 / frequency,
     };
+
+    /// <summary>Days in the coupon period holding settlement — COUPDAYS.</summary>
+    public double PeriodLength => LengthOf(PreviousCoupon, NextCoupon, Frequency, Basis);
 
     /// <summary>Days from the period's start to settlement — COUPDAYBS.</summary>
-    public double DaysAccrued => Basis switch
-    {
-        0 => DayCountFunctions.Days360Nasd(PreviousCoupon, Settlement),
-        4 => DayCountFunctions.Days360European(PreviousCoupon, Settlement),
-        _ => (Settlement - PreviousCoupon).Days,
-    };
+    public double DaysAccrued => DayCountFunctions.CountDays(PreviousCoupon, Settlement, Basis);
 
-    /// <summary>Days from settlement to the next coupon — COUPDAYSNC.</summary>
+    /// <summary>
+    /// Days from settlement to the next coupon — COUPDAYSNC. Under basis 0 Excel counts them back
+    /// from the coupon, unless the coupons fall on the ends of months.
+    /// </summary>
     public double DaysToNext => Basis switch
     {
-        0 or 4 => PeriodLength - DaysAccrued,
-        _ => (NextCoupon - Settlement).Days,
+        0 => IsMonthEnd(Maturity)
+            ? PeriodLength - DaysAccrued
+            : -DayCountFunctions.CountDays(NextCoupon, Settlement, Basis),
+        _ => DayCountFunctions.CountDays(Settlement, NextCoupon, Basis),
     };
+
+    /// <summary>
+    /// The part of the period still to come. It is what is missing from the whole and not
+    /// <see cref="DaysToNext"/>: under basis 2 half a year has 180 days here and 181 to 184 there.
+    /// </summary>
+    public double PartToNext => 1 - (DaysAccrued / PeriodLength);
+
+    /// <summary>The time from the settlement to the maturity in coupon periods.</summary>
+    public double PeriodsToMaturity => Count - 1 + PartToNext;
 }
 
 /// <summary>The six COUP functions, all views of one <see cref="CouponSchedule"/>.</summary>
@@ -105,9 +149,12 @@ internal static class CouponFunctions
 {
     public static void Register(FunctionRegistryBuilder builder)
     {
-        builder.Add("COUPPCD", 3, 4, (c, a) => Coupon(c, a, static s => CellValue.DateTime(s.PreviousCoupon)));
-        builder.Add("COUPNCD", 3, 4, (c, a) => Coupon(c, a, static s => CellValue.DateTime(s.NextCoupon)));
-        builder.Add("COUPNUM", 3, 4, (c, a) => Coupon(c, a, static s => CellValue.Number(s.Count)));
+        builder.Add("COUPPCD", 3, 4, (c, a) => CouponDate(c, a, static s => s.PreviousCoupon));
+        builder.Add("COUPNCD", 3, 4, (c, a) => CouponDate(c, a, static s => s.NextCoupon));
+        builder.Add("COUPNUM", 3, 4, (c, a) => Coupon(c, a, s =>
+            CouponSchedule.IsBeforeCalendar(s.PreviousCoupon, c.DateSystem)
+                ? CellValue.Error(ExcelError.Number)
+                : CellValue.Number(s.Count)));
         builder.Add("COUPDAYS", 3, 4, (c, a) => Coupon(c, a, static s => CellValue.Number(s.PeriodLength)));
         builder.Add("COUPDAYBS", 3, 4, (c, a) => Coupon(c, a, static s => CellValue.Number(s.DaysAccrued)));
         builder.Add("COUPDAYSNC", 3, 4, (c, a) => Coupon(c, a, static s => CellValue.Number(s.DaysToNext)));
@@ -122,23 +169,40 @@ internal static class CouponFunctions
         return FormulaValue.Scalar(read(schedule));
     }
 
+    /// <summary>
+    /// A coupon date. The schedule runs a day late in a workbook whose dates start in 1904, see
+    /// <see cref="DayCountFunctions.TryDay"/>, which is taken back here. A coupon before the first
+    /// day of the date system that starts in 1900 is that day, as in Excel.
+    /// </summary>
+    private static FormulaValue CouponDate(
+        EvalContext context, ReadOnlySpan<FormulaValue> args, Func<CouponSchedule, DateTime> read)
+    {
+        if (!TryReadSchedule(context, args, out CouponSchedule schedule, out CellValue error))
+            return FormulaValue.Scalar(error);
+
+        DateTime date = read(schedule);
+        int serial = context.DateSystem == ExcelDateSystem.Date1904
+            ? CalendarDay.StartOfMonth(date.Year, date.Month, context.DateSystem) + date.Day - 2
+            : date.Year < 1900 ? 0 : (int)ExcelSerialDate.FromDateTime(date, context.DateSystem);
+        return CalendarDay.ValueOf(serial, context.DateSystem);
+    }
+
     /// <summary>Reads the shared argument shape: settlement, maturity, frequency, [basis].</summary>
     internal static bool TryReadSchedule(
         EvalContext context, ReadOnlySpan<FormulaValue> args, out CouponSchedule schedule, out CellValue error)
     {
         schedule = default;
-        if (!DateTimeFunctions.TryDate(context, args[0], out DateTime settlement, out error) ||
-            !DateTimeFunctions.TryDate(context, args[1], out DateTime maturity, out error) ||
+        if (!DayCountFunctions.TryDay(context, args[0], out DateTime settlement, out error) ||
+            !DayCountFunctions.TryDay(context, args[1], out DateTime maturity, out error) ||
             !Args.TryInteger(context, args[2], out int frequency, out error))
         {
             return false;
         }
 
-        int basis = 0;
-        if (args.Length > 3 && !args[3].IsBlank && !Args.TryInteger(context, args[3], out basis, out error))
+        if (!DayCountFunctions.TryBasis(context, args, 3, out int basis, out error))
             return false;
 
-        if (!CouponSchedule.TryCreate(settlement.Date, maturity.Date, frequency, basis, out schedule))
+        if (!CouponSchedule.TryCreate(settlement, maturity, frequency, basis, out schedule))
         {
             error = CellValue.Error(ExcelError.Number);
             return false;

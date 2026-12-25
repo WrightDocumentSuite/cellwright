@@ -20,8 +20,7 @@ internal static class NumericSectionRenderer
     /// </param>
     /// <param name="forText">
     /// Whether the result is the text of <c>TEXT</c> rather than what a cell shows. Text has no
-    /// width, so the space an underscore reserves is an actual space there, and a negative
-    /// number that rounds to nothing is written without its minus.
+    /// width, so the space an underscore reserves is an actual space there.
     /// </param>
     public static string Render(
         string section, double number, in FormatPlan plan, CultureInfo culture, bool sectionSpellsOutSign = false,
@@ -35,9 +34,14 @@ internal static class NumericSectionRenderer
         scaled = Math.Abs(scaled);
         string digits = FixedDigits(scaled, plan.DecimalDigits);
 
+        // A negative number that rounds to nothing loses its minus, unless the section shows
+        // no number at all: then the minus is all there is to see of it.
         var builder = new StringBuilder();
-        if (negative && !sectionSpellsOutSign && !(forText && !digits.AsSpan().ContainsAnyInRange('1', '9')))
+        if (negative && !sectionSpellsOutSign &&
+            (!(plan.HasDigits || plan.HasPoint) || digits.AsSpan().ContainsAnyInRange('1', '9')))
+        {
             builder.Append(culture.NumberFormat.NegativeSign);
+        }
 
         EmitDigits(builder, section, digits, plan, culture, forText);
         return builder.ToString();
@@ -55,7 +59,7 @@ internal static class NumericSectionRenderer
         int point = digits.IndexOf('.', StringComparison.Ordinal);
         string whole = point < 0 ? digits : digits[..point];
         string fraction = point < 0 ? "" : digits[(point + 1)..];
-        if (whole == "0" && plan.IntegerDigits == 0 && !plan.IsScientific)
+        if (whole == "0" && plan.IntegerDigits == 0 && (!plan.IsScientific || CountIntegerSlots(section) == 0))
             whole = "";
 
         Emit(builder, section, whole, fraction, plan, culture, forText: forText);
@@ -135,7 +139,10 @@ internal static class NumericSectionRenderer
                         EmitWholeDigit(builder, c, whole, padding, overflow, ref wholeIndex, ref slotSeen, plan, culture);
                     break;
 
+                // A format that begins with the point, as .00 does, shows the whole part all the same.
                 case '.':
+                    if (wholeSlots == 0 && !afterPoint)
+                        builder.Append(whole);
                     afterPoint = true;
                     builder.Append(culture.NumberFormat.NumberDecimalSeparator);
                     break;
@@ -260,7 +267,8 @@ internal static class NumericSectionRenderer
 
     /// <summary>
     /// Scientific notation. The mantissa follows the digits before the <c>E</c> and the exponent
-    /// the placeholders after it, so <c>0.00E+00</c> gives <c>1.23E+04</c>.
+    /// the placeholders after it, so <c>0.00E+00</c> gives <c>1.23E+04</c>. Without a digit before
+    /// the point the mantissa is below one: <c>.00E+00</c> gives <c>.12E+05</c>.
     /// </summary>
     private static string RenderScientific(
         string section, double number, in FormatPlan plan, CultureInfo culture, bool forText)
@@ -268,12 +276,12 @@ internal static class NumericSectionRenderer
         int marker = plan.ExponentPosition;
         string mantissa = section[..marker];
         string exponentMask = section[(marker + 2)..];
-        int slots = Math.Max(1, CountIntegerSlots(mantissa));
+        int slots = CountIntegerSlots(mantissa);
         int exponent = 0;
         string digits;
         if (number == 0)
         {
-            digits = new string('0', slots);
+            digits = new string('0', Math.Max(1, slots));
         }
         else
         {
@@ -283,15 +291,15 @@ internal static class NumericSectionRenderer
             string text = Math.Abs(number).ToString("0.##############E+0", CultureInfo.InvariantCulture);
             int e = text.IndexOf('E');
             int power = int.Parse(text.AsSpan(e + 1), CultureInfo.InvariantCulture);
-            int width = Math.Min(308, slots);
-            int shift = ((power % width) + width) % width;
+            int width = Math.Clamp(slots, 1, 308);
+            int shift = slots == 0 ? -1 : ((power % width) + width) % width;
             exponent = power - shift;
-            double coefficient = double.Parse(text[..e], CultureInfo.InvariantCulture) * Math.Pow(10, shift);
-            digits = FixedDigits(coefficient, plan.DecimalDigits);
-            if (digits.Length > width + (plan.DecimalDigits > 0 ? plan.DecimalDigits + 1 : 0))
+            double coefficient = double.Parse(text[..e], CultureInfo.InvariantCulture);
+            digits = FixedDigits(shift < 0 ? coefficient / 10 : coefficient * Math.Pow(10, shift), plan.DecimalDigits);
+            if (slots == 0 ? digits[0] == '1' : digits.Length > width + (plan.DecimalDigits > 0 ? plan.DecimalDigits + 1 : 0))
             {
                 exponent += width;
-                digits = FixedDigits(1, plan.DecimalDigits);
+                digits = FixedDigits(slots == 0 ? 0.1 : 1, plan.DecimalDigits);
             }
         }
 
