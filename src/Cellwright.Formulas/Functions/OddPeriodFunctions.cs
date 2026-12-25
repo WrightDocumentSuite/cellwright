@@ -65,10 +65,10 @@ internal static class OddPeriodFunctions
         double periodYield = 1 + (yield / bond.Frequency);
         double toFirst = bond.Stretch.ToCome;
 
-        double price = bond.Redemption / Math.Pow(periodYield, bond.Regular + toFirst);
-        price += coupon * bond.Stretch.Counted / Math.Pow(periodYield, toFirst);
+        double price = bond.Redemption / Precision.Raise(periodYield, bond.Regular + toFirst);
+        price += coupon * bond.Stretch.Counted / Precision.Raise(periodYield, toFirst);
         for (int k = 1; k <= bond.Regular; k++)
-            price += coupon / Math.Pow(periodYield, k + toFirst);
+            price += coupon / Precision.Raise(periodYield, k + toFirst);
         return price - (coupon * bond.Stretch.Accrued);
     }
 
@@ -234,7 +234,7 @@ internal static class OddPeriodFunctions
 
 /// <summary>
 /// The functions whose answers live outside the file: cube queries need a data-model
-/// connection, RTD a running server, GETPIVOTDATA a pivot table. None of those exists in this
+/// connection, RTD a running server, WEBSERVICE a network, GETPIVOTDATA a pivot table. None of those exists in this
 /// engine, and the honest result is the error Excel itself shows when the source is gone —
 /// not <c>#NAME?</c>, which would say the function is unknown.
 /// </summary>
@@ -249,8 +249,15 @@ internal static class ConnectionStubFunctions
         builder.Add("CUBESET", 2, 5, NotAvailable);
         builder.Add("CUBESETCOUNT", 1, 1, NotAvailable);
         builder.Add("CUBEKPIMEMBER", 3, 4, NotAvailable);
+        builder.Add("WEBSERVICE", 1, 1, Refused);
         builder.Add("RTD", 2, FunctionDefinition.Unlimited, NotAvailable);
         builder.Add("GETPIVOTDATA", 2, FunctionDefinition.Unlimited, Reference, wantsRawReferences: true);
+    }
+
+    private static FormulaValue Refused(EvalContext context, ReadOnlySpan<FormulaValue> args)
+    {
+        CellValue address = Operators.Dereference(args[0], context);
+        return address.IsError ? FormulaValue.Scalar(address) : FormulaValue.Error(ExcelError.Value);
     }
 
     private static FormulaValue NotAvailable(EvalContext context, ReadOnlySpan<FormulaValue> args) =>

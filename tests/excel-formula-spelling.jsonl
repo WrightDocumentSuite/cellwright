@@ -156,7 +156,7 @@
 {"formula": "LET(ab,1,abc,2,ab+abc)", "file": "_xlfn.LET(_xlpm.ab,1,_xlpm.abc,2,_xlpm.ab+_xlpm.abc)", "value": "3"}
 {"formula": "LET(x1a,1,x1a)", "file": "_xlfn.LET(_xlpm.x1a,1,_xlpm.x1a)", "value": "1"}
 {"formula": "LET(_1,1,_1+1)", "file": "_xlfn.LET(_xlpm._1,1,_xlpm._1+1)", "value": "2"}
-{"formula": "ENCODEURL(\"a b\")", "file": "_xlfn.ENCODEURL(\"a b\")", "value": "a%20b", "cellwright": "#NAME?"}
+{"formula": "ENCODEURL(\"a b\")", "file": "_xlfn.ENCODEURL(\"a b\")", "value": "a%20b"}
 {"formula": "LET(x,L1#,y,x#,SUM(y))", "file": "_xlfn.LET(_xlpm.x,_xlfn.ANCHORARRAY(L1),_xlpm.y,_xlfn.ANCHORARRAY(_xlpm.x),SUM(_xlpm.y))", "value": "#REF!", "cellwright": "#NAME?"}
 {"formula": "LET(x,L1,SUM(x:M5))", "file": "_xlfn.LET(_xlpm.x,L1,SUM(_xlpm.x:M5))", "value": "6"}
 {"formula": "LET(x,L1,SUM(x#:M5))", "file": "_xlfn.LET(_xlpm.x,L1,SUM(_xlfn.ANCHORARRAY(_xlpm.x):M5))", "value": "6", "cellwright": "#NAME?"}
@@ -391,3 +391,16 @@
 {"formula": "LET(f,5,f(1)+f)", "file": "_xlfn.LET(_xlpm.f,5,_xlpm.f(1)+_xlpm.f)"}
 {"formula": "LET(fn,5,fn(1)+fn)", "file": "_xlfn.LET(_xlpm.fn,5,_xlpm.fn(1)+_xlpm.fn)"}
 {"formula": "LET(g,5,g(1)+g)", "file": "_xlfn.LET(_xlpm.g,5,_xlpm.g(1)+_xlpm.g)"}
+{"formula": "REGEXTEST(\"ab1\",\"\\d\")", "file": "_xlfn.REGEXTEST(\"ab1\",\"\\d\")"}
+{"formula": "REGEXEXTRACT(\"ab1\",\"\\d\")", "file": "_xlfn.REGEXEXTRACT(\"ab1\",\"\\d\")"}
+{"formula": "REGEXREPLACE(\"ab1\",\"\\d\",\"x\")", "file": "_xlfn.REGEXREPLACE(\"ab1\",\"\\d\",\"x\")"}
+{"formula": "TRIMRANGE(A1:A9)", "file": "_xlfn.TRIMRANGE(A1:A9)"}
+{"formula": "PERCENTOF(A1:A2,A1:A3)", "file": "_xlfn.PERCENTOF(A1:A2,A1:A3)"}
+{"formula": "IF(FALSE,IMAGE(\"https://example.invalid/x.png\"),1)", "file": "IF(FALSE,_xlfn.IMAGE(\"https://example.invalid/x.png\"),1)"}
+{"formula": "IF(FALSE,TRANSLATE(\"a\",\"en\",\"de\"),1)", "file": "IF(FALSE,_xlfn.TRANSLATE(\"a\",\"en\",\"de\"),1)"}
+{"formula": "IF(FALSE,DETECTLANGUAGE(\"a\"),1)", "file": "IF(FALSE,_xlfn.DETECTLANGUAGE(\"a\"),1)"}
+{"formula": "IF(FALSE,STOCKHISTORY(\"MSFT\",44000),1)", "file": "IF(FALSE,_xlfn.STOCKHISTORY(\"MSFT\",44000),1)"}
+{"formula": "IF(FALSE,IMPORTTEXT(\"x.txt\"),1)", "file": "IF(FALSE,_xlfn.IMPORTTEXT(\"x.txt\"),1)"}
+{"formula": "IF(FALSE,IMPORTCSV(\"x.csv\"),1)", "file": "IF(FALSE,_xlfn.IMPORTCSV(\"x.csv\"),1)"}
+{"formula": "GROUPBY(A1:A3,B1:B3,LAMBDA(x,SUM(x)))", "file": "_xlfn.GROUPBY(A1:A3,B1:B3,_xlfn.LAMBDA(_xlpm.x,SUM(_xlpm.x)))"}
+{"formula": "PIVOTBY(A1:A3,B1:B3,C1:C3,LAMBDA(x,SUM(x)))", "file": "_xlfn.PIVOTBY(A1:A3,B1:B3,C1:C3,_xlfn.LAMBDA(_xlpm.x,SUM(_xlpm.x)))"}

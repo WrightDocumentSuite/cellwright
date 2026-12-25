@@ -1,0 +1,2495 @@
+{"formula": "BASE(1/0,2)", "excel": "#DIV/0!"}
+{"formula": "BASE(NA(),2)", "excel": "#N/A"}
+{"formula": "BASE(7,2,\"1/1/2020\")", "excel": "#NUM!"}
+{"formula": "BASE(7,2,\"0x1\")", "excel": "#VALUE!"}
+{"formula": "BASE(9007199254740991,36)", "excel": "2GOSA7PA2GU"}
+{"formula": "BITAND(1/0,13)", "excel": "#DIV/0!"}
+{"formula": "BITAND(NA(),13)", "excel": "#N/A"}
+{"formula": "BITAND(13,\"50%\")", "excel": "#NUM!"}
+{"formula": "BITAND(\"x\",13)", "excel": "#VALUE!"}
+{"formula": "BITAND(79634760222,14535739)", "excel": 9961498}
+{"formula": "BITLSHIFT(1/0,2)", "excel": "#DIV/0!"}
+{"formula": "BITLSHIFT(-1,NA())", "excel": "#N/A"}
+{"formula": "BITLSHIFT(255,47)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(13,\"x\")", "excel": "#VALUE!"}
+{"formula": "BITLSHIFT(0,-1E10)", "excel": 0}
+{"formula": "BITOR(13,1/0)", "excel": "#DIV/0!"}
+{"formula": "BITOR(13,NA())", "excel": "#N/A"}
+{"formula": "BITOR(1,1.5)", "excel": "#NUM!"}
+{"formula": "BITOR(\"\",13)", "excel": "#VALUE!"}
+{"formula": "BITOR(\"1e2\",13)", "excel": 109}
+{"formula": "BITRSHIFT(13,1/0)", "excel": "#DIV/0!"}
+{"formula": "BITRSHIFT(-1,NA())", "excel": "#N/A"}
+{"formula": "BITRSHIFT(0.5,53)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(\"x\",2)", "excel": "#VALUE!"}
+{"formula": "BITRSHIFT(\"5\",2)", "excel": 1}
+{"formula": "BITXOR(13,1/0)", "excel": "#DIV/0!"}
+{"formula": "BITXOR(NA(),13)", "excel": "#N/A"}
+{"formula": "BITXOR(-1,1)", "excel": "#NUM!"}
+{"formula": "BITXOR(\"x\",13)", "excel": "#VALUE!"}
+{"formula": "BITXOR(1,1)", "excel": 0}
+{"formula": "COMBINA(1/0,2)", "excel": "#DIV/0!"}
+{"formula": "COMBINA(5,NA())", "excel": "#N/A"}
+{"formula": "COMBINA(5,-1)", "excel": "#NUM!"}
+{"formula": "COMBINA(5,\" \")", "excel": "#VALUE!"}
+{"formula": "COMBINA(171,100)", "excel": 9.836178857886417e+75}
+{"formula": "COMBINA(100,0.9)", "excel": 1}
+{"formula": "DECIMAL(\"11\",1/0)", "excel": "#DIV/0!"}
+{"formula": "DECIMAL(\"x\",NA())", "excel": "#N/A"}
+{"formula": "DECIMAL(\"B\",2)", "excel": "#NUM!"}
+{"formula": "DECIMAL(REPT(\"0\",300),10)", "excel": "#VALUE!"}
+{"formula": "DECIMAL(\"D710CBA5EEB408A74CED13\",15)", "excel": 6.71936134458696e+25}
+{"formula": "DECIMAL(\"443\",6)", "excel": 171}
+{"formula": "ENCODEURL(NA())", "excel": "#N/A"}
+{"formula": "ENCODEURL(CHAR(27))", "excel": "%1B"}
+{"formula": "INDEX(MUNIT(3),2,2)", "excel": 1}
+{"formula": "ISOWEEKNUM(1/0)", "excel": "#DIV/0!"}
+{"formula": "ISOWEEKNUM(NA())", "excel": "#N/A"}
+{"formula": "ISOWEEKNUM(1E10)", "excel": "#NUM!"}
+{"formula": "ISOWEEKNUM(\"0x1\")", "excel": "#VALUE!"}
+{"formula": "ISOWEEKNUM(7243)", "excel": 44}
+{"formula": "LEN(ENCODEURL(REPT(\"a\",32767)))", "excel": "#VALUE!"}
+{"formula": "LEN(ENCODEURL(REPT(\" \",10922)))", "excel": 32766}
+{"formula": "MUNIT(0)", "excel": "#VALUE!"}
+{"formula": "MUNIT(1)", "excel": 1}
+{"formula": "NUMBERVALUE(\"1.5\",\".\",1/0)", "excel": "#DIV/0!"}
+{"formula": "NUMBERVALUE(\"1.5\",NA(),\",\")", "excel": "#N/A"}
+{"formula": "NUMBERVALUE(\"1.5\",SQRT(-1),\",\")", "excel": "#NUM!"}
+{"formula": "NUMBERVALUE(\"0x1\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"1E-3\",\",\",\".\")", "excel": 0.001}
+{"formula": "NUMBERVALUE(\"-5\",\",\",\" \")", "excel": -5}
+{"formula": "PDURATION(1E-300,2000,2200)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(-1,NA(),1)", "excel": "#N/A"}
+{"formula": "PDURATION(0.5,1E300,-1)", "excel": "#NUM!"}
+{"formula": "PDURATION(\"\",10,20)", "excel": "#VALUE!"}
+{"formula": "PDURATION(0.463161,6372.29,5115.16)", "excel": -0.577379679325402}
+{"formula": "PDURATION(1E-10,1E-300,1E-300)", "excel": 0}
+{"formula": "PERMUTATIONA(1/0,2)", "excel": "#DIV/0!"}
+{"formula": "PERMUTATIONA(-1,NA())", "excel": "#N/A"}
+{"formula": "PERMUTATIONA(170,2147483647)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(5,\"0x1\")", "excel": "#VALUE!"}
+{"formula": "PERMUTATIONA(54,12)", "excel": 6.147876261765085e+20}
+{"formula": "PERMUTATIONA(5.9,1)", "excel": 5}
+{"formula": "RRI(1/0,10,20)", "excel": "#DIV/0!"}
+{"formula": "RRI(2,10,NA())", "excel": "#N/A"}
+{"formula": "RRI(0.5,-1,1E300)", "excel": "#NUM!"}
+{"formula": "RRI(2,\"\",20)", "excel": "#VALUE!"}
+{"formula": "RRI(57.202,3548.12,3550.05)", "excel": 9.50674335165047e-06}
+{"formula": "RRI(1E-10,1E300,1)", "excel": -1}
+{"formula": "SUM(MUNIT(3))", "excel": 3}
+{"formula": "BASE(7,1/0)", "excel": "#DIV/0!"}
+{"formula": "BASE(NA(),1/0)", "excel": "#N/A"}
+{"formula": "BASE(7,\"1/1/2020\")", "excel": "#NUM!"}
+{"formula": "BASE(7,99,\"x\")", "excel": "#VALUE!"}
+{"formula": "BASE(1,36.9)", "excel": "1"}
+{"formula": "BITAND(13,1/0)", "excel": "#DIV/0!"}
+{"formula": "BITAND(-1,NA())", "excel": "#N/A"}
+{"formula": "BITAND(2.9999999999,281474976710655)", "excel": "#NUM!"}
+{"formula": "BITAND(\" \",13)", "excel": "#VALUE!"}
+{"formula": "BITAND(281474976710655.5,6)", "excel": 6}
+{"formula": "BITLSHIFT(13,1/0)", "excel": "#DIV/0!"}
+{"formula": "BITLSHIFT(NA(),1/0)", "excel": "#N/A"}
+{"formula": "BITLSHIFT(5,48)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(\"x\",99)", "excel": "#VALUE!"}
+{"formula": "BITLSHIFT(0,1.9)", "excel": 0}
+{"formula": "BITOR(1/0,13)", "excel": "#DIV/0!"}
+{"formula": "BITOR(NA(),13)", "excel": "#N/A"}
+{"formula": "BITOR(65535,1.5)", "excel": "#NUM!"}
+{"formula": "BITOR(\"x\",13)", "excel": "#VALUE!"}
+{"formula": "BITOR(0,281474976710655)", "excel": 281474976710655}
+{"formula": "BITRSHIFT(1/0,2)", "excel": "#DIV/0!"}
+{"formula": "BITRSHIFT(NA(),2)", "excel": "#N/A"}
+{"formula": "BITRSHIFT(-1,0.5)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(13,\"\")", "excel": "#VALUE!"}
+{"formula": "BITRSHIFT(281474976710655,-0.5)", "excel": 281474976710655}
+{"formula": "BITXOR(1/0,13)", "excel": "#DIV/0!"}
+{"formula": "BITXOR(NA(),1/0)", "excel": "#N/A"}
+{"formula": "BITXOR(255,1.5)", "excel": "#NUM!"}
+{"formula": "BITXOR(13,\" \")", "excel": "#VALUE!"}
+{"formula": "BITXOR(1,6)", "excel": 7}
+{"formula": "COMBINA(5,1/0)", "excel": "#DIV/0!"}
+{"formula": "COMBINA(-1,NA())", "excel": "#N/A"}
+{"formula": "COMBINA(-0.5,2.9)", "excel": "#NUM!"}
+{"formula": "COMBINA(\"0x1\",2)", "excel": "#VALUE!"}
+{"formula": "COMBINA(1030,100)", "excel": 2.171321466728586e+145}
+{"formula": "COMBINA(1029,5)", "excel": 9707558972286}
+{"formula": "DECIMAL(NA(),99)", "excel": "#N/A"}
+{"formula": "DECIMAL(\"0xFF\",2)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"11\",\"x\")", "excel": "#VALUE!"}
+{"formula": "DECIMAL(\"BOO5J85O0H1PL2H7EAE\",26)", "excel": 3.525427099997626e+26}
+{"formula": "DECIMAL(0,36)", "excel": 0}
+{"formula": "ENCODEURL(CHAR(9))", "excel": "%09"}
+{"formula": "INDEX(MUNIT(3),2,1)", "excel": 0}
+{"formula": "ISOWEEKNUM(-0.5)", "excel": "#NUM!"}
+{"formula": "ISOWEEKNUM(\" \")", "excel": "#VALUE!"}
+{"formula": "ISOWEEKNUM(DATE(2005,12,28))", "excel": 52}
+{"formula": "LEN(ENCODEURL(REPT(\" \",10923)))", "excel": "#VALUE!"}
+{"formula": "LEN(BASE(9007199254740991,2,53))", "excel": 53}
+{"formula": "NUMBERVALUE(\"1.5\",1/0,\",\")", "excel": "#DIV/0!"}
+{"formula": "NUMBERVALUE(\"1.5\",\".\",NA())", "excel": "#N/A"}
+{"formula": "NUMBERVALUE(SQRT(-1),\".\",\",\")", "excel": "#NUM!"}
+{"formula": "NUMBERVALUE(\"1e\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"1E2.5\",\",\",\".\")", "excel": 1e+25}
+{"formula": "NUMBERVALUE(\"12\",\".\",\",\")", "excel": 12}
+{"formula": "PDURATION(1E-300,1E300,1)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(NA(),10,20)", "excel": "#N/A"}
+{"formula": "PDURATION(0,2000,-11000)", "excel": "#NUM!"}
+{"formula": "PDURATION(2,10,\"0x1\")", "excel": "#VALUE!"}
+{"formula": "PDURATION(0.5,1,1E-300)", "excel": -1703.6620761802717}
+{"formula": "PDURATION(1E300,1E-300,1E-300)", "excel": 0}
+{"formula": "PERMUTATIONA(5,1/0)", "excel": "#DIV/0!"}
+{"formula": "PERMUTATIONA(5,NA())", "excel": "#N/A"}
+{"formula": "PERMUTATIONA(5,500)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(5,\"x\")", "excel": "#VALUE!"}
+{"formula": "PERMUTATIONA(5,\"1e2\")", "excel": 7.88860905221012e+69}
+{"formula": "PERMUTATIONA(5,2)", "excel": 25}
+{"formula": "RRI(2,1/0,20)", "excel": "#DIV/0!"}
+{"formula": "RRI(2,NA(),20)", "excel": "#N/A"}
+{"formula": "RRI(1,1,-11000)", "excel": "#NUM!"}
+{"formula": "RRI(\"x\",10,20)", "excel": "#VALUE!"}
+{"formula": "RRI(52.1261,1272.78,2925.21)", "excel": 0.016092528975979903}
+{"formula": "RRI(1E-300,10000,0)", "excel": -1}
+{"formula": "BASE(7,2,1/0)", "excel": "#DIV/0!"}
+{"formula": "BASE(7,2,NA())", "excel": "#N/A"}
+{"formula": "BASE(123456789012345678,36.9)", "excel": "#NUM!"}
+{"formula": "BASE(-1,\"x\")", "excel": "#VALUE!"}
+{"formula": "BASE(43,19)", "excel": "25"}
+{"formula": "BITAND(NA(),1/0)", "excel": "#N/A"}
+{"formula": "BITAND(2.99999999999999,281474976710655)", "excel": "#NUM!"}
+{"formula": "BITAND(13,\"0x1\")", "excel": "#VALUE!"}
+{"formula": "BITAND(15,6705498)", "excel": 10}
+{"formula": "BITLSHIFT(13,NA())", "excel": "#N/A"}
+{"formula": "BITLSHIFT(1,54)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(\"0x1\",2)", "excel": "#VALUE!"}
+{"formula": "BITLSHIFT(13,-2)", "excel": 3}
+{"formula": "BITOR(-1,NA())", "excel": "#N/A"}
+{"formula": "BITOR(281474976710655.5,-1)", "excel": "#NUM!"}
+{"formula": "BITOR(1.5,\"x\")", "excel": "#VALUE!"}
+{"formula": "BITOR(255,6)", "excel": 255}
+{"formula": "BITRSHIFT(NA(),1/0)", "excel": "#N/A"}
+{"formula": "BITRSHIFT(13,1E300)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(\"x\",NA())", "excel": "#VALUE!"}
+{"formula": "BITRSHIFT(255,-1)", "excel": 510}
+{"formula": "BITXOR(-1,NA())", "excel": "#N/A"}
+{"formula": "BITXOR(0.5,-1)", "excel": "#NUM!"}
+{"formula": "BITXOR(1.5,\"x\")", "excel": "#VALUE!"}
+{"formula": "BITXOR(1,)", "excel": 1}
+{"formula": "COMBINA(NA(),2)", "excel": "#N/A"}
+{"formula": "COMBINA(170,2147483647)", "excel": "#NUM!"}
+{"formula": "COMBINA(5,\"x\")", "excel": "#VALUE!"}
+{"formula": "COMBINA(119,20)", "excel": 6.069835147608332e+23}
+{"formula": "COMBINA(0.5,0)", "excel": 1}
+{"formula": "DECIMAL(NA(),36)", "excel": "#N/A"}
+{"formula": "DECIMAL(\"ff\",10)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"11\",\"0x1\")", "excel": "#VALUE!"}
+{"formula": "DECIMAL(\"RSP7VH890OQ61\",33)", "excel": 4.648685457500292e+19}
+{"formula": "DECIMAL(\"1001111111101\",2)", "excel": 5117}
+{"formula": "ENCODEURL(CHAR(21))", "excel": "%15"}
+{"formula": "ISOWEEKNUM(2958466)", "excel": "#NUM!"}
+{"formula": "ISOWEEKNUM(\"\")", "excel": "#VALUE!"}
+{"formula": "ISOWEEKNUM(44133)", "excel": 44}
+{"formula": "LEN(BASE(7,2,255))", "excel": 255}
+{"formula": "NUMBERVALUE(1/0,\".\",\",\")", "excel": "#DIV/0!"}
+{"formula": "NUMBERVALUE(\"x\",\".\",NA())", "excel": "#N/A"}
+{"formula": "NUMBERVALUE(\"1.5\",\".\",SQRT(-1))", "excel": "#NUM!"}
+{"formula": "NUMBERVALUE(\"1d3\",\",\",\".\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"5%%\",\".\",\",\")", "excel": 0.0005}
+{"formula": "NUMBERVALUE(\"( 5 )\")", "excel": -5}
+{"formula": "PDURATION(1E-300,1,1)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(2,10,NA())", "excel": "#N/A"}
+{"formula": "PDURATION(1E300,-10000,-1)", "excel": "#NUM!"}
+{"formula": "PDURATION(\"x\",NA(),1)", "excel": "#VALUE!"}
+{"formula": "PDURATION(96,2000,1E300)", "excel": 149.33722122532257}
+{"formula": "PDURATION(1E300,1E300,1)", "excel": -1}
+{"formula": "PERMUTATIONA(NA(),2)", "excel": "#N/A"}
+{"formula": "PERMUTATIONA(5.9,2147483648)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(\"x\",NA())", "excel": "#VALUE!"}
+{"formula": "PERMUTATIONA(138,10)", "excel": 2.504902718110474e+21}
+{"formula": "PERMUTATIONA(0,5)", "excel": 0}
+{"formula": "RRI(2,10,1/0)", "excel": "#DIV/0!"}
+{"formula": "RRI(NA(),10,20)", "excel": "#N/A"}
+{"formula": "RRI(1E-10,0,-1)", "excel": "#NUM!"}
+{"formula": "RRI(\"\",10,20)", "excel": "#VALUE!"}
+{"formula": "RRI(30.08,5386.76,6739.83)", "excel": 0.007477639800455682}
+{"formula": "RRI(0.5,1E-300,1E-300)", "excel": 0}
+{"formula": "BASE(-1,NA())", "excel": "#N/A"}
+{"formula": "BASE(0,1.9)", "excel": "#NUM!"}
+{"formula": "BASE(\" \",2)", "excel": "#VALUE!"}
+{"formula": "BASE(1484583837320995,16)", "excel": "546389C43471E"}
+{"formula": "BITAND(13,NA())", "excel": "#N/A"}
+{"formula": "BITAND(2.9999999999,6)", "excel": "#NUM!"}
+{"formula": "BITAND(-1,\"x\")", "excel": "#VALUE!"}
+{"formula": "BITAND(255,1)", "excel": 1}
+{"formula": "BITLSHIFT(NA(),2)", "excel": "#N/A"}
+{"formula": "BITLSHIFT(281474976710656,1)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(\" \",2)", "excel": "#VALUE!"}
+{"formula": "BITLSHIFT(13,-53)", "excel": 0}
+{"formula": "BITOR(NA(),1/0)", "excel": "#N/A"}
+{"formula": "BITOR(2.9999999999,1)", "excel": "#NUM!"}
+{"formula": "BITOR(\" \",13)", "excel": "#VALUE!"}
+{"formula": "BITOR(281474976710655.5,1)", "excel": 281474976710655}
+{"formula": "BITRSHIFT(13,NA())", "excel": "#N/A"}
+{"formula": "BITRSHIFT(281474976710656,-47)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(\"\",2)", "excel": "#VALUE!"}
+{"formula": "BITRSHIFT(0,53)", "excel": 0}
+{"formula": "BITXOR(13,NA())", "excel": "#N/A"}
+{"formula": "BITXOR(1E300,1)", "excel": "#NUM!"}
+{"formula": "BITXOR(\"x\",NA())", "excel": "#VALUE!"}
+{"formula": "BITXOR(47246,35)", "excel": 47277}
+{"formula": "COMBINA(5.9,2147483648)", "excel": "#NUM!"}
+{"formula": "COMBINA(\"\",2)", "excel": "#VALUE!"}
+{"formula": "COMBINA(171,5)", "excel": 1291150034.9999998}
+{"formula": "COMBINA(10,2)", "excel": 55}
+{"formula": "DECIMAL(NA(),1/0)", "excel": "#N/A"}
+{"formula": "DECIMAL(\"0h\",16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"11\",\" \")", "excel": "#VALUE!"}
+{"formula": "DECIMAL(\"F8ZTPC54931POQ88YY4FO8ICPMBE\",36)", "excel": 1.5974729804209543e+43}
+{"formula": "DECIMAL(\"0\",36)", "excel": 0}
+{"formula": "ENCODEURL(CHAR(32))", "excel": "%20"}
+{"formula": "ISOWEEKNUM(SQRT(-1))", "excel": "#NUM!"}
+{"formula": "ISOWEEKNUM(\"x\")", "excel": "#VALUE!"}
+{"formula": "ISOWEEKNUM(2958465.5)", "excel": 52}
+{"formula": "LEN(BASE(9007199254740991,2,255))", "excel": 255}
+{"formula": "NUMBERVALUE(NA(),\".\",\",\")", "excel": "#N/A"}
+{"formula": "NUMBERVALUE(\"1.5\",,\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"%5\",\".\",\",\")", "excel": 0.05}
+{"formula": "NUMBERVALUE(\"1 234.5\",\",\",\".\")", "excel": 12345}
+{"formula": "PDURATION(1E-300,1E-300,11000)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(2,NA(),20)", "excel": "#N/A"}
+{"formula": "PDURATION(1E300,-10000,11000)", "excel": "#NUM!"}
+{"formula": "PDURATION(1,\"x\",NA())", "excel": "#VALUE!"}
+{"formula": "PDURATION(1E300,1E-300,2200)", "excel": 1.011141408936074}
+{"formula": "PDURATION(96,1,1)", "excel": 0}
+{"formula": "PERMUTATIONA(1E9,2147483648)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(\"x\",2)", "excel": "#VALUE!"}
+{"formula": "PERMUTATIONA(153,56)", "excel": 2.201507279247878e+122}
+{"formula": "PERMUTATIONA(0,1000)", "excel": 0}
+{"formula": "RRI(-1,NA(),1)", "excel": "#N/A"}
+{"formula": "RRI(1E-300,1,-1)", "excel": "#NUM!"}
+{"formula": "RRI(2,10,\"0x1\")", "excel": "#VALUE!"}
+{"formula": "RRI(\" 5 \",10,20)", "excel": 0.1486983549970351}
+{"formula": "RRI(1E-10,1,1)", "excel": 0}
+{"formula": "BASE(7,99,NA())", "excel": "#N/A"}
+{"formula": "BASE(10,1)", "excel": "#NUM!"}
+{"formula": "BASE(7,\"x\")", "excel": "#VALUE!"}
+{"formula": "BASE(10,10)", "excel": "10"}
+{"formula": "BITAND(-0.5,-1)", "excel": "#NUM!"}
+{"formula": "BITAND(13,\" \")", "excel": "#VALUE!"}
+{"formula": "BITAND(3268308804,1630434966)", "excel": 1074685444}
+{"formula": "BITLSHIFT(1,99)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(\"x\",2)", "excel": "#VALUE!"}
+{"formula": "BITLSHIFT(TRUE,2)", "excel": 4}
+{"formula": "BITOR(281474976710655,1.5)", "excel": "#NUM!"}
+{"formula": "BITOR(\"x\",NA())", "excel": "#VALUE!"}
+{"formula": "BITOR(54811,25664806565)", "excel": 25664806591}
+{"formula": "BITRSHIFT(-1,-54)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(13,\" \")", "excel": "#VALUE!"}
+{"formula": "BITRSHIFT(97470118,-16)", "excel": 6387801653248}
+{"formula": "BITXOR(\"50%\",13)", "excel": "#NUM!"}
+{"formula": "BITXOR(13,\"\")", "excel": "#VALUE!"}
+{"formula": "BITXOR(595245459,11)", "excel": 595245464}
+{"formula": "COMBINA(0,2147483647)", "excel": "#NUM!"}
+{"formula": "COMBINA(\"x\",NA())", "excel": "#VALUE!"}
+{"formula": "COMBINA(96,35)", "excel": 6.058443898815769e+31}
+{"formula": "COMBINA(5.9,500)", "excel": 2656615626}
+{"formula": "DECIMAL(\"11\",NA())", "excel": "#N/A"}
+{"formula": "DECIMAL(\"+1\",16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(REPT(\"0\",255)&\"1\",2)", "excel": "#VALUE!"}
+{"formula": "DECIMAL(\"AVP0OSAN3NMSFJ5SMCA8S\",32)", "excel": 1.3935521106924067e+31}
+{"formula": "DECIMAL(\"335421140203\",6)", "excel": 1327516203}
+{"formula": "ENCODEURL(CHAR(17))", "excel": "%11"}
+{"formula": "ISOWEEKNUM(1E300)", "excel": "#NUM!"}
+{"formula": "ISOWEEKNUM(13)", "excel": 2}
+{"formula": "NUMBERVALUE(\"x\",NA())", "excel": "#N/A"}
+{"formula": "NUMBERVALUE(\"+-5\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"1E-3\")", "excel": 0.001}
+{"formula": "NUMBERVALUE(\"12\",\".\")", "excel": 12}
+{"formula": "PDURATION(1E-300,2000,1E-300)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(0,1E-300,-1)", "excel": "#NUM!"}
+{"formula": "PDURATION(2,10,\"x\")", "excel": "#VALUE!"}
+{"formula": "PDURATION(0.5,10000,1E300)", "excel": 1680.9465818312017}
+{"formula": "PDURATION(96,1E300,1E300)", "excel": 0}
+{"formula": "PERMUTATIONA(2147483647,1000)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(5,\" \")", "excel": "#VALUE!"}
+{"formula": "PERMUTATIONA(157,20)", "excel": 8.279289108270318e+43}
+{"formula": "PERMUTATIONA(1,500)", "excel": 1}
+{"formula": "RRI(0.025,-1,11000)", "excel": "#NUM!"}
+{"formula": "RRI(1,\"x\",NA())", "excel": "#VALUE!"}
+{"formula": "RRI(30.11,9986.75,8508.41)", "excel": -0.0053064991637643555}
+{"formula": "RRI(1E300,-1,-11000)", "excel": 0}
+{"formula": "BASE(7,NA())", "excel": "#N/A"}
+{"formula": "BASE(123456789012345,1.9)", "excel": "#NUM!"}
+{"formula": "BASE(7,2,\" \")", "excel": "#VALUE!"}
+{"formula": "BASE(0.5,36)", "excel": "0"}
+{"formula": "BITAND(0.5,-1)", "excel": "#NUM!"}
+{"formula": "BITAND(13,\"x\")", "excel": "#VALUE!"}
+{"formula": "BITAND(12,6)", "excel": 4}
+{"formula": "BITLSHIFT(281474976710656,47)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(\"x\",NA())", "excel": "#VALUE!"}
+{"formula": "BITLSHIFT(32375720779,-49)", "excel": 0}
+{"formula": "BITOR(3,-1)", "excel": "#NUM!"}
+{"formula": "BITOR(13,\" \")", "excel": "#VALUE!"}
+{"formula": "BITOR(5,6)", "excel": 7}
+{"formula": "BITRSHIFT(1.5,53)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(13,\"0x1\")", "excel": "#VALUE!"}
+{"formula": "BITRSHIFT(13,\"5\")", "excel": 0}
+{"formula": "BITXOR(-0.5,-1)", "excel": "#NUM!"}
+{"formula": "BITXOR(\" \",13)", "excel": "#VALUE!"}
+{"formula": "BITXOR(4294967295,6)", "excel": 4294967289}
+{"formula": "COMBINA(1030,2147483648)", "excel": "#NUM!"}
+{"formula": "COMBINA(-1,\"x\")", "excel": "#VALUE!"}
+{"formula": "COMBINA(52,54)", "excel": 3.020104657850343e+30}
+{"formula": "COMBINA(100,3)", "excel": 171700}
+{"formula": "DECIMAL(NA(),16)", "excel": "#N/A"}
+{"formula": "DECIMAL(\"1.5\",16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"11\",\"\")", "excel": "#VALUE!"}
+{"formula": "DECIMAL(\"EBC2I141GFI87IABBC9EAHG50487I43\",19)", "excel": 3.367720779257639e+39}
+{"formula": "DECIMAL(12,36)", "excel": 38}
+{"formula": "ENCODEURL(CHAR(108))", "excel": "l"}
+{"formula": "ISOWEEKNUM(-1)", "excel": "#NUM!"}
+{"formula": "ISOWEEKNUM(44197.99999999)", "excel": 53}
+{"formula": "NUMBERVALUE(\"(5\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"1:30\")", "excel": 0.0625}
+{"formula": "NUMBERVALUE(\"5E2%\",\",\",\".\")", "excel": 5}
+{"formula": "PDURATION(1/0,10,20)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(96,-1,1E300)", "excel": "#NUM!"}
+{"formula": "PDURATION(2,\"0x1\",20)", "excel": "#VALUE!"}
+{"formula": "PDURATION(0.098905,8409.89,8885.97)", "excel": 0.5838486354702505}
+{"formula": "PDURATION(0.025,1,1)", "excel": 0}
+{"formula": "PERMUTATIONA(1,2147483647)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(5,\"\")", "excel": "#VALUE!"}
+{"formula": "PERMUTATIONA(88,9)", "excel": 3.1647838182886605e+17}
+{"formula": "PERMUTATIONA(1029,3)", "excel": 1089547389}
+{"formula": "RRI(96,2000,-1)", "excel": "#NUM!"}
+{"formula": "RRI(2,10,\"x\")", "excel": "#VALUE!"}
+{"formula": "RRI(19.33526,6374.35,6882.97)", "excel": 0.003978261505722891}
+{"formula": "RRI(1E300,1E-300,1)", "excel": 0}
+{"formula": "BASE(1E300,16)", "excel": "#NUM!"}
+{"formula": "BASE(\"x\",2)", "excel": "#VALUE!"}
+{"formula": "BASE(151992555422252,7)", "excel": "44005046133325226"}
+{"formula": "BITAND(1E300,1.5)", "excel": "#NUM!"}
+{"formula": "BITAND(\"x\",-1)", "excel": "#VALUE!"}
+{"formula": "BITAND(4294967296,281474976710655)", "excel": 4294967296}
+{"formula": "BITLSHIFT(5,1E300)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(13,\"\")", "excel": "#VALUE!"}
+{"formula": "BITLSHIFT(0,49)", "excel": 0}
+{"formula": "BITOR(2.9999999999,-1)", "excel": "#NUM!"}
+{"formula": "BITOR(13,\"x\")", "excel": "#VALUE!"}
+{"formula": "BITOR(1,6)", "excel": 7}
+{"formula": "BITRSHIFT(0.5,-47)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(\"x\",99)", "excel": "#VALUE!"}
+{"formula": "BITRSHIFT(1,-0.5)", "excel": 1}
+{"formula": "BITXOR(281474976710655,1.5)", "excel": "#NUM!"}
+{"formula": "BITXOR(\"x\",-1)", "excel": "#VALUE!"}
+{"formula": "BITXOR(783549,1270074)", "excel": 1611143}
+{"formula": "COMBINA(1030,-1)", "excel": "#NUM!"}
+{"formula": "COMBINA(5,\"\")", "excel": "#VALUE!"}
+{"formula": "COMBINA(1029,100)", "excel": 1.978998927602935e+145}
+{"formula": "COMBINA(10,10)", "excel": 92378}
+{"formula": "DECIMAL(NA(),2)", "excel": "#N/A"}
+{"formula": "DECIMAL(\"0xx\",16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(REPT(\"1\",256),2)", "excel": "#VALUE!"}
+{"formula": "DECIMAL(\"CDGE26D7J1J7K77CC6J\",21)", "excel": 7.984965085770957e+24}
+{"formula": "DECIMAL(\"9\",16)", "excel": 9}
+{"formula": "ENCODEURL(CHAR(96))", "excel": "%60"}
+{"formula": "ISOWEEKNUM(DATE(2026,12,28))", "excel": 53}
+{"formula": "NUMBERVALUE(\"1.2,3\",\".\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\".5\",\".\",\",\")", "excel": 0.5}
+{"formula": "NUMBERVALUE(\" \",\".\",\",\")", "excel": 0}
+{"formula": "PDURATION(1E-300,2000,1)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(-1,1,0)", "excel": "#NUM!"}
+{"formula": "PDURATION(\"x\",10,20)", "excel": "#VALUE!"}
+{"formula": "PDURATION(0.025,10000,1E-300)", "excel": -28347.98730625778}
+{"formula": "PDURATION(0.025,1E300,1E300)", "excel": 0}
+{"formula": "PERMUTATIONA(2147483647,100)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(-1,\"x\")", "excel": "#VALUE!"}
+{"formula": "PERMUTATIONA(182,55)", "excel": 2.0133827304353464e+124}
+{"formula": "PERMUTATIONA(171,0)", "excel": 1}
+{"formula": "RRI(0,10000,-1)", "excel": "#NUM!"}
+{"formula": "RRI(2,\"0x1\",20)", "excel": "#VALUE!"}
+{"formula": "RRI(0.4562,8543.93,2785.29)", "excel": -0.9143056717259318}
+{"formula": "RRI(1E300,-1,0)", "excel": -1}
+{"formula": "BASE(7,2,256.5)", "excel": "#NUM!"}
+{"formula": "BASE(-1,99,\"x\")", "excel": "#VALUE!"}
+{"formula": "BASE(728994778779,30)", "excel": "139TNGIJ9"}
+{"formula": "BITAND(4294967296,-1)", "excel": "#NUM!"}
+{"formula": "BITAND(\"\",13)", "excel": "#VALUE!"}
+{"formula": "BITAND(1130676,18740855235885)", "excel": 16420}
+{"formula": "BITLSHIFT(281474976710656,2)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(13,\" \")", "excel": "#VALUE!"}
+{"formula": "BITLSHIFT(45455403,-29)", "excel": 0}
+{"formula": "BITOR(1.5,6)", "excel": "#NUM!"}
+{"formula": "BITOR(\"x\",-1)", "excel": "#VALUE!"}
+{"formula": "BITOR(5684,52)", "excel": 5684}
+{"formula": "BITRSHIFT(1.5,-2)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(-1,\"x\")", "excel": "#VALUE!"}
+{"formula": "BITRSHIFT(13,2)", "excel": 3}
+{"formula": "BITXOR(1.5,1)", "excel": "#NUM!"}
+{"formula": "BITXOR(\"0x1\",13)", "excel": "#VALUE!"}
+{"formula": "BITXOR(13,\"1/1/2020\")", "excel": 43834}
+{"formula": "COMBINA(0,10)", "excel": "#NUM!"}
+{"formula": "COMBINA(5,\"0x1\")", "excel": "#VALUE!"}
+{"formula": "COMBINA(1000,10)", "excel": 2.88216356245329e+23}
+{"formula": "COMBINA(1,10)", "excel": 1}
+{"formula": "DECIMAL(NA(),10)", "excel": "#N/A"}
+{"formula": "DECIMAL(-12,10)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"x\",\"y\")", "excel": "#VALUE!"}
+{"formula": "DECIMAL(\"J68BOKNIFI9J8L5A4B3CBGNIMR6C\",29)", "excel": 5.867176601353178e+40}
+{"formula": "DECIMAL(\"9\",36)", "excel": 9}
+{"formula": "ENCODEURL(CHAR(48))", "excel": "0"}
+{"formula": "ISOWEEKNUM(DATE(2021,12,31))", "excel": 52}
+{"formula": "NUMBERVALUE(\"1,5\",\",\",)", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"5%\",\".\",\",\")", "excel": 0.05}
+{"formula": "NUMBERVALUE(\"\")", "excel": 0}
+{"formula": "PDURATION(1E-300,1E300,11000)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(-1,0,-11000)", "excel": "#NUM!"}
+{"formula": "PDURATION(\"0x1\",10,20)", "excel": "#VALUE!"}
+{"formula": "PDURATION(0.5,1E-300,1E300)", "excel": 3407.3241523605434}
+{"formula": "PDURATION(1,1,1)", "excel": 0}
+{"formula": "PERMUTATIONA(171,1000)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(\"\",2)", "excel": "#VALUE!"}
+{"formula": "PERMUTATIONA(57,14)", "excel": 3.8216242088922757e+24}
+{"formula": "PERMUTATIONA(2,0.9)", "excel": 1}
+{"formula": "RRI(0.5,1E-300,-1)", "excel": "#NUM!"}
+{"formula": "RRI(-1,\"x\",1)", "excel": "#VALUE!"}
+{"formula": "RRI(1.15,1505.29,248.49)", "excel": -0.7912005555801764}
+{"formula": "RRI(0.025,1E300,1E300)", "excel": 0}
+{"formula": "BASE(9007199254740991,0)", "excel": "#NUM!"}
+{"formula": "BASE(7,\"x\",NA())", "excel": "#VALUE!"}
+{"formula": "BASE(9007199254740991,16)", "excel": "1FFFFFFFFFFFFE"}
+{"formula": "BITAND(1.5,281474976710655)", "excel": "#NUM!"}
+{"formula": "BITAND(1.5,\"x\")", "excel": "#VALUE!"}
+{"formula": "BITAND(13,FALSE)", "excel": 0}
+{"formula": "BITLSHIFT(255,-1E10)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(\"\",2)", "excel": "#VALUE!"}
+{"formula": "BITLSHIFT(1,-1)", "excel": 0}
+{"formula": "BITOR(255,-1)", "excel": "#NUM!"}
+{"formula": "BITOR(13,\"\")", "excel": "#VALUE!"}
+{"formula": "BITOR(2,1)", "excel": 3}
+{"formula": "BITRSHIFT(-1,1E300)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(13,\"x\")", "excel": "#VALUE!"}
+{"formula": "BITRSHIFT(281474976710655,49)", "excel": 0}
+{"formula": "BITXOR(SQRT(-1),13)", "excel": "#NUM!"}
+{"formula": "BITXOR(13,\"0x1\")", "excel": "#VALUE!"}
+{"formula": "BITXOR(12983,32944167146)", "excel": 32944171613}
+{"formula": "COMBINA(2147483647,2147483647)", "excel": "#NUM!"}
+{"formula": "COMBINA(\"x\",2)", "excel": "#VALUE!"}
+{"formula": "COMBINA(1E9,2.9)", "excel": 5.000000005e+17}
+{"formula": "COMBINA(10,0)", "excel": 1}
+{"formula": "DECIMAL(\"F F\",10)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"KEGDH5CC6F8B48I85J2BA4888BC8IE04487\",22)", "excel": 9.072493560734638e+46}
+{"formula": "DECIMAL(\"xFh\",16)", "excel": 15}
+{"formula": "ENCODEURL(CHAR(86))", "excel": "V"}
+{"formula": "ISOWEEKNUM(DATE(2026,1,1))", "excel": 1}
+{"formula": "NUMBERVALUE(\"((5))\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"5%%\",\",\",\" \")", "excel": 0.0005}
+{"formula": "NUMBERVALUE(\"-5\",\",\",\".\")", "excel": -5}
+{"formula": "PDURATION(1E-300,10000,1)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(0.025,1E300,-11000)", "excel": "#NUM!"}
+{"formula": "PDURATION(2,10,\" \")", "excel": "#VALUE!"}
+{"formula": "PDURATION(0.025,10000,1E300)", "excel": 27601.98764030363}
+{"formula": "PDURATION(1E300,1,1E300)", "excel": 1}
+{"formula": "PERMUTATIONA(5,SQRT(-1))", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(\" \",2)", "excel": "#VALUE!"}
+{"formula": "PERMUTATIONA(1029,10)", "excel": 1.330925504825087e+30}
+{"formula": "PERMUTATIONA(0.5,3)", "excel": 0}
+{"formula": "RRI(0,1E300,1E-300)", "excel": "#NUM!"}
+{"formula": "RRI(\"x\",NA(),1)", "excel": "#VALUE!"}
+{"formula": "RRI(44.4,3836.56,299.24)", "excel": -0.055837398449705145}
+{"formula": "RRI(1E300,-10000,0)", "excel": -1}
+{"formula": "BASE(9007199254740990,37)", "excel": "#NUM!"}
+{"formula": "BASE(7,\"\")", "excel": "#VALUE!"}
+{"formula": "BASE(26195,16)", "excel": "6653"}
+{"formula": "BITAND(1.5,1.5)", "excel": "#NUM!"}
+{"formula": "BITAND(13,\"\")", "excel": "#VALUE!"}
+{"formula": "BITAND(4294967295,1)", "excel": 1}
+{"formula": "BITLSHIFT(281474976710656,-2)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(1.5,\"x\")", "excel": "#VALUE!"}
+{"formula": "BITLSHIFT(1,1.9)", "excel": 2}
+{"formula": "BITOR(281474976710655,-1)", "excel": "#NUM!"}
+{"formula": "BITOR(\"0x1\",13)", "excel": "#VALUE!"}
+{"formula": "BITOR(TRUE,13)", "excel": 13}
+{"formula": "BITRSHIFT(-1,-1.9)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(1.5,\"x\")", "excel": "#VALUE!"}
+{"formula": "BITRSHIFT(255,1.9)", "excel": 127}
+{"formula": "BITXOR(-1,1.5)", "excel": "#NUM!"}
+{"formula": "BITXOR(\"\",13)", "excel": "#VALUE!"}
+{"formula": "BITXOR(4294967295,281474976710655)", "excel": 281470681743360}
+{"formula": "COMBINA(0.5,2147483647)", "excel": "#NUM!"}
+{"formula": "COMBINA(\" \",2)", "excel": "#VALUE!"}
+{"formula": "COMBINA(100,20)", "excel": 2.455185607598053e+22}
+{"formula": "COMBINA(2,1E9)", "excel": 1000000001}
+{"formula": "DECIMAL(\"11\",\"1/1/2020\")", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"2002200111202120120211220011002020112\",3)", "excel": 3.1511837650796365e+17}
+{"formula": "DECIMAL(0,10)", "excel": 0}
+{"formula": "ENCODEURL(CHAR(8))", "excel": "%08"}
+{"formula": "ISOWEEKNUM(60)", "excel": 9}
+{"formula": "NUMBERVALUE(\"1.5\",\".\",\"\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"0.1\")", "excel": 0.1}
+{"formula": "NUMBERVALUE(\"1.234.567\",\",\",\".\")", "excel": 1234567}
+{"formula": "PDURATION(2,1/0,20)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(1E-300,0,-11000)", "excel": "#NUM!"}
+{"formula": "PDURATION(2,\"x\",20)", "excel": "#VALUE!"}
+{"formula": "PDURATION(0.5,10000,2200)", "excel": -3.734298469464994}
+{"formula": "PDURATION(1,1E-300,1E-300)", "excel": 0}
+{"formula": "PERMUTATIONA(-1,0.9)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(\"0x1\",2)", "excel": "#VALUE!"}
+{"formula": "PERMUTATIONA(5,100)", "excel": 7.88860905221012e+69}
+{"formula": "PERMUTATIONA(170,5)", "excel": 141985700000}
+{"formula": "RRI(-1,0,-1)", "excel": "#NUM!"}
+{"formula": "RRI(\"0x1\",10,20)", "excel": "#VALUE!"}
+{"formula": "RRI(28.66312,548.24,5136.76)", "excel": 0.08118833953362081}
+{"formula": "RRI(1E-300,1E300,0)", "excel": -1}
+{"formula": "BASE(255.9,37)", "excel": "#NUM!"}
+{"formula": "BASE(7,\"0x1\")", "excel": "#VALUE!"}
+{"formula": "BASE(0,10)", "excel": "0"}
+{"formula": "BITAND(1E300,1)", "excel": "#NUM!"}
+{"formula": "BITAND(\"x\",NA())", "excel": "#VALUE!"}
+{"formula": "BITAND(15633654,130840)", "excel": 35856}
+{"formula": "BITLSHIFT(281474976710656,0)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(13,\"0x1\")", "excel": "#VALUE!"}
+{"formula": "BITLSHIFT(0,-53)", "excel": 0}
+{"formula": "BITOR(2.9999999999,6)", "excel": "#NUM!"}
+{"formula": "BITOR(-1,\"x\")", "excel": "#VALUE!"}
+{"formula": "BITOR(255,281474976710655)", "excel": 281474976710655}
+{"formula": "BITRSHIFT(0.5,54)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(\" \",2)", "excel": "#VALUE!"}
+{"formula": "BITRSHIFT(13,FALSE)", "excel": 13}
+{"formula": "BITXOR(2.99999999999999,1.5)", "excel": "#NUM!"}
+{"formula": "BITXOR(13,\"x\")", "excel": "#VALUE!"}
+{"formula": "BITXOR(9707637,37180)", "excel": 9744713}
+{"formula": "COMBINA(5,2147483648)", "excel": "#NUM!"}
+{"formula": "COMBINA(125,44)", "excel": 6.309299979394149e+40}
+{"formula": "COMBINA(1029,3)", "excel": 182120995}
+{"formula": "DECIMAL(REPT(\"Z\",199),36)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"240690566401106474575671752620245294\",10)", "excel": 2.4069056640110647e+35}
+{"formula": "DECIMAL(\"JIH82JBDCG\",22)", "excel": 23969206866852}
+{"formula": "ENCODEURL(CHAR(12))", "excel": "%0C"}
+{"formula": "ISOWEEKNUM(44197.9999999)", "excel": 53}
+{"formula": "NUMBERVALUE(\"1.234,5\",\"1\",\"2\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"%5\",\".\")", "excel": 0.05}
+{"formula": "NUMBERVALUE(\"1 e3\",\",\",\".\")", "excel": 1000}
+{"formula": "PDURATION(1E-300,1,1E300)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(1E300,-1,2200)", "excel": "#NUM!"}
+{"formula": "PDURATION(1,-1,\"x\")", "excel": "#VALUE!"}
+{"formula": "PDURATION(0.039055,345.12,5553.57)", "excel": 72.51852462305449}
+{"formula": "PDURATION(0.5,1E300,1E300)", "excel": 0}
+{"formula": "PERMUTATIONA(-0.5,10)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(2,100)", "excel": 1.2676506002282294e+30}
+{"formula": "PERMUTATIONA(0,0.9)", "excel": 1}
+{"formula": "RRI(0.5,0,2200)", "excel": "#NUM!"}
+{"formula": "RRI(2,10,\"\")", "excel": "#VALUE!"}
+{"formula": "RRI(11.74,2380.54,209.43)", "excel": -0.18701588089801535}
+{"formula": "RRI(0.025,2000,1)", "excel": -1}
+{"formula": "BASE(7,1)", "excel": "#NUM!"}
+{"formula": "BASE(7,2,\"\")", "excel": "#VALUE!"}
+{"formula": "BASE(9007199254740992,8)", "excel": "377777777777777776"}
+{"formula": "BITAND(65535,-1)", "excel": "#NUM!"}
+{"formula": "BITAND(\"0x1\",13)", "excel": "#VALUE!"}
+{"formula": "BITAND(46441321,12572947)", "excel": 8683777}
+{"formula": "BITLSHIFT(1.5,-0.5)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(-1,\"x\")", "excel": "#VALUE!"}
+{"formula": "BITLSHIFT(1,1)", "excel": 2}
+{"formula": "BITOR(SQRT(-1),13)", "excel": "#NUM!"}
+{"formula": "BITOR(13,\"0x1\")", "excel": "#VALUE!"}
+{"formula": "BITOR(\"5\",13)", "excel": 13}
+{"formula": "BITRSHIFT(255,54)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(\"0x1\",2)", "excel": "#VALUE!"}
+{"formula": "BITRSHIFT(5,47)", "excel": 0}
+{"formula": "BITXOR(-0.5,1)", "excel": "#NUM!"}
+{"formula": "BITXOR(-1,\"x\")", "excel": "#VALUE!"}
+{"formula": "BITXOR(\"5\",13)", "excel": 8}
+{"formula": "COMBINA(5,SQRT(-1))", "excel": "#NUM!"}
+{"formula": "COMBINA(153,59)", "excel": 1.2277997060336818e+53}
+{"formula": "COMBINA(2147483646,1)", "excel": 2147483646}
+{"formula": "DECIMAL(-12,16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"9A4650C0D4D931B34AAD549B860155214\",14)", "excel": 4.618732996290576e+37}
+{"formula": "DECIMAL(\"I0F6CK5C\",23)", "excel": 61385238948}
+{"formula": "ENCODEURL(CHAR(15))", "excel": "%0F"}
+{"formula": "ISOWEEKNUM(DATE(2014,1,1))", "excel": 1}
+{"formula": "NUMBERVALUE(\"1.234,5\",\"5\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"123456789012345678\",\".\",\",\")", "excel": 1.23456789012345e+17}
+{"formula": "NUMBERVALUE(\"+5\",\".\",\",\")", "excel": 5}
+{"formula": "PDURATION(1E-300,1E-300,2200)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(0,1E300,-11000)", "excel": "#NUM!"}
+{"formula": "PDURATION(2,\"\",20)", "excel": "#VALUE!"}
+{"formula": "PDURATION(2,\"5\",20)", "excel": 1.2618595071429148}
+{"formula": "PDURATION(1E-10,1E300,1E300)", "excel": 0}
+{"formula": "PERMUTATIONA(1E300,100)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(171,10)", "excel": 2.1377706189197972e+22}
+{"formula": "PERMUTATIONA(5,3)", "excel": 125}
+{"formula": "RRI(96,-10000,1)", "excel": "#NUM!"}
+{"formula": "RRI(1,-1,\"x\")", "excel": "#VALUE!"}
+{"formula": "RRI(96,1E300,11000)", "excel": -0.9991737759346664}
+{"formula": "RRI(96,10000,0)", "excel": -1}
+{"formula": "BASE(-1,36)", "excel": "#NUM!"}
+{"formula": "BASE(7,\" \")", "excel": "#VALUE!"}
+{"formula": "BASE(0.5,16)", "excel": "0"}
+{"formula": "BITAND(1.5,-1)", "excel": "#NUM!"}
+{"formula": "BITAND(1,2)", "excel": 0}
+{"formula": "BITLSHIFT(1.5,-1E10)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(13,FALSE)", "excel": 13}
+{"formula": "BITOR(-0.5,-1)", "excel": "#NUM!"}
+{"formula": "BITOR(822,566831)", "excel": 567103}
+{"formula": "BITRSHIFT(1.5,0)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(281474976710655,-53)", "excel": 0}
+{"formula": "BITXOR(4294967295,-1)", "excel": "#NUM!"}
+{"formula": "BITXOR(421,203086060)", "excel": 203086153}
+{"formula": "COMBINA(1E5,1E9)", "excel": "#NUM!"}
+{"formula": "COMBINA(171,10)", "excel": 7628275984984380.0}
+{"formula": "COMBINA(1,0.9)", "excel": 1}
+{"formula": "DECIMAL(\"G\",16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"XNCEN4L3T2B9IU2W4P5PWJPHM\",34)", "excel": 1.918488687450971e+38}
+{"formula": "DECIMAL(\"0xF\",36)", "excel": 1203}
+{"formula": "ENCODEURL(CHAR(124))", "excel": "%7C"}
+{"formula": "ISOWEEKNUM(2503)", "excel": 45}
+{"formula": "NUMBERVALUE(\"∞\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"0.1\",\".\",\",\")", "excel": 0.1}
+{"formula": "NUMBERVALUE(\"1,2,3\",\".\",\",\")", "excel": 123}
+{"formula": "PDURATION(2,10,1/0)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(0,1E-300,-11000)", "excel": "#NUM!"}
+{"formula": "PDURATION(2,\" \",20)", "excel": "#VALUE!"}
+{"formula": "PDURATION(0.44,2299.44,2109.92)", "excel": -0.23588977755534243}
+{"formula": "PDURATION(0.025,1E-300,1E-300)", "excel": 0}
+{"formula": "PERMUTATIONA(170,500)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(100,100)", "excel": 1.0000000000000005e+200}
+{"formula": "PERMUTATIONA(1030,2.9)", "excel": 1060900}
+{"formula": "RRI(-1,-1,0)", "excel": "#NUM!"}
+{"formula": "RRI(\" \",10,20)", "excel": "#VALUE!"}
+{"formula": "RRI(7.97,6951.65,6605.98)", "excel": -0.006379032782797056}
+{"formula": "RRI(1E-10,1E-300,1E-300)", "excel": 0}
+{"formula": "BASE(123456789012345678,2)", "excel": "#NUM!"}
+{"formula": "BASE(\"\",2)", "excel": "#VALUE!"}
+{"formula": "BASE(255,2)", "excel": "11111111"}
+{"formula": "BITAND(4294967295,1.5)", "excel": "#NUM!"}
+{"formula": "BITAND(281474976710655,1)", "excel": 1}
+{"formula": "BITLSHIFT(5,1E10)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(5,-2)", "excel": 1}
+{"formula": "BITOR(281474976710656,6)", "excel": "#NUM!"}
+{"formula": "BITOR(2,281474976710655)", "excel": 281474976710655}
+{"formula": "BITRSHIFT(-1,1)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(1,)", "excel": 1}
+{"formula": "BITXOR(13,SQRT(-1))", "excel": "#NUM!"}
+{"formula": "BITXOR(65535,1)", "excel": 65534}
+{"formula": "COMBINA(2147483647,3)", "excel": "#NUM!"}
+{"formula": "COMBINA(1E9,3)", "excel": 1.666666671666667e+26}
+{"formula": "COMBINA(1E9,1)", "excel": 1000000000}
+{"formula": "DECIMAL(FALSE,16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"XY1IACNOXK6QM842JYKQJKMHKXW0X79KKK4S\",35)", "excel": 3.745512524329453e+55}
+{"formula": "DECIMAL(\"x\",16)", "excel": 0}
+{"formula": "ENCODEURL(CHAR(20))", "excel": "%14"}
+{"formula": "ISOWEEKNUM(DATE(2010,12,28))", "excel": 52}
+{"formula": "NUMBERVALUE(\"1.2,\",\".\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"5 %\",\",\",\" \")", "excel": 0.05}
+{"formula": "NUMBERVALUE(\"-5\",\".\")", "excel": -5}
+{"formula": "PDURATION(1E-300,10000,1E-300)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(0,1E300,-1)", "excel": "#NUM!"}
+{"formula": "PDURATION(-1,\"x\",1)", "excel": "#VALUE!"}
+{"formula": "PDURATION(1E-10,1,2200)", "excel": 76962120029.4378}
+{"formula": "PDURATION(1E300,1,1E-300)", "excel": -1}
+{"formula": "PERMUTATIONA(1E5,500)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(41,10)", "excel": 1.34226593101524e+16}
+{"formula": "PERMUTATIONA(\"50%\",2)", "excel": 0}
+{"formula": "RRI(-1,-1,-11000)", "excel": "#NUM!"}
+{"formula": "RRI(2,\"x\",20)", "excel": "#VALUE!"}
+{"formula": "RRI(1,10000,1)", "excel": -0.9999}
+{"formula": "RRI(1E300,1,11000)", "excel": 0}
+{"formula": "BASE(9007199254740992,1.9)", "excel": "#NUM!"}
+{"formula": "BASE(7,2,\"x\")", "excel": "#VALUE!"}
+{"formula": "BASE(9007199254740992,16)", "excel": "1FFFFFFFFFFFFE"}
+{"formula": "BITAND(1E15,1.5)", "excel": "#NUM!"}
+{"formula": "BITAND(\"1/1/2020\",13)", "excel": 5}
+{"formula": "BITLSHIFT(281474976710655,1E300)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(1,-1.9)", "excel": 0}
+{"formula": "BITOR(-0.5,6)", "excel": "#NUM!"}
+{"formula": "BITOR(65535,6)", "excel": 65535}
+{"formula": "BITRSHIFT(SQRT(-1),2)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(255,0.5)", "excel": 255}
+{"formula": "BITXOR(1,-1)", "excel": "#NUM!"}
+{"formula": "BITXOR(\" 5 \",13)", "excel": 8}
+{"formula": "COMBINA(0.5,3)", "excel": "#NUM!"}
+{"formula": "COMBINA(1E5,10)", "excel": 2.7569722415383883e+43}
+{"formula": "COMBINA(2,1)", "excel": 2}
+{"formula": "DECIMAL(\"0o7\",8)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"3449884E3236E038B7055610928A1C2\",15)", "excel": 6.303394421510231e+35}
+{"formula": "DECIMAL(\"xF\",36)", "excel": 1203}
+{"formula": "ENCODEURL(CHAR(127))", "excel": "%7F"}
+{"formula": "ISOWEEKNUM(33016)", "excel": 21}
+{"formula": "NUMBERVALUE(\"5%5\",\".\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"1 234,5\",\",\",\".\")", "excel": 1234.5}
+{"formula": "NUMBERVALUE(\"+5\")", "excel": 5}
+{"formula": "PDURATION(1E-300,1,2200)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(0.5,1E-300,0)", "excel": "#NUM!"}
+{"formula": "PDURATION(2,10,\"\")", "excel": "#VALUE!"}
+{"formula": "PDURATION(0.025,1,11000)", "excel": 376.8596991396987}
+{"formula": "PDURATION(1,1E300,1E300)", "excel": 0}
+{"formula": "PERMUTATIONA(1E9,1000)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(1030,10)", "excel": 1.343916379344122e+30}
+{"formula": "PERMUTATIONA(90,5)", "excel": 5904900000}
+{"formula": "RRI(0,0,1E300)", "excel": "#NUM!"}
+{"formula": "RRI(2,10,\" \")", "excel": "#VALUE!"}
+{"formula": "RRI(48.8053247,8569.49,8669.7)", "excel": 0.00023823941537903792}
+{"formula": "RRI(1E300,2000,1E-300)", "excel": 0}
+{"formula": "BASE(0,0)", "excel": "#NUM!"}
+{"formula": "BASE(\"0x1\",2)", "excel": "#VALUE!"}
+{"formula": "BASE(7,2,255.9)", "excel": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111"}
+{"formula": "BITAND(2.9999999999,-1)", "excel": "#NUM!"}
+{"formula": "BITAND(14338,622301269)", "excel": 4096}
+{"formula": "BITLSHIFT(11458948311929,17)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(4120695040,-35)", "excel": 0}
+{"formula": "BITOR(1E15,6)", "excel": "#NUM!"}
+{"formula": "BITOR(13,\"1e2\")", "excel": 109}
+{"formula": "BITRSHIFT(35942,-41)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(13,49)", "excel": 0}
+{"formula": "BITXOR(0,-1)", "excel": "#NUM!"}
+{"formula": "BITXOR(349255643782,0)", "excel": 349255643782}
+{"formula": "COMBINA(2147483647,2)", "excel": "#NUM!"}
+{"formula": "COMBINA(138,58)", "excel": 2.1996745315735052e+50}
+{"formula": "COMBINA(5.9,2.9)", "excel": 15}
+{"formula": "DECIMAL(1E20,2)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"16151001055006651252436150526\",7)", "excel": 8.705457391087602e+23}
+{"formula": "DECIMAL(\"K3NH\",24)", "excel": 278777}
+{"formula": "ENCODEURL(CHAR(107))", "excel": "k"}
+{"formula": "ISOWEEKNUM(DATE(2005,12,31))", "excel": 52}
+{"formula": "NUMBERVALUE(\"1.5\",\"1/1/2020\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"1.5\",\".\",\"1e2\")", "excel": 0.5}
+{"formula": "NUMBERVALUE(\"5E2%\",\".\",\",\")", "excel": 5}
+{"formula": "PDURATION(1E-300,1E-300,1E-300)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(-1,10000,1E300)", "excel": "#NUM!"}
+{"formula": "PDURATION(\" \",10,20)", "excel": "#VALUE!"}
+{"formula": "PDURATION(0.5008,8318.74,8789.97)", "excel": 0.1357160800037658}
+{"formula": "PDURATION(96,1E-300,1E-300)", "excel": 0}
+{"formula": "PERMUTATIONA(5.9,2147483647)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(100,10)", "excel": 1e+20}
+{"formula": "PERMUTATIONA(170,0.9)", "excel": 1}
+{"formula": "RRI(96,10000,-11000)", "excel": "#NUM!"}
+{"formula": "RRI(2,\" \",20)", "excel": "#VALUE!"}
+{"formula": "RRI(30.38,6887.01,5231.57)", "excel": -0.009008735042837057}
+{"formula": "RRI(1,1,1E-300)", "excel": -1}
+{"formula": "BASE(-1,0)", "excel": "#NUM!"}
+{"formula": "BASE(\"x\",NA())", "excel": "#VALUE!"}
+{"formula": "BASE(9007199254740992,2.9)", "excel": "11111111111111111111111111111111111111111111111111110"}
+{"formula": "BITAND(1E300,-1)", "excel": "#NUM!"}
+{"formula": "BITAND(1610,16431387)", "excel": 10}
+{"formula": "BITLSHIFT(0.5,-1.9)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(208560,22)", "excel": 874764042240}
+{"formula": "BITOR(13,SQRT(-1))", "excel": "#NUM!"}
+{"formula": "BITOR(4294967295,1)", "excel": 4294967295}
+{"formula": "BITRSHIFT(13,\"1/1/2020\")", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(90343240,30)", "excel": 0}
+{"formula": "BITXOR(13,\"50%\")", "excel": "#NUM!"}
+{"formula": "BITXOR(5,281474976710655)", "excel": 281474976710650}
+{"formula": "COMBINA(2147483648,100)", "excel": "#NUM!"}
+{"formula": "COMBINA(5,\"1/1/2020\")", "excel": 1.5382019421867792e+17}
+{"formula": "COMBINA(5.9,0)", "excel": 1}
+{"formula": "DECIMAL(\"1,5\",16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"18594959175614150253544476042401\",10)", "excel": 1.8594959175614146e+31}
+{"formula": "DECIMAL(\"\",16)", "excel": 0}
+{"formula": "ENCODEURL(\"%\")", "excel": "%25"}
+{"formula": "ISOWEEKNUM(57452)", "excel": 16}
+{"formula": "NUMBERVALUE(\"1E2.5\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"5%%\",\".\")", "excel": 0.0005}
+{"formula": "NUMBERVALUE(\"( 5 )\",\",\",\".\")", "excel": -5}
+{"formula": "PDURATION(1E-300,10000,2200)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(1E-300,0,2200)", "excel": "#NUM!"}
+{"formula": "PDURATION(1E-10,1E300,11000)", "excel": -6814698209954.408}
+{"formula": "PDURATION(1E300,1E300,1E-300)", "excel": -2}
+{"formula": "PERMUTATIONA(10,2147483648)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(2147483646,5)", "excel": 4.5671925953914237e+46}
+{"formula": "PERMUTATIONA(1,100)", "excel": 1}
+{"formula": "RRI(1E-10,1,-1)", "excel": "#NUM!"}
+{"formula": "RRI(35.8,9330.11,218.56)", "excel": -0.09954825376053555}
+{"formula": "RRI(1,1,1)", "excel": 0}
+{"formula": "BASE(1E300,8)", "excel": "#NUM!"}
+{"formula": "BASE(105,21)", "excel": "50"}
+{"formula": "BITAND(281474976710655.5,-1)", "excel": "#NUM!"}
+{"formula": "BITAND(13,TRUE)", "excel": 1}
+{"formula": "BITLSHIFT(0.5,-53)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(4884646873240,-19)", "excel": 9316724}
+{"formula": "BITOR(12,1.5)", "excel": "#NUM!"}
+{"formula": "BITOR(1,1)", "excel": 1}
+{"formula": "BITRSHIFT(281474976710655,-1E10)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(5,2)", "excel": 1}
+{"formula": "BITXOR(2.9999999999,281474976710655)", "excel": "#NUM!"}
+{"formula": "BITXOR(230,988)", "excel": 826}
+{"formula": "COMBINA(1029,1E9)", "excel": "#NUM!"}
+{"formula": "COMBINA(163,21)", "excel": 1.9276644337135027e+27}
+{"formula": "COMBINA(\"1/1/2020\",2)", "excel": 960600196}
+{"formula": "DECIMAL(\"0x\",10)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"AA22219435A5247416285712A51A27\",12)", "excel": 2.1459774667774472e+32}
+{"formula": "DECIMAL(0,2)", "excel": 0}
+{"formula": "ENCODEURL(CHAR(91))", "excel": "%5B"}
+{"formula": "ISOWEEKNUM(57025)", "excel": 7}
+{"formula": "NUMBERVALUE(\"0x5\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"%5\",\",\",\".\")", "excel": 0.05}
+{"formula": "NUMBERVALUE(\"(5)\",\".\",\",\")", "excel": -5}
+{"formula": "PDURATION(1E-300,10000,11000)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(1,2,)", "excel": "#NUM!"}
+{"formula": "PDURATION(2,\" 5 \",20)", "excel": 1.2618595071429148}
+{"formula": "PDURATION(0.5,1,1)", "excel": 0}
+{"formula": "PERMUTATIONA(1030,1E9)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(188,52)", "excel": 1.8038821525334418e+118}
+{"formula": "PERMUTATIONA(1E5,2.9)", "excel": 10000000000}
+{"formula": "RRI(0,2000,-1)", "excel": "#NUM!"}
+{"formula": "RRI(0.5,-10000,-11000)", "excel": 0.2100000000000002}
+{"formula": "RRI(1E-300,1,0)", "excel": -1}
+{"formula": "BASE(9007199254740990,0)", "excel": "#NUM!"}
+{"formula": "BASE(255,2.9)", "excel": "11111111"}
+{"formula": "BITAND(1.5,1)", "excel": "#NUM!"}
+{"formula": "BITAND(5,281474976710655)", "excel": 5}
+{"formula": "BITLSHIFT(281474976710656,-0.5)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(255,49)", "excel": 0}
+{"formula": "BITOR(1,-1)", "excel": "#NUM!"}
+{"formula": "BITOR(2854519,149)", "excel": 2854647}
+{"formula": "BITRSHIFT(281474976710655,-1.9)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(281474976710655,1.9)", "excel": 140737488355327}
+{"formula": "BITXOR(1E300,1.5)", "excel": "#NUM!"}
+{"formula": "BITXOR(15719423046912,134335741)", "excel": 15719557347837}
+{"formula": "COMBINA(-0.5,2147483648)", "excel": "#NUM!"}
+{"formula": "COMBINA(5,1E9)", "excel": 4.166666708333333e+34}
+{"formula": "COMBINA(5,)", "excel": 1}
+{"formula": "DECIMAL(\"000FF\",2)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"28858457331852105654066654573820518287\",9)", "excel": 6.0741745428018114e+35}
+{"formula": "DECIMAL(\"11b\",36)", "excel": 1343}
+{"formula": "ENCODEURL(CHAR(126))", "excel": "%7E"}
+{"formula": "ISOWEEKNUM(DATE(2016,1,4))", "excel": 1}
+{"formula": "NUMBERVALUE(\"1.5\",\"1e2\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"%5\")", "excel": 0.05}
+{"formula": "NUMBERVALUE(\"000012\",\",\",\".\")", "excel": 12}
+{"formula": "PDURATION(1E-300,1,1E-300)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(1E300,0,-1)", "excel": "#NUM!"}
+{"formula": "PDURATION(0.5823,8015.24,7715.05)", "excel": -0.08318472292207868}
+{"formula": "PDURATION(1E-10,1,1)", "excel": 0}
+{"formula": "PERMUTATIONA(10,500)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(90,38)", "excel": 1.824800363140073e+74}
+{"formula": "PERMUTATIONA(5,2.9)", "excel": 25}
+{"formula": "RRI(-1,1E300,1E-300)", "excel": "#NUM!"}
+{"formula": "RRI(1,2000,11000)", "excel": 4.5}
+{"formula": "RRI(96,-10000,0)", "excel": -1}
+{"formula": "BASE(9007199254740992,-2)", "excel": "#NUM!"}
+{"formula": "BASE(7,36)", "excel": "7"}
+{"formula": "BITAND(65535,1.5)", "excel": "#NUM!"}
+{"formula": "BITAND(13,\"1e2\")", "excel": 4}
+{"formula": "BITLSHIFT(281474976710656,1E10)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(13,0.5)", "excel": 13}
+{"formula": "BITOR(\"50%\",13)", "excel": "#NUM!"}
+{"formula": "BITOR(3,281474976710655)", "excel": 281474976710655}
+{"formula": "BITRSHIFT(6831730581,-42)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(13,\"50%\")", "excel": 13}
+{"formula": "BITXOR(-1,6)", "excel": "#NUM!"}
+{"formula": "BITXOR(2,1)", "excel": 3}
+{"formula": "COMBINA(2147483646,1000)", "excel": "#NUM!"}
+{"formula": "COMBINA(38,22)", "excel": 8964377427999628.0}
+{"formula": "COMBINA(10,5)", "excel": 2002}
+{"formula": "DECIMAL(\"FF \",10)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"7K00F158H1072G51G66E97F\",23)", "excel": 7.144405562153293e+30}
+{"formula": "DECIMAL(\"0\",4)", "excel": 0}
+{"formula": "ENCODEURL(CHAR(102))", "excel": "f"}
+{"formula": "ISOWEEKNUM(DATE(2029,12,28))", "excel": 52}
+{"formula": "NUMBERVALUE(\"1.2,\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"1.5\",\".\",\"1/1/2020\")", "excel": 0.5}
+{"formula": "NUMBERVALUE(\"( 5 )\",\".\",\",\")", "excel": -5}
+{"formula": "PDURATION(1E-300,2000,11000)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(1E-10,1,-1)", "excel": "#NUM!"}
+{"formula": "PDURATION(0.2025,8738.09,2375.85)", "excel": -7.062457326821924}
+{"formula": "PDURATION(1E300,1E300,1E300)", "excel": 0}
+{"formula": "PERMUTATIONA(10,1000)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(1029,100)", "excel": 1.743963841517818e+301}
+{"formula": "PERMUTATIONA(1,0)", "excel": 1}
+{"formula": "RRI(0,-10000,2200)", "excel": "#NUM!"}
+{"formula": "RRI(2,10,\"5\")", "excel": -0.2928932188134524}
+{"formula": "RRI(1,1E-300,0)", "excel": -1}
+{"formula": "BASE(-0.5,16)", "excel": "#NUM!"}
+{"formula": "BASE(80437212012,18)", "excel": "756H1EG0C"}
+{"formula": "BITAND(4294967296,1.5)", "excel": "#NUM!"}
+{"formula": "BITAND(4294967296,1)", "excel": 0}
+{"formula": "BITLSHIFT(13,1E10)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(13,1.9)", "excel": 26}
+{"formula": "BITOR(281474976710656,1)", "excel": "#NUM!"}
+{"formula": "BITOR(3,1)", "excel": 3}
+{"formula": "BITRSHIFT(1.5,1)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(13,0)", "excel": 13}
+{"formula": "BITXOR(1E15,-1)", "excel": "#NUM!"}
+{"formula": "BITXOR(5,1)", "excel": 4}
+{"formula": "COMBINA(1E15,500)", "excel": "#NUM!"}
+{"formula": "COMBINA(152,51)", "excel": 2.3928785690741e+48}
+{"formula": "COMBINA(5,2.9)", "excel": 15}
+{"formula": "DECIMAL(\"+1\",2)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"1JS8949DULNIA9OSP79HI008O6T1RRHNQPT36U\",34)", "excel": 7.315952813495476e+56}
+{"formula": "DECIMAL(0,16)", "excel": 0}
+{"formula": "ENCODEURL(CHAR(54))", "excel": "6"}
+{"formula": "ISOWEEKNUM(52479)", "excel": 36}
+{"formula": "NUMBERVALUE(\"1,.\",\",\",\" \")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"-5%\",\",\",\".\")", "excel": -0.05}
+{"formula": "NUMBERVALUE(\"- 5\",\".\")", "excel": -5}
+{"formula": "PDURATION(1E-300,1E300,1E300)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(0,1,1E300)", "excel": "#NUM!"}
+{"formula": "PDURATION(0.51,8880.59,3552.21)", "excel": -2.2234326456467275}
+{"formula": "PDURATION(1E300,1E-300,1)", "excel": 1}
+{"formula": "PERMUTATIONA(1E300,1)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(1029,5)", "excel": 1153657446916149.0}
+{"formula": "PERMUTATIONA(0.5,2)", "excel": 0}
+{"formula": "RRI(0.025,-10000,1E-300)", "excel": "#NUM!"}
+{"formula": "RRI(25.3111952,239.21,3993.12)", "excel": 0.11763525020465182}
+{"formula": "RRI(1E300,1E300,11000)", "excel": 0}
+{"formula": "BASE(7,FALSE)", "excel": "#NUM!"}
+{"formula": "BASE(71708,26)", "excel": "4220"}
+{"formula": "BITAND(SQRT(-1),13)", "excel": "#NUM!"}
+{"formula": "BITAND(FALSE,13)", "excel": 0}
+{"formula": "BITLSHIFT(0.5,1)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(0,-54)", "excel": 0}
+{"formula": "BITOR(4294967296,-1)", "excel": "#NUM!"}
+{"formula": "BITOR(4294967295,281474976710655)", "excel": 281474976710655}
+{"formula": "BITRSHIFT(1.5,49)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(5,49)", "excel": 0}
+{"formula": "BITXOR(1E15,1.5)", "excel": "#NUM!"}
+{"formula": "BITXOR(6051931600066,1275647879942)", "excel": 5119897919428}
+{"formula": "COMBINA(171,2147483648)", "excel": "#NUM!"}
+{"formula": "COMBINA(40,6)", "excel": 8145059.999999999}
+{"formula": "COMBINA(1E5,2)", "excel": 5000050000}
+{"formula": "DECIMAL(\"+F\",16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"1855E4D8207D5CB0056B2E80B9BAAD862E3\",15)", "excel": 1.5117524433656475e+40}
+{"formula": "DECIMAL(\" \",16)", "excel": 0}
+{"formula": "ENCODEURL(CHAR(99))", "excel": "c"}
+{"formula": "ISOWEEKNUM(40828)", "excel": 41}
+{"formula": "NUMBERVALUE(\"１２\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"5 %\",\",\",\".\")", "excel": 0.05}
+{"formula": "NUMBERVALUE(\"1 000 000\",\",\",\".\")", "excel": 1000000}
+{"formula": "PDURATION(1E-300,10000,1E300)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(1E-300,-1,1E-300)", "excel": "#NUM!"}
+{"formula": "PDURATION(0.1296817,1127.05,8964.1)", "excel": 17.005852371692217}
+{"formula": "PDURATION(1E300,1E-300,1E300)", "excel": 2}
+{"formula": "PERMUTATIONA(1E9,500)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(2,500)", "excel": 3.273390607896142e+150}
+{"formula": "PERMUTATIONA(,2)", "excel": 0}
+{"formula": "RRI(1E300,1E300,-1)", "excel": "#NUM!"}
+{"formula": "RRI(2,10,\"1e2\")", "excel": 2.1622776601683795}
+{"formula": "RRI(96,1E300,1E300)", "excel": 0}
+{"formula": "BASE(7,2,-0.5)", "excel": "#NUM!"}
+{"formula": "BASE(123456789012345,2.9)", "excel": "11100000100100010000110000011011101111101111001"}
+{"formula": "BITAND(-0.5,1)", "excel": "#NUM!"}
+{"formula": "BITAND(\"1e2\",13)", "excel": 4}
+{"formula": "BITLSHIFT(281474976710656,-47)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(281474976710655,-0.5)", "excel": 281474976710655}
+{"formula": "BITOR(0.5,-1)", "excel": "#NUM!"}
+{"formula": "BITOR(3600729,8733)", "excel": 3601245}
+{"formula": "BITRSHIFT(-1,-47)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(10330479000,29)", "excel": 19}
+{"formula": "BITXOR(12,-1)", "excel": "#NUM!"}
+{"formula": "BITXOR(\"1/1/2020\",13)", "excel": 43834}
+{"formula": "COMBINA(0,2.9)", "excel": "#NUM!"}
+{"formula": "COMBINA(83,17)", "excel": 5.519611944537876e+18}
+{"formula": "COMBINA(\"1e2\",2)", "excel": 5050}
+{"formula": "DECIMAL(\"-F\",16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"Q612N33HC4EC5FEGRI1I6IEF\",30)", "excel": 2.4666655476545636e+35}
+{"formula": "DECIMAL(\"000FF\",16)", "excel": 255}
+{"formula": "ENCODEURL(CHAR(84))", "excel": "T"}
+{"formula": "ISOWEEKNUM(DATE(2007,1,4))", "excel": 1}
+{"formula": "NUMBERVALUE(\"1.7976931348623157E308\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"1 234,5\",\",\",\" \")", "excel": 1234.5}
+{"formula": "NUMBERVALUE(\"1 e3\")", "excel": 1000}
+{"formula": "PDURATION(1E-300,1E300,1E-300)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(0,2000,0)", "excel": "#NUM!"}
+{"formula": "PDURATION(1,1E-300,2200)", "excel": 1007.6817162746207}
+{"formula": "PDURATION(0.5,1E-300,1E-300)", "excel": 0}
+{"formula": "PERMUTATIONA(5.9,1000)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(2147483646,10)", "excel": 2.0859248203398248e+93}
+{"formula": "PERMUTATIONA(100,2.9)", "excel": 10000}
+{"formula": "RRI(FALSE,10,20)", "excel": "#NUM!"}
+{"formula": "RRI(0.5,2000,11000)", "excel": 29.250000000000004}
+{"formula": "RRI(1,1E300,1E300)", "excel": 0}
+{"formula": "BASE(123456789012345678,-2)", "excel": "#NUM!"}
+{"formula": "BASE(0,35)", "excel": "0"}
+{"formula": "BITAND(2.99999999999999,1)", "excel": "#NUM!"}
+{"formula": "BITAND(4294967295,281474976710655)", "excel": 4294967295}
+{"formula": "BITLSHIFT(1.5,48)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(23,-30)", "excel": 0}
+{"formula": "BITOR(2.9999999999,281474976710655)", "excel": "#NUM!"}
+{"formula": "BITOR(2,23041323)", "excel": 23041323}
+{"formula": "BITRSHIFT(281474976710656,1.9)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(837608,-7)", "excel": 107213824}
+{"formula": "BITXOR(281474976710655.5,1.5)", "excel": "#NUM!"}
+{"formula": "BITXOR(8275547,662196348)", "excel": 654710311}
+{"formula": "COMBINA(1E9,1E9)", "excel": "#NUM!"}
+{"formula": "COMBINA(100,500)", "excel": 1.8523520317769764e+115}
+{"formula": "COMBINA(170,0.9)", "excel": 1}
+{"formula": "DECIMAL(\"z\",16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(REPT(\"Z\",197),36)", "excel": 3.9047447634213674e+306}
+{"formula": "DECIMAL(\"1\",36)", "excel": 1}
+{"formula": "ENCODEURL(CHAR(119))", "excel": "w"}
+{"formula": "ISOWEEKNUM(DATE(2023,1,1))", "excel": 52}
+{"formula": "NUMBERVALUE(\"((5))\",\",\",\".\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"1 234.5\",\".\")", "excel": 1234.5}
+{"formula": "NUMBERVALUE(\"1e3\")", "excel": 1000}
+{"formula": "PDURATION(1E-300,1E-300,1E300)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(0,1E-300,1)", "excel": "#NUM!"}
+{"formula": "PDURATION(1E300,2000,1E300)", "excel": 0.98899656668112}
+{"formula": "PDURATION(1E300,1,1)", "excel": 0}
+{"formula": "PERMUTATIONA(1E15,2147483648)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(1000,10)", "excel": 1e+30}
+{"formula": "PERMUTATIONA(5.9,2.9)", "excel": 25}
+{"formula": "RRI(-1,1E-300,-11000)", "excel": "#NUM!"}
+{"formula": "RRI(25.871065,3489.27,7505.73)", "excel": 0.030050025600423247}
+{"formula": "RRI(2,\"5\",20)", "excel": 1}
+{"formula": "BASE(9007199254740991,1.9)", "excel": "#NUM!"}
+{"formula": "BASE(9007199254740991,10)", "excel": "9007199254740990"}
+{"formula": "BITAND(2.9999999999,1)", "excel": "#NUM!"}
+{"formula": "BITAND(65535,281474976710655)", "excel": 65535}
+{"formula": "BITLSHIFT(0.5,0.5)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(281474976710655,-1)", "excel": 140737488355327}
+{"formula": "BITOR(1.5,1.5)", "excel": "#NUM!"}
+{"formula": "BITOR(9887040,349)", "excel": 9887069}
+{"formula": "BITRSHIFT(281474976710656,2)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(155619,19)", "excel": 0}
+{"formula": "BITXOR(2.99999999999999,6)", "excel": "#NUM!"}
+{"formula": "BITXOR(83,11)", "excel": 88}
+{"formula": "COMBINA(-1,0)", "excel": "#NUM!"}
+{"formula": "COMBINA(171,500)", "excel": 2.2793223901284347e+163}
+{"formula": "COMBINA(1,1E9)", "excel": 1}
+{"formula": "DECIMAL(\"11\",1.9)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"61248BA43314B70B84\",12)", "excel": 1.35334623336661e+19}
+{"formula": "DECIMAL(\"C9893\",14)", "excel": 487385}
+{"formula": "ENCODEURL(CHAR(68))", "excel": "D"}
+{"formula": "ISOWEEKNUM(29766)", "excel": 27}
+{"formula": "NUMBERVALUE(\"5%5\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(0.1,\".\",\",\")", "excel": 0.1}
+{"formula": "NUMBERVALUE(\"1 000 000\")", "excel": 1000000}
+{"formula": "PDURATION(1E-300,1E-300,1)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(1,-1,0)", "excel": "#NUM!"}
+{"formula": "PDURATION(1E300,10000,2200)", "excel": -0.002191924397259314}
+{"formula": "PERMUTATIONA(1E300,0)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(2147483646,2.9)", "excel": 4.6116860098374533e+18}
+{"formula": "PERMUTATIONA(1029,1)", "excel": 1029}
+{"formula": "RRI(-1,1,11000)", "excel": "#NUM!"}
+{"formula": "RRI(5.25135,4318.52,9647.41)", "excel": 0.1653960331408426}
+{"formula": "RRI(1E-300,10000,2200)", "excel": -1}
+{"formula": "BASE(-1,2.9)", "excel": "#NUM!"}
+{"formula": "BASE(\"50%\",2)", "excel": "0"}
+{"formula": "BITAND(5,1.5)", "excel": "#NUM!"}
+{"formula": "BITAND(2355095800,46147529)", "excel": 4202696}
+{"formula": "BITLSHIFT(5,54)", "excel": "#NUM!"}
+{"formula": "BITLSHIFT(13,-1.9)", "excel": 6}
+{"formula": "BITOR(2,1.5)", "excel": "#NUM!"}
+{"formula": "BITOR(164155,19647708)", "excel": 19647999}
+{"formula": "BITRSHIFT(1.5,2)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(1,0)", "excel": 1}
+{"formula": "BITXOR(0.5,6)", "excel": "#NUM!"}
+{"formula": "BITXOR(13,TRUE)", "excel": 12}
+{"formula": "COMBINA(-1,-1)", "excel": "#NUM!"}
+{"formula": "COMBINA(82,35)", "excel": 5.6643800039887766e+29}
+{"formula": "COMBINA(5,1000)", "excel": 42084793751}
+{"formula": "DECIMAL(\"11\",\"1e2\")", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"BGKLBAK35C18JM6179AIC7BO179MI0634\",25)", "excel": 6.328148327858267e+45}
+{"formula": "DECIMAL(\"0\",10)", "excel": 0}
+{"formula": "ENCODEURL(CHAR(39))", "excel": "%27"}
+{"formula": "ISOWEEKNUM(9966)", "excel": 15}
+{"formula": "NUMBERVALUE(\"1.234,5\",\",\",\"\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"1E-3\",\".\")", "excel": 0.001}
+{"formula": "NUMBERVALUE(\"%\",\",\",\".\")", "excel": 0}
+{"formula": "PDURATION(1E-300,2000,1E300)", "excel": "#DIV/0!"}
+{"formula": "PDURATION(96,2000,-11000)", "excel": "#NUM!"}
+{"formula": "PDURATION(0.2318217,5663.1,3772.52)", "excel": -1.948391693802555}
+{"formula": "PERMUTATIONA(-1,5)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(1E9,5)", "excel": 1.0000000000000001e+45}
+{"formula": "PERMUTATIONA(\"1e2\",2)", "excel": 10000}
+{"formula": "RRI(0,1E-300,1E-300)", "excel": "#NUM!"}
+{"formula": "RRI(6.949,2592.21,8387.85)", "excel": 0.18410181007607362}
+{"formula": "RRI(1E300,-10000,-11000)", "excel": 0}
+{"formula": "BASE(9007199254740990,1)", "excel": "#NUM!"}
+{"formula": "BASE(1E15,36.9)", "excel": "9UGXNORJLS"}
+{"formula": "BITAND(0,-1)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(10,0.5,1,1/0)", "excel": "#DIV/0!"}
+{"formula": "BINOM.DIST.RANGE(10,NA(),1)", "excel": "#N/A"}
+{"formula": "BINOM.DIST.RANGE(1,-0.1,5,3)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(-1,0.5,1,\"x\")", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(10,0.5,1,TRUE)", "excel": 0.009765625000000002}
+{"formula": "BINOM.DIST.RANGE(60,0,0)", "excel": 1}
+{"formula": "BITRSHIFT(13,54)", "excel": "#NUM!"}
+{"formula": "BITRSHIFT(0,54)", "excel": 0}
+{"formula": "COMBINA(2,2147483646)", "excel": "#NUM!"}
+{"formula": "COMBINA(1000,30)", "excel": 5.7999900408674224e+57}
+{"formula": "IMCOS(\"710i\")", "excel": "#NUM!"}
+{"formula": "IMCOS(\"-i\")", "excel": "1.54308063481524"}
+{"formula": "IMCOSH(1/0)", "excel": "#DIV/0!"}
+{"formula": "IMCOSH(NA())", "excel": "#N/A"}
+{"formula": "IMCOSH(\"134217728i\")", "excel": "#NUM!"}
+{"formula": "IMCOSH(TRUE)", "excel": "#VALUE!"}
+{"formula": "IMCOSH(\"30+40i\")", "excel": "-3563608321649.05+3981316424910.96i"}
+{"formula": "IMCOT(1/0)", "excel": "#DIV/0!"}
+{"formula": "IMCOT(NA())", "excel": "#N/A"}
+{"formula": "IMCOT(\"-0\")", "excel": "#NUM!"}
+{"formula": "IMCOT(FALSE)", "excel": "#VALUE!"}
+{"formula": "IMCOT(\"1+i \")", "excel": "0.217621561854403-0.868014142895925i"}
+{"formula": "IMCSC(1/0)", "excel": "#DIV/0!"}
+{"formula": "IMCSC(NA())", "excel": "#N/A"}
+{"formula": "IMCSC(\"i1\")", "excel": "#NUM!"}
+{"formula": "IMCSC(FALSE)", "excel": "#VALUE!"}
+{"formula": "IMCSC(\"0.007-41.96i\")", "excel": "8.37776218800772E-21+1.19680362153976E-18i"}
+{"formula": "IMCSCH(1/0)", "excel": "#DIV/0!"}
+{"formula": "IMCSCH(NA())", "excel": "#N/A"}
+{"formula": "IMCSCH(\"1E15i\")", "excel": "#NUM!"}
+{"formula": "IMCSCH(FALSE)", "excel": "#VALUE!"}
+{"formula": "IMCSCH(\"4+3i\")", "excel": "-0.036275889628626-0.0051744731840194i"}
+{"formula": "IMEXP(\"\")", "excel": "#NUM!"}
+{"formula": "IMEXP(\"2\")", "excel": "7.38905609893065"}
+{"formula": "IMSEC(1/0)", "excel": "#DIV/0!"}
+{"formula": "IMSEC(NA())", "excel": "#N/A"}
+{"formula": "IMSEC(\"i1\")", "excel": "#NUM!"}
+{"formula": "IMSEC(TRUE)", "excel": "#VALUE!"}
+{"formula": "IMSEC(\"1e-5+1e-5i\")", "excel": "1+0.0000000001i"}
+{"formula": "IMSECH(1/0)", "excel": "#DIV/0!"}
+{"formula": "IMSECH(NA())", "excel": "#N/A"}
+{"formula": "IMSECH(\"\")", "excel": "#NUM!"}
+{"formula": "IMSECH(FALSE)", "excel": "#VALUE!"}
+{"formula": "IMSECH(\"1E300\")", "excel": "0"}
+{"formula": "IMSIN(\"\")", "excel": "#NUM!"}
+{"formula": "IMSIN(\"711\")", "excel": "0.841503557405881"}
+{"formula": "IMSINH(1/0)", "excel": "#DIV/0!"}
+{"formula": "IMSINH(NA())", "excel": "#N/A"}
+{"formula": "IMSINH(\"1E15i\")", "excel": "#NUM!"}
+{"formula": "IMSINH(FALSE)", "excel": "#VALUE!"}
+{"formula": "IMSINH(\"1E-10\")", "excel": "0.0000000001"}
+{"formula": "IMTAN(\"1E300\")", "excel": "#NUM!"}
+{"formula": "IMTAN(\"710i\")", "excel": "i"}
+{"formula": "NUMBERVALUE(\"()\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"5\"&REPT(\"%\",150),\".\",\",\")", "excel": 5.0000000000000026e-300}
+{"formula": "NUMBERVALUE(\"%%\",\".\",\",\")", "excel": 0}
+{"formula": "PERMUTATIONA(0,2147483647)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(2147483646,33)", "excel": 8.988465398063269e+307}
+{"formula": "PERMUTATIONA(2147483646,1)", "excel": 2147483646}
+{"formula": "ROWS(MUNIT(3))", "excel": 3}
+{"formula": "SUM(MUNIT(2))", "excel": 2}
+{"formula": "VALUE(\"(5)%%\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"%(5)\")", "excel": -0.05}
+{"formula": "VALUE(\"€-5\")", "excel": -5}
+{"formula": "BINOM.DIST.RANGE(1/0,0.5,1)", "excel": "#DIV/0!"}
+{"formula": "BINOM.DIST.RANGE(-1,NA(),1)", "excel": "#N/A"}
+{"formula": "BINOM.DIST.RANGE(1E6,-0.1,3)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(\"x\",0.5,1)", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(60,0.75,3)", "excel": 6.950952003192041e-31}
+{"formula": "BINOM.DIST.RANGE(0,0.5,0,0)", "excel": 1}
+{"formula": "BITLSHIFT(0,53)", "excel": 0}
+{"formula": "BITRSHIFT(0,-54)", "excel": 0}
+{"formula": "COMBINA(1e+300,0)", "excel": "#NUM!"}
+{"formula": "COMBINA(515,515)", "excel": 1.4298206864989032e+308}
+{"formula": "COMBINA(1,1)", "excel": 1}
+{"formula": "IMCOS(\"i1\")", "excel": "#NUM!"}
+{"formula": "IMCOS(\"2\")", "excel": "-0.416146836547142"}
+{"formula": "IMCOSH(\"1E300\")", "excel": "#NUM!"}
+{"formula": "IMCOSH(FALSE)", "excel": "#VALUE!"}
+{"formula": "IMCOSH(\"i\")", "excel": "0.54030230586814"}
+{"formula": "IMCOT(\"\")", "excel": "#NUM!"}
+{"formula": "IMCOT(TRUE)", "excel": "#VALUE!"}
+{"formula": "IMCOT(\"i\")", "excel": "-1.31303528549933i"}
+{"formula": "IMCSC(\"1E300\")", "excel": "#NUM!"}
+{"formula": "IMCSC(TRUE)", "excel": "#VALUE!"}
+{"formula": "IMCSC(\"30+40i\")", "excel": "-8.39501670915514E-18-1.31062960702963E-18i"}
+{"formula": "IMCSCH(\"1E20i\")", "excel": "#NUM!"}
+{"formula": "IMCSCH(TRUE)", "excel": "#VALUE!"}
+{"formula": "IMCSCH(\"-2.295237+0.0i\")", "excel": "-0.203540570584095"}
+{"formula": "IMEXP(\"1E300i\")", "excel": "#NUM!"}
+{"formula": "IMEXP(\"i\")", "excel": "0.54030230586814+0.841470984807897i"}
+{"formula": "IMSEC(\"\")", "excel": "#NUM!"}
+{"formula": "IMSEC(FALSE)", "excel": "#VALUE!"}
+{"formula": "IMSEC(\"1+i \")", "excel": "0.498337030555187+0.591083841721045i"}
+{"formula": "IMSECH(\"i1\")", "excel": "#NUM!"}
+{"formula": "IMSECH(TRUE)", "excel": "#VALUE!"}
+{"formula": "IMSECH(\"-0.0487+1.0488i\")", "excel": "1.98895883142955+0.168260013302951i"}
+{"formula": "IMSIN(\"1E10i\")", "excel": "#NUM!"}
+{"formula": "IMSIN(\"1.5707963267949\")", "excel": "1"}
+{"formula": "IMSINH(\"134217728i\")", "excel": "#NUM!"}
+{"formula": "IMSINH(TRUE)", "excel": "#VALUE!"}
+{"formula": "IMSINH(\"-0.007311-1.27196i\")", "excel": "-0.00215243830981895-0.955705272165783i"}
+{"formula": "IMTAN(\"x\")", "excel": "#NUM!"}
+{"formula": "IMTAN(\"20+20i\")", "excel": "6.33100933199241E-18+i"}
+{"formula": "NUMBERVALUE(\"%€5\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"7%\",\".\",\",\")", "excel": 0.07}
+{"formula": "NUMBERVALUE(\"5\"&CHAR(9)&\"5\",\".\",\",\")", "excel": 55}
+{"formula": "PERMUTATIONA(3,647)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(2,1023)", "excel": 8.98846567431158e+307}
+{"formula": "PERMUTATIONA(1,2147483646)", "excel": 1}
+{"formula": "ROWS(MUNIT(1))", "excel": 1}
+{"formula": "VALUE(\"%1.5%\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"1:30 PM\")", "excel": 0.5625}
+{"formula": "VALUE(\"5e-0\")", "excel": 5}
+{"formula": "BINOM.DIST.RANGE(10,0.5,1/0)", "excel": "#DIV/0!"}
+{"formula": "BINOM.DIST.RANGE(NA(),0.5,1)", "excel": "#N/A"}
+{"formula": "BINOM.DIST.RANGE(225,-0.1,3,5)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(10,0.5,1,\"x\")", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(5,0.5,3)", "excel": 0.3125}
+{"formula": "BINOM.DIST.RANGE(0.5,0,0.5)", "excel": 1}
+{"formula": "BITLSHIFT(0,54)", "excel": 0}
+{"formula": "BITRSHIFT(0,1E300)", "excel": 0}
+{"formula": "COMBINA(500,520)", "excel": 1.1308920473701406e+305}
+{"formula": "COMBINA(2,2147483645)", "excel": 2147483646}
+{"formula": "IMCOS(\"1E15i\")", "excel": "#NUM!"}
+{"formula": "IMCOS(\"3.14159265358979i\")", "excel": "11.5919532755215"}
+{"formula": "IMCOSH(\"1E15i\")", "excel": "#NUM!"}
+{"formula": "IMCOSH(\"2.196+1.53i\")", "excel": "0.185576548687237+4.4351757633231i"}
+{"formula": "IMCOT(\"i1\")", "excel": "#NUM!"}
+{"formula": "IMCOT(\"710\")", "excel": "16586.8543722202"}
+{"formula": "IMCSC(\"0i\")", "excel": "#NUM!"}
+{"formula": "IMCSC(\"1E20i\")", "excel": "0"}
+{"formula": "IMCSCH(\"i1\")", "excel": "#NUM!"}
+{"formula": "IMCSCH(\"-3.126+0.6i\")", "excel": "-0.0724141938793328-0.0497324758837686i"}
+{"formula": "IMEXP(\"1E300\")", "excel": "#NUM!"}
+{"formula": "IMEXP(\"1+i\")", "excel": "1.46869393991589+2.28735528717884i"}
+{"formula": "IMSEC(\"1E300\")", "excel": "#NUM!"}
+{"formula": "IMSEC(\"-0.924277+0.031i\")", "excel": "1.65640388191546-0.0680141293598107i"}
+{"formula": "IMSECH(\"1E20i\")", "excel": "#NUM!"}
+{"formula": "IMSECH(\"3.14159265358979\")", "excel": "0.0862667383340547"}
+{"formula": "IMSIN(\"i1\")", "excel": "#NUM!"}
+{"formula": "IMSIN(\"1.5707963267949i\")", "excel": "2.3012989023073i"}
+{"formula": "IMSINH(\"1E300i\")", "excel": "#NUM!"}
+{"formula": "IMSINH(\"0i\")", "excel": "0"}
+{"formula": "IMTAN(\"\")", "excel": "#NUM!"}
+{"formula": "IMTAN(\"134217728i\")", "excel": "i"}
+{"formula": "NUMBERVALUE(\"(%)\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"%-5\",\".\",\",\")", "excel": -0.05}
+{"formula": "NUMBERVALUE(\"€-5\",\".\",\",\")", "excel": -5}
+{"formula": "PERMUTATIONA(2,1024)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(3,646)", "excel": 1.6608505280233425e+308}
+{"formula": "PERMUTATIONA(1.9,3.9)", "excel": 1}
+{"formula": "ROWS(MUNIT(2))", "excel": 2}
+{"formula": "SUM(MUNIT(1))", "excel": 1}
+{"formula": "VALUE(\"()\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"-.5\")", "excel": -0.5}
+{"formula": "VALUE(\"1e5%\")", "excel": 1000}
+{"formula": "BINOM.DIST.RANGE(10,1/0,1)", "excel": "#DIV/0!"}
+{"formula": "BINOM.DIST.RANGE(10,0.5,1,NA())", "excel": "#N/A"}
+{"formula": "BINOM.DIST.RANGE(10,0.5,1,FALSE)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(\"\",0.5,1)", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(1899,0.671,898)", "excel": 6.537670877343046e-71}
+{"formula": "BINOM.DIST.RANGE(0,0.75,0,0)", "excel": 1}
+{"formula": "BITLSHIFT(13,-53.9)", "excel": 0}
+{"formula": "BITRSHIFT(13,53)", "excel": 0}
+{"formula": "COMBINA(2147483645,2)", "excel": 2.3058430038449848e+18}
+{"formula": "COMBINA(2147483647,0)", "excel": 1}
+{"formula": "IMCOS(\"1E20i\")", "excel": "#NUM!"}
+{"formula": "IMCOS(\"0.5\")", "excel": "0.877582561890373"}
+{"formula": "IMCOSH(1E300)", "excel": "#NUM!"}
+{"formula": "IMCOSH(\"-0.006294+15.6778i\")", "excel": "-0.999564921396511-0.000189820075098765i"}
+{"formula": "IMCOT(\"0i\")", "excel": "#NUM!"}
+{"formula": "IMCOT(\"2.001+46.37i\")", "excel": "-8.02215367329971E-41-i"}
+{"formula": "IMCSC(\"x\")", "excel": "#NUM!"}
+{"formula": "IMCSC(\"0.0+1.27i\")", "excel": "-0.609752204706378i"}
+{"formula": "IMCSCH(\"134217728i\")", "excel": "#NUM!"}
+{"formula": "IMCSCH(\"-20.405-0.035i\")", "excel": "-2.74779945292872E-09+9.62122707385099E-11i"}
+{"formula": "IMEXP(\"1E20i\")", "excel": "#NUM!"}
+{"formula": "IMEXP(\"1E-300\")", "excel": "1"}
+{"formula": "IMSEC(1E300)", "excel": "#NUM!"}
+{"formula": "IMSEC(\"-0.8+13.1i\")", "excel": "2.84985179654823E-06-2.93431729158076E-06i"}
+{"formula": "IMSECH(\"x\")", "excel": "#NUM!"}
+{"formula": "IMSECH(\"13.237+0.0441i\")", "excel": "3.56329264670641E-06-1.57243154957679E-07i"}
+{"formula": "IMSIN(\"1E15i\")", "excel": "#NUM!"}
+{"formula": "IMSIN(\"1E-10\")", "excel": "0.0000000001"}
+{"formula": "IMSINH(\"x\")", "excel": "#NUM!"}
+{"formula": "IMSINH(\"-0.032415-4.3712i\")", "excel": "0.0108482104883831+0.942852615679076i"}
+{"formula": "IMTAN(\"i1\")", "excel": "#NUM!"}
+{"formula": "IMTAN(\" 1+i\")", "excel": "0.271752585319512+1.08392332733869i"}
+{"formula": "NUMBERVALUE(CHAR(160)&\"5\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"€5%\",\".\",\",\")", "excel": 0.05}
+{"formula": "NUMBERVALUE(\"5e-0\",\".\",\",\")", "excel": 5}
+{"formula": "PERMUTATIONA(1,10000000000.0)", "excel": "#NUM!"}
+{"formula": "PERMUTATIONA(10,23)", "excel": 1e+23}
+{"formula": "VALUE(\".\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"7%\")", "excel": 0.07}
+{"formula": "VALUE(\"1.5e2\")", "excel": 150}
+{"formula": "BINOM.DIST.RANGE(10,0.5,NA())", "excel": "#N/A"}
+{"formula": "BINOM.DIST.RANGE(-1,1.1,3)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(-1,\"x\",1)", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(192,0.14,59,127)", "excel": 2.1724670147376643e-09}
+{"formula": "BINOM.DIST.RANGE(5,0,5)", "excel": 0}
+{"formula": "BITLSHIFT(1,53.9)", "excel": 0}
+{"formula": "COMBINA(1,2147483646)", "excel": 1}
+{"formula": "IMCOS(\"1E300\")", "excel": "#NUM!"}
+{"formula": "IMCOS(\"1+i \")", "excel": "0.833730025131149-0.988897705762865i"}
+{"formula": "IMCOSH(\"710\")", "excel": "#NUM!"}
+{"formula": "IMCOSH(\"1+i \")", "excel": "0.833730025131149+0.988897705762865i"}
+{"formula": "IMCOT(\"x\")", "excel": "#NUM!"}
+{"formula": "IMCOT(\"-34.9277+0.9i\")", "excel": "-0.284712605099959-1.24181751510065i"}
+{"formula": "IMCSC(\"-0\")", "excel": "#NUM!"}
+{"formula": "IMCSC(\"4+3i\")", "excel": "-0.0754898329158637+0.0648774713706355i"}
+{"formula": "IMCSCH(\"0i\")", "excel": "#NUM!"}
+{"formula": "IMCSCH(\"30+40i\")", "excel": "-1.24819098490219E-13-1.39449760497733E-13i"}
+{"formula": "IMEXP(\"1E10i\")", "excel": "#NUM!"}
+{"formula": "IMEXP(\"0i\")", "excel": "1"}
+{"formula": "IMSEC(\"x\")", "excel": "#NUM!"}
+{"formula": "IMSEC(\"1E-300\")", "excel": "1"}
+{"formula": "IMSECH(\"1E300i\")", "excel": "#NUM!"}
+{"formula": "IMSECH(\"1.41+2.7798i\")", "excel": "-0.442766746349877-0.148713363297361i"}
+{"formula": "IMSIN(\"1E20i\")", "excel": "#NUM!"}
+{"formula": "IMSIN(\"-0\")", "excel": "0"}
+{"formula": "IMSINH(\"i1\")", "excel": "#NUM!"}
+{"formula": "IMSINH(\"-0.2997-0.646i\")", "excel": "-0.242908497429092-0.629235930013375i"}
+{"formula": "IMTAN(\"1E-10i\")", "excel": "0.0000000001i"}
+{"formula": "NUMBERVALUE(\"(5%%)\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(1.5)", "excel": 1.5}
+{"formula": "NUMBERVALUE(\"5€\",\".\",\",\")", "excel": 5}
+{"formula": "PERMUTATIONA(7,300)", "excel": 3.3838570200749116e+253}
+{"formula": "VALUE(\"(5%)%\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"1:30:15\")", "excel": 0.06267361111111111}
+{"formula": "VALUE(\"05\")", "excel": 5}
+{"formula": "BINOM.DIST.RANGE(1,-0.1,0)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(10,\"\",1)", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(10,0.001,0)", "excel": 0.9900448802097482}
+{"formula": "BINOM.DIST.RANGE(5,0.001,0,5)", "excel": 1}
+{"formula": "BITLSHIFT(0,-1E300)", "excel": 0}
+{"formula": "BITRSHIFT(0,-1E10)", "excel": 0}
+{"formula": "IMCOS(\"1E300i\")", "excel": "#NUM!"}
+{"formula": "IMCOS(\"-1\")", "excel": "0.54030230586814"}
+{"formula": "IMCOSH(\"711\")", "excel": "#NUM!"}
+{"formula": "IMCOSH(\"1E-300\")", "excel": "1"}
+{"formula": "IMCOT(\"0\")", "excel": "#NUM!"}
+{"formula": "IMCOT(\"0.029+4.2221i\")", "excel": "0.0000249535064715114-1.0004296577133i"}
+{"formula": "IMCSC(1E300)", "excel": "#NUM!"}
+{"formula": "IMCSC(\"-24.74+1.6364i\")", "excel": "0.163175131883025-0.365125742447383i"}
+{"formula": "IMCSCH(0)", "excel": "#NUM!"}
+{"formula": "IMCSCH(\"2\")", "excel": "0.275720564771783"}
+{"formula": "IMEXP(\"711\")", "excel": "#NUM!"}
+{"formula": "IMEXP(\"1e-5+1e-5i\")", "excel": "1.00001+0.0000100001000003333i"}
+{"formula": "IMSEC(\"0.5\")", "excel": "1.13949392732455"}
+{"formula": "IMSECH(\"1E15i\")", "excel": "#NUM!"}
+{"formula": "IMSECH(\"-i\")", "excel": "1.85081571768093"}
+{"formula": "IMSIN(\"710i\")", "excel": "#NUM!"}
+{"formula": "IMSIN(\"0.5+0.25i\")", "excel": "0.494485780933195+0.221688164149575i"}
+{"formula": "IMSINH(\"\")", "excel": "#NUM!"}
+{"formula": "IMSINH(\"1E-10i\")", "excel": "0.0000000001i"}
+{"formula": "IMTAN(\"3.14159265358979\")", "excel": "-3.2311393144413E-15"}
+{"formula": "NUMBERVALUE(REPT(\"0\",400)&\"5\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"1:30:15\",\".\",\",\")", "excel": 0.06267361111111111}
+{"formula": "NUMBERVALUE(\"€ 5\",\".\",\",\")", "excel": 5}
+{"formula": "PERMUTATIONA(10,308)", "excel": 1e+308}
+{"formula": "VALUE(\"%%\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"+5%\")", "excel": 0.05}
+{"formula": "VALUE(\"+.5e1\")", "excel": 5}
+{"formula": "BINOM.DIST.RANGE(0.5,-0.1,0.5)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(\"x\",NA(),1)", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(10,0.5,0)", "excel": 0.0009765625}
+{"formula": "BINOM.DIST.RANGE(1E6,0.001,1E6)", "excel": 0}
+{"formula": "BITLSHIFT(0,1E300)", "excel": 0}
+{"formula": "BITRSHIFT(0,1E10)", "excel": 0}
+{"formula": "IMCOS(\"134217728i\")", "excel": "#NUM!"}
+{"formula": "IMCOS(\"0\")", "excel": "1"}
+{"formula": "IMCOSH(\"1E20i\")", "excel": "#NUM!"}
+{"formula": "IMCOSH(\"0.0062+2.64i\")", "excel": "-0.876834742888119+0.00298111931188169i"}
+{"formula": "IMCOT(0)", "excel": "#NUM!"}
+{"formula": "IMCOT(\"4.7082+0.05i\")", "excel": "0.00417854962125524-0.0499592494275159i"}
+{"formula": "IMCSC(\"\")", "excel": "#NUM!"}
+{"formula": "IMCSC(\"2.41+4.059415i\")", "excel": "0.0230684366932054+0.0256793936517114i"}
+{"formula": "IMCSCH(\"\")", "excel": "#NUM!"}
+{"formula": "IMCSCH(COMPLEX(1,2))", "excel": "-0.221500930850509-0.6354937992539i"}
+{"formula": "IMEXP(\"1E15i\")", "excel": "#NUM!"}
+{"formula": "IMEXP(\"1\")", "excel": "2.71828182845905"}
+{"formula": "IMSEC(\"44.1+3.4i\")", "excel": "0.0662150363014824+0.00781246816924162i"}
+{"formula": "IMSECH(\"1E10i\")", "excel": "#NUM!"}
+{"formula": "IMSECH(\"1E-300\")", "excel": "1"}
+{"formula": "IMSIN(\"134217728i\")", "excel": "#NUM!"}
+{"formula": "IMSIN(\"710\")", "excel": "0.0000602887066915739"}
+{"formula": "IMSINH(\"710\")", "excel": "#NUM!"}
+{"formula": "IMSINH(\"20+20i\")", "excel": "98993606.6314622+221464630.483855i"}
+{"formula": "IMTAN(\"1e-5+1e-5i\")", "excel": "9.99999999933333E-06+0.0000100000000006667i"}
+{"formula": "NUMBERVALUE(\"5%%5\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"(5%)%\",\".\",\",\")", "excel": -0.0005}
+{"formula": "NUMBERVALUE(\"5\"&CHAR(9),\".\",\",\")", "excel": 5}
+{"formula": "VALUE(\"(%)\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"(%5)\")", "excel": -0.05}
+{"formula": "VALUE(\"-0\")", "excel": 0}
+{"formula": "BINOM.DIST.RANGE(0,1.1,0)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(10,0.5,\"\")", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(24,0.86,15,18)", "excel": 0.10772942799921112}
+{"formula": "BINOM.DIST.RANGE(1,1,0)", "excel": 0}
+{"formula": "BITRSHIFT(13,53.9)", "excel": 0}
+{"formula": "IMCOS(\"x\")", "excel": "#NUM!"}
+{"formula": "IMCOS(\"3.14159265358979\")", "excel": "-1"}
+{"formula": "IMCOSH(\"1E10i\")", "excel": "#NUM!"}
+{"formula": "IMCOSH(\"0i\")", "excel": "1"}
+{"formula": "IMCOT(\"1.5707963267949\")", "excel": "-3.49145625605507E-15"}
+{"formula": "IMCSC(\"0\")", "excel": "#NUM!"}
+{"formula": "IMCSC(\"3.14159265358979i\")", "excel": "-0.0865895375300472i"}
+{"formula": "IMCSCH(\"0\")", "excel": "#NUM!"}
+{"formula": "IMCSCH(\"-0.098-2.3i\")", "excel": "0.115606043177464+1.3245082581357i"}
+{"formula": "IMEXP(\"710\")", "excel": "#NUM!"}
+{"formula": "IMEXP(\"0.5+0.25i\")", "excel": "1.59746651911991+0.40790017007836i"}
+{"formula": "IMSEC(0)", "excel": "1"}
+{"formula": "IMSECH(\"134217728i\")", "excel": "#NUM!"}
+{"formula": "IMSECH(\"1+i\")", "excel": "0.498337030555187-0.591083841721045i"}
+{"formula": "IMSIN(\"1E300i\")", "excel": "#NUM!"}
+{"formula": "IMSIN(\"4+3i\")", "excel": "-7.61923172032141-6.548120040911i"}
+{"formula": "IMSINH(\"1E10i\")", "excel": "#NUM!"}
+{"formula": "IMSINH(\"3.14159265358979\")", "excel": "11.5487393572577"}
+{"formula": "IMTAN(\"-4-3j\")", "excel": "-0.00490825806749606-1.00070953606723j"}
+{"formula": "NUMBERVALUE(\"5\"&CHAR(160)&\"5\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"(%5)\",\".\",\",\")", "excel": -0.05}
+{"formula": "NUMBERVALUE(REPT(\"0\",254)&\"5\",\".\",\",\")", "excel": 5}
+{"formula": "VALUE(\"1.5 e 2\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"33.3%\")", "excel": 0.333}
+{"formula": "VALUE(\"-€5\")", "excel": -5}
+{"formula": "BINOM.DIST.RANGE(5,-0.1,3)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(-1,0.5,\"x\")", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(60,0.75,0)", "excel": 7.523163845262668e-37}
+{"formula": "BINOM.DIST.RANGE(3877,0.25,2379,3354)", "excel": 0}
+{"formula": "IMCOS(\"\")", "excel": "#NUM!"}
+{"formula": "IMCOS(\"1\")", "excel": "0.54030230586814"}
+{"formula": "IMCOSH(\"i1\")", "excel": "#NUM!"}
+{"formula": "IMCOSH(\"30.54584-0.00392i\")", "excel": "9222664805731.92-36153031219.3051i"}
+{"formula": "IMCOT(\"4.4+3.3i\")", "excel": "0.00158789824283515-0.997794400107402i"}
+{"formula": "IMCSC(0)", "excel": "#NUM!"}
+{"formula": "IMCSC(\"-18.329-0.4964i\")", "excel": "1.08783864984917+0.87148732026836i"}
+{"formula": "IMCSCH(\"1E10i\")", "excel": "#NUM!"}
+{"formula": "IMCSCH(\"0.019-34.19933i\")", "excel": "-0.144363497551438+2.84458346648501i"}
+{"formula": "IMEXP(\"134217728i\")", "excel": "#NUM!"}
+{"formula": "IMEXP(\"4+3i\")", "excel": "-54.0517588610782+7.70489137273115i"}
+{"formula": "IMSEC(\"1.9+4.254252i\")", "excel": "-0.00918860819849753+0.0268851021402858i"}
+{"formula": "IMSECH(\"1.0119+0.04492i\")", "excel": "0.642074679619784-0.0221236191011618i"}
+{"formula": "IMSIN(\"x\")", "excel": "#NUM!"}
+{"formula": "IMSIN(\"1+i \")", "excel": "1.29845758141598+0.634963914784736i"}
+{"formula": "IMSINH(\"1E20i\")", "excel": "#NUM!"}
+{"formula": "IMSINH(1)", "excel": "1.1752011936438"}
+{"formula": "IMTAN(\"0i\")", "excel": "0"}
+{"formula": "NUMBERVALUE(\".\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"+5\",\"+\",\",\")", "excel": 0.5}
+{"formula": "NUMBERVALUE(\"1.5 e 2\",\".\",\",\")", "excel": 150}
+{"formula": "VALUE(\"-5%%\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"%-5\")", "excel": -0.05}
+{"formula": "VALUE(\"5€\")", "excel": 5}
+{"formula": "BINOM.DIST.RANGE(60,0.5,5,3)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(10,0.5,1,\"\")", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(162,0.1,52,94)", "excel": 1.1527161806341213e-14}
+{"formula": "BINOM.DIST.RANGE(0.5,0.5,0.5)", "excel": 1}
+{"formula": "IMCOS(\"1E10i\")", "excel": "#NUM!"}
+{"formula": "IMCOS(\"-0\")", "excel": "1"}
+{"formula": "IMCOSH(\"x\")", "excel": "#NUM!"}
+{"formula": "IMCOSH(\"50%\")", "excel": "1.12762596520638"}
+{"formula": "IMCOT(\"4.153+3.42743i\")", "excel": "0.00189511477309323-0.999077611891155i"}
+{"formula": "IMCSC(\"1E10i\")", "excel": "0"}
+{"formula": "IMCSCH(\"-0\")", "excel": "#NUM!"}
+{"formula": "IMCSCH(\"-4+3i\")", "excel": "0.036275889628626-0.0051744731840194i"}
+{"formula": "IMEXP(\"x\")", "excel": "#NUM!"}
+{"formula": "IMEXP(\"0\")", "excel": "1"}
+{"formula": "IMSEC(\"0.5+0.25i\")", "excel": "1.08535860475161+0.145220628661436i"}
+{"formula": "IMSECH(\"-1.78352-45.1i\")", "excel": "0.156608531351185-0.303991943498892i"}
+{"formula": "IMSIN(\"1E300\")", "excel": "#NUM!"}
+{"formula": "IMSIN(\"2\")", "excel": "0.909297426825682"}
+{"formula": "IMSINH(\"1E300\")", "excel": "#NUM!"}
+{"formula": "IMSINH(\"-3.902634+0.0i\")", "excel": "-24.7562790093212"}
+{"formula": "IMTAN(\"0.5+0.25i\")", "excel": "0.504500702698564+0.312420692502589i"}
+{"formula": "NUMBERVALUE(\"(5)\",\".\",\"(\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"5e1\",\"e\",\",\")", "excel": 5.1}
+{"formula": "NUMBERVALUE(\"(€5)\",\".\",\",\")", "excel": -5}
+{"formula": "VALUE(\"5%%5\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"(€5)\")", "excel": -5}
+{"formula": "BINOM.DIST.RANGE(10.9,-0.1,10.9)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(10,0.5,\"x\")", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(1000,0.001,0)", "excel": 0.36769542477096406}
+{"formula": "BINOM.DIST.RANGE(4013,0.13787,2779)", "excel": 0}
+{"formula": "IMCOS(\"i\")", "excel": "1.54308063481524"}
+{"formula": "IMCOSH(\"\")", "excel": "#NUM!"}
+{"formula": "IMCOSH(\"2.61+1.38806i\")", "excel": "1.24229806623426+6.65015908778515i"}
+{"formula": "IMCOT(\"-4.48+36.19332i\")", "excel": "-3.27647685082164E-32-i"}
+{"formula": "IMCSC(\"4.63+0.04407i\")", "excel": "-1.00241674005197+0.00364555516529618i"}
+{"formula": "IMCSCH(\"x\")", "excel": "#NUM!"}
+{"formula": "IMCSCH(\"100\")", "excel": "7.44015195204167E-44"}
+{"formula": "IMEXP(\"i1\")", "excel": "#NUM!"}
+{"formula": "IMEXP(\"-0\")", "excel": "1"}
+{"formula": "IMSEC(\"0.143692-4.73i\")", "excel": "0.0174697624528033-0.00252729198950854i"}
+{"formula": "IMSECH(\"30+40i\")", "excel": "-1.24819098490219E-13-1.39449760497733E-13i"}
+{"formula": "IMSIN(\"0.5\")", "excel": "0.479425538604203"}
+{"formula": "IMSINH(\"711\")", "excel": "#NUM!"}
+{"formula": "IMSINH(\"4+3i\")", "excel": "-27.0168132580039+3.85373803791938i"}
+{"formula": "IMTAN(\"-i\")", "excel": "-0.761594155955765i"}
+{"formula": "NUMBERVALUE(\"5%%\",\"%\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"%(5)\",\".\",\",\")", "excel": -0.05}
+{"formula": "NUMBERVALUE(\"00\",\".\",\",\")", "excel": 0}
+{"formula": "VALUE(\"%€5\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"€ 5\")", "excel": 5}
+{"formula": "BINOM.DIST.RANGE(10,0.5,11,12)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(10,\"x\",1)", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(225,0.5,3,5)", "excel": 8.718457009649803e-59}
+{"formula": "BINOM.DIST.RANGE(5,0,3,5)", "excel": 0}
+{"formula": "IMCOS(\"1E-10\")", "excel": "1"}
+{"formula": "IMCOSH(\"1E300i\")", "excel": "#NUM!"}
+{"formula": "IMCOSH(\"2\")", "excel": "3.76219569108363"}
+{"formula": "IMCOT(\"39.497-2.54035i\")", "excel": "-0.00539343086898298+0.988876580907478i"}
+{"formula": "IMCSC(\"-3.1783+5.69958i\")", "excel": "0.000245699278245146+0.00669030683719983i"}
+{"formula": "IMCSCH(\"1E300i\")", "excel": "#NUM!"}
+{"formula": "IMCSCH(\"2.189-1.0784i\")", "excel": "0.103143268579839+0.197150119286642i"}
+{"formula": "IMEXP(\"-4-3j\")", "excel": "-0.0181323450702902-0.00258470310759978j"}
+{"formula": "IMSEC(\"1.5707963267949\")", "excel": "-286413440886091"}
+{"formula": "IMSECH(\"1.5707963267949\")", "excel": "0.398536815338385"}
+{"formula": "IMSIN(\"1+i\")", "excel": "1.29845758141598+0.634963914784736i"}
+{"formula": "IMSINH(1E300)", "excel": "#NUM!"}
+{"formula": "IMSINH(\"-4+3i\")", "excel": "27.0168132580039+3.85373803791938i"}
+{"formula": "IMTAN(\"0.5\")", "excel": "0.54630248984379"}
+{"formula": "NUMBERVALUE(REPT(\" \",400)&\"5\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(1/3)", "excel": 0.333333333333333}
+{"formula": "NUMBERVALUE(\"5 €\",\".\",\",\")", "excel": 5}
+{"formula": "VALUE(\"€5%\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"00\")", "excel": 0}
+{"formula": "BINOM.DIST.RANGE(225,1.1,3,5)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(1506,0.6915,1207)", "excel": 1.929814691425383e-22}
+{"formula": "BINOM.DIST.RANGE(225,1,0)", "excel": 0}
+{"formula": "IMCOS(\"30+40i\")", "excel": "18154259345893100+116284043740256000i"}
+{"formula": "IMCOSH(\"0.14+1.61737i\")", "excel": "-0.0470138405348313+0.140305475281654i"}
+{"formula": "IMCOT(\"20+20i\")", "excel": "6.33100933199241E-18-i"}
+{"formula": "IMCSC(\"-49.10981+0.454i\")", "excel": "0.95556181331556-0.179065640006414i"}
+{"formula": "IMCSCH(\"0.5+0.25i\")", "excel": "1.51734688627714-0.838407020847244i"}
+{"formula": "IMEXP(\"0.5\")", "excel": "1.64872127070013"}
+{"formula": "IMSEC(\"3.14159265358979i\")", "excel": "0.0862667383340547"}
+{"formula": "IMSECH(\"711\")", "excel": "0"}
+{"formula": "IMSIN(\"30+40i\")", "excel": "-116284043740256000+18154259345893100i"}
+{"formula": "IMSINH(\"0.01999+1.51644i\")", "excel": "0.00108612031239589+0.998722570171904i"}
+{"formula": "IMTAN(\"-1\")", "excel": "-1.5574077246549"}
+{"formula": "NUMBERVALUE(REPT(\",\",400)&\"5\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"33.3%%\",\".\",\",\")", "excel": 0.0033299999999999996}
+{"formula": "NUMBERVALUE(\"05\",\".\",\",\")", "excel": 5}
+{"formula": "VALUE(\"%%5\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"0\")", "excel": 0}
+{"formula": "BINOM.DIST.RANGE(1E10,1E-9,3,8)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(4103,0.832,3724)", "excel": 1.189237875567179e-44}
+{"formula": "BINOM.DIST.RANGE(5,1,5)", "excel": 1}
+{"formula": "IMCOS(\"1E-10i\")", "excel": "1"}
+{"formula": "IMCOSH(\"1E-10i\")", "excel": "1"}
+{"formula": "IMCOT(\"-0.005+2.798i\")", "excel": "-0.0000748068680491835-1.00745266355199i"}
+{"formula": "IMCSC(\"0.6+38.324i\")", "excel": "2.56390432309185E-17-3.74764855775938E-17i"}
+{"formula": "IMCSCH(1)", "excel": "0.850918128239322"}
+{"formula": "IMEXP(\"j\")", "excel": "0.54030230586814+0.841470984807897j"}
+{"formula": "IMSEC(\"0\")", "excel": "1"}
+{"formula": "IMSECH(\"100\")", "excel": "7.44015195204167E-44"}
+{"formula": "IMSIN(\"-1\")", "excel": "-0.841470984807897"}
+{"formula": "IMSINH(\"1+i \")", "excel": "0.634963914784736+1.29845758141598i"}
+{"formula": "IMTAN(\"1\")", "excel": "1.5574077246549"}
+{"formula": "NUMBERVALUE(\"5\"&CHAR(160)&\"5\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"33.3%\",\".\",\",\")", "excel": 0.33299999999999996}
+{"formula": "NUMBERVALUE(\"0\",\".\",\",\")", "excel": 0}
+{"formula": "VALUE(\"(5%%)\")", "excel": "#VALUE!"}
+{"formula": "VALUE(\"5 €\")", "excel": 5}
+{"formula": "BINOM.DIST.RANGE(10,0.5,-1)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(158,0.175,112,142)", "excel": 4.4479248132666245e-49}
+{"formula": "BINOM.DIST.RANGE(1E6,0.001,0,1E6)", "excel": 1}
+{"formula": "IMCOS(\"2i\")", "excel": "3.76219569108363"}
+{"formula": "IMCOSH(\"-4+3i\")", "excel": "-27.0349456030742-3.85115333481178i"}
+{"formula": "IMCOT(\"1E10i\")", "excel": "-i"}
+{"formula": "IMCSC(\"3.14159265358979\")", "excel": "309488357722796"}
+{"formula": "IMCSCH(\"710i\")", "excel": "-16586.8544023646i"}
+{"formula": "IMEXP(\" 1+i\")", "excel": "1.46869393991589+2.28735528717884i"}
+{"formula": "IMSEC(\"2i\")", "excel": "0.26580222883408"}
+{"formula": "IMSECH(\"2.847535+0.01958i\")", "excel": "0.115563945694667-0.0022478633703852i"}
+{"formula": "IMSIN(\"1E-300\")", "excel": "1E-300"}
+{"formula": "IMSINH(\"1\")", "excel": "1.1752011936438"}
+{"formula": "IMTAN(\"i\")", "excel": "0.761594155955765i"}
+{"formula": "NUMBERVALUE(\"\",\"x\",\"x\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(1E300)", "excel": 1e+300}
+{"formula": "NUMBERVALUE(\"-€5\",\".\",\",\")", "excel": -5}
+{"formula": "VALUE(\"%5%\")", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(10,-0.1,10)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(1134,0.7322,244,710)", "excel": 4.059213117897727e-15}
+{"formula": "BINOM.DIST.RANGE(742,0.9,55)", "excel": 0}
+{"formula": "IMCOS(\"0.5+0.25i\")", "excel": "0.905150150559607-0.121108796043812i"}
+{"formula": "IMCOSH(\"100\")", "excel": "1.34405857090807E+43"}
+{"formula": "IMCOT(\"0.5+0.25i\")", "excel": "1.43272107538799-0.887237040784096i"}
+{"formula": "IMCSC(COMPLEX(1,2,\"j\"))", "excel": "0.228375065599687-0.141363021612408j"}
+{"formula": "IMCSCH(\"3.14159265358979\")", "excel": "0.0865895375300472"}
+{"formula": "IMEXP(\"1.5707963267949i\")", "excel": "-3.49145625605507E-15+i"}
+{"formula": "IMSEC(COMPLEX(1,2,\"j\"))", "excel": "0.151176298265577+0.226973675393722j"}
+{"formula": "IMSECH(\"20+20i\")", "excel": "1.68223963991774E-09-3.76344082125065E-09i"}
+{"formula": "IMSIN(\"2i\")", "excel": "3.62686040784702i"}
+{"formula": "IMSINH(\"29.5015+4.0i\")", "excel": "-2121532500728.07-2456355480539.28i"}
+{"formula": "IMTAN(\"3.14159265358979i\")", "excel": "0.99627207622075i"}
+{"formula": "NUMBERVALUE(\"€\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"-.5\",\".\",\",\")", "excel": -0.5}
+{"formula": "NUMBERVALUE(\"5%5%\",\".\",\"%\")", "excel": 55}
+{"formula": "VALUE(\"12:00%\")", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(-1,0,3)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(21,0.68,13,15)", "excel": 0.5083798142157234}
+{"formula": "BINOM.DIST.RANGE(60,0,0,60)", "excel": 1}
+{"formula": "IMCOS(\"-4-3j\")", "excel": "-6.58066304055116+7.58155274274654j"}
+{"formula": "IMCOSH(\"0\")", "excel": "1"}
+{"formula": "IMCOT(\"1.21+2.041i\")", "excel": "0.0217359860907775-0.974741700512394i"}
+{"formula": "IMCSC(\"-0.000171-4.53i\")", "excel": "-3.68827698719064E-06+0.021563858045724i"}
+{"formula": "IMCSCH(\"0.047386-2.9385i\")", "excel": "-1.08152187934127+4.70363448420549i"}
+{"formula": "IMEXP(\"1E-10\")", "excel": "1.0000000001"}
+{"formula": "IMSEC(\"710\")", "excel": "1.00000000181736"}
+{"formula": "IMSECH(\"-27.07128-0.0014i\")", "excel": "3.50043524503518E-12-4.90061254478319E-15i"}
+{"formula": "IMSIN(\"-4+3i\")", "excel": "7.61923172032141-6.548120040911i"}
+{"formula": "IMSINH(\"1e-5+1e-5i\")", "excel": "9.99999999966667E-06+0.0000100000000003333i"}
+{"formula": "IMTAN(\"1+i\")", "excel": "0.271752585319512+1.08392332733869i"}
+{"formula": "NUMBERVALUE(\"%%5\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"7%%\",\".\",\",\")", "excel": 0.0007000000000000001}
+{"formula": "NUMBERVALUE(\"5\"&CHAR(10),\".\",\",\")", "excel": 5}
+{"formula": "VALUE(\"1%2%\")", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(10.9,-0.1,3)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(10.9,0.001,10.9)", "excel": 1.0000000000000024e-30}
+{"formula": "BINOM.DIST.RANGE(60,0.001,0,60)", "excel": 1}
+{"formula": "IMCOS(\"1.5707963267949\")", "excel": "-3.49145625605507E-15"}
+{"formula": "IMCOSH(COMPLEX(1,2))", "excel": "-0.64214812471552+1.06860742138278i"}
+{"formula": "IMCOT(\"1+i\")", "excel": "0.217621561854403-0.868014142895925i"}
+{"formula": "IMCSC(\"-0.66121-1.9001i\")", "excel": "-0.189773554360204+0.233238532052203i"}
+{"formula": "IMCSCH(\"-47.417944+0.021113i\")", "excel": "-5.10013616039231E-21-1.07695177253132E-22i"}
+{"formula": "IMEXP(\"30+40i\")", "excel": "-7127216643298.09+7962632849821.92i"}
+{"formula": "IMSEC(\"-25.820119-4.165217i\")", "excel": "0.0240045430945125+0.0196967230964208i"}
+{"formula": "IMSECH(\"j\")", "excel": "1.85081571768093"}
+{"formula": "IMSIN(\"20+20i\")", "excel": "221464630.483855+98993606.6314622i"}
+{"formula": "IMSINH(\"710i\")", "excel": "0.0000602887066915739i"}
+{"formula": "IMTAN(\"1.5707963267949\")", "excel": "-286413440886091"}
+{"formula": "NUMBERVALUE(REPT(\"0\",255)&\"5\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"%5%\",\".\",\",\")", "excel": 0.0005}
+{"formula": "NUMBERVALUE(\"1 5\",\" \",\".\")", "excel": 15}
+{"formula": "VALUE(\"5 % %\")", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(60,-0.1,5,3)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(202,0.5442,128,162)", "excel": 0.006230394204470987}
+{"formula": "BINOM.DIST.RANGE(60,1,3)", "excel": 0}
+{"formula": "IMCOS(\"0i\")", "excel": "1"}
+{"formula": "IMCOSH(\"4.3231-3.489924i\")", "excel": "-35.4524787652205+12.8696396647855i"}
+{"formula": "IMCOT(\"3.14159265358979i\")", "excel": "-1.00374187319732i"}
+{"formula": "IMCSC(\"2.02+3.2i\")", "excel": "0.0734065095624072+0.0352699172352351i"}
+{"formula": "IMCSCH(\"1E-10i\")", "excel": "-10000000000i"}
+{"formula": "IMEXP(\"1.5707963267949\")", "excel": "4.81047738096537"}
+{"formula": "IMSEC(\"-25.2717+3.049929i\")", "excel": "0.0936175789545857-0.0130347578165194i"}
+{"formula": "IMSECH(\"-23.763-0.2322i\")", "excel": "9.31269935081296E-11-2.20212906261018E-11i"}
+{"formula": "IMSIN(\"-i\")", "excel": "-1.1752011936438i"}
+{"formula": "IMSINH(\"0\")", "excel": "0"}
+{"formula": "IMTAN(\"1.5707963267949i\")", "excel": "0.917152335667275i"}
+{"formula": "NUMBERVALUE(\"1%2%\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"5%5\",\"%\",\",\")", "excel": 5.5}
+{"formula": "NUMBERVALUE(\"5\"&REPT(\"%\",200),\".\",\",\")", "excel": 0}
+{"formula": "VALUE(\"€\")", "excel": "#VALUE!"}
+{"formula": "BINOM.DIST.RANGE(0.5,1,3)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(10,0.5,FALSE)", "excel": 0.0009765625}
+{"formula": "BINOM.DIST.RANGE(60,0.75,0,60)", "excel": 1}
+{"formula": "IMCOS(\"100\")", "excel": "0.862318872287684"}
+{"formula": "IMCOSH(\"1\")", "excel": "1.54308063481524"}
+{"formula": "IMCOT(\"2.92+23.248i\")", "excel": "-5.49981395749134E-21-i"}
+{"formula": "IMCSC(-2.5)", "excel": "-1.67092154555868"}
+{"formula": "IMCSCH(\"-0.195383+0.040396i\")", "excel": "-4.87589931490275-1.02145741614243i"}
+{"formula": "IMEXP(\"-4+3i\")", "excel": "-0.0181323450702902+0.00258470310759978i"}
+{"formula": "IMSEC(\"30.73515+1.0i\")", "excel": "0.60409528293885-0.372636499666978i"}
+{"formula": "IMSECH(\"0.5\")", "excel": "0.886818883970074"}
+{"formula": "IMSIN(\"-4-3j\")", "excel": "7.61923172032141+6.548120040911j"}
+{"formula": "IMSINH(\"-3.987-17.748349i\")", "excel": "-12.1896292362262+24.0379126070944i"}
+{"formula": "IMTAN(\"4+3i\")", "excel": "0.00490825806749606+1.00070953606723i"}
+{"formula": "NUMBERVALUE(\"1:30 PM\",\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"%1.5%\",\".\",\",\")", "excel": 0.00015}
+{"formula": "NUMBERVALUE(\"5\"&REPT(\"%\",160),\".\",\",\")", "excel": 0}
+{"formula": "BINOM.DIST.RANGE(10,-0.1,3,5)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(102,0.06,59,72)", "excel": 6.846566659867572e-45}
+{"formula": "BINOM.DIST.RANGE(1E6,0.75,0)", "excel": 0}
+{"formula": "IMCOS(\"1.5707963267949i\")", "excel": "2.50917847865806"}
+{"formula": "IMCOSH(\"42.55+0.270278i\")", "excel": "1452581754010450000+402448600081797000i"}
+{"formula": "IMCOT(\"1E-300\")", "excel": "1E+300"}
+{"formula": "IMCSC(\"-0.037384-37.719i\")", "excel": "-3.10785706720188E-18+8.30946159623291E-17i"}
+{"formula": "IMCSCH(\"-10.95281+2.089i\")", "excel": "0.0000173448804187879-0.0000304200582432566i"}
+{"formula": "IMEXP(\"2i\")", "excel": "-0.416146836547142+0.909297426825682i"}
+{"formula": "IMSEC(1)", "excel": "1.85081571768093"}
+{"formula": "IMSECH(\"1\")", "excel": "0.648054273663885"}
+{"formula": "IMSIN(\"j\")", "excel": "1.1752011936438j"}
+{"formula": "IMSINH(\"-1.97753-2.272573i\")", "excel": "2.28742418408786-2.81165763266327i"}
+{"formula": "IMTAN(\"1E15i\")", "excel": "i"}
+{"formula": "NUMBERVALUE(\"5\",\".\",\".\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"-5%%\",\".\",\",\")", "excel": -0.0005}
+{"formula": "NUMBERVALUE(\"1.5e2\",\".\",\",\")", "excel": 150}
+{"formula": "BINOM.DIST.RANGE(1000,0,5,3)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(2187,0.5,1423)", "excel": 2.8537655243448316e-46}
+{"formula": "BINOM.DIST.RANGE(0,1,0)", "excel": 1}
+{"formula": "IMCOS(\"711\")", "excel": "0.540251573688821"}
+{"formula": "IMCOSH(\"5\")", "excel": "74.2099485247878"}
+{"formula": "IMCOT(\"0.049+1.06529i\")", "excel": "0.0298843962211857-1.26769036502546i"}
+{"formula": "IMCSC(\"-2.9999+2.19i\")", "excel": "-0.0327889460238276+0.224171324315492i"}
+{"formula": "IMCSCH(COMPLEX(1,2,\"j\"))", "excel": "-0.221500930850509-0.6354937992539j"}
+{"formula": "IMEXP(\"-i\")", "excel": "0.54030230586814-0.841470984807897i"}
+{"formula": "IMSEC(\"-1\")", "excel": "1.85081571768093"}
+{"formula": "IMSECH(\"2.284+0.50487i\")", "excel": "0.178194724110936-0.0964548891708061i"}
+{"formula": "IMSIN(\"1\")", "excel": "0.841470984807897"}
+{"formula": "IMSINH(\"-2.5376-21.1902i\")", "excel": "4.37459965112306-4.56957718621844i"}
+{"formula": "IMTAN(\"711\")", "excel": "1.55761426414757"}
+{"formula": "NUMBERVALUE(\"\",\"\",\"\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"+5%\",\".\",\",\")", "excel": 0.05}
+{"formula": "NUMBERVALUE(\"1 5\",\" \",\",\")", "excel": 15}
+{"formula": "BINOM.DIST.RANGE(1E6,-0.1,0)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(1000,0.5,3,5)", "excel": 7.738504839195595e-289}
+{"formula": "BINOM.DIST.RANGE(2284,0.75,145)", "excel": 0}
+{"formula": "IMCOS(\"710\")", "excel": "0.999999998182636"}
+{"formula": "IMCOSH(\"4.5731-0.0i\")", "excel": "48.4270933935392"}
+{"formula": "IMCOT(\"-1\")", "excel": "-0.642092615934331"}
+{"formula": "IMCSC(COMPLEX(1,2))", "excel": "0.228375065599687-0.141363021612408i"}
+{"formula": "IMCSCH(\"-0.9535-0.0i\")", "excel": "-0.905228995151832"}
+{"formula": "IMEXP(\"710i\")", "excel": "0.999999998182636+0.0000602887066915739i"}
+{"formula": "IMSEC(\"100\")", "excel": "1.15966382290469"}
+{"formula": "IMSECH(\"4.48243-14.6i\")", "excel": "-0.0100986754785156+0.0202333742043006i"}
+{"formula": "IMSIN(\"3.14159265358979i\")", "excel": "11.5487393572577i"}
+{"formula": "IMSINH(\"1E-300\")", "excel": "1E-300"}
+{"formula": "IMTAN(\"0\")", "excel": "0"}
+{"formula": "NUMBERVALUE(\"5\"&REPT(\"%\",300),\".\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(-5%)", "excel": -0.05}
+{"formula": "NUMBERVALUE(\"5\"&CHAR(160)&\"5\",\".\",CHAR(160))", "excel": 55}
+{"formula": "BINOM.DIST.RANGE(-1,-0.1,3)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(10,0.5,\"5\")", "excel": 0.24609375000000008}
+{"formula": "BINOM.DIST.RANGE(10.9,0,10.9)", "excel": 0}
+{"formula": "IMCOS(\"20+20i\")", "excel": "98993606.6314622-221464630.483855i"}
+{"formula": "IMCOSH(\"1E-10\")", "excel": "1"}
+{"formula": "IMCOT(\"0.751106+43.04336i\")", "excel": "8.18503071373465E-38-i"}
+{"formula": "IMCSC(\"-0.96+27.05i\")", "excel": "-2.92920477733147E-12-2.05075045704236E-12i"}
+{"formula": "IMCSCH(\"-36.193816+0.0i\")", "excel": "-3.82168975274799E-16"}
+{"formula": "IMEXP(\"100\")", "excel": "2.68811714181614E+43"}
+{"formula": "IMSEC(\"0i\")", "excel": "1"}
+{"formula": "IMSECH(\"1e-5+1e-5i\")", "excel": "1-0.0000000001i"}
+{"formula": "IMSIN(\"0\")", "excel": "0"}
+{"formula": "IMSINH(\"1.13713+25.989412i\")", "excel": "0.915979851640336+1.29919644528825i"}
+{"formula": "IMTAN(\"1E-10\")", "excel": "0.0000000001"}
+{"formula": "NUMBERVALUE(\"(5)\",\"(\",\",\")", "excel": "#VALUE!"}
+{"formula": "NUMBERVALUE(\"152\",\"5\",\",\")", "excel": 1.2}
+{"formula": "NUMBERVALUE(\"1e5%\",\".\",\",\")", "excel": 1000}
+{"formula": "BINOM.DIST.RANGE(10,1.1,0,10)", "excel": "#NUM!"}
+{"formula": "BINOM.DIST.RANGE(27,0.1564,8)", "excel": 0.031394710769790224}
+{"formula": "BINOM.DIST.RANGE(632,0.7616,8,563)", "excel": 1}
+{"formula": "IMCOS(\"4+3i\")", "excel": "-6.58066304055116+7.58155274274654i"}
+{"formula": "IMCOT(\"4+3i\")", "excel": "0.00490118239430447-0.999266927805902i"}
+{"formula": "IMCOT(\"-4-3j\")", "excel": "-0.00490118239430447+0.999266927805902j"}
+{"formula": "IMCOT(\"3.085-0.003187i\")", "excel": "-17.5954087978565+0.993006265045471i", "cellwright": "-17.5954087978563+0.993006265045455i", "why": "Excel loses digits next to a pole"}
+{"formula": "IMCOT(\"0.02079-0.025i\")", "excel": "19.6577756236509+23.6551650641122i", "cellwright": "19.6577756236535+23.6551650641154i", "why": "Excel loses digits next to a pole"}
+{"formula": "IMCOT(\"1E-10i\")", "excel": "#NUM!", "cellwright": "-10000000000i", "why": "Excel takes the point next to a pole for the pole"}
+{"formula": "IMCSC(\"0.5+0.25i\")", "excel": "1.68386126821572-0.754909701405045i"}
+{"formula": "IMCSC(\"-0.02491+0.028738i\")", "excel": "-17.226448632523-19.8641136510679i", "cellwright": "-17.2264486325238-19.8641136510688i", "why": "Excel loses digits next to a pole"}
+{"formula": "IMCSC(\"3.8+0.035022i\")", "excel": "-1.63002624281269+0.0737676963221917i"}
+{"formula": "IMCSC(\"-0.047+0.0114i\")", "excel": "-20.1022359263371-4.87205963603709i", "cellwright": "-20.1022359263366-4.87205963603697i", "why": "Excel loses digits next to a pole"}
+{"formula": "IMCSC(\"1E-10i\")", "excel": "#NUM!", "cellwright": "-10000000000i", "why": "Excel takes the point next to a pole for the pole"}
+{"formula": "IMCSCH(\"-1.419308-2.35i\")", "excel": "0.318505295378908+0.362554697301502i"}
+{"formula": "IMCSCH(\"0.0268+1.317i\")", "excel": "0.00717705802084003-1.03267313332833i"}
+{"formula": "IMCSCH(\" 1+i\")", "excel": "0.303931001628426-0.621518017170429i"}
+{"formula": "IMCSCH(\"0.79224+0.038i\")", "excel": "1.13632006026476-0.0654881343596178i"}
+{"formula": "IMSEC(\"-4+3i\")", "excel": "-0.0652940278579471+0.0752249603027732i"}
+{"formula": "IMSEC(\"-38.095+0.02i\")", "excel": "1.08353698144349-0.00905618112780024i"}
+{"formula": "IMSEC(\"-0.007771+3.128076i\")", "excel": "0.0874336264304939-0.000676858135927119i"}
+{"formula": "IMSEC(\"4+3i\")", "excel": "-0.0652940278579471-0.0752249603027732i"}
+{"formula": "IMSECH(\"3.1206-4.2i\")", "excel": "-0.0434430652735587-0.0769319654322569i"}
+{"formula": "IMSECH(\"-4.1425+2.584i\")", "excel": "-0.0269554222011048+0.0168009490103892i"}
+{"formula": "IMSECH(\"-0.01792+0.008i\")", "excel": "0.999871433450937+0.000143329284787308i"}
+{"formula": "IMSECH(\"-0.0231-22.94i\")", "excel": "-1.71415631858672+0.0552277478181547i"}
+{"formula": "COS(1801.69930171236)", "excel": -0.004085110024188764}
+{"formula": "COS(PI()*-264/4)", "excel": 1}
+{"formula": "COT(PI()*40/1)", "excel": -204056903470238.4}
+{"formula": "COT(PI()*114/6)", "excel": -170053689974829}
+{"formula": "CSC(2618.51730889121)", "excel": -1.000000014091156}
+{"formula": "CSC(-1396.43793452064)", "excel": -1}
+{"formula": "SEC(PI()*42/8)", "excel": -1.4142135623730954}
+{"formula": "SEC(PI()*-156/6)", "excel": 1}
+{"formula": "SIN(-0.273448977722171)", "excel": -0.2700538680062464}
+{"formula": "SIN(PI()*13/2)", "excel": 1}
+{"formula": "TAN(-3.175246828593)", "excel": -0.03366688637409337}
+{"formula": "TAN(PI()*0/3)", "excel": 0}
+{"formula": "COS(-6.09601560391471)", "excel": 0.9825348279085516}
+{"formula": "COS(-2673.49534820486)", "excel": -1}
+{"formula": "COT(4.57402310442323)", "excel": 0.13925570113712013}
+{"formula": "COT(PI()*36/3)", "excel": -680189678234128}
+{"formula": "CSC(1859.8131868626)", "excel": -103.47776205965512}
+{"formula": "CSC(2731.61481229632)", "excel": -1}
+{"formula": "SEC(-0.0135504249881144)", "excel": 1.0000918140329762}
+{"formula": "SEC(PI()*-34/2)", "excel": -1}
+{"formula": "SIN(2073.45079306829)", "excel": -0.0003583009660305482}
+{"formula": "SIN(2926.39355681889)", "excel": -1}
+{"formula": "TAN(-2181.83609792344)", "excel": 187671435.28598747}
+{"formula": "COS(-343215.38616587)", "excel": -0.8917284810656878}
+{"formula": "COS(936.194610769756)", "excel": 1}
+{"formula": "COT(PI()*207/2)", "excel": 3.577292542050747e-14}
+{"formula": "COT(PI()*64/4)", "excel": -510142258675596}
+{"formula": "CSC(662.876049907446)", "excel": 2923616286911.354}
+{"formula": "CSC(PI()*-95/2)", "excel": 1}
+{"formula": "SEC(2169.26972730375)", "excel": 489256395649.01227}
+{"formula": "SEC(PI()*250/2)", "excel": -1}
+{"formula": "SIN(-6.67570693492725)", "excel": -0.38251948026726984}
+{"formula": "SIN(-469.668101711735)", "excel": 1}
+{"formula": "TAN(0.0992334963853194)", "excel": 0.09956051142997178}
+{"formula": "COS(1463.98221313218)", "excel": 0.9999999993317075}
+{"formula": "COS(PI()*198/2)", "excel": -1}
+{"formula": "COT(PI()*-200/8)", "excel": -2041472341047980.5}
+{"formula": "CSC(5.76245634760363)", "excel": -2.009999300814881}
+{"formula": "CSC(2009.04850197063)", "excel": -1}
+{"formula": "SEC(2.83690879345663)", "excel": -1.0482819376884136}
+{"formula": "SEC(PI()*-191/1)", "excel": -1}
+{"formula": "SIN(9.36283656600243)", "excel": 0.06190179356416788}
+{"formula": "SIN(1079.13707650809)", "excel": -1}
+{"formula": "TAN(3.92191906560095)", "excel": 0.989907596852431}
+{"formula": "COS(-3.66069762009333)", "excel": -0.8682635563869473}
+{"formula": "COS(PI()*-78/3)", "excel": 1}
+{"formula": "COT(0.000536936192540752)", "excel": 1862.4185104153555}
+{"formula": "CSC(4.91934764877723)", "excel": -1.0218049224367414}
+{"formula": "CSC(-1525.24323331784)", "excel": 1}
+{"formula": "SEC(-14321.9267983266)", "excel": -1.20678595226073}
+{"formula": "SEC(PI()*190/1)", "excel": 1}
+{"formula": "SIN(PI()*73/3)", "excel": 0.866025403784433}
+{"formula": "SIN(PI()*-91/2)", "excel": 1}
+{"formula": "TAN(PI()*85/3)", "excel": 1.7320508075688872}
+{"formula": "COS(-104765.548952666)", "excel": 0.960261342034983}
+{"formula": "COS(1259.77865408687)", "excel": -1}
+{"formula": "COT(6.53731393002244)", "excel": 3.849938715826854}
+{"formula": "CSC(-2824.29179557722)", "excel": -242650446201.90616}
+{"formula": "CSC(677.013216849976)", "excel": -1}
+{"formula": "SEC(-0.240018799779429)", "excel": 1.0295125143956758}
+{"formula": "SEC(-2956.23868702799)", "excel": -1}
+{"formula": "SIN(10986.1945435453)", "excel": -0.045018721444413504}
+{"formula": "SIN(2838.4289625116)", "excel": -1}
+{"formula": "TAN(318.869514217811)", "excel": 467.26246548259263}
+{"formula": "COS(1547.23438189388)", "excel": -9.068568694375542e-10}
+{"formula": "COS(1046.1503536454)", "excel": -1}
+{"formula": "COT(-2.02129436587029)", "excel": 0.4836694660871739}
+{"formula": "CSC(6.91985610489361)", "excel": 1.6820241138547787}
+{"formula": "CSC(PI()*192/1)", "excel": -42511854889633}
+{"formula": "SEC(1608.4954359244)", "excel": 1.0000000000036817}
+{"formula": "SEC(PI()*-234/2)", "excel": -1}
+{"formula": "SIN(-890.641499139147)", "excel": 0.9999999998352241}
+{"formula": "SIN(3089.75637480559)", "excel": -1}
+{"formula": "TAN(-519.933306626827)", "excel": -3603.0544986217965}
+{"formula": "COS(-22273795.0599015)", "excel": -0.8601043518549041}
+{"formula": "COS(PI()*-222/1)", "excel": 1}
+{"formula": "COT(PI()*-134/8)", "excel": 0.9999999999999942}
+{"formula": "CSC(1504.81546157543)", "excel": 134.7813158085439}
+{"formula": "CSC(2357.76528651915)", "excel": 1}
+{"formula": "SEC(1.1570396934743)", "excel": 2.487241731590959}
+{"formula": "SEC(678.584013175552)", "excel": 1}
+{"formula": "SIN(1382.30076758219)", "excel": 2.6809943657474244e-09}
+{"formula": "SIN(-227.76546738406)", "excel": -1}
+{"formula": "TAN(-314317.536759132)", "excel": -2.5107517681703224}
+{"formula": "COS(2.82807619725247)", "excel": -0.9512549587033986}
+{"formula": "COS(1991.76974238063)", "excel": 1}
+{"formula": "COT(-568.628270302572)", "excel": -354683512.9493408}
+{"formula": "CSC(-2979.80063184324)", "excel": -1.0000000000000038}
+{"formula": "CSC(PI()*-132/8)", "excel": -1}
+{"formula": "SEC(PI()*17/6)", "excel": -1.1547005383792512}
+{"formula": "SEC(1432.56625003315)", "excel": 1}
+{"formula": "SIN(PI()*-96/3)", "excel": 3.920475055707584e-15}
+{"formula": "SIN(PI()*78/4)", "excel": -1}
+{"formula": "TAN(22077.4741820019)", "excel": 14.641932820018436}
+{"formula": "COS(-0.00244956529171893)", "excel": 0.999996999816441}
+{"formula": "COS(PI()*-212/1)", "excel": 1}
+{"formula": "COT(-757.123829512242)", "excel": 345041524.4643295}
+{"formula": "CSC(-2122.14581521597)", "excel": 1.000000000248287}
+{"formula": "CSC(-2571.39358696325)", "excel": -1}
+{"formula": "SEC(PI()*-125/3)", "excel": 2.0000000000000133}
+{"formula": "SEC(PI()*-114/4)", "excel": 113369126649886}
+{"formula": "SIN(PI()*-72/8)", "excel": -1.102633609417758e-15}
+{"formula": "SIN(PI()*159/2)", "excel": -1}
+{"formula": "TAN(-5.6168137914887)", "excel": 0.7863651150568967}
+{"formula": "COS(-1847.25648026919)", "excel": 0.9999999999999991}
+{"formula": "COS(-2265.08830323824)", "excel": -1}
+{"formula": "COT(0.00209628639108503)", "excel": 477.03335739179744}
+{"formula": "CSC(0.000693246166372318)", "excel": 1442.4891598481836}
+{"formula": "CSC(-1506.39367739234)", "excel": 1}
+{"formula": "SEC(-2.01209150039845)", "excel": -2.341312193044451}
+{"formula": "SEC(PI()*-41/1)", "excel": -1}
+{"formula": "SIN(-5.72348190159524)", "excel": 0.5309348834262481}
+{"formula": "SIN(-1685.46445865115)", "excel": -1}
+{"formula": "TAN(-110.083162761831)", "excel": -0.1281139833265321}
+{"formula": "COS(2277.65462234466)", "excel": -0.999999998673466}
+{"formula": "COS(PI()*0/1)", "excel": 1}
+{"formula": "COT(-127.23450247024)", "excel": -1.4662367901849965e-10}
+{"formula": "CSC(-11025.1257686369)", "excel": 1.0447202762344665}
+{"formula": "CSC(-1566.08393781326)", "excel": -1}
+{"formula": "SEC(61.0506934175586)", "excel": -4.788922688144276}
+{"formula": "SEC(PI()*132/1)", "excel": 1}
+{"formula": "SIN(129.457039523697)", "excel": -0.606571252316732}
+{"formula": "SIN(-2078.16354035558)", "excel": 1}
+{"formula": "TAN(PI()*-271/8)", "excel": 0.4142135623731067}
+{"formula": "COS(-1.76158988814516)", "excel": -0.18963811603553296}
+{"formula": "COS(PI()*256/4)", "excel": 1}
+{"formula": "COT(PI()*-47/6)", "excel": 1.7320508075688756}
+{"formula": "CSC(-7907.36047073359)", "excel": -35.417538387561166}
+{"formula": "CSC(-1204.80078265168)", "excel": 1}
+{"formula": "SEC(118824.046639831)", "excel": -1.0914613620532492}
+{"formula": "SEC(PI()*-42/1)", "excel": 1}
+{"formula": "SIN(1250.35387612874)", "excel": 2.3031355468605685e-12}
+{"formula": "SIN(-1506.39367739627)", "excel": 1}
+{"formula": "TAN(2486.57058531632)", "excel": 700544153947.2188}
+{"formula": "COS(595.331807855266)", "excel": 1.7395904595290945e-13}
+{"formula": "COS(PI()*-174/6)", "excel": -1}
+{"formula": "COT(-2.67588031970963)", "excel": 1.9897188166235582}
+{"formula": "CSC(PI()*-230/6)", "excel": -1.154700538379246}
+{"formula": "CSC(PI()*86/4)", "excel": -1}
+{"formula": "SEC(-2.29648518060561)", "excel": -1.506816327839298}
+{"formula": "SEC(PI()*-272/2)", "excel": 1}
+{"formula": "SIN(-4.26161600470302)", "excel": 0.9001106156012372}
+{"formula": "SIN(PI()*183/2)", "excel": -1}
+{"formula": "TAN(PI()*-219/6)", "excel": 226757763659613.4}
+{"formula": "COS(PI()*13/4)", "excel": -0.7071067811865471}
+{"formula": "COS(-1225.22113490002)", "excel": 1}
+{"formula": "COT(5.67446774173724)", "excel": -1.4346961818973474}
+{"formula": "CSC(-7258.04635279339)", "excel": -1.2145216174507516}
+{"formula": "CSC(2769.31392414267)", "excel": -1}
+{"formula": "SEC(-3045.77407757917)", "excel": -13134624.538448006}
+{"formula": "SEC(2516.41571552542)", "excel": -1}
+{"formula": "SIN(92.6769374331683)", "excel": -0.9999999989489928}
+{"formula": "SIN(-1170.24326346222)", "excel": -1}
+{"formula": "TAN(-0.000832601078722591)", "excel": -0.0008326012711158155}
+{"formula": "COS(456618.920995005)", "excel": 0.5443633603562481}
+{"formula": "COS(PI()*177/3)", "excel": -1}
+{"formula": "COT(PI()*-291/4)", "excel": 0.9999999999999662}
+{"formula": "CSC(0.00150010131771059)", "excel": 666.6218896313816}
+{"formula": "CSC(3102.32274541994)", "excel": -1}
+{"formula": "SEC(951.902573846786)", "excel": -1.0000000000000182}
+{"formula": "SEC(PI()*124/2)", "excel": 1}
+{"formula": "SIN(-0.0377414922153554)", "excel": -0.03773253289593815}
+{"formula": "SIN(PI()*-258/4)", "excel": -1}
+{"formula": "TAN(997.696615675503)", "excel": -4.069641681475584}
+{"formula": "COS(PI()*218/4)", "excel": 1.9111556955053732e-14}
+{"formula": "COS(-1259.77865408856)", "excel": -1}
+{"formula": "COT(-0.0029086018013202)", "excel": -343.8068351454536}
+{"formula": "CSC(PI()*-160/1)", "excel": 51014225867559.6}
+{"formula": "CSC(PI()*-257/2)", "excel": -1}
+{"formula": "SEC(-2675.06614453171)", "excel": 901769906195.9326}
+{"formula": "SEC(PI()*-90/2)", "excel": -1}
+{"formula": "SIN(PI()*-250/1)", "excel": 8.036670287592251e-14}
+{"formula": "SIN(739.845069920949)", "excel": -1}
+{"formula": "TAN(-1399.60144275943)", "excel": 45.62232261504238}
+{"formula": "COS(-0.682340186794255)", "excel": 0.7760990977853918}
+{"formula": "COS(PI()*-68/4)", "excel": -1}
+{"formula": "COT(-3.39663812277958)", "excel": -3.835483367618137}
+{"formula": "CSC(-21.9536795109323)", "excel": -26.694929490475275}
+{"formula": "CSC(1041.437964665)", "excel": -1}
+{"formula": "SEC(0.599319080947348)", "excel": 1.2110644308922034}
+{"formula": "SEC(PI()*-216/4)", "excel": 1}
+{"formula": "SIN(351070.477887094)", "excel": -0.5975491782431953}
+{"formula": "SIN(-1135.68574427303)", "excel": 1}
+{"formula": "TAN(PI()*-178/2)", "excel": -6.8597471453157866e-15}
+{"formula": "COS(PI()*126/8)", "excel": 0.707106781186548}
+{"formula": "COS(1737.30073743516)", "excel": -1}
+{"formula": "COT(2175.80647358937)", "excel": -0.2591385418511243}
+{"formula": "CSC(PI()*15/4)", "excel": -1.4142135623730931}
+{"formula": "CSC(PI()*212/8)", "excel": 1}
+{"formula": "SEC(PI()*266/8)", "excel": -1.4142135623730905}
+{"formula": "SEC(PI()*-198/6)", "excel": -1}
+{"formula": "SIN(-1847.2564803108)", "excel": -1.6190529819604116e-12}
+{"formula": "SIN(-171.216799620645)", "excel": -1}
+{"formula": "TAN(PI()*211/1)", "excel": -9.816366469683757e-16}
+{"formula": "COS(PI()*-127/2)", "excel": -2.4506221704689857e-15}
+{"formula": "COS(PI()*-78/2)", "excel": -1}
+{"formula": "COT(-1253.49546877351)", "excel": 113411874.77036485}
+{"formula": "CSC(67003.2625654195)", "excel": -1.7078150683888376}
+{"formula": "CSC(PI()*201/2)", "excel": 1}
+{"formula": "SEC(0.0203380425531671)", "excel": 1.0002068536381774}
+{"formula": "SEC(-2224.24759874157)", "excel": 1}
+{"formula": "SIN(4.31240356923553)", "excel": -0.9210666750709783}
+{"formula": "SIN(PI()*-238/4)", "excel": 1}
+{"formula": "TAN(-1.06813690870317)", "excel": -1.818973455190834}
+{"formula": "COS(-1119.9777810095)", "excel": -4.738659975154179e-09}
+{"formula": "COS(PI()*274/1)", "excel": 1}
+{"formula": "COT(-6.45314242558451e-05)", "excel": -15496.32617199396}
+{"formula": "CSC(7.15511046775961)", "excel": 1.3062181353515119}
+{"formula": "CSC(2002.76531666423)", "excel": -1}
+{"formula": "SEC(6060.95508605643)", "excel": -1.4703085833115668}
+{"formula": "SEC(-2484.99978898953)", "excel": -1}
+{"formula": "SIN(-0.0180220577904396)", "excel": -0.01802108222853984}
+{"formula": "SIN(PI()*-148/8)", "excel": -1}
+{"formula": "TAN(PI()*-274/1)", "excel": -1.958069123508821e-15}
+{"formula": "COS(2499.13695590332)", "excel": -2.7360435455778782e-08}
+{"formula": "COS(2368.7608608067)", "excel": 1}
+{"formula": "COT(0.000564429186399955)", "excel": 1771.701247741575}
+{"formula": "CSC(PI()*-136/4)", "excel": -340145007997299.6}
+{"formula": "CSC(-1949.35824155247)", "excel": -1}
+{"formula": "SEC(2.33734635936769)", "excel": -1.441640242701512}
+{"formula": "BINOM.DIST.RANGE(4,0.5,1,2)", "excel": 0.625}
+{"formula": "DECIMAL(\"1h \",16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"Fh\",16)", "excel": 15}
+{"formula": "IMSIN(TRUE)", "excel": "#VALUE!"}
+{"formula": "DECIMAL(\"1bb\",2)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"01h\",16)", "excel": 1}
+{"formula": "DECIMAL(\"00b\",2)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"0xh\",16)", "excel": 0}
+{"formula": "DECIMAL(\"Fhh\",16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"x0h\",16)", "excel": 0}
+{"formula": "DECIMAL(\"00h\",16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"0Fh\",16)", "excel": 15}
+{"formula": "DECIMAL(\"0x 1\",16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"00\",16)", "excel": 0}
+{"formula": "DECIMAL(\"0 x1\",16)", "excel": "#NUM!"}
+{"formula": "DECIMAL(\"10b\",2)", "excel": 2}
+{"formula": "DECIMAL(\"01b\",2)", "excel": 1}
+{"formula": "DECIMAL(\"0\",16)", "excel": 0}
+{"formula": "DECIMAL(\"0x0h\",16)", "excel": 0}
+{"formula": "DECIMAL(\"00x1\",16)", "excel": 1}
+{"formula": "DECIMAL(\"1h\",16)", "excel": 1}
+{"formula": "DECIMAL(\"1b\",2)", "excel": 1}
+{"formula": "DECIMAL(\" 0x1\",16)", "excel": 1}
+{"formula": "DECIMAL(\"0X1\",16)", "excel": 1}
+{"formula": "DECIMAL(\" 1h\",16)", "excel": 1}
+{"formula": "DECIMAL(\"10h\",16)", "excel": 16}
+{"formula": "DECIMAL(\"xh\",16)", "excel": 0}
+{"formula": "BAHTTEXT(5)", "excel": "ห้าบาทถ้วน"}
+{"formula": "BAHTTEXT(101)", "excel": "หนึ่งร้อยเอ็ดบาทถ้วน"}
+{"formula": "BAHTTEXT(11000000)", "excel": "สิบเอ็ดล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(-0.001)", "excel": "ลบศูนย์บาทถ้วน"}
+{"formula": "BAHTTEXT(1.873787E41)", "excel": "หนึ่งแสนแปดหมื่นเจ็ดพันสามร้อยเจ็ดสิบแปดล้านเจ็ดแสนล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(4.5234476289E47)", "excel": "สี่แสนห้าหมื่นสองพันสามร้อยสี่สิบสี่ล้านเจ็ดแสนหกหมื่นสองพันแปดร้อยเก้าสิบล้านล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(0.72)", "excel": "เจ็ดสิบสองสตางค์"}
+{"formula": "BAHTTEXT(-1.25)", "excel": "ลบหนึ่งบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(2000000.5)", "excel": "สองล้านบาทห้าสิบสตางค์"}
+{"formula": "BAHTTEXT(-99.25)", "excel": "ลบเก้าสิบเก้าบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(1000000000.01)", "excel": "หนึ่งพันล้านบาทหนึ่งสตางค์"}
+{"formula": "BAHTTEXT(-100000.25)", "excel": "ลบหนึ่งแสนบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(5.5272979165E6)", "excel": "ห้าล้านห้าแสนสองหมื่นเจ็ดพันสองร้อยเก้าสิบเจ็ดบาทเก้าสิบสองสตางค์"}
+{"formula": "BAHTTEXT(\"abc\")", "excel": "#VALUE!"}
+{"formula": "BAHTTEXT(2)", "excel": "สองบาทถ้วน"}
+{"formula": "BAHTTEXT(11)", "excel": "สิบเอ็ดบาทถ้วน"}
+{"formula": "BAHTTEXT(100001)", "excel": "หนึ่งแสนเอ็ดบาทถ้วน"}
+{"formula": "BAHTTEXT(-0.004)", "excel": "ลบศูนย์บาทถ้วน"}
+{"formula": "BAHTTEXT(8.04862E57)", "excel": "แปดพันสี่สิบแปดล้านหกแสนสองหมื่นล้านล้านล้านล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(2.5140962898E14)", "excel": "สองร้อยห้าสิบเอ็ดล้านสี่แสนเก้าพันหกร้อยยี่สิบแปดล้านเก้าแสนแปดหมื่นบาทถ้วน"}
+{"formula": "BAHTTEXT(0.16)", "excel": "สิบหกสตางค์"}
+{"formula": "BAHTTEXT(-9.25)", "excel": "ลบเก้าบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(10000.5)", "excel": "หนึ่งหมื่นบาทห้าสิบสตางค์"}
+{"formula": "BAHTTEXT(-110.25)", "excel": "ลบหนึ่งร้อยสิบบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(6556249918.67)", "excel": "หกพันห้าร้อยห้าสิบหกล้านสองแสนสี่หมื่นเก้าพันเก้าร้อยสิบแปดบาทหกสิบเจ็ดสตางค์"}
+{"formula": "BAHTTEXT(-1000001.25)", "excel": "ลบหนึ่งล้านเอ็ดบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(1.70052684462E4)", "excel": "หนึ่งหมื่นเจ็ดพันห้าบาทยี่สิบเจ็ดสตางค์"}
+{"formula": "BAHTTEXT(NA())", "excel": "#N/A"}
+{"formula": "BAHTTEXT(9)", "excel": "เก้าบาทถ้วน"}
+{"formula": "BAHTTEXT(1010)", "excel": "หนึ่งพันสิบบาทถ้วน"}
+{"formula": "BAHTTEXT(99.995)", "excel": "หนึ่งร้อยบาทถ้วน"}
+{"formula": "BAHTTEXT(8.23229823E45)", "excel": "แปดพันสองร้อยสามสิบสองล้านสองแสนเก้าหมื่นแปดพันสองร้อยสามสิบล้านล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(3.4757995518E53)", "excel": "สามแสนสี่หมื่นเจ็ดพันห้าร้อยเจ็ดสิบเก้าล้านเก้าแสนห้าหมื่นห้าพันหนึ่งร้อยแปดสิบล้านล้านล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(0.98)", "excel": "เก้าสิบแปดสตางค์"}
+{"formula": "BAHTTEXT(-5.25)", "excel": "ลบห้าบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(221.99)", "excel": "สองร้อยยี่สิบเอ็ดบาทเก้าสิบเก้าสตางค์"}
+{"formula": "BAHTTEXT(-0.005)", "excel": "ลบหนึ่งสตางค์"}
+{"formula": "BAHTTEXT(10000000.5)", "excel": "สิบล้านบาทห้าสิบสตางค์"}
+{"formula": "BAHTTEXT(-1000010.25)", "excel": "ลบหนึ่งล้านสิบบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(7.2723732999E5)", "excel": "เจ็ดแสนสองหมื่นเจ็ดพันสองร้อยสามสิบเจ็ดบาทสามสิบสามสตางค์"}
+{"formula": "BAHTTEXT(\"\")", "excel": "#VALUE!"}
+{"formula": "BAHTTEXT(0)", "excel": "ศูนย์บาทถ้วน"}
+{"formula": "BAHTTEXT(0.995)", "excel": "หนึ่งบาทถ้วน"}
+{"formula": "BAHTTEXT(1.799E4)", "excel": "หนึ่งหมื่นเจ็ดพันเก้าร้อยเก้าสิบบาทถ้วน"}
+{"formula": "BAHTTEXT(4.732505E31)", "excel": "สี่สิบเจ็ดล้านสามแสนสองหมื่นห้าพันห้าสิบล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(1.611863344E16)", "excel": "หนึ่งหมื่นหกพันหนึ่งร้อยสิบแปดล้านหกแสนสามหมื่นสามพันสี่ร้อยสี่สิบล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(0.05)", "excel": "ห้าสตางค์"}
+{"formula": "BAHTTEXT(-0.25)", "excel": "ลบยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(5912.33)", "excel": "ห้าพันเก้าร้อยสิบสองบาทสามสิบสามสตางค์"}
+{"formula": "BAHTTEXT(-31.25)", "excel": "ลบสามสิบเอ็ดบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(1169876301.77)", "excel": "หนึ่งพันหนึ่งร้อยหกสิบเก้าล้านแปดแสนเจ็ดหมื่นหกพันสามร้อยเอ็ดบาทเจ็ดสิบเจ็ดสตางค์"}
+{"formula": "BAHTTEXT(-111111.25)", "excel": "ลบหนึ่งแสนหนึ่งหมื่นหนึ่งพันหนึ่งร้อยสิบเอ็ดบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(12345678901234.5)", "excel": "สิบสองล้านสามแสนสี่หมื่นห้าพันหกร้อยเจ็ดสิบแปดล้านเก้าแสนหนึ่งพันสองร้อยสามสิบสี่บาทห้าสิบสตางค์"}
+{"formula": "BAHTTEXT(1)", "excel": "หนึ่งบาทถ้วน"}
+{"formula": "BAHTTEXT(2^60)", "excel": "หนึ่งล้านหนึ่งแสนห้าหมื่นสองพันเก้าร้อยยี่สิบเอ็ดล้านห้าแสนสี่พันหกร้อยหกล้านแปดแสนห้าหมื่นบาทถ้วน"}
+{"formula": "BAHTTEXT(1.2160E15)", "excel": "หนึ่งพันสองร้อยสิบหกล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(1.3351612E26)", "excel": "หนึ่งร้อยสามสิบสามล้านห้าแสนหนึ่งหมื่นหกพันหนึ่งร้อยยี่สิบล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(5.544475101161E23)", "excel": "ห้าแสนห้าหมื่นสี่พันสี่ร้อยสี่สิบเจ็ดล้านห้าแสนหนึ่งหมื่นหนึ่งร้อยสิบหกล้านหนึ่งแสนล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(22.01)", "excel": "ยี่สิบสองบาทหนึ่งสตางค์"}
+{"formula": "BAHTTEXT(-2.25)", "excel": "ลบสองบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(531.28071)", "excel": "ห้าร้อยสามสิบเอ็ดบาทยี่สิบแปดสตางค์"}
+{"formula": "BAHTTEXT(-10001.25)", "excel": "ลบหนึ่งหมื่นเอ็ดบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(2048740.27)", "excel": "สองล้านสี่หมื่นแปดพันเจ็ดร้อยสี่สิบบาทยี่สิบเจ็ดสตางค์"}
+{"formula": "BAHTTEXT(-999999.25)", "excel": "ลบเก้าแสนเก้าหมื่นเก้าพันเก้าร้อยเก้าสิบเก้าบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(1.2065827877E8)", "excel": "หนึ่งร้อยยี่สิบล้านหกแสนห้าหมื่นแปดพันสองร้อยเจ็ดสิบแปดบาทเจ็ดสิบเจ็ดสตางค์"}
+{"formula": "BAHTTEXT(0.0)", "excel": "ศูนย์บาทถ้วน"}
+{"formula": "BAHTTEXT(100000000)", "excel": "หนึ่งร้อยล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(1000000000000)", "excel": "หนึ่งล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(1.46702092339956E21)", "excel": "หนึ่งพันสี่ร้อยหกสิบเจ็ดล้านสองหมื่นเก้าร้อยยี่สิบสามล้านสามแสนเก้าหมื่นเก้าพันห้าร้อยหกสิบล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(0.86)", "excel": "แปดสิบหกสตางค์"}
+{"formula": "BAHTTEXT(127.01)", "excel": "หนึ่งร้อยยี่สิบเจ็ดบาทหนึ่งสตางค์"}
+{"formula": "BAHTTEXT(-30.25)", "excel": "ลบสามสิบบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(4197172585.88)", "excel": "สี่พันหนึ่งร้อยเก้าสิบเจ็ดล้านหนึ่งแสนเจ็ดหมื่นสองพันห้าร้อยแปดสิบห้าบาทแปดสิบแปดสตางค์"}
+{"formula": "BAHTTEXT(-100001.25)", "excel": "ลบหนึ่งแสนเอ็ดบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(8.60727840515021E13)", "excel": "แปดสิบหกล้านเจ็ดหมื่นสองพันเจ็ดร้อยแปดสิบสี่ล้านห้าหมื่นหนึ่งพันห้าร้อยสองบาทสิบสตางค์"}
+{"formula": "BAHTTEXT(21121)", "excel": "สองหมื่นหนึ่งพันหนึ่งร้อยยี่สิบเอ็ดบาทถ้วน"}
+{"formula": "BAHTTEXT(7.331E18)", "excel": "เจ็ดล้านสามแสนสามหมื่นหนึ่งพันล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(1000000000021)", "excel": "หนึ่งล้านล้านยี่สิบเอ็ดบาทถ้วน"}
+{"formula": "BAHTTEXT(2.2287142529E35)", "excel": "สองแสนสองหมื่นสองพันแปดร้อยเจ็ดสิบเอ็ดล้านสี่แสนสองหมื่นห้าพันสองร้อยเก้าสิบล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(5.1)", "excel": "ห้าบาทสิบสตางค์"}
+{"formula": "BAHTTEXT(0.1+0.2)", "excel": "สามสิบสตางค์"}
+{"formula": "BAHTTEXT(-2121.25)", "excel": "ลบสองพันหนึ่งร้อยยี่สิบเอ็ดบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(1000000000.11)", "excel": "หนึ่งพันล้านบาทสิบเอ็ดสตางค์"}
+{"formula": "BAHTTEXT(-1000011.25)", "excel": "ลบหนึ่งล้านสิบเอ็ดบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(123456789012.345)", "excel": "หนึ่งแสนสองหมื่นสามพันสี่ร้อยห้าสิบหกล้านเจ็ดแสนแปดหมื่นเก้าพันสิบสองบาทสามสิบห้าสตางค์"}
+{"formula": "BAHTTEXT(99999)", "excel": "เก้าหมื่นเก้าพันเก้าร้อยเก้าสิบเก้าบาทถ้วน"}
+{"formula": "BAHTTEXT(7.127E13)", "excel": "เจ็ดสิบเอ็ดล้านสองแสนเจ็ดหมื่นล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(7.803674E34)", "excel": "เจ็ดหมื่นแปดพันสามสิบหกล้านเจ็ดแสนสี่หมื่นล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(8.52091548174E25)", "excel": "แปดสิบห้าล้านสองแสนเก้าพันหนึ่งร้อยห้าสิบสี่ล้านแปดแสนหนึ่งหมื่นเจ็ดพันสี่ร้อยล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(211.1)", "excel": "สองร้อยสิบเอ็ดบาทสิบสตางค์"}
+{"formula": "BAHTTEXT(999999.21)", "excel": "เก้าแสนเก้าหมื่นเก้าพันเก้าร้อยเก้าสิบเก้าบาทยี่สิบเอ็ดสตางค์"}
+{"formula": "BAHTTEXT(-1100.25)", "excel": "ลบหนึ่งพันหนึ่งร้อยบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(1000000001.11)", "excel": "หนึ่งพันล้านเอ็ดบาทสิบเอ็ดสตางค์"}
+{"formula": "BAHTTEXT(-1000021.25)", "excel": "ลบหนึ่งล้านยี่สิบเอ็ดบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(2.01416298061033E10)", "excel": "สองหมื่นหนึ่งร้อยสี่สิบเอ็ดล้านหกแสนสองหมื่นเก้าพันแปดร้อยหกบาทสิบสตางค์"}
+{"formula": "BAHTTEXT(221)", "excel": "สองร้อยยี่สิบเอ็ดบาทถ้วน"}
+{"formula": "BAHTTEXT(1E15+0.3)", "excel": "หนึ่งพันล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(2.8186906E26)", "excel": "สองร้อยแปดสิบเอ็ดล้านแปดแสนหกหมื่นเก้าพันหกสิบล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(1.8484377228E15)", "excel": "หนึ่งพันแปดร้อยสี่สิบแปดล้านสี่แสนสามหมื่นเจ็ดพันเจ็ดร้อยยี่สิบสองล้านแปดแสนบาทถ้วน"}
+{"formula": "BAHTTEXT(0.93)", "excel": "เก้าสิบสามสตางค์"}
+{"formula": "BAHTTEXT(10001.21)", "excel": "หนึ่งหมื่นเอ็ดบาทยี่สิบเอ็ดสตางค์"}
+{"formula": "BAHTTEXT(-20.25)", "excel": "ลบยี่สิบบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(4.00340435E3)", "excel": "สี่พันสามบาทสี่สิบสตางค์"}
+{"formula": "BAHTTEXT(-121121.25)", "excel": "ลบหนึ่งแสนสองหมื่นหนึ่งพันหนึ่งร้อยยี่สิบเอ็ดบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(8.34173359610654E11)", "excel": "แปดแสนสามหมื่นสี่พันหนึ่งร้อยเจ็ดสิบสามล้านสามแสนห้าหมื่นเก้าพันหกร้อยสิบบาทหกสิบห้าสตางค์"}
+{"formula": "BAHTTEXT(211)", "excel": "สองร้อยสิบเอ็ดบาทถ้วน"}
+{"formula": "BAHTTEXT(1.2473E41)", "excel": "หนึ่งแสนสองหมื่นสี่พันเจ็ดร้อยสามสิบล้านล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(5.63249069E28)", "excel": "ห้าหมื่นหกพันสามร้อยยี่สิบสี่ล้านเก้าแสนหกพันเก้าร้อยล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(21000000000000000000)", "excel": "ยี่สิบเอ็ดล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(3.72)", "excel": "สามบาทเจ็ดสิบสองสตางค์"}
+{"formula": "BAHTTEXT(266.44503)", "excel": "สองร้อยหกสิบหกบาทสี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(-11.25)", "excel": "ลบสิบเอ็ดบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(56011450.88)", "excel": "ห้าสิบหกล้านหนึ่งหมื่นหนึ่งพันสี่ร้อยห้าสิบบาทแปดสิบแปดสตางค์"}
+{"formula": "BAHTTEXT(-1000000.25)", "excel": "ลบหนึ่งล้านบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(1234567890123.45)", "excel": "หนึ่งล้านสองแสนสามหมื่นสี่พันห้าร้อยหกสิบเจ็ดล้านแปดแสนเก้าหมื่นหนึ่งร้อยยี่สิบสามบาทสี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(1001)", "excel": "หนึ่งพันเอ็ดบาทถ้วน"}
+{"formula": "BAHTTEXT(6.1201E31)", "excel": "หกสิบเอ็ดล้านสองแสนหนึ่งพันล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(2.88359E40)", "excel": "สองหมื่นแปดพันแปดร้อยสามสิบห้าล้านเก้าแสนล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(5.92536766088E46)", "excel": "ห้าหมื่นเก้าพันสองร้อยห้าสิบสามล้านหกแสนเจ็ดหมื่นหกพันหกร้อยแปดล้านแปดแสนล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(12.21)", "excel": "สิบสองบาทยี่สิบเอ็ดสตางค์"}
+{"formula": "BAHTTEXT(117.97388)", "excel": "หนึ่งร้อยสิบเจ็ดบาทเก้าสิบเจ็ดสตางค์"}
+{"formula": "BAHTTEXT(-120.25)", "excel": "ลบหนึ่งร้อยยี่สิบบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(101000000.21)", "excel": "หนึ่งร้อยเอ็ดล้านบาทยี่สิบเอ็ดสตางค์"}
+{"formula": "BAHTTEXT(-2000000.25)", "excel": "ลบสองล้านบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(8.03990295221978E7)", "excel": "แปดสิบล้านสามแสนเก้าหมื่นเก้าพันยี่สิบเก้าบาทห้าสิบสองสตางค์"}
+{"formula": "BAHTTEXT(11111)", "excel": "หนึ่งหมื่นหนึ่งพันหนึ่งร้อยสิบเอ็ดบาทถ้วน"}
+{"formula": "BAHTTEXT(4.1172E41)", "excel": "สี่แสนหนึ่งหมื่นหนึ่งพันเจ็ดร้อยยี่สิบล้านล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(4.63373E43)", "excel": "สี่สิบหกล้านสามแสนสามหมื่นเจ็ดพันสามร้อยล้านล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(5.17964778183575E28)", "excel": "ห้าหมื่นหนึ่งพันเจ็ดร้อยเก้าสิบหกล้านสี่แสนเจ็ดหมื่นเจ็ดพันแปดร้อยสิบแปดล้านสามแสนห้าหมื่นเจ็ดพันห้าร้อยล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(0.26)", "excel": "ยี่สิบหกสตางค์"}
+{"formula": "BAHTTEXT(253.17781)", "excel": "สองร้อยห้าสิบสามบาทสิบแปดสตางค์"}
+{"formula": "BAHTTEXT(-21.25)", "excel": "ลบยี่สิบเอ็ดบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(8492405.44)", "excel": "แปดล้านสี่แสนเก้าหมื่นสองพันสี่ร้อยห้าบาทสี่สิบสี่สตางค์"}
+{"formula": "BAHTTEXT(-1100000.25)", "excel": "ลบหนึ่งล้านหนึ่งแสนบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(8.5928945631690E6)", "excel": "แปดล้านห้าแสนเก้าหมื่นสองพันแปดร้อยเก้าสิบสี่บาทห้าสิบหกสตางค์"}
+{"formula": "BAHTTEXT(30)", "excel": "สามสิบบาทถ้วน"}
+{"formula": "BAHTTEXT(1000010)", "excel": "หนึ่งล้านสิบบาทถ้วน"}
+{"formula": "BAHTTEXT(7.65747686E54)", "excel": "เจ็ดล้านหกแสนห้าหมื่นเจ็ดพันสี่ร้อยเจ็ดสิบหกล้านแปดแสนหกหมื่นล้านล้านล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(4.9453511732E60)", "excel": "สี่ล้านเก้าแสนสี่หมื่นห้าพันสามร้อยห้าสิบเอ็ดล้านหนึ่งแสนเจ็ดหมื่นสามพันสองร้อยล้านล้านล้านล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(1/3)", "excel": "สามสิบสามสตางค์"}
+{"formula": "BAHTTEXT(211.99)", "excel": "สองร้อยสิบเอ็ดบาทเก้าสิบเก้าสตางค์"}
+{"formula": "BAHTTEXT(-1010.25)", "excel": "ลบหนึ่งพันสิบบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(4442611.65)", "excel": "สี่ล้านสี่แสนสี่หมื่นสองพันหกร้อยสิบเอ็ดบาทหกสิบห้าสตางค์"}
+{"formula": "BAHTTEXT(2.482832252955E10)", "excel": "สองหมื่นสี่พันแปดร้อยยี่สิบแปดล้านสามแสนสองหมื่นสองพันห้าร้อยยี่สิบเก้าบาทห้าสิบห้าสตางค์"}
+{"formula": "BAHTTEXT(120)", "excel": "หนึ่งร้อยยี่สิบบาทถ้วน"}
+{"formula": "BAHTTEXT(3.166E12)", "excel": "สามล้านหนึ่งแสนหกหมื่นหกพันล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(84652265.0)", "excel": "แปดสิบสี่ล้านหกแสนห้าหมื่นสองพันสองร้อยหกสิบห้าบาทถ้วน"}
+{"formula": "BAHTTEXT(7.8260630013550E45)", "excel": "เจ็ดพันแปดร้อยยี่สิบหกล้านหกหมื่นสามพันเอ็ดล้านสามแสนห้าหมื่นห้าพันล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(221.5)", "excel": "สองร้อยยี่สิบเอ็ดบาทห้าสิบสตางค์"}
+{"formula": "BAHTTEXT(2121.21)", "excel": "สองพันหนึ่งร้อยยี่สิบเอ็ดบาทยี่สิบเอ็ดสตางค์"}
+{"formula": "BAHTTEXT(-99999.25)", "excel": "ลบเก้าหมื่นเก้าพันเก้าร้อยเก้าสิบเก้าบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(499046511.07)", "excel": "สี่ร้อยเก้าสิบเก้าล้านสี่หมื่นหกพันห้าร้อยสิบเอ็ดบาทเจ็ดสตางค์"}
+{"formula": "BAHTTEXT(9.34278181423008E8)", "excel": "เก้าร้อยสามสิบสี่ล้านสองแสนเจ็ดหมื่นแปดพันหนึ่งร้อยแปดสิบเอ็ดบาทสี่สิบสองสตางค์"}
+{"formula": "BAHTTEXT(111)", "excel": "หนึ่งร้อยสิบเอ็ดบาทถ้วน"}
+{"formula": "BAHTTEXT(169.99795)", "excel": "หนึ่งร้อยเจ็ดสิบบาทถ้วน"}
+{"formula": "BAHTTEXT(1000000000)", "excel": "หนึ่งพันล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(1000000000000000000000000)", "excel": "หนึ่งล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(21.2)", "excel": "ยี่สิบเอ็ดบาทยี่สิบสตางค์"}
+{"formula": "BAHTTEXT(892.91682)", "excel": "แปดร้อยเก้าสิบสองบาทเก้าสิบสองสตางค์"}
+{"formula": "BAHTTEXT(-200.25)", "excel": "ลบสองร้อยบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(11000000.5)", "excel": "สิบเอ็ดล้านบาทห้าสิบสตางค์"}
+{"formula": "BAHTTEXT(FALSE)", "excel": "ศูนย์บาทถ้วน"}
+{"formula": "BAHTTEXT(1E-300)", "excel": "ศูนย์บาทถ้วน"}
+{"formula": "BAHTTEXT(1.1E15+0.5)", "excel": "หนึ่งพันหนึ่งร้อยล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(2.38500483740183E51)", "excel": "สองพันสามร้อยแปดสิบห้าล้านสี่พันแปดร้อยสามสิบเจ็ดล้านสี่แสนหนึ่งพันแปดร้อยสามสิบล้านล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(1.115)", "excel": "หนึ่งบาทสิบสองสตางค์"}
+{"formula": "BAHTTEXT(100001.99)", "excel": "หนึ่งแสนเอ็ดบาทเก้าสิบเก้าสตางค์"}
+{"formula": "BAHTTEXT(-1001.25)", "excel": "ลบหนึ่งพันเอ็ดบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(2000000.11)", "excel": "สองล้านบาทสิบเอ็ดสตางค์"}
+{"formula": "BAHTTEXT(0.004)", "excel": "ศูนย์บาทถ้วน"}
+{"formula": "BAHTTEXT(4.5267E20)", "excel": "สี่ร้อยห้าสิบสองล้านหกแสนเจ็ดหมื่นล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(4.585775E37)", "excel": "สี่สิบห้าล้านแปดแสนห้าหมื่นเจ็ดพันเจ็ดร้อยห้าสิบล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(8.228408150E55)", "excel": "แปดสิบสองล้านสองแสนแปดหมื่นสี่พันแปดสิบเอ็ดล้านห้าแสนล้านล้านล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(99.11)", "excel": "เก้าสิบเก้าบาทสิบเอ็ดสตางค์"}
+{"formula": "BAHTTEXT(121121.01)", "excel": "หนึ่งแสนสองหมื่นหนึ่งพันหนึ่งร้อยยี่สิบเอ็ดบาทหนึ่งสตางค์"}
+{"formula": "BAHTTEXT(-12.25)", "excel": "ลบสิบสองบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(9957637.02)", "excel": "เก้าล้านเก้าแสนห้าหมื่นเจ็ดพันหกร้อยสามสิบเจ็ดบาทสองสตางค์"}
+{"formula": "BAHTTEXT(1000)", "excel": "หนึ่งพันบาทถ้วน"}
+{"formula": "BAHTTEXT(21000000)", "excel": "ยี่สิบเอ็ดล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(5.139890E13)", "excel": "ห้าสิบเอ็ดล้านสามแสนเก้าหมื่นแปดพันเก้าร้อยล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(8.6390920307E36)", "excel": "แปดล้านหกแสนสามหมื่นเก้าพันเก้าสิบสองล้านสามหมื่นเจ็ดร้อยล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(0.375)", "excel": "สามสิบแปดสตางค์"}
+{"formula": "BAHTTEXT(25269.24)", "excel": "สองหมื่นห้าพันสองร้อยหกสิบเก้าบาทยี่สิบสี่สตางค์"}
+{"formula": "BAHTTEXT(-10.25)", "excel": "ลบสิบบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(65095309.54)", "excel": "หกสิบห้าล้านเก้าหมื่นห้าพันสามร้อยเก้าบาทห้าสิบสี่สตางค์"}
+{"formula": "BAHTTEXT(31)", "excel": "สามสิบเอ็ดบาทถ้วน"}
+{"formula": "BAHTTEXT(999999)", "excel": "เก้าแสนเก้าหมื่นเก้าพันเก้าร้อยเก้าสิบเก้าบาทถ้วน"}
+{"formula": "BAHTTEXT(9.52582E57)", "excel": "เก้าพันห้าร้อยยี่สิบห้าล้านแปดแสนสองหมื่นล้านล้านล้านล้านล้านล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(8.3320234867382E25)", "excel": "แปดสิบสามล้านสามแสนสองหมื่นสองร้อยสามสิบสี่ล้านแปดแสนหกหมื่นเจ็ดพันสามร้อยแปดสิบสองล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(0.09)", "excel": "เก้าสตางค์"}
+{"formula": "BAHTTEXT(146.13547)", "excel": "หนึ่งร้อยสี่สิบหกบาทสิบสี่สตางค์"}
+{"formula": "BAHTTEXT(-101.25)", "excel": "ลบหนึ่งร้อยเอ็ดบาทยี่สิบห้าสตางค์"}
+{"formula": "BAHTTEXT(60141463.39)", "excel": "หกสิบล้านหนึ่งแสนสี่หมื่นหนึ่งพันสี่ร้อยหกสิบสามบาทสามสิบเก้าสตางค์"}
+{"formula": "BAHTTEXT(\"5\")", "excel": "ห้าบาทถ้วน"}
+{"formula": "BAHTTEXT(10000000)", "excel": "สิบล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(1000000000001)", "excel": "หนึ่งล้านล้านเอ็ดบาทถ้วน"}
+{"formula": "BAHTTEXT(2.5579708644208E32)", "excel": "สองร้อยห้าสิบห้าล้านเจ็ดแสนเก้าหมื่นเจ็ดพันแปดสิบหกล้านสี่แสนสี่หมื่นสองพันแปดสิบล้านล้านล้านบาทถ้วน"}
+{"formula": "BAHTTEXT(12.2)", "excel": "สิบสองบาทยี่สิบสตางค์"}
+{"formula": "BAHTTEXT(745.84234)", "excel": "เจ็ดร้อยสี่สิบห้าบาทแปดสิบสี่สตางค์"}
+{"formula": "BAHTTEXT(-22.25)", "excel": "ลบยี่สิบสองบาทยี่สิบห้าสตางค์"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b\"),1)", "excel": "{1;\"x\";3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"/a/b\"),1)", "excel": "{1;\"x\";3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b[position()>1]\"),1)", "excel": "{\"x\";3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//text()\"),1)", "excel": "{#VALUE!;#VALUE!;#VALUE!}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b/text()\"),1)", "excel": "{#VALUE!;#VALUE!;#VALUE!}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//@*\"),1)", "excel": "{7}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//*\"),1)", "excel": "{#VALUE!;1;\"x\";3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b | //a\"),1)", "excel": "{#VALUE!;1;\"x\";3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b[number(.)=number(.)]\"),1)", "excel": "{1;3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b[not(@i)]\"),1)", "excel": "{1;\"x\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b[1]/following-sibling::b\"),1)", "excel": "{\"x\";3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\" //b \"),1)", "excel": "{1;\"x\";3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b[1]|//b[3]\"),1)", "excel": "{1;3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b[3]|//b[1]\"),1)", "excel": "{1;3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b[true()]\"),1)", "excel": "{1;\"x\";3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"descendant::b\"),1)", "excel": "{1;\"x\";3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b[@i]/preceding-sibling::*\"),1)", "excel": "{1;\"x\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"(//b)[position()<3]\"),1)", "excel": "{1;\"x\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b[position() mod 2 = 1]\"),1)", "excel": "{1;3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b[.!=\"\"x\"\"]\"),1)", "excel": "{1;3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b[.>1]\"),1)", "excel": "{3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b[.>0]\"),1)", "excel": "{1;3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b[last()-1]\"),1)", "excel": "{\"x\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b[not(.=preceding::*)]\"),1)", "excel": "{1;\"x\";3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"./b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"./a/b\"),1)", "excel": "{1;\"x\";3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"a/b\"),1)", "excel": "{1;\"x\";3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"/a/*\"),1)", "excel": "{1;\"x\";3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"/a/node()\"),1)", "excel": "{1;\"x\";3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//node()\"),1)", "excel": "{#VALUE!;1;#VALUE!;\"x\";#VALUE!;3;#VALUE!}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>x</b><b i=\"\"7\"\">3</b></a>\",\"//b[@i or .=\"\"x\"\"]\"),1)", "excel": "{\"x\";3}"}
+{"formula": "SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(ARRAYTOTEXT(FILTERXML(\"<a><b>a\"&CHAR(10)&\"b</b></a>\",\"//b\"),1),CHAR(10),\"^n\"),CHAR(13),\"^r\"),CHAR(9),\"^t\")", "excel": "{\"a^nb\"}"}
+{"formula": "SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(ARRAYTOTEXT(FILTERXML(\"<a><b i=\"\"a\"&CHAR(10)&\"b\"\"/></a>\",\"//@i\"),1),CHAR(10),\"^n\"),CHAR(13),\"^r\"),CHAR(9),\"^t\")", "excel": "{\"a^nb\"}", "cellwright": "{\"a b\"}", "why": "a line break in an attribute is a blank by the rules of XML"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b><c>5</c></b></a>\",\"//b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b><c>5</c>6</b></a>\",\"//b\"),1)", "excel": "{6}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b><c>a</c><c>b</c></b></a>\",\"//b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> <c>5</c> </b></a>\",\"//b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b><c> a </c></b></a>\",\"//b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b><![CDATA[5]]></b></a>\",\"//b\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b><![CDATA[ <x> ]]></b></a>\",\"//b\"),1)", "excel": "{\" <x> \"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b><!--z-->5</b></a>\",\"//b\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b><?pi z?>5</b></a>\",\"//b\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1<c/>2</b></a>\",\"//b\"),1)", "excel": "{12}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1 1/2</b></a>\",\"//b\"),1)", "excel": "{1.5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b i=\"\"1 1/2\"\"/></a>\",\"//@i\"),1)", "excel": "{1.5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1:2</b></a>\",\"//b\"),1)", "excel": "{0.0430555555555556}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b i=\"\"1:2\"\"/></a>\",\"//@i\"),1)", "excel": "{0.0430555555555556}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1;2</b></a>\",\"//b\"),1)", "excel": "{\"1;2\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b i=\"\"1;2\"\"/></a>\",\"//@i\"),1)", "excel": "{\"1;2\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>∞</b></a>\",\"//b\"),1)", "excel": "{\"∞\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b i=\"\"∞\"\"/></a>\",\"//@i\"),1)", "excel": "{\"∞\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>１２</b></a>\",\"//b\"),1)", "excel": "{\"１２\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b i=\"\"１２\"\"/></a>\",\"//@i\"),1)", "excel": "{\"１２\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> a  b </b></a>\",\"//b\"),1)", "excel": "{\"a  b\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b i=\"\" a  b \"\"/></a>\",\"//@i\"),1)", "excel": "{\"a  b\"}"}
+{"formula": "SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(ARRAYTOTEXT(FILTERXML(\"<a><b>a \"&CHAR(10)&\" b</b></a>\",\"//b\"),1),CHAR(10),\"^n\"),CHAR(13),\"^r\"),CHAR(9),\"^t\")", "excel": "{\"a ^n b\"}"}
+{"formula": "SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(ARRAYTOTEXT(FILTERXML(\"<a><b>a\"&CHAR(9)&\"\"&CHAR(9)&\"b</b></a>\",\"//b\"),1),CHAR(10),\"^n\"),CHAR(13),\"^r\"),CHAR(9),\"^t\")", "excel": "{\"a^t^tb\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>a&#160;b</b></a>\",\"//b\"),1)", "excel": "{\"a b\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b i=\"\"a&#160;b\"\"/></a>\",\"//@i\"),1)", "excel": "{\"a b\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>&#160;a&#160;</b></a>\",\"//b\"),1)", "excel": "{\" a \"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b i=\"\"&#160;a&#160;\"\"/></a>\",\"//@i\"),1)", "excel": "{\" a \"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>&#160;5</b></a>\",\"//b\"),1)", "excel": "{\" 5\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b i=\"\"&#160;5\"\"/></a>\",\"//@i\"),1)", "excel": "{\" 5\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>&#13;&#10;x</b></a>\",\"//b\"),1)", "excel": "{\"x\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b i=\"\"&#13;&#10;x\"\"/></a>\",\"//@i\"),1)", "excel": "{\"x\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>\"&CHAR(10)&\"5\"&CHAR(10)&\"</b></a>\",\"//b\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b i=\"\"\"&CHAR(10)&\"5\"&CHAR(10)&\"\"\"/></a>\",\"//@i\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>a<c>b</c>c</b></a>\",\"//b\"),1)", "excel": "{\"ac\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>a <c>b</c> c</b></a>\",\"//b\"),1)", "excel": "{\"ac\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>a<c> b </c>c</b></a>\",\"//b\"),1)", "excel": "{\"ac\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b><c>a</c> <c>b</c></b></a>\",\"//b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b><c>a</c>\"&CHAR(10)&\"  <c>b</c></b></a>\",\"//b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>a<![CDATA[ b ]]>c</b></a>\",\"//b\"),1)", "excel": "{\"a b c\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b><![CDATA[]]></b></a>\",\"//b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>&#9;x</b></a>\",\"//b\"),1)", "excel": "{\"x\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b i=\"\"&#9;x\"\"/></a>\",\"//@i\"),1)", "excel": "{\"x\"}"}
+{"formula": "SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(ARRAYTOTEXT(FILTERXML(\"<a><b>x&#10;&#10;y</b></a>\",\"//b\"),1),CHAR(10),\"^n\"),CHAR(13),\"^r\"),CHAR(9),\"^t\")", "excel": "{\"x^n^ny\"}"}
+{"formula": "SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(ARRAYTOTEXT(FILTERXML(\"<a><b i=\"\"x&#10;&#10;y\"\"/></a>\",\"//@i\"),1),CHAR(10),\"^n\"),CHAR(13),\"^r\"),CHAR(9),\"^t\")", "excel": "{\"x^n^ny\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>x<!-- c -->y</b></a>\",\"//b\"),1)", "excel": "{\"xy\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>x <!-- c --> y</b></a>\",\"//b\"),1)", "excel": "{\"xy\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>5</a>\",\"/a\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>5</a>\",\"a\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"/a\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a> <b>1</b> <b>2</b> </a>\",\"/a\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>x</b><b>y</b></a>\",\"/a\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>\"&CHAR(10)&\"<b>x</b>\"&CHAR(10)&\"<b>y</b>\"&CHAR(10)&\"</a>\",\"/a\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b/><b>1</b><b> </b></a>\",\"//b\"),1)", "excel": "{#VALUE!;1;#VALUE!}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b xml:space=\"\"preserve\"\"> x </b></a>\",\"//b\"),1)", "excel": "{\" x \"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a xml:space=\"\"preserve\"\"><b> x </b> </a>\",\"//text()\"),1)", "excel": "{#VALUE!;#VALUE!}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> x </b> </a>\",\"//text()\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> x </b> </a>\",\"/a/node()\"),1)", "excel": "{\"x\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"a\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a></b>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a/><b/>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\" <a>5</a>\",\"/*\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<?xml version=\"\"1.0\"\"?><a>5</a>\",\"/*\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<?xml version=\"\"1.0\"\" encoding=\"\"utf-8\"\"?><a>5</a>\",\"/*\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<?xml version=\"\"1.0\"\" encoding=\"\"utf-16\"\"?><a>5</a>\",\"/*\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<?xml version=\"\"1.0\"\" encoding=\"\"windows-1251\"\"?><a>ж</a>\",\"/*\"),1)", "excel": "{\"ж\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<?xml version=\"\"1.0\"\" encoding=\"\"nonsense\"\"?><a>ж</a>\",\"/*\"),1)", "excel": "{\"ж\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<?xml version=\"\"1.1\"\"?><a>5</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\" <?xml version=\"\"1.0\"\"?><a>5</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<!DOCTYPE a><a>5</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<!DOCTYPE a [<!ENTITY e \"\"5\"\">]><a>&e;</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>&nbsp;</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>5</a><!--x-->\",\"/*\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<!--x--><a>5</a>\",\"/*\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>5</a> \",\"/*\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>5</a>x\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a x=5>5</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a x='5'>5</a>\",\"/*\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a x=\"\"5\"\" x=\"\"6\"\">5</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>\"&CHAR(1)&\"</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>5<b></a></b>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a xml:space=\"\"preserve\"\"> 5 </a>\",\"/*\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a xml:space=\"\"preserve\"\"> x </a>\",\"/*\"),1)", "excel": "{\" x \"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>&#0;</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>&#1;</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>&#x1F600;</a>\",\"/*\"),1)", "excel": "{\"😀\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>😀</a>\",\"/*\"),1)", "excel": "{\"😀\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<A>5</A>\",\"/*\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a >5</a >\",\"/*\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"< a>5</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<ж>5</ж>\",\"/*\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"5\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>5</a\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"﻿<a>5</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><!-- -- -->5</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>]]></a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>a & b</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>a > b</a>\",\"/*\"),1)", "excel": "{\"a > b\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a b=\"\"<\"\">5</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<1>5</1>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a:b>5</a:b>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<xml>5</xml>\",\"/*\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<!DOCTYPE a SYSTEM \"\"a.dtd\"\"><a>5</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<!DOCTYPE a [<!ELEMENT a (b)>]><a>5</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<!DOCTYPE a [<!ATTLIST a i CDATA \"\"9\"\">]><a>5</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a>￾</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a.b-c_d>5</a.b-c_d>\",\"/*\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a xmlns:p=\"\"\"\">5</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a xmlns:xml=\"\"x\"\">5</a>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>5</b></a><?pi?>\",\"/*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//b\"),1)", "excel": "{1}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//p:c\"),1)", "excel": "{2}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//c\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//*\"),1)", "excel": "{#VALUE!;1;2;3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//*[local-name()=\"\"b\"\"]\"),1)", "excel": "{1}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//*[local-name()=\"\"c\"\"]\"),1)", "excel": "{2}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//@p:e\"),1)", "excel": "{4}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//@*\"),1)", "excel": "{4}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//*[name()=\"\"p:c\"\"]\"),1)", "excel": "{2}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//*[namespace-uri()=\"\"urn:x\"\"]\"),1)", "excel": "{#VALUE!;1}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//q:c\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"namespace::*\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//namespace::*\"),1)", "excel": "{\"http://www.w3.org/XML/1998/namespace\";\"urn:x\";\"urn:y\";\"http://www.w3.org/XML/1998/namespace\";\"urn:x\";\"urn:y\";\"http://www.w3.org/XML/1998/namespace\";\"urn:x\";\"urn:y\";\"http://www.w3.org/XML/1998/namespace\";\"urn:x\";\"urn:y\"}", "cellwright": "#VALUE!", "why": "the axis of the namespaces is empty"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//p:*\"),1)", "excel": "{2;3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"/*/*\"),1)", "excel": "{1;2;3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"/r\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//*[name()=\"\"b\"\"]\"),1)", "excel": "{1}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"/p:r\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//@e\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"urn:x\"\" xmlns:p=\"\"urn:y\"\"><b>1</b><p:c>2</p:c><p:d p:e=\"\"4\"\">3</p:d></r>\",\"//xml:lang\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xml:lang=\"\"en\"\"><b xmlns:z=\"\"u\"\" z:q=\"\"1\"\">5</b><z:b xmlns:z=\"\"u\"\">6</z:b></r>\",\"//@xml:lang\"),1)", "excel": "{\"en\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xml:lang=\"\"en\"\"><b xmlns:z=\"\"u\"\" z:q=\"\"1\"\">5</b><z:b xmlns:z=\"\"u\"\">6</z:b></r>\",\"//z:b\"),1)", "excel": "{6}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xml:lang=\"\"en\"\"><b xmlns:z=\"\"u\"\" z:q=\"\"1\"\">5</b><z:b xmlns:z=\"\"u\"\">6</z:b></r>\",\"//@z:q\"),1)", "excel": "{1}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xml:lang=\"\"en\"\"><b>5</b></r>\",\"//b[lang(\"\"en\"\")]\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r><b xmlns=\"\"u\"\">5</b><b>6</b></r>\",\"//b\"),1)", "excel": "{6}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns:p=\"\"u\"\"><b xmlns:p=\"\"v\"\"><p:c>5</p:c></b><p:c>6</p:c></r>\",\"//p:c\"),1)", "excel": "#VALUE!"}
+{"formula": "TYPE(FILTERXML(\"<a><b>5</b></a>\",\"//b\"))", "excel": 1}
+{"formula": "TYPE(FILTERXML(\"<a><b>x</b></a>\",\"//b\"))", "excel": 2}
+{"formula": "TYPE(FILTERXML(\"<a><b>1/2</b></a>\",\"//b\"))", "excel": 1}
+{"formula": "FILTERXML(5,\"//b\")", "excel": "#VALUE!"}
+{"formula": "FILTERXML(\"<a>5</a>\",5)", "excel": "#VALUE!"}
+{"formula": "FILTERXML(NA(),\"//b\")", "excel": "#N/A"}
+{"formula": "FILTERXML(\"<a>5</a>\",1/0)", "excel": "#DIV/0!"}
+{"formula": "FILTERXML(,\"/a\")", "excel": "#VALUE!"}
+{"formula": "ROWS(FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\"))", "excel": 2}
+{"formula": "COLUMNS(FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\"))", "excel": 1}
+{"formula": "SUM(FILTERXML(\"<a><b>1</b><b>2</b></a>\",\"//b\"))", "excel": 3}
+{"formula": "ISBLANK(FILTERXML(\"<a><b></b></a>\",\"//b\"))", "excel": false}
+{"formula": "FILTERXML(\"<a><b></b></a>\",\"//b\")=\"\"", "excel": "#VALUE!"}
+{"formula": "LEN(FILTERXML(\"<a><b> a  b </b></a>\",\"//b\"))", "excel": 4}
+{"formula": "LEN(FILTERXML(\"<a><b>&#13;&#10;x</b></a>\",\"//b\"))", "excel": 1}
+{"formula": "INDEX(FILTERXML(\"<t><s>\"&SUBSTITUTE(\"a,b,c\",\",\",\"</s><s>\")&\"</s></t>\",\"//s\"),2)", "excel": "b"}
+{"formula": "ARRAYTOTEXT(FILTERXML({\"<a>1</a>\",\"<a>2</a>\"},\"/a\"),1)", "excel": "{1,2}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><c>2</c></a>\",{\"//b\",\"//c\"}),1)", "excel": "{1,2}"}
+{"formula": "ARRAYTOTEXT(FILTERXML({\"<a>1</a>\";\"<a>2</a>\"},\"/a\"),1)", "excel": "{1;2}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>1</b><b>2</b><c>5</c></a>\",{\"//b\",\"//c\"}),1)", "excel": "{1,5}"}
+{"formula": "ERROR.TYPE(FILTERXML(\"<a/>\",\"//b\"))", "excel": 3}
+{"formula": "LEN(FILTERXML(\"<a>\"&REPT(\"x\",32760)&\"</a>\",\"/a\"))", "excel": 32760}
+{"formula": "LEN(FILTERXML(\"<a>\"&REPT(\"x\",20000)&\"</a>\",\"/a\"))", "excel": 20000}
+{"formula": "LEN(FILTERXML(\"<a>\"&REPT(\"x\",300)&\"</a>\",\"/a\"))", "excel": 300}
+{"formula": "ROWS(FILTERXML(\"<a>\"&REPT(\"<b/>\",8000)&\"</a>\",\"//b\"))", "excel": 8000}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"u\"\"><b>1</b><b xmlns=\"\"v\"\">2</b></r>\",\"//b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"u\"\"><b>1</b><b xmlns=\"\"v\"\">2</b></r>\",\"/r/b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"u\"\"><b>1</b><b xmlns=\"\"v\"\">2</b></r>\",\"//*[local-name()=\"\"b\"\"]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r><s xmlns=\"\"u\"\"><b>1</b></s></r>\",\"//b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r><s xmlns=\"\"u\"\"><b>1</b></s></r>\",\"//s/b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r><s xmlns=\"\"u\"\"><b>1</b></s></r>\",\"/r/s\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r><s xmlns=\"\"u\"\"><b>1</b></s><b>9</b></r>\",\"//b\"),1)", "excel": "{9}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns:p=\"\"u\"\"><s xmlns:p=\"\"v\"\"><b>1</b></s><p:b>3</p:b></r>\",\"//b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns:p=\"\"u\"\"><s xmlns:p=\"\"v\"\"><b>1</b></s><p:b>3</p:b></r>\",\"//p:b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns:p=\"\"u\"\"><s xmlns:p=\"\"u\"\"><b>1</b></s><p:b>3</p:b></r>\",\"//b\"),1)", "excel": "{1}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns:p=\"\"u\"\"><s xmlns:p=\"\"u\"\"><b>1</b></s><p:b>3</p:b></r>\",\"//p:b\"),1)", "excel": "{3}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<p:r xmlns:p=\"\"u\"\"><p:b>1</p:b><b>2</b></p:r>\",\"//b\"),1)", "excel": "{2}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<p:r xmlns:p=\"\"u\"\"><p:b>1</p:b><b>2</b></p:r>\",\"//p:b\"),1)", "excel": "{1}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<p:r xmlns:p=\"\"u\"\"><p:b>1</p:b><b>2</b></p:r>\",\"/p:r/p:b\"),1)", "excel": "{1}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<p:r xmlns:p=\"\"u\"\"><p:b>1</p:b><b>2</b></p:r>\",\"/r/b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"u\"\" xmlns:p=\"\"u\"\"><b>1</b><p:b>2</p:b></r>\",\"//b\"),1)", "excel": "{1;2}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"u\"\" xmlns:p=\"\"u\"\"><b>1</b><p:b>2</p:b></r>\",\"//p:b\"),1)", "excel": "{1;2}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"u\"\" xmlns:p=\"\"u\"\" xmlns:q=\"\"u\"\"><b>1</b><p:b>2</p:b></r>\",\"//b\"),1)", "excel": "{1;2}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"u\"\" xmlns:p=\"\"u\"\" xmlns:q=\"\"u\"\"><b>1</b><p:b>2</p:b></r>\",\"//q:b\"),1)", "excel": "{1;2}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r><b xmlns:p=\"\"u\"\" p:i=\"\"1\"\">5</b><b xmlns:p=\"\"v\"\" p:i=\"\"2\"\">6</b></r>\",\"//b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r><b xmlns:p=\"\"u\"\" p:i=\"\"1\"\">5</b><b xmlns:p=\"\"v\"\" p:i=\"\"2\"\">6</b></r>\",\"//@p:i\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r><b xmlns:p=\"\"u\"\" p:i=\"\"1\"\">5</b><b xmlns:p=\"\"u\"\" p:i=\"\"2\"\">6</b></r>\",\"//b\"),1)", "excel": "{5;6}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r><b xmlns:p=\"\"u\"\" p:i=\"\"1\"\">5</b><b xmlns:p=\"\"u\"\" p:i=\"\"2\"\">6</b></r>\",\"//@p:i\"),1)", "excel": "{1;2}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"u\"\"><b i=\"\"4\"\">1</b></r>\",\"//@i\"),1)", "excel": "{4}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"u\"\"><b i=\"\"4\"\">1</b></r>\",\"//b/@i\"),1)", "excel": "{4}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r xmlns=\"\"u\"\"><b i=\"\"4\"\">1</b></r>\",\"//b[@i=4]\"),1)", "excel": "{1}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r><b xmlns=\"\"u\"\">1</b></r>\",\"//b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r><b xmlns=\"\"u\"\">1</b></r>\",\"//*\"),1)", "excel": "{#VALUE!;1}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r><b xmlns=\"\"u\"\">1</b><c xmlns=\"\"v\"\">2</c></r>\",\"//b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r><b xmlns=\"\"u\"\">1</b><c xmlns=\"\"v\"\">2</c></r>\",\"//c\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<r><b xmlns=\"\"u\"\">1</b><c xmlns=\"\"v\"\">2</c></r>\",\"//*[name()=\"\"c\"\"]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<feed xmlns=\"\"http://www.w3.org/2005/Atom\"\" xmlns:o=\"\"urn:o\"\"><entry><title>T</title><o:n>7</o:n></entry></feed>\",\"//title\"),1)", "excel": "{\"T\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<feed xmlns=\"\"http://www.w3.org/2005/Atom\"\" xmlns:o=\"\"urn:o\"\"><entry><title>T</title><o:n>7</o:n></entry></feed>\",\"//entry/title\"),1)", "excel": "{\"T\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<feed xmlns=\"\"http://www.w3.org/2005/Atom\"\" xmlns:o=\"\"urn:o\"\"><entry><title>T</title><o:n>7</o:n></entry></feed>\",\"//o:n\"),1)", "excel": "{7}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<feed xmlns=\"\"http://www.w3.org/2005/Atom\"\" xmlns:o=\"\"urn:o\"\"><entry><title>T</title><o:n>7</o:n></entry></feed>\",\"/feed/entry/o:n\"),1)", "excel": "{7}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<feed xmlns=\"\"http://www.w3.org/2005/Atom\"\" xmlns:o=\"\"urn:o\"\"><entry><title>T</title><o:n>7</o:n></entry></feed>\",\"//entry/o:n\"),1)", "excel": "{7}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><!--c--><?pi x?><b>5</b></a>\",\"//comment()\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><!--c--><?pi x?><b>5</b></a>\",\"//processing-instruction()\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><!--c--><?pi x?><b>5</b></a>\",\"/a/node()\"),1)", "excel": "{#VALUE!;#VALUE!;5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b xml:space=\"\"preserve\"\"> <c> y </c> </b></a>\",\"//b\"),1)", "excel": "{\"  \"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b xml:space=\"\"preserve\"\"> <c> y </c> </b></a>\",\"//c\"),1)", "excel": "{\" y \"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a xml:space=\"\"preserve\"\"><b xml:space=\"\"default\"\"> y </b></a>\",\"//b\"),1)", "excel": "{\"y\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a xml:space=\"\"preserve\"\" i=\"\" y \"\"/>\",\"/a/@i\"),1)", "excel": "{\"y\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a xml:space=\"\"preserve\"\" i=\"\" y \"\"/>\",\"//@*\"),1)", "excel": "{\"preserve\";\"y\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> <![CDATA[ x]]> y </b></a>\",\"//b\"),1)", "excel": "{\" xy\"}"}
+{"formula": "SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(ARRAYTOTEXT(FILTERXML(\"<a><b>\"&CHAR(13)&\"\"&CHAR(10)&\"x\"&CHAR(13)&\"\"&CHAR(10)&\"y</b></a>\",\"//b\"),1),CHAR(10),\"^n\"),CHAR(13),\"^r\"),CHAR(9),\"^t\")", "excel": "{\"x^ny\"}"}
+{"formula": "SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(ARRAYTOTEXT(FILTERXML(\"<a><b>x\"&CHAR(13)&\"y</b></a>\",\"//b\"),1),CHAR(10),\"^n\"),CHAR(13),\"^r\"),CHAR(9),\"^t\")", "excel": "{\"x^ny\"}"}
+{"formula": "SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(ARRAYTOTEXT(FILTERXML(\"<a><b>x&#13;y</b></a>\",\"//b\"),1),CHAR(10),\"^n\"),CHAR(13),\"^r\"),CHAR(9),\"^t\")", "excel": "{\"x^ny\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> x </b></a>\",\"//b[.=\"\"x\"\"]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> x </b></a>\",\"//b[.=\"\" x \"\"]\"),1)", "excel": "{\"x\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> x </b></a>\",\"//b[string-length(.)=1]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> x </b></a>\",\"//b[string-length(.)=3]\"),1)", "excel": "{\"x\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> x </b></a>\",\"//b[text()=\"\"x\"\"]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> x </b></a>\",\"//b[text()=\"\" x \"\"]\"),1)", "excel": "{\"x\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>a <c>b</c> c</b></a>\",\"//b[.=\"\"a b c\"\"]\"),1)", "excel": "{\"ac\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>a <c>b</c> c</b></a>\",\"//b[.=\"\"abc\"\"]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>a <c>b</c> c</b></a>\",\"//b[string-length(.)=5]\"),1)", "excel": "{\"ac\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>a <c>b</c> c</b></a>\",\"//b[string-length(.)=3]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a> <b>1</b> <b>2</b> </a>\",\"/a[.=\"\"12\"\"]/b\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a> <b>1</b> <b>2</b> </a>\",\"/a[string-length(.)=5]/b\"),1)", "excel": "{1;2}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a> <b>1</b> <b>2</b> </a>\",\"//b[1]/following::text()[1]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a> <b>1</b> <b>2</b> </a>\",\"//b/preceding::node()\"),1)", "excel": "{1;#VALUE!}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> <![CDATA[ x]]> y </b></a>\",\"//b[string-length(.)=2]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> <![CDATA[ x]]> y </b></a>\",\"//b[string-length(.)=3]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> <![CDATA[ x]]> y </b></a>\",\"//b[string-length(.)=4]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> <![CDATA[ x]]> y </b></a>\",\"//b[string-length(.)=5]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> <![CDATA[ x]]> y </b></a>\",\"//b[string-length(.)=6]\"),1)", "excel": "{\" xy\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> <![CDATA[ x]]> y </b></a>\",\"//b[count(text())=1]\"),1)", "excel": "{\" xy\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> <![CDATA[ x]]> y </b></a>\",\"//b[count(text())=2]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b> <![CDATA[ x]]> y </b></a>\",\"//b[count(text())=3]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a i=\"\" 5 \"\"><b>5</b></a>\",\"//b[../@i=.]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a i=\"\" 5 \"\"><b>5</b></a>\",\"//b[../@i=\"\" 5 \"\"]\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a i=\"\" 5 \"\"><b>5</b></a>\",\"//b[../@i=\"\"5\"\"]\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a i=\"\" 5 \"\"><b>5</b></a>\",\"//b[string-length(../@i)=3]\"),1)", "excel": "{5}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a xml:space=\"\"preserve\"\"><b> x </b> </a>\",\"//b[.=\"\" x \"\"]\"),1)", "excel": "{\" x \"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a xml:space=\"\"preserve\"\"><b> x </b> </a>\",\"/a[string-length(.)=4]/b\"),1)", "excel": "{\" x \"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b id=\"\"k\"\">1</b><b xml:id=\"\"m\"\">2</b></a>\",\"id(\"\"k\"\")\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b id=\"\"k\"\">1</b><b xml:id=\"\"m\"\">2</b></a>\",\"id(\"\"m\"\")\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b id=\"\"k\"\">1</b><b xml:id=\"\"m\"\">2</b></a>\",\"//b[@id=\"\"k\"\"]\"),1)", "excel": "{1}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>x</b><!--c--><b>y</b><?p q?></a>\",\"//b[2]/preceding-sibling::node()\"),1)", "excel": "{\"x\";#VALUE!}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>x</b><!--c--><b>y</b><?p q?></a>\",\"//b[2]/following-sibling::node()\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>x</b><!--c--><b>y</b><?p q?></a>\",\"//b[2]/preceding-sibling::comment()\"),1)", "excel": "#VALUE!"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>x</b><!--c--><b>y</b><?p q?></a>\",\"/a[comment()=\"\"c\"\"]/b\"),1)", "excel": "{\"x\";\"y\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>x</b><!--c--><b>y</b><?p q?></a>\",\"/a[processing-instruction(\"\"p\"\")]/b\"),1)", "excel": "{\"x\";\"y\"}"}
+{"formula": "ARRAYTOTEXT(FILTERXML(\"<a><b>x</b><!--c--><b>y</b><?p q?></a>\",\"/a[processing-instruction(\"\"z\"\")]/b\"),1)", "excel": "#VALUE!"}

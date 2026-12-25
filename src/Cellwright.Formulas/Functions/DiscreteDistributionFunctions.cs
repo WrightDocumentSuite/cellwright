@@ -15,6 +15,7 @@ internal static class DiscreteDistributionFunctions
     {
         builder.Add("BINOM.DIST", 4, 4, Binomial);
         builder.Add("BINOMDIST", 4, 4, Binomial);
+        builder.Add("BINOM.DIST.RANGE", 3, 4, BinomialRange);
         builder.Add("BINOM.INV", 3, 3, BinomialInverse);
         builder.Add("CRITBINOM", 3, 3, BinomialInverse);
         builder.Add("NEGBINOM.DIST", 4, 4, NegativeBinomial);
@@ -50,6 +51,54 @@ internal static class DiscreteDistributionFunctions
             : Mass(successes, trials, chance));
     }
 
+    /// <summary>
+    /// <c>BINOM.DIST.RANGE(trials, chance, successes, [most])</c>: the chance of a number of
+    /// successes, or of one between two bounds.
+    /// </summary>
+    private static FormulaValue BinomialRange(EvalContext context, ReadOnlySpan<FormulaValue> args)
+    {
+        if (!Args.TryNumber(context, args[0], out double trials, out CellValue error) ||
+            !Args.TryNumber(context, args[1], out double chance, out error) ||
+            !Args.TryNumber(context, args[2], out double least, out error))
+        {
+            return FormulaValue.Scalar(error);
+        }
+
+        double most = least;
+        if (Args.IsGiven(args, 3) && !Args.TryNumber(context, args[3], out most, out error))
+            return FormulaValue.Scalar(error);
+
+        trials = Math.Floor(trials);
+        least = Math.Floor(least);
+        most = Math.Floor(most);
+        if (least < 0 || most < least || most > trials || trials >= int.MaxValue || chance is < 0 or > 1)
+            return FormulaValue.Error(ExcelError.Number);
+        if (most == trials)
+            return DistributionFunctions.Finite(least == 0 ? 1 : BinomialAbove(least - 1, trials, chance));
+        if (least == 0)
+            return DistributionFunctions.Finite(BinomialBelow(most, trials, chance));
+
+        // Few terms are added up. The difference of two tails loses the digits they have in common,
+        // which are fewer the more terms lie between them, and fewer on the side that gets smaller.
+        double sum = 0;
+        if (most - least < MostTerms)
+        {
+            for (double successes = least; successes <= most; successes++)
+                sum += Mass(successes, trials, chance);
+        }
+        else
+        {
+            sum = least > trials * chance
+                ? BinomialAbove(least - 1, trials, chance) - BinomialAbove(most, trials, chance)
+                : BinomialBelow(most, trials, chance) - BinomialBelow(least - 1, trials, chance);
+        }
+
+        return DistributionFunctions.Finite(Precision.Settle(sum));
+    }
+
+    /// <summary>Up to how many terms a sum is taken term by term.</summary>
+    private const int MostTerms = 1000;
+
     private static double Mass(double successes, double trials, double chance)
     {
         double failures = trials - successes;
@@ -73,6 +122,12 @@ internal static class DiscreteDistributionFunctions
             : Tail.Beta(
                 trials - successes, successes + 1, 1 - chance, chance,
                 Math.FusedMultiplyAdd(-(trials + 1), chance, successes + 1)).Lower;
+
+    /// <summary>The chance of more than <paramref name="successes"/> successes, which keeps its digits when it is small.</summary>
+    private static double BinomialAbove(double successes, double trials, double chance) =>
+        Tail.Beta(
+            trials - successes, successes + 1, 1 - chance, chance,
+            Math.FusedMultiplyAdd(-(trials + 1), chance, successes + 1)).Upper;
 
     /// <summary>
     /// <c>BINOM.INV(trials, chance, alpha)</c>: the fewest successes whose chance of not being

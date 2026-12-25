@@ -47,7 +47,7 @@ internal static class LookupFunctions
         LookupAxis axis = vertical ? LookupAxis.FirstColumn : LookupAxis.FirstRow;
         int found = approximate
             ? LookupSearch.NotAbove(table.Line(axis, context, out _), key, context.DateSystem)
-            : FindEqual(context, table, axis, key, wildcards: true, backwards: false);
+            : FindEqual(context, table, axis, key, wildcards: true, asWords: false, backwards: false);
         if (found < 0)
             return FormulaValue.Error(ExcelError.NotAvailable);
 
@@ -116,7 +116,7 @@ internal static class LookupFunctions
 
         return PositionOf(type switch
         {
-            0 => FindEqual(context, area, area.Axis, key, wildcards: true, backwards: false),
+            0 => FindEqual(context, area, area.Axis, key, wildcards: true, asWords: false, backwards: false),
             > 0 => LookupSearch.NotAbove(area.Line(area.Axis, context, out _), key, context.DateSystem),
             _ => LookupSearch.NotBelow(area.Line(area.Axis, context, out _), key, context.DateSystem),
         });
@@ -260,7 +260,7 @@ internal static class LookupFunctions
         }
 
         return match is 0 or 2
-            ? FindEqual(context, line, line.Axis, key, wildcards: match == 2, backwards)
+            ? FindEqual(context, line, line.Axis, key, wildcards: match == 2, asWords: match == 0, backwards)
             : LookupSearch.Nearest(line.Line(line.Axis, context, out _), key, match, backwards, context.DateSystem);
     }
 
@@ -269,17 +269,17 @@ internal static class LookupFunctions
     /// through the line. The index holds only what it can find faithfully, so both always agree.
     /// </summary>
     private static int FindEqual(
-        EvalContext context, in LookupArea area, LookupAxis axis, in CellValue key, bool wildcards, bool backwards)
+        EvalContext context, in LookupArea area, LookupAxis axis, in CellValue key, bool wildcards, bool asWords, bool backwards)
     {
         LookupLine line = area.Line(axis, context, out CachedRange? source);
         if (!backwards && source is { IsRetained: true } && LookupIndex.CanSearch(key) &&
             !(wildcards && key.IsText && Wildcard.IsPattern(key.GetText())) &&
             source.GetIndex(axis, context.DateSystem) is { } index)
         {
-            return index.TryFind(key, context.DateSystem, out int position) ? position : -1;
+            return index.TryFind(key, asWords, context.DateSystem, out int position) ? position : -1;
         }
 
-        return LookupSearch.Equal(line, key, wildcards, backwards, context.DateSystem);
+        return LookupSearch.Equal(line, key, wildcards, asWords, backwards, context.DateSystem);
     }
 
     /// <summary>

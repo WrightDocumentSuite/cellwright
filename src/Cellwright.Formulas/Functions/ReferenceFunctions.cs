@@ -1,3 +1,5 @@
+using Cellwright.Model;
+
 namespace Cellwright.Formulas.Functions;
 
 /// <summary>
@@ -17,9 +19,53 @@ internal static class ReferenceFunctions
         builder.Add("ROWS", 1, 1, (_, a) => Size(a[0], rows: true), wantsRawReferences: true);
         builder.Add("COLUMNS", 1, 1, (_, a) => Size(a[0], rows: false), wantsRawReferences: true);
         builder.Add("AREAS", 1, 1, Areas, wantsRawReferences: true);
+        builder.Add("SHEET", 0, 1, SheetNumber, wantsRawReferences: true);
+        builder.Add("SHEETS", 0, 1, SheetCount, wantsRawReferences: true);
         builder.Add("ADDRESS", 2, 5, Address);
         builder.Add("HYPERLINK", 1, 2, Hyperlink, wantsRawReferences: true, acceptsErrors: true);
     }
+
+    /// <summary>
+    /// <c>SHEET([reference or name])</c>: the place of a sheet among all tabs, chart sheets and
+    /// hidden ones included. Any value but an array is the name of one, a number as well.
+    /// </summary>
+    private static FormulaValue SheetNumber(EvalContext context, ReadOnlySpan<FormulaValue> args)
+    {
+        int number = 0;
+        if (args.Length == 0)
+        {
+            number = NumberOf(context.Sheet, context);
+        }
+        else if (args[0].IsReference)
+        {
+            number = NumberOf(args[0].AsReference.Sheet, context);
+        }
+        else if (args[0].Kind == FormulaValueKind.Scalar)
+        {
+            string wanted = Args.Text(context, args[0]);
+            number = TabOrder.NumberOf(context.Workbook, (name, _) => string.Equals(name, wanted, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return number > 0 ? FormulaValue.Number(number) : FormulaValue.Error(ExcelError.NotAvailable);
+    }
+
+    /// <summary><c>SHEETS([reference])</c>: how many tabs there are, or how many a reference like <c>Jan:Mar!A1</c> reaches over.</summary>
+    private static FormulaValue SheetCount(EvalContext context, ReadOnlySpan<FormulaValue> args)
+    {
+        if (args.Length == 0)
+            return FormulaValue.Number(TabOrder.Of(context.Workbook).Count());
+        if (!args[0].IsReference)
+            return FormulaValue.Error(ExcelError.NotAvailable);
+
+        ReferenceValue first = args[0].AsReference;
+        ReferenceValue last = first;
+        while (last.Next is { } next)
+            last = next;
+        return FormulaValue.Number(NumberOf(last.Sheet, context) - NumberOf(first.Sheet, context) + 1);
+    }
+
+    private static int NumberOf(Worksheet sheet, EvalContext context) =>
+        TabOrder.NumberOf(context.Workbook, (_, candidate) => ReferenceEquals(candidate, sheet));
 
     /// <summary>
     /// <c>INDEX(source, row, [column], [area])</c>, answering as Excel was seen to answer on a

@@ -1,7 +1,8 @@
 namespace Cellwright.Formulas.Functions;
 
 /// <summary>
-/// The matrix trio of §18.17.7: multiply, invert, take the determinant. All three demand every
+/// The matrix trio of §18.17.7: multiply, invert, take the determinant, and the unit matrix of
+/// Excel 2013. The three demand every
 /// cell be a number. The first one that is not decides, before the shape is looked at: an error
 /// is the answer itself, a blank or a word is <c>#VALUE!</c>.
 /// </summary>
@@ -12,6 +13,7 @@ internal static class MatrixFunctions
         builder.Add("MMULT", 2, 2, Multiply, wantsRawReferences: true);
         builder.Add("MINVERSE", 1, 1, Inverse, wantsRawReferences: true);
         builder.Add("MDETERM", 1, 1, Determinant, wantsRawReferences: true);
+        builder.Add("MUNIT", 1, 1, Unit);
     }
 
     private static FormulaValue Multiply(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -75,6 +77,21 @@ internal static class MatrixFunctions
             return FormulaValue.Error(ExcelError.Value);
 
         return FormulaValue.Number(Matrix.Determinant(matrix));
+    }
+
+    /// <summary><c>MUNIT(size)</c>: ones from the top left to the bottom right corner and zeros elsewhere.</summary>
+    private static FormulaValue Unit(EvalContext context, ReadOnlySpan<FormulaValue> args)
+    {
+        if (!Args.TryInteger(context, args[0], out int size, out CellValue error, tooLarge: ExcelError.Value))
+            return FormulaValue.Scalar(error);
+        if (size < 1 || (long)size * size > ArrayValue.MaxCells)
+            return FormulaValue.Error(ExcelError.Value);
+
+        var values = new CellValue[size * size];
+        Array.Fill(values, CellValue.Number(0));
+        for (int i = 0; i < size; i++)
+            values[(i * size) + i] = CellValue.Number(1);
+        return FormulaValue.Array(new ArrayValue(size, size, values));
     }
 
     /// <summary>The argument as a dense numeric matrix, or what is wrong with its first cell that is no number.</summary>

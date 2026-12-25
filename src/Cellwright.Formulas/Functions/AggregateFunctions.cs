@@ -291,7 +291,7 @@ internal static class AggregateFunctions
 
         significance = Math.Abs(significance);
         bool towardZero = number < 0 && mode != 0;
-        double ratio = Args.NormalizeStepCount(number / significance);
+        double ratio = Args.CountSteps(number, significance);
         double rounded = ceiling
             ? towardZero ? Math.Floor(ratio) : Math.Ceiling(ratio)
             : towardZero ? Math.Ceiling(ratio) : Math.Floor(ratio);

@@ -45,7 +45,7 @@ internal static class Operators
         double result = code switch
         {
             OpCode.Negate => -number.GetNumber(),
-            _ => number.GetNumber() / 100,
+            _ => Precision.Divide(number.GetNumber(), 100),
         };
 
         return FormulaValue.Number(result);
@@ -121,13 +121,13 @@ internal static class Operators
         switch (code)
         {
             case OpCode.Add:
-                return Sum(x, x + y, isLast);
+                return Sum(x, Precision.Add(x, y), isLast);
             case OpCode.Subtract:
-                return Sum(x, x - y, isLast);
+                return Sum(x, Precision.Add(x, -y), isLast);
             case OpCode.Multiply:
-                return CellValue.Number(Precision.Settle(x * y));
+                return CellValue.Number(Precision.Settle(Precision.Multiply(x, y)));
             case OpCode.Divide:
-                return Precision.IsLost(y) ? CellValue.Error(ExcelError.DivisionByZero) : CellValue.Number(Precision.Settle(x / y));
+                return Precision.IsLost(y) ? CellValue.Error(ExcelError.DivisionByZero) : CellValue.Number(Precision.Settle(Precision.Divide(x, y)));
             case OpCode.Power:
                 return Precision.Power(x, y, isOperator: true);
             default:

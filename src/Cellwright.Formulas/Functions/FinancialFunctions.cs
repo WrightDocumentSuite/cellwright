@@ -22,6 +22,45 @@ internal static class FinancialFunctions
         builder.Add("RATE", 3, 6, Rate);
         builder.Add("NPV", 2, FunctionDefinition.Unlimited, Npv, wantsRawReferences: true);
         builder.Add("IRR", 1, 2, Irr, wantsRawReferences: true);
+        builder.Add("RRI", 3, 3, GrowthRate);
+        builder.Add("PDURATION", 3, 3, GrowthPeriods);
+    }
+
+    /// <summary><c>RRI(periods, pv, fv)</c>: the rate at which one amount grows into another.</summary>
+    private static FormulaValue GrowthRate(EvalContext context, ReadOnlySpan<FormulaValue> args)
+    {
+        if (!Args.TryNumber(context, args[0], out double nper, out CellValue error) ||
+            !Args.TryNumber(context, args[1], out double pv, out error) ||
+            !Args.TryNumber(context, args[2], out double fv, out error))
+        {
+            return FormulaValue.Scalar(error);
+        }
+
+        // Fewer periods than a number has digits for are none to divide by.
+        if (nper != 0 && Precision.IsLost(nper))
+            return FormulaValue.Error(ExcelError.DivisionByZero);
+        if (nper <= 0 || (fv != 0 && (pv == 0 || pv < 0 != fv < 0)))
+            return FormulaValue.Error(ExcelError.Number);
+        return pv == 0 ? FormulaValue.Number(0) : Finite(Precision.Raise(fv / pv, 1 / nper) - 1);
+    }
+
+    /// <summary><c>PDURATION(rate, pv, fv)</c>: how many periods one amount takes to grow into another.</summary>
+    private static FormulaValue GrowthPeriods(EvalContext context, ReadOnlySpan<FormulaValue> args)
+    {
+        if (!Args.TryNumber(context, args[0], out double rate, out CellValue error) ||
+            !Args.TryNumber(context, args[1], out double pv, out error) ||
+            !Args.TryNumber(context, args[2], out double fv, out error))
+        {
+            return FormulaValue.Scalar(error);
+        }
+
+        if ((rate <= 0 && (rate == 0 || !Precision.IsLost(rate))) || pv <= 0 || fv <= 0)
+            return FormulaValue.Error(ExcelError.Number);
+
+        double growth = Math.Log(1 + rate);
+        return growth == 0
+            ? FormulaValue.Error(ExcelError.DivisionByZero)
+            : Finite((Math.Log(fv) - Math.Log(pv)) / growth);
     }
 
     /// <summary>
@@ -36,7 +75,7 @@ internal static class FinancialFunctions
         if (rate == 0)
             return pv + (pmt * nper);
 
-        double growth = Math.Pow(1 + rate, nper);
+        double growth = Precision.Raise(1 + rate, nper);
         return (pv * growth) + (pmt * Annuity(rate, growth, type));
     }
 
@@ -124,7 +163,7 @@ internal static class FinancialFunctions
         if (rate == 0)
             return Finite(-(fv + (pmt * nper)));
 
-        double growth = Math.Pow(1 + rate, nper);
+        double growth = Precision.Raise(1 + rate, nper);
         return growth == 0
             ? FormulaValue.Error(ExcelError.DivisionByZero)
             : Finite(-(fv + (pmt * Annuity(rate, growth, type))) / growth);

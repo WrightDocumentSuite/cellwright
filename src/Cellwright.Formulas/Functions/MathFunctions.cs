@@ -20,24 +20,24 @@ internal static class MathFunctions
         builder.Add("MOD", 2, 2, Mod);
         builder.Add("QUOTIENT", 2, 2, Quotient);
         builder.Add("INT", 1, 1, (c, a) => Args.Map(c, a[0], static x => Math.Floor(Args.NormalizeStepCount(x))));
-        builder.Add("TRUNC", 1, 2, (c, a) => RoundLike(c, a, static (x, d) => Away(x, d, up: false)));
+        builder.Add("TRUNC", 1, 2, (c, a) => RoundLike(c, a, static (x, d) => Args.RoundAway(x, d, up: false)));
         builder.Add("ROUND", 1, 2, (c, a) => RoundLike(c, a, Args.Round));
-        builder.Add("ROUNDUP", 1, 2, (c, a) => RoundLike(c, a, static (x, d) => Away(x, d, up: true)));
-        builder.Add("ROUNDDOWN", 1, 2, (c, a) => RoundLike(c, a, static (x, d) => Away(x, d, up: false)));
+        builder.Add("ROUNDUP", 1, 2, (c, a) => RoundLike(c, a, static (x, d) => Args.RoundAway(x, d, up: true)));
+        builder.Add("ROUNDDOWN", 1, 2, (c, a) => RoundLike(c, a, static (x, d) => Args.RoundAway(x, d, up: false)));
         builder.Add("CEILING", 2, 2, (c, a) => Step(c, a, ceiling: true));
         builder.Add("FLOOR", 2, 2, (c, a) => Step(c, a, ceiling: false));
         builder.Add("PI", 0, 0, static (_, _) => FormulaValue.Number(Math.PI));
         builder.Add("RAND", 0, 0, static (_, _) => FormulaValue.Number(Random.Shared.NextDouble()), isVolatile: true);
         builder.Add("RANDBETWEEN", 2, 2, RandBetween, isVolatile: true);
-        builder.Add("SIN", 1, 1, (c, a) => MapAngle(c, a[0], Math.Sin));
-        builder.Add("COS", 1, 1, (c, a) => MapAngle(c, a[0], Math.Cos));
-        builder.Add("TAN", 1, 1, (c, a) => MapAngle(c, a[0], Math.Tan));
+        builder.Add("SIN", 1, 1, (c, a) => MapAngle(c, a[0], Angle.Sin));
+        builder.Add("COS", 1, 1, (c, a) => MapAngle(c, a[0], Angle.Cos));
+        builder.Add("TAN", 1, 1, (c, a) => MapAngle(c, a[0], Angle.Tan));
         builder.Add("ASIN", 1, 1, (c, a) => Args.Map(c, a[0], Math.Asin));
         builder.Add("ACOS", 1, 1, (c, a) => Args.Map(c, a[0], Math.Acos));
         builder.Add("ATAN", 1, 1, (c, a) => Args.Map(c, a[0], Math.Atan));
         builder.Add("ATAN2", 2, 2, Atan2);
-        builder.Add("DEGREES", 1, 1, (c, a) => Args.Map(c, a[0], x => x * 180 / Math.PI));
-        builder.Add("RADIANS", 1, 1, (c, a) => Args.Map(c, a[0], x => x * Math.PI / 180));
+        builder.Add("DEGREES", 1, 1, (c, a) => Args.Map(c, a[0], static x => x * (180 / Math.PI)));
+        builder.Add("RADIANS", 1, 1, (c, a) => Args.Map(c, a[0], static x => x * (Math.PI / 180)));
         builder.Add("EVEN", 1, 1, (c, a) => Args.Map(c, a[0], x => Parity(x, even: true)));
         builder.Add("ODD", 1, 1, (c, a) => Args.Map(c, a[0], x => Parity(x, even: false)));
         builder.Add("FACT", 1, 1, Factorial);
@@ -62,7 +62,7 @@ internal static class MathFunctions
                 }
 
                 before = total;
-                total += number * values.Weight;
+                total = Precision.Add(total, number * values.Weight);
             }
         }
 
@@ -89,7 +89,7 @@ internal static class MathFunctions
                     continue;
                 }
 
-                product *= values.Weight == 1 ? number : Math.Pow(number, values.Weight);
+                product = Precision.Multiply(product, values.Weight == 1 ? number : Precision.Raise(number, values.Weight));
                 any = true;
             }
         }
@@ -126,7 +126,8 @@ internal static class MathFunctions
         if (logBase == 1)
             return FormulaValue.Error(ExcelError.DivisionByZero);
 
-        return FormulaValue.Number(Math.Log(x, logBase));
+        // Only without a base Excel uses the common logarithm. LOG(1000,10) is not quite 3.
+        return FormulaValue.Number(args.Length > 1 ? Math.Log(x) / Math.Log(logBase) : Math.Log10(x));
     }
 
     private static FormulaValue Mod(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -187,7 +188,7 @@ internal static class MathFunctions
         if (number > 0 && significance < 0)
             return FormulaValue.Error(ExcelError.Number);
 
-        double ratio = Args.NormalizeStepCount(number / significance);
+        double ratio = Args.CountSteps(number, significance);
         return FormulaValue.Number((ceiling ? Math.Ceiling(ratio) : Math.Floor(ratio)) * significance);
     }
 
@@ -217,7 +218,20 @@ internal static class MathFunctions
             return FormulaValue.Scalar(error);
         }
 
-        return x == 0 && y == 0 ? FormulaValue.Error(ExcelError.DivisionByZero) : FormulaValue.Number(Math.Atan2(y, x));
+        x = Precision.Settle(x);
+        y = Precision.Settle(y);
+        if (x == 0)
+        {
+            return y == 0
+                ? FormulaValue.Error(ExcelError.DivisionByZero)
+                : FormulaValue.Number(Math.CopySign(Math.PI / 2, y));
+        }
+
+        // Excel divides first, and a quotient out of range is an error to it.
+        double slope = y / x;
+        if (double.IsInfinity(slope))
+            return FormulaValue.Error(ExcelError.Number);
+        return FormulaValue.Number(Math.Atan(slope) + (x > 0 ? 0 : y < 0 ? -Math.PI : Math.PI));
     }
 
     private static FormulaValue Factorial(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -233,24 +247,19 @@ internal static class MathFunctions
         return FormulaValue.Number(result);
     }
 
-    private const double LargestAngle = 1 << 27;
-
-    /// <summary>
-    /// Runs a trigonometric function. From 2^27 on an angle has no digits left to tell where in the
-    /// turn it is, and Excel refuses it. The reciprocal of a zero is a division by it.
-    /// </summary>
+    /// <summary>Runs a trigonometric function. The reciprocal of a zero is a division by it.</summary>
     internal static FormulaValue MapAngle(
         EvalContext context, in FormulaValue value, Func<double, double> map, bool isReciprocal = false)
     {
         if (!Args.TryNumber(context, value, out double angle, out CellValue error))
             return FormulaValue.Scalar(error);
-        if (Math.Abs(angle) >= LargestAngle)
+        if (Math.Abs(angle) >= Angle.TooLarge)
             return FormulaValue.Error(ExcelError.Number);
 
         double result = map(angle);
         if (!isReciprocal)
             return FormulaValue.Number(result);
-        return result == 0 ? FormulaValue.Error(ExcelError.DivisionByZero) : FormulaValue.Number(1 / result);
+        return result == 0 ? FormulaValue.Error(ExcelError.DivisionByZero) : FormulaValue.Number(Precision.Divide(1, result));
     }
 
     /// <summary>Runs GCD or LCM over its numbers. A result no double holds exactly is refused.</summary>
@@ -300,23 +309,6 @@ internal static class MathFunctions
             : numbers.Count == 0 ? CellValue.Error(ExcelError.Value)
             : CellValue.Blank;
         return !error.IsError;
-    }
-
-    private static double Away(double value, int digits, bool up)
-    {
-        // Beyond the last digit a double can have there is nothing to round. Before the first one
-        // down is zero, and up is more than there are numbers for.
-        double factor = Math.Pow(10, digits);
-        double scaled = Args.NormalizeStepCount(value * factor);
-        if (!double.IsFinite(scaled))
-            return value;
-        if (factor == 0)
-            return up && value != 0 ? double.PositiveInfinity : 0;
-
-        double rounded = up
-            ? (scaled < 0 ? Math.Floor(scaled) : Math.Ceiling(scaled))
-            : Math.Truncate(scaled);
-        return rounded / factor;
     }
 
     private static double Parity(double value, bool even)

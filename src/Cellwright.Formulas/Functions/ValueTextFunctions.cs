@@ -166,7 +166,7 @@ internal static class ValueTextFunctions
 
         // Fifteen significant digits, as everywhere in Excel; past twenty places the plain
         // form gives way to an exponent, and so does a fraction too small to write out.
-        string digits = value.ToString("0.##############E+0", CultureInfo.InvariantCulture);
+        string digits = FifteenDigits.Of(value).ToString("0.##############E+0", CultureInfo.InvariantCulture);
         int exponent = int.Parse(digits.AsSpan(digits.IndexOf('E', StringComparison.Ordinal) + 1), CultureInfo.InvariantCulture);
         if (exponent is >= 20 or < -20)
             return digits;

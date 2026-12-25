@@ -37,10 +37,10 @@ formula engine.
   date conversion (the 1900 bug, the 1904 system).
 - **Typed mapping** (`Cellwright.Mapping`): `[ExcelRow]` + an incremental source generator →
   `IRowSchema<T>` (static abstract members), zero reflection, Native AOT.
-- **Formula engine** (`Cellwright.Formulas`) with 472 registered names, including functions
-  that return an [error without an external data source](docs/formulas.md#registered-functions-472).
+- **Formula engine** (`Cellwright.Formulas`) with 510 registered names, including functions
+  that return an [error without an external data source](docs/formulas.md#registered-functions-510).
   Local calculations cover securities, engineering, complex
-  numbers, Bessel, correlation and hypothesis tests — with incremental recalculation over a
+  numbers, Bessel, correlation, hypothesis tests and forecasts by exponential smoothing — with incremental recalculation over a
   dependency graph, circular references iterated the way Excel iterates them, shared-formula
   expansion, defined names, structured references `Table[Column]`, 3-D ranges `'Q1:Q4'!A1`,
   references into closed workbooks from the `externalLink` cache, `LET`, `LAMBDA` (`MAP`,

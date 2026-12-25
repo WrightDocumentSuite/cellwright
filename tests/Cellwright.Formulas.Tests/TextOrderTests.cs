@@ -9,8 +9,8 @@ namespace Cellwright.Formulas.Tests;
 /// </summary>
 /// <remarks>
 /// The characters are those of the Latin, Greek and Cyrillic alphabets, digits and punctuation.
-/// Left out is what nobody sorts by and the engine has no place for: accents that stand alone,
-/// marks of printers and letters that exist in lower case only.
+/// Left out is what nobody sorts by: accents that stand alone, marks of printers and letters that
+/// exist in lower case only. Accents behind a letter are held in <c>excel-same-texts.jsonl</c>.
 /// </remarks>
 public sealed class TextOrderTests
 {

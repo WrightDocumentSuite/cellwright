@@ -50,7 +50,7 @@ internal static class NumericSectionRenderer
     // Custom numeric formatting rounds decimal midpoints away from zero. The
     // standard F format rounds ties to even and can expose a binary approximation.
     private static string FixedDigits(double value, int places) =>
-        value.ToString(places == 0 ? "0" : "0." + new string('0', places), CultureInfo.InvariantCulture);
+        FifteenDigits.Of(value).ToString(places == 0 ? "0" : "0." + new string('0', places), CultureInfo.InvariantCulture);
 
     private static void EmitDigits(
         StringBuilder builder, string section, string digits, in FormatPlan plan, CultureInfo culture,
@@ -288,7 +288,7 @@ internal static class NumericSectionRenderer
             // The exponent is a multiple of the number of mantissa slots.
             // Split the decimal representation first so subnormal inputs never
             // need division by a power of ten that rounded to zero.
-            string text = Math.Abs(number).ToString("0.##############E+0", CultureInfo.InvariantCulture);
+            string text = FifteenDigits.Of(Math.Abs(number)).ToString("0.##############E+0", CultureInfo.InvariantCulture);
             int e = text.IndexOf('E');
             int power = int.Parse(text.AsSpan(e + 1), CultureInfo.InvariantCulture);
             int width = Math.Clamp(slots, 1, 308);

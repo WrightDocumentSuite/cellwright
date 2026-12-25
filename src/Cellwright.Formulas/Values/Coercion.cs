@@ -82,19 +82,8 @@ internal static class Coercion
     /// The first fifteen digits of a number and its power of ten. Exactly half of the last digit
     /// counts as a whole one: <c>2^52+9</c> ends with 510, not with 500.
     /// </summary>
-    private static (long Digits, int Power) FirstDigits(double value)
-    {
-        // Written out this far, a number just below the half cannot pass for the half.
-        Span<char> text = stackalloc char[48];
-        Math.Abs(value).TryFormat(text, out int length, "E40", CultureInfo.InvariantCulture);
-        ReadOnlySpan<char> written = text[..length];
-        long digits = ((written[0] - '0') * 100_000_000_000_000L) +
-            long.Parse(written[2..16], NumberStyles.None, CultureInfo.InvariantCulture);
-        int power = int.Parse(written[43..], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
-        if (written[16] >= '5')
-            digits++;
-        return digits < 1_000_000_000_000_000 ? (digits, power) : (digits / 10, power + 1);
-    }
+    private static (long Digits, int Power) FirstDigits(double value) =>
+        FifteenDigits.Split(Math.Abs(value), countsHalf: true);
 
     /// <summary>Whether the value counts as text for comparison purposes.</summary>
     private static int TypeRank(in CellValue value, in CellValue other) => value.Kind switch
@@ -148,6 +137,7 @@ internal static class Coercion
         if (value == 0 || Precision.IsLost(value))
             return "0";
 
+        value = FifteenDigits.Of(value);
         double magnitude = Math.Abs(value);
         string digits = value.ToString("G15", CultureInfo.InvariantCulture);
         // G15 switches to exponents much earlier, even for 0.00001.

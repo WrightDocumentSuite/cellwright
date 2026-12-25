@@ -6,6 +6,73 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 While the major version is zero, breaking changes may land in minor releases: the public surface
 is not frozen yet.
 
+## [0.5.0] - 2026-12-25
+
+The functions that were missing, and arithmetic that agrees with Excel to the last binary digit. All
+that Excel 2013 and 2016 brought are there now, except those that need a service. No public member
+was added, changed or removed, but results do change, most of them in the sixteenth digit. Read
+*Changed* before upgrading.
+
+### Added
+
+- **Forecasts by exponential smoothing**: `FORECAST.ETS`, `FORECAST.ETS.CONFINT`,
+  `FORECAST.ETS.SEASONALITY` and `FORECAST.ETS.STAT`. Microsoft describes the method in one word; the
+  rest follows some 30 thousand answers of Excel. See [formulas.md](docs/formulas.md#forecasts).
+- **`FILTERXML`**, with namespaces and [the same rules as in Excel](docs/formulas.md#xml). Documents
+  with a `<!DOCTYPE>` are refused.
+- **Bits and bases**: `BITAND`, `BITOR`, `BITXOR`, `BITLSHIFT`, `BITRSHIFT`, `BASE`, `DECIMAL`.
+- **Text**: `UNICODE`, `UNICHAR`, `NUMBERVALUE`, `ENCODEURL`.
+- **Mathematics and statistics**: `COMBINA`, `PERMUTATIONA`, `BINOM.DIST.RANGE`, `MUNIT`, `IMSINH`,
+  `IMCOSH`, `IMSEC`, `IMSECH`, `IMCSC`, `IMCSCH`, `IMCOT`.
+- **Others**: `RRI`, `PDURATION`, `ISOWEEKNUM`, `SHEET` and `SHEETS`, which count hidden sheets and
+  chart sheets too.
+- **[Thai and Japanese](docs/formulas.md#thai-and-japanese)**: `BAHTTEXT`, `NUMBERSTRING`,
+  `DATESTRING`, `ASC` and `DBCS`.
+- `WEBSERVICE` is known and answers `#VALUE!`. The engine never opens a connection.
+
+### Changed
+
+- **Every step is rounded as Excel rounds it**, first to 64 binary digits and then to 53. One product
+  or quotient of some four thousand ends in another last bit than before, and now it is the one of
+  Excel: `1/SIN(PI()/6)` is 2 and was 2.0000000000000004. This holds for the operators, `SUM`,
+  `PRODUCT`, `SUMPRODUCT`, averages and the financial functions. Of the differences to the numbers
+  Excel had saved in 878 workbooks, half are gone since 0.4.0. See
+  [formulas.md](docs/formulas.md#excel-semantics-implemented-deliberately).
+- **`^`, `POWER`, `FV`, `PV`, `EFFECT`, `NOMINAL`, `DDB` and `SERIESSUM`** multiply a whole power out, as
+  Excel does. The larger the exponent, the more digits change: `1.0000001^1000000` in the twelfth. A
+  negative number to a power of 2³² or more is `#NUM!`.
+- `LOG(1000)` is 3 and was 2.9999999999999996. `LOG(1000,10)` stays that, in Excel too.
+- `ASINH`, `ACOSH`, `ATANH`, `FISHERINV`, `SECH` and the hyperbolic functions go by the formulas of Excel
+  and lose the digits it loses: `ASINH(1E-10)` is 1.00000008269037E-10 and was 1E-10. `ASINH(1E300)` is
+  `#NUM!` and was 691.47.
+- `ATAN2` is `#NUM!` when the quotient of its arguments is out of range, and takes arguments below
+  2.2·10⁻³⁰⁸ for 0. `RADIANS` and `DEGREES` agree with Excel to the last bit.
+- **Texts that look the same are the same** to `=`, `SWITCH`, `XMATCH`, `XLOOKUP`, `UNIQUE` and
+  `SORT`: with or without a soft hyphen or a mark of direction from a web page, with an accent as a
+  character of its own, `ﬁ` and `fi`. `XLOOKUP` and `UNIQUE` also take `ß` for `ss` now, which `=` did
+  before. `MATCH` and `VLOOKUP` keep going character by character, as in Excel. See
+  [formulas.md](docs/formulas.md#excel-semantics-implemented-deliberately).
+- **A number exactly between two of 15 digits** is shown and rounded as the lower one, in cells, in
+  `TEXT`, `FIXED`, `&` and `ROUND`: `(100000000000001+0.5)&""` ends in 1 and ended in 2. It used to be
+  the even one of the two.
+- `ROUNDUP`, `ROUNDDOWN`, `TRUNC`, `INT`, `CEILING` and `FLOOR` agree with Excel to the last bit. They
+  could be off in the seventeenth digit, and near 10¹⁵ by a whole one. Asked for more places than a
+  number has, they leave 15 digits: `ROUNDUP(45023/17,14)` is 2648.41176470588 and was
+  2648.4117647058824.
+- `SIN`, `COS`, `TAN` and their relatives count with Excel's π, which has 64 binary digits:
+  `SIN(PI())` is 1.22515E-16 and was 1.22465E-16. They no longer depend on the operating system.
+- The names of `GROUPBY`, `PIVOTBY`, `PERCENTOF`, `TRIMRANGE`, `REGEXTEST`, `REGEXEXTRACT`,
+  `REGEXREPLACE`, `IMAGE`, `STOCKHISTORY`, `TRANSLATE`, `DETECTLANGUAGE`, `IMPORTTEXT` and `IMPORTCSV`
+  are read without the `_xlfn.` in front of them. The engine does not calculate these.
+
+### Fixed
+
+- A formula with one of those thirteen functions was saved without the `_xlfn.` it needs, and Excel
+  showed `#NAME?`. Written like any other function, `SetFormula("REGEXTEST(A1,\"\\d\")")`, it is now
+  calculated when Excel opens the workbook.
+- `XLOOKUP` and `XMATCH` with a binary search or a nearest value found `ß` for `ss`, and with an exact
+  match they did not.
+
 ## [0.4.0] - 2026-12-25
 
 Numbers to the last digit. The functions of securities, rounding, powers, sums that should come to
@@ -665,7 +732,8 @@ silence. The main ones as of this release:
 
 The full lists are in [docs/](docs/).
 
-[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.1...v0.2.2

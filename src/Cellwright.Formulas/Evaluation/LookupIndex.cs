@@ -25,6 +25,12 @@ internal sealed class LookupIndex
 
     private readonly Dictionary<double, int> _numbers = [];
     private readonly Dictionary<string, int> _texts = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The texts whose key differs from them, by their key. Hardly any line has one, and then it
+    /// need not be built twice.
+    /// </summary>
+    private Dictionary<string, int>? _otherwiseWritten;
     private int _trueIndex = -1;
     private int _falseIndex = -1;
 
@@ -53,12 +59,24 @@ internal sealed class LookupIndex
     public static bool CanSearch(in CellValue key) => !key.IsBlank && !key.IsError;
 
     /// <summary>Finds the first position holding the key.</summary>
-    public bool TryFind(in CellValue key, ExcelDateSystem dateSystem, out int position)
+    /// <param name="key">What to look for.</param>
+    /// <param name="asWords">Whether texts are compared as <see cref="TextFolding.KeyOf"/> has them.</param>
+    /// <param name="dateSystem">The date system of the workbook.</param>
+    /// <param name="position">Where it is, or a negative number.</param>
+    public bool TryFind(in CellValue key, bool asWords, ExcelDateSystem dateSystem, out int position)
     {
         switch (key.Kind)
         {
             case CellValueKind.Text:
-                return _texts.TryGetValue(key.GetText(), out position);
+                string text = asWords ? TextFolding.KeyOf(key.GetText()) : key.GetText();
+                bool found = _texts.TryGetValue(text, out position);
+                if (asWords && _otherwiseWritten is not null && _otherwiseWritten.TryGetValue(text, out int other))
+                {
+                    position = found ? Math.Min(position, other) : other;
+                    found = true;
+                }
+
+                return found;
 
             case CellValueKind.Boolean:
                 position = key.GetBoolean() ? _trueIndex : _falseIndex;
@@ -78,7 +96,11 @@ internal sealed class LookupIndex
         switch (value.Kind)
         {
             case CellValueKind.Text:
-                _texts.TryAdd(value.GetText(), position);
+                string text = value.GetText();
+                _texts.TryAdd(text, position);
+                string key = TextFolding.KeyOf(text);
+                if (!ReferenceEquals(key, text))
+                    (_otherwiseWritten ??= new(StringComparer.OrdinalIgnoreCase)).TryAdd(key, position);
                 break;
 
             case CellValueKind.Boolean when value.GetBoolean():

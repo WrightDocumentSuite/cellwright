@@ -24,13 +24,20 @@ internal static class ComplexFunctions
         builder.Add("IMDIV", 2, 2, Divide);
         builder.Add("IMPOWER", 2, 2, Power);
         builder.Add("IMSQRT", 1, 1, (c, a) => Map(c, a, Complex.Sqrt));
-        builder.Add("IMEXP", 1, 1, (c, a) => Map(c, a, Complex.Exp));
+        builder.Add("IMEXP", 1, 1, (c, a) => Map(c, a, Exp));
         builder.Add("IMLN", 1, 1, (c, a) => MapNonZero(c, a, Complex.Log));
         builder.Add("IMLOG10", 1, 1, (c, a) => MapNonZero(c, a, static z => Complex.Log(z) / Math.Log(10)));
         builder.Add("IMLOG2", 1, 1, (c, a) => MapNonZero(c, a, static z => Complex.Log(z) / Math.Log(2)));
-        builder.Add("IMSIN", 1, 1, (c, a) => Map(c, a, Complex.Sin));
-        builder.Add("IMCOS", 1, 1, (c, a) => Map(c, a, Complex.Cos));
-        builder.Add("IMTAN", 1, 1, (c, a) => Map(c, a, Complex.Tan));
+        builder.Add("IMSIN", 1, 1, (c, a) => Map(c, a, Sin));
+        builder.Add("IMCOS", 1, 1, (c, a) => Map(c, a, Cos));
+        builder.Add("IMTAN", 1, 1, (c, a) => Map(c, a, Tan));
+        builder.Add("IMCOT", 1, 1, (c, a) => Map(c, a, Cot));
+        builder.Add("IMSEC", 1, 1, (c, a) => Map(c, a, static z => Reciprocal(Cos(z), z.Imaginary)));
+        builder.Add("IMCSC", 1, 1, (c, a) => Map(c, a, static z => Reciprocal(Sin(z), z.Imaginary)));
+        builder.Add("IMSINH", 1, 1, (c, a) => Map(c, a, Sinh));
+        builder.Add("IMCOSH", 1, 1, (c, a) => Map(c, a, Cosh));
+        builder.Add("IMSECH", 1, 1, (c, a) => Map(c, a, static z => Reciprocal(Cosh(z), z.Real)));
+        builder.Add("IMCSCH", 1, 1, (c, a) => Map(c, a, static z => Reciprocal(Sinh(z), z.Real)));
     }
 
     private static FormulaValue Construct(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -164,6 +171,84 @@ internal static class ComplexFunctions
         return Wrap(Complex.Pow(z, exponent), suffix);
     }
 
+    // The functions of an angle are put together from those of its two parts, so that they have the
+    // sine and the cosine of Excel, and an angle that is too large for these is refused here as well.
+    private static Complex Exp(Complex z)
+    {
+        (double sin, double cos) = Turn(z.Imaginary);
+        double size = Math.Exp(z.Real);
+        return new Complex(size * cos, size * sin);
+    }
+
+    private static Complex Sin(Complex z)
+    {
+        (double sin, double cos) = Turn(z.Real);
+        (double sinh, double cosh) = Grow(z.Imaginary);
+        return new Complex(sin * cosh, cos * sinh);
+    }
+
+    private static Complex Cos(Complex z)
+    {
+        (double sin, double cos) = Turn(z.Real);
+        (double sinh, double cosh) = Grow(z.Imaginary);
+        return new Complex(cos * cosh, -sin * sinh);
+    }
+
+    private static Complex Sinh(Complex z)
+    {
+        (double sin, double cos) = Turn(z.Imaginary);
+        (double sinh, double cosh) = Grow(z.Real);
+        return new Complex(sinh * cos, cosh * sin);
+    }
+
+    private static Complex Cosh(Complex z)
+    {
+        (double sin, double cos) = Turn(z.Imaginary);
+        (double sinh, double cosh) = Grow(z.Real);
+        return new Complex(cosh * cos, sinh * sin);
+    }
+
+    private static Complex Tan(Complex z)
+    {
+        if (Math.Abs(z.Imaginary) > LargestExponent / 2)
+            return new Complex(0, Math.Sign(z.Imaginary));
+
+        (double sin, double cos) = Turn(z.Real);
+        double height = Math.Sinh(z.Imaginary);
+        double divisor = (cos * cos) + (height * height);
+        return new Complex(sin * cos / divisor, height * Math.Cosh(z.Imaginary) / divisor);
+    }
+
+    private static Complex Cot(Complex z)
+    {
+        if (z.Imaginary == 0)
+            return new Complex(1 / Tan(z).Real, 0);
+        if (Math.Abs(z.Imaginary) > LargestExponent / 2)
+            return new Complex(0, -Math.Sign(z.Imaginary));
+
+        (double sin, double cos) = Turn(z.Real);
+        double height = Math.Sinh(z.Imaginary);
+        double divisor = (sin * sin) + (height * height);
+        return new Complex(sin * cos / divisor, -height * Math.Cosh(z.Imaginary) / divisor);
+    }
+
+    /// <summary>One divided by a sine or a cosine, which is nothing where that is out of range.</summary>
+    /// <param name="value">What to divide by.</param>
+    /// <param name="exponent">The part of the argument the value grows with exponentially.</param>
+    private static Complex Reciprocal(Complex value, double exponent) =>
+        Math.Abs(exponent) > LargestExponent ? Complex.Zero : 1 / value;
+
+    private static (double Sin, double Cos) Turn(double angle) => Math.Abs(angle) < Angle.TooLarge
+        ? (Angle.Sin(angle), Angle.Cos(angle))
+        : (double.NaN, double.NaN);
+
+    private static (double Sinh, double Cosh) Grow(double exponent) => Math.Abs(exponent) <= LargestExponent
+        ? (Math.Sinh(exponent), Math.Cosh(exponent))
+        : (double.NaN, double.NaN);
+
+    /// <summary>The largest power of e that is a number.</summary>
+    private const double LargestExponent = 709.78;
+
     /// <summary>
     /// Two suffixes agree when equal or when one side never named one — a bare real number
     /// takes whichever letter its neighbours use. Naming both letters in one call refuses.
@@ -210,7 +295,7 @@ internal static class ComplexFunctions
             return true;
         }
 
-        error = CellValue.Error(ExcelError.Number);
+        error = CellValue.Error(scalar.IsBoolean ? ExcelError.Value : ExcelError.Number);
         return false;
     }
 

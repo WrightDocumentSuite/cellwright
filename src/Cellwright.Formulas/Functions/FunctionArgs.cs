@@ -243,38 +243,83 @@ internal static class Args
         if (magnitude is < 0.5 or >= 1e15 || !double.IsFinite(steps))
             return steps;
 
+        // Fifteen digits are the whole part here, and half of the last one counts as a whole one.
+        if (magnitude >= 1e14)
+            return Math.Round(steps, MidpointRounding.AwayFromZero);
+
         double nearest = Math.Round(steps);
         if (nearest == steps || Math.Abs(steps - nearest) > magnitude * 1e-14)
             return steps;
-        return SignificantDigits(steps) == (decimal)nearest ? nearest : steps;
-    }
-
-    // A direct double-to-decimal cast can round the last digit twice. For example,
-    // 939.0138241923374 becomes 939.013824192338 instead of 939.013824192337.
-    private static decimal SignificantDigits(double value)
-    {
-        Span<char> digits = stackalloc char[32];
-        value.TryFormat(digits, out int written, "G15", CultureInfo.InvariantCulture);
-        return decimal.Parse(digits[..written], NumberStyles.Float, CultureInfo.InvariantCulture);
+        (long digits, int power) = FifteenDigits.Split(magnitude, countsHalf: true);
+        return FifteenDigits.Join(digits, power) == Math.Abs(nearest) ? nearest : steps;
     }
 
     /// <summary>
-    /// Excel rounds halves away from zero, unlike the banker's rounding .NET defaults to.
-    /// It also rounds the fifteen-significant-digit view of the number, which is why
+    /// How many steps a number is, for <c>CEILING</c> and <c>FLOOR</c> of all kinds. Unlike
+    /// <c>INT</c> they see fifteen digits of more steps than that as well.
+    /// </summary>
+    public static double CountSteps(double number, double step)
+    {
+        double steps = number / step;
+        return Math.Abs(steps) < 1e15 ? NormalizeStepCount(steps) : RoundAway(steps, 0, up: false);
+    }
+
+    /// <summary>
+    /// <c>ROUND</c>. Excel rounds halves away from zero, unlike the banker's rounding .NET defaults
+    /// to. It also rounds the fifteen-significant-digit view of the number, which is why
     /// <c>ROUND(1.005,2)</c> is 1.01 there but 1.00 with plain binary arithmetic.
     /// </summary>
     public static double Round(double value, int digits)
     {
-        if (digits is >= 0 and <= 28 && Math.Abs(value) < 7.9e28)
-            return (double)Math.Round(SignificantDigits(value), digits, MidpointRounding.AwayFromZero);
-
-        double factor = Math.Pow(10, digits);
-        if (factor == 0)
-            return 0;
-
-        double scaled = value * factor;
-        if (!double.IsFinite(scaled))
+        if (!HasPlaces(value, digits))
             return value;
-        return Math.Round(scaled, MidpointRounding.AwayFromZero) / factor;
+
+        (long kept, long rest, long unit, int power) = CutOff(value, digits, countsHalf: false);
+        double rounded = FifteenDigits.Join(rest >= unit - rest ? kept + 1 : kept, power);
+        return value < 0 ? 0 - rounded : rounded;
+    }
+
+    /// <summary>
+    /// <c>ROUNDUP</c> away from zero, and <c>ROUNDDOWN</c> and <c>TRUNC</c> towards it. The step up is
+    /// an addition in binary, which may show in the last digit: <c>ROUNDUP(46/9,1)</c> is not
+    /// quite 5.2.
+    /// </summary>
+    public static double RoundAway(double value, int digits, bool up)
+    {
+        if (!HasPlaces(value, digits))
+            return value;
+
+        (long kept, long rest, _, int power) = CutOff(value, digits, countsHalf: true);
+        double rounded = FifteenDigits.Join(kept, power);
+        if (up && rest > 0)
+            rounded += FifteenDigits.Join(1, power);
+        return value < 0 ? 0 - rounded : rounded;
+    }
+
+    /// <summary>
+    /// Whether a number can be rounded at all. Below the smallest normal number Excel leaves every
+    /// digit alone when the place asked for is behind the last power of ten there is.
+    /// </summary>
+    private static bool HasPlaces(double value, int digits) =>
+        value != 0 && double.IsFinite(value) && !(digits > 308 && Precision.IsLost(value));
+
+    /// <summary>
+    /// Cuts the fifteen digits of a number off at a decimal place, into what is kept as a number
+    /// of units of that place and the part <c>Left</c> of one more. A place behind the digits cuts
+    /// nothing off.
+    /// </summary>
+    private static (long Kept, long Left, long Unit, int Power) CutOff(double value, int digits, bool countsHalf)
+    {
+        (long all, int power) = FifteenDigits.Split(Math.Abs(value), countsHalf);
+
+        // No number reaches as far as a thousand places.
+        int place = -Math.Clamp(digits, -1000, 1000);
+        if (place <= power)
+            return (all, 0, 1, power);
+
+        // Far in front of the digits it is all the same how far.
+        long unit = (long)Math.Pow(10, Math.Min(place - power, FifteenDigits.Count + 2));
+        (long kept, long rest) = Math.DivRem(all, unit);
+        return (kept, rest, unit, place);
     }
 }

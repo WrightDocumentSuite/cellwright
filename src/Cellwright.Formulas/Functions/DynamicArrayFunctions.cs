@@ -348,7 +348,7 @@ internal static class DynamicArrayFunctions
                 switch (value.Kind)
                 {
                     case CellValueKind.Text:
-                        hash.Add(value.GetText(), StringComparer.OrdinalIgnoreCase);
+                        hash.Add(TextFolding.KeyOf(value.GetText()), StringComparer.OrdinalIgnoreCase);
                         break;
                     case CellValueKind.Boolean:
                         hash.Add(value.GetBoolean());

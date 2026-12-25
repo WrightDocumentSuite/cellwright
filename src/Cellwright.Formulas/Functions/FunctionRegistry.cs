@@ -83,12 +83,17 @@ internal static class FunctionRegistry
         var builder = new FunctionRegistryBuilder();
         MathFunctions.Register(builder);
         ExtendedMathFunctions.Register(builder);
+        BitFunctions.Register(builder);
+        RadixFunctions.Register(builder);
         MatrixFunctions.Register(builder);
         LogicalFunctions.Register(builder);
         TextFunctions.Register(builder);
         CharacterCodes.Register(builder);
+        CharacterWidthFunctions.Register(builder);
         TextSplitFunctions.Register(builder);
         NumberTextFunctions.Register(builder);
+        NumberWordFunctions.Register(builder);
+        XmlFunctions.Register(builder);
         DateTimeFunctions.Register(builder);
         DayCountFunctions.Register(builder);
         InformationFunctions.Register(builder);
@@ -97,6 +102,7 @@ internal static class FunctionRegistry
         ExtendedStatisticalFunctions.Register(builder);
         CorrelationFunctions.Register(builder);
         TrendFunctions.Register(builder);
+        SmoothingFunctions.Register(builder);
         EngineeringFunctions.Register(builder);
         ComplexFunctions.Register(builder);
         BesselFunctions.Register(builder);

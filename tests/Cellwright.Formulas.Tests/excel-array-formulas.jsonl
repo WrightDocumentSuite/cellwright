@@ -1347,8 +1347,8 @@
 {"formula": "SUM(COUNTIFS(A1:A5,A1:A3,C1:C5,C1:C3))", "now": 3, "dynamic": true, "before": 1, "shown": "SUM(COUNTIFS(A1:A5,@A1:A3,C1:C5,@C1:C3))", "array": 3}
 {"formula": "MODE.MULT(D1:D5)", "now": 6, "dynamic": true, "before": 6, "shown": "@MODE.MULT(D1:D5)", "array": 6}
 {"formula": "SUM(MODE.MULT(D1:D5))", "now": 6, "dynamic": false, "before": 6, "array": 6}
-{"formula": "MUNIT(2)", "now": [[1, 0], [0, 1]], "dynamic": true, "before": 1, "shown": "@MUNIT(2)", "array": 1, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "SUM(MUNIT(2)*A1:B2)", "now": "#VALUE!", "dynamic": true, "before": "#VALUE!", "shown": "SUM(MUNIT(2)*@A1:B2)", "array": "#VALUE!", "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
+{"formula": "MUNIT(2)", "now": [[1, 0], [0, 1]], "dynamic": true, "before": 1, "shown": "@MUNIT(2)", "array": 1}
+{"formula": "SUM(MUNIT(2)*A1:B2)", "now": "#VALUE!", "dynamic": true, "before": "#VALUE!", "shown": "SUM(MUNIT(2)*@A1:B2)", "array": "#VALUE!"}
 {"formula": "MMULT(A1:A3*1,{1,2})", "now": [[1, 2], [2, 4], [3, 6]], "dynamic": true, "before": 1, "shown": "@MMULT(A1:A3*1,{1,2})", "array": 1}
 {"formula": "MINVERSE({1,2;3,4})", "now": [[-1.9999999999999998, 0.9999999999999999], [1.4999999999999998, -0.4999999999999999]], "dynamic": true, "before": -1.9999999999999998, "shown": "@MINVERSE({1,2;3,4})", "array": -1.9999999999999998}
 {"formula": "RANDARRAY(2,2,1,1)", "now": [[1, 1], [1, 1]], "dynamic": true, "before": 1, "shown": "@RANDARRAY(2,2,1,1)", "array": 1}
@@ -1480,7 +1480,7 @@
 {"formula": "TRANSPOSE(A1)", "now": 1, "dynamic": true, "before": 1, "shown": "@TRANSPOSE(A1)", "array": 1}
 {"formula": "TRANSPOSE(5)", "now": 5, "dynamic": true, "before": 5, "shown": "@TRANSPOSE(5)", "array": 5}
 {"formula": "MDETERM({1,2;3,4})", "now": -2, "dynamic": false, "before": -2, "array": -2}
-{"formula": "MUNIT(1)", "now": 1, "dynamic": true, "before": 1, "shown": "@MUNIT(1)", "array": 1, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
+{"formula": "MUNIT(1)", "now": 1, "dynamic": true, "before": 1, "shown": "@MUNIT(1)", "array": 1}
 {"formula": "SEQUENCE(1)", "now": 1, "dynamic": true, "before": 1, "shown": "@SEQUENCE(1)", "array": 1}
 {"formula": "UNIQUE(A1)", "now": 1, "dynamic": true, "before": 1, "shown": "@UNIQUE(A1)", "array": 1}
 {"formula": "SORT(A1)", "now": 1, "dynamic": true, "before": 1, "shown": "@SORT(A1)", "array": 1}
@@ -1500,7 +1500,7 @@
 {"formula": "SUM(--(UNIQUE(D1:D5)>5))", "now": 3, "dynamic": true, "before": 3, "array": 3}
 {"formula": "TEXTJOIN(\",\",TRUE,UNIQUE(D1:D5))", "now": "3,6,7,8", "dynamic": false, "before": "3,6,7,8", "array": "3,6,7,8"}
 {"formula": "SUM(TRANSPOSE(A1:A5)*A1:E1)", "now": "#VALUE!", "dynamic": true, "before": "#VALUE!", "shown": "SUM(TRANSPOSE(@A1:A5)*@A1:E1)", "array": "#VALUE!"}
-{"formula": "SUM(MUNIT(2)*{1,2;3,4})", "now": 5, "dynamic": true, "before": 5, "array": 5, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
+{"formula": "SUM(MUNIT(2)*{1,2;3,4})", "now": 5, "dynamic": true, "before": 5, "array": 5}
 {"formula": "ISREF(OFFSET(A1,0,0,2,1))", "now": true, "dynamic": false, "before": true, "array": true}
 {"formula": "ROWS(INDEX(A1:C5,0,1))", "now": 5, "dynamic": false, "before": 5, "array": 5}
 {"formula": "MEDIAN(IF(A1:A5>2,C1:C5))", "now": 40, "dynamic": true, "before": 0, "shown": "MEDIAN(IF(@A1:A5>2,C1:C5))", "array": 40}
@@ -2133,8 +2133,8 @@
 {"formula": "FORMULATEXT(M1:M2)", "now": [["=1"], ["=1/0"]], "dynamic": true, "before": "=1", "shown": "@FORMULATEXT(M1:M2)", "array": "=1"}
 {"formula": "ISFORMULA(M1:M2)", "now": [[true], [true]], "dynamic": true, "before": true, "shown": "@ISFORMULA(M1:M2)", "array": true}
 {"formula": "SUM(--ISFORMULA(M1:M5))", "now": 5, "dynamic": true, "before": 1, "shown": "SUM(--@ISFORMULA(M1:M5))", "array": 5}
-{"formula": "SHEET(A1:A3)", "now": 1, "dynamic": false, "before": 1, "array": 1, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "SHEETS()", "now": 1, "dynamic": false, "before": 1, "array": 1, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
+{"formula": "SHEET(A1:A3)", "now": 1, "dynamic": false, "before": 1, "array": 1}
+{"formula": "SHEETS()", "now": 1, "dynamic": false, "before": 1, "array": 1, "cellwright": {"now": 3, "before": 3, "array": 3}, "why": "the workbook of the test has three sheets"}
 {"formula": "COUNTBLANK((A1:E1,E2))", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "HYPERLINK(\"a\",A1:A2)", "now": [[1], [2]], "dynamic": true, "before": 2, "shown": "HYPERLINK(\"a\",@A1:A2)", "array": 1}
 {"formula": "HYPERLINK({\"a\";\"b\"})", "now": [["a"], ["b"]], "dynamic": true, "before": "a", "shown": "HYPERLINK(@{\"a\";\"b\"})", "array": "a"}
@@ -5488,9 +5488,9 @@
 {"formula": "SEARCH(\"b\",\"abc\",)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "SUBSTITUTE(\"aaa\",\"a\",\"b\",E1)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "SUBSTITUTE(\"aaa\",\"a\",\"b\",)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
-{"formula": "UNICHAR(E1)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!", "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "BASE(5,2,E1)", "now": "101", "dynamic": false, "before": "101", "array": "101", "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "BASE(5,2,)", "now": "101", "dynamic": false, "before": "101", "array": "101", "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
+{"formula": "UNICHAR(E1)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "BASE(5,2,E1)", "now": "101", "dynamic": false, "before": "101", "array": "101"}
+{"formula": "BASE(5,2,)", "now": "101", "dynamic": false, "before": "101", "array": "101"}
 {"formula": "ROUNDUP(5.5,)", "now": 6, "dynamic": false, "before": 6, "array": 6}
 {"formula": "TRUNC(5.55,E1)", "now": 5, "dynamic": false, "before": 5, "array": 5}
 {"formula": "TRUNC(5.55,)", "now": 5, "dynamic": false, "before": 5, "array": 5}
@@ -5812,19 +5812,19 @@
 {"formula": "\"０\"=\"0\"", "now": false, "dynamic": false, "before": false, "array": false}
 {"formula": "\"Ａ\"=\"a\"", "now": false, "dynamic": false, "before": false, "array": false}
 {"formula": "\"æ\"=\"ae\"", "now": true, "dynamic": false, "before": true, "array": true}
-{"formula": "\"a\"&UNICHAR(173)=\"a\"", "now": false, "dynamic": false, "before": false, "array": false, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "\"a\"&UNICHAR(8203)=\"a\"", "now": false, "dynamic": false, "before": false, "array": false, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "\"e\"&UNICHAR(769)=\"é\"", "now": true, "dynamic": false, "before": true, "array": true, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "MATCH(\"e\"&UNICHAR(769),{\"é\";\"x\"},0)", "now": "#N/A", "dynamic": false, "before": "#N/A", "array": "#N/A", "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "MATCH(\"a\"&UNICHAR(173),{\"a\";\"x\"},0)", "now": "#N/A", "dynamic": false, "before": "#N/A", "array": "#N/A", "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
+{"formula": "\"a\"&UNICHAR(173)=\"a\"", "now": false, "dynamic": false, "before": false, "array": false}
+{"formula": "\"a\"&UNICHAR(8203)=\"a\"", "now": false, "dynamic": false, "before": false, "array": false}
+{"formula": "\"e\"&UNICHAR(769)=\"é\"", "now": true, "dynamic": false, "before": true, "array": true}
+{"formula": "MATCH(\"e\"&UNICHAR(769),{\"é\";\"x\"},0)", "now": "#N/A", "dynamic": false, "before": "#N/A", "array": "#N/A"}
+{"formula": "MATCH(\"a\"&UNICHAR(173),{\"a\";\"x\"},0)", "now": "#N/A", "dynamic": false, "before": "#N/A", "array": "#N/A"}
 {"formula": "MATCH(\"ß\",{\"ss\";\"x\"},0)", "now": "#N/A", "dynamic": false, "before": "#N/A", "array": "#N/A"}
 {"formula": "MATCH(\"０\",{\"0\";\"x\"},0)", "now": "#N/A", "dynamic": false, "before": "#N/A", "array": "#N/A"}
-{"formula": "ROWS(UNIQUE({\"ß\";\"ss\"}))", "now": 1, "dynamic": false, "before": 1, "array": 1, "cellwright": {"now": 2, "before": 2, "array": 2}, "why": "two letters that are one to UNIQUE"}
+{"formula": "ROWS(UNIQUE({\"ß\";\"ss\"}))", "now": 1, "dynamic": false, "before": 1, "array": 1}
 {"formula": "ROWS(UNIQUE({\"é\";\"É\"}))", "now": 1, "dynamic": false, "before": 1, "array": 1}
 {"formula": "ROWS(UNIQUE({\"0\";\"０\"}))", "now": 2, "dynamic": false, "before": 2, "array": 2}
-{"formula": "UNICHAR(173)=\"\"", "now": false, "dynamic": false, "before": false, "array": false, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "UNICHAR(8203)=\"\"", "now": false, "dynamic": false, "before": false, "array": false, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "\"a\"&UNICHAR(1)=\"a\"", "now": false, "dynamic": false, "before": false, "array": false, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
+{"formula": "UNICHAR(173)=\"\"", "now": false, "dynamic": false, "before": false, "array": false}
+{"formula": "UNICHAR(8203)=\"\"", "now": false, "dynamic": false, "before": false, "array": false}
+{"formula": "\"a\"&UNICHAR(1)=\"a\"", "now": false, "dynamic": false, "before": false, "array": false}
 {"formula": "\"Þ\"=\"th\"", "now": true, "dynamic": false, "before": true, "array": true}
 {"formula": "\"þa\"=\"tha\"", "now": true, "dynamic": false, "before": true, "array": true}
 {"formula": "\"Œ\"=\"oe\"", "now": true, "dynamic": false, "before": true, "array": true}
@@ -5842,10 +5842,10 @@
 {"formula": "\"ẞ\"=\"ss\"", "now": true, "dynamic": false, "before": true, "array": true}
 {"formula": "\"²\"=\"2\"", "now": false, "dynamic": false, "before": false, "array": false}
 {"formula": "\"ª\"=\"a\"", "now": false, "dynamic": false, "before": false, "array": false}
-{"formula": "\"a\"&UNICHAR(173)&\"b\"=\"ab\"", "now": true, "dynamic": false, "before": true, "array": true, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "UNICHAR(173)&\"b\"=\"b\"", "now": true, "dynamic": false, "before": true, "array": true, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "\"a\"&UNICHAR(8205)&\"b\"=\"ab\"", "now": true, "dynamic": false, "before": true, "array": true, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "\"a\"&UNICHAR(1)&\"b\"=\"ab\"", "now": false, "dynamic": false, "before": false, "array": false, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
+{"formula": "\"a\"&UNICHAR(173)&\"b\"=\"ab\"", "now": true, "dynamic": false, "before": true, "array": true}
+{"formula": "UNICHAR(173)&\"b\"=\"b\"", "now": true, "dynamic": false, "before": true, "array": true}
+{"formula": "\"a\"&UNICHAR(8205)&\"b\"=\"ab\"", "now": true, "dynamic": false, "before": true, "array": true}
+{"formula": "\"a\"&UNICHAR(1)&\"b\"=\"ab\"", "now": false, "dynamic": false, "before": false, "array": false}
 {"formula": "\"１é\">\"1f\"", "now": false, "dynamic": false, "before": false, "array": false}
 {"formula": "\"１é\"<\"1è\"", "now": true, "dynamic": false, "before": true, "array": true}
 {"formula": "\"1é\"<\"１è\"", "now": true, "dynamic": false, "before": true, "array": true}
@@ -5875,15 +5875,15 @@
 {"formula": "\"א\"<\"я\"", "now": false, "dynamic": false, "before": false, "array": false}
 {"formula": "\"ا\"<\"я\"", "now": false, "dynamic": false, "before": false, "array": false}
 {"formula": "\"א\"<\"中\"", "now": true, "dynamic": false, "before": true, "array": true}
-{"formula": "UNICHAR(9)<\" \"", "now": false, "dynamic": false, "before": false, "array": false, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "UNICHAR(9)<\"!\"", "now": true, "dynamic": false, "before": true, "array": true, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "UNICHAR(10)<\" \"", "now": false, "dynamic": false, "before": false, "array": false, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "UNICHAR(10)<UNICHAR(9)", "now": false, "dynamic": false, "before": false, "array": false, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "UNICHAR(160)>\" \"", "now": true, "dynamic": false, "before": true, "array": true, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "UNICHAR(160)<\"!\"", "now": true, "dynamic": false, "before": true, "array": true, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "UNICHAR(9)&\"a\"=\"a\"", "now": false, "dynamic": false, "before": false, "array": false, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "UNICHAR(1)&\"a\"=\"a\"", "now": false, "dynamic": false, "before": false, "array": false, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
-{"formula": "UNICHAR(1)<\"a\"", "now": true, "dynamic": false, "before": true, "array": true, "cellwright": {"now": "#NAME?", "before": "#NAME?", "array": "#NAME?"}, "why": "a function this engine does not have"}
+{"formula": "UNICHAR(9)<\" \"", "now": false, "dynamic": false, "before": false, "array": false}
+{"formula": "UNICHAR(9)<\"!\"", "now": true, "dynamic": false, "before": true, "array": true}
+{"formula": "UNICHAR(10)<\" \"", "now": false, "dynamic": false, "before": false, "array": false}
+{"formula": "UNICHAR(10)<UNICHAR(9)", "now": false, "dynamic": false, "before": false, "array": false}
+{"formula": "UNICHAR(160)>\" \"", "now": true, "dynamic": false, "before": true, "array": true}
+{"formula": "UNICHAR(160)<\"!\"", "now": true, "dynamic": false, "before": true, "array": true}
+{"formula": "UNICHAR(9)&\"a\"=\"a\"", "now": false, "dynamic": false, "before": false, "array": false}
+{"formula": "UNICHAR(1)&\"a\"=\"a\"", "now": false, "dynamic": false, "before": false, "array": false}
+{"formula": "UNICHAR(1)<\"a\"", "now": true, "dynamic": false, "before": true, "array": true}
 {"formula": "MATCH(\"a-b\",{\"a\",\"ab\",\"b\"},1)", "now": 2, "dynamic": false, "before": 2, "array": 2}
 {"formula": "MATCH(\"ab\",{\"a\",\"a-b\",\"b\"},1)", "now": 1, "dynamic": false, "before": 1, "array": 1}
 {"formula": "LOOKUP(\"a-b\",{\"a\",\"ab\",\"b\"})", "now": "ab", "dynamic": false, "before": "ab", "array": "ab"}

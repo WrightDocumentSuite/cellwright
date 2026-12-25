@@ -42,9 +42,9 @@ internal static class SecurityFunctions
                 (coupon * schedule.DaysAccrued / schedule.PeriodLength);
         }
 
-        double price = redemption / Math.Pow(periodYield, schedule.PeriodsToMaturity);
+        double price = redemption / Precision.Raise(periodYield, schedule.PeriodsToMaturity);
         for (int k = 1; k <= count; k++)
-            price += coupon / Math.Pow(periodYield, k - 1 + toNext);
+            price += coupon / Precision.Raise(periodYield, k - 1 + toNext);
         return price - (coupon * schedule.DaysAccrued / schedule.PeriodLength);
     }
 
@@ -70,7 +70,7 @@ internal static class SecurityFunctions
     /// what is paid back after them for nothing when it is not.
     /// </summary>
     internal static bool CanDiscount(double periodYield, double periods) =>
-        double.IsFinite(Math.Pow(1 + periodYield, periods));
+        double.IsFinite(Precision.Raise(1 + periodYield, periods));
 
     private static FormulaValue Yield(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
@@ -168,9 +168,9 @@ internal static class SecurityFunctions
         for (int k = 1; k <= schedule.Count; k++)
         {
             double time = k - 1 + toNext;
-            double flow = coupon / Math.Pow(periodYield, time);
+            double flow = coupon / Precision.Raise(periodYield, time);
             if (k == schedule.Count)
-                flow += 100 / Math.Pow(periodYield, time);
+                flow += 100 / Precision.Raise(periodYield, time);
 
             weighted += time * flow;
             total += flow;

@@ -8,22 +8,24 @@ internal static class ExtendedMathFunctions
 {
     public static void Register(FunctionRegistryBuilder builder)
     {
-        builder.Add("SINH", 1, 1, (c, a) => Args.Map(c, a[0], static x => Hyperbolic(x, Math.Sinh)));
-        builder.Add("COSH", 1, 1, (c, a) => Args.Map(c, a[0], static x => Hyperbolic(x, Math.Cosh)));
-        builder.Add("TANH", 1, 1, (c, a) => Args.Map(c, a[0], Math.Tanh));
-        builder.Add("ASINH", 1, 1, (c, a) => Args.Map(c, a[0], Math.Asinh));
-        builder.Add("ACOSH", 1, 1, (c, a) => Args.Map(c, a[0], Math.Acosh));
-        builder.Add("ATANH", 1, 1, (c, a) => Args.Map(c, a[0], Math.Atanh));
-        builder.Add("SEC", 1, 1, (c, a) => MathFunctions.MapAngle(c, a[0], Math.Cos, isReciprocal: true));
-        builder.Add("CSC", 1, 1, (c, a) => MathFunctions.MapAngle(c, a[0], Math.Sin, isReciprocal: true));
-        builder.Add("COT", 1, 1, (c, a) => MathFunctions.MapAngle(c, a[0], Math.Tan, isReciprocal: true));
-        builder.Add("SECH", 1, 1, (c, a) => Args.Map(c, a[0], static x => Precision.Settle(1 / Math.Cosh(x))));
-        builder.Add("CSCH", 1, 1, (c, a) => Reciprocal(c, a[0], Math.Sinh));
-        builder.Add("COTH", 1, 1, (c, a) => Reciprocal(c, a[0], Math.Tanh));
+        builder.Add("SINH", 1, 1, (c, a) => Args.Map(c, a[0], Hyperbolic.Sinh));
+        builder.Add("COSH", 1, 1, (c, a) => Args.Map(c, a[0], Hyperbolic.Cosh));
+        builder.Add("TANH", 1, 1, (c, a) => Args.Map(c, a[0], Hyperbolic.Tanh));
+        builder.Add("ASINH", 1, 1, (c, a) => Args.Map(c, a[0], Hyperbolic.Asinh));
+        builder.Add("ACOSH", 1, 1, (c, a) => Args.Map(c, a[0], Hyperbolic.Acosh));
+        builder.Add("ATANH", 1, 1, (c, a) => Args.Map(c, a[0], Hyperbolic.Atanh));
+        builder.Add("SEC", 1, 1, (c, a) => MathFunctions.MapAngle(c, a[0], Angle.Cos, isReciprocal: true));
+        builder.Add("CSC", 1, 1, (c, a) => MathFunctions.MapAngle(c, a[0], Angle.Sin, isReciprocal: true));
+        builder.Add("COT", 1, 1, (c, a) => MathFunctions.MapAngle(c, a[0], Angle.Tan, isReciprocal: true));
+        builder.Add("SECH", 1, 1, (c, a) => Args.Map(c, a[0], static x => Precision.Settle(Precision.Divide(1, Hyperbolic.Cosh(x)))));
+        builder.Add("CSCH", 1, 1, (c, a) => Reciprocal(c, a[0], Hyperbolic.Sinh));
+        builder.Add("COTH", 1, 1, (c, a) => Reciprocal(c, a[0], Hyperbolic.Tanh));
         builder.Add("ACOT", 1, 1, (c, a) => Args.Map(c, a[0], ArcCotangent));
         builder.Add("ACOTH", 1, 1, (c, a) => Args.Map(c, a[0], static x => Math.Atanh(1 / x)));
         builder.Add("COMBIN", 2, 2, Combin);
+        builder.Add("COMBINA", 2, 2, CombinA);
         builder.Add("PERMUT", 2, 2, Permut);
+        builder.Add("PERMUTATIONA", 2, 2, PermutationA);
         builder.Add("MROUND", 2, 2, MRound);
         builder.Add("SQRTPI", 1, 1, (c, a) => Args.Map(c, a[0], static x => Math.Sqrt(x * Math.PI)));
         builder.Add("FACTDOUBLE", 1, 1, FactDouble);
@@ -35,17 +37,6 @@ internal static class ExtendedMathFunctions
         builder.Add("SUMXMY2", 2, 2, (c, a) => PairedSum(c, a, static (x, y) => (x - y) * (x - y)), wantsRawReferences: true);
     }
 
-    /// <summary>
-    /// <c>COMBIN(n, k)</c> — ways to choose <c>k</c> of <c>n</c> without order. Computed as a
-    /// running product to stay exact far past what factorials of doubles would allow.
-    /// </summary>
-    /// <summary>
-    /// Excel puts the two powers of e together and refuses what is out of range for either of them,
-    /// a little before the function itself is.
-    /// </summary>
-    private static double Hyperbolic(double x, Func<double, double> function) =>
-        double.IsFinite(Math.Exp(Math.Abs(x))) ? function(x) : double.NaN;
-
     private static FormulaValue Reciprocal(EvalContext context, in FormulaValue value, Func<double, double> function)
     {
         if (!Args.TryNumber(context, value, out double x, out CellValue error))
@@ -54,13 +45,16 @@ internal static class ExtendedMathFunctions
         double divisor = function(x);
         return divisor == 0
             ? FormulaValue.Error(ExcelError.DivisionByZero)
-            : FormulaValue.Number(Precision.Settle(1 / divisor));
+            : FormulaValue.Number(Precision.Settle(Precision.Divide(1, divisor)));
     }
 
-    // Taken from a quarter turn, the small angle of a large number would lose its digits.
     private static double ArcCotangent(double x) =>
-        x > 1 ? Math.Atan(1 / x) : (Math.PI / 2) - Math.Atan(x);
+        x == 0 ? Math.PI / 2 : x < 0 ? Math.PI + Math.Atan(1 / x) : Math.Atan(1 / x);
 
+    /// <summary>
+    /// <c>COMBIN(n, k)</c> — ways to choose <c>k</c> of <c>n</c> without order. Computed as a
+    /// running product to stay exact far past what factorials of doubles would allow.
+    /// </summary>
     private static FormulaValue Combin(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
         if (!Args.TryNumber(context, args[0], out double nRaw, out CellValue error) ||
@@ -75,6 +69,51 @@ internal static class ExtendedMathFunctions
             return FormulaValue.Error(ExcelError.Number);
 
         double count = Choose(n, k);
+        return double.IsFinite(count) ? FormulaValue.Number(count) : FormulaValue.Error(ExcelError.Number);
+    }
+
+    /// <summary>
+    /// <c>COMBINA(n, k)</c> — ways to choose <c>k</c> of <c>n</c> without order when each may be
+    /// taken again. That is as many as there are to choose <c>k</c> of <c>n + k - 1</c> only once.
+    /// </summary>
+    private static FormulaValue CombinA(EvalContext context, ReadOnlySpan<FormulaValue> args)
+    {
+        if (!Args.TryNumber(context, args[0], out double n, out CellValue error) ||
+            !Args.TryNumber(context, args[1], out double k, out error))
+        {
+            return FormulaValue.Scalar(error);
+        }
+
+        // Of the two only what is chosen from may lie a little below zero.
+        n = Math.Truncate(n);
+        if (n is < 0 or > int.MaxValue || k is < 0 or > int.MaxValue)
+            return FormulaValue.Error(ExcelError.Number);
+
+        k = Math.Truncate(k);
+        if (k == 0)
+            return FormulaValue.Number(1);
+        if (n == 0 || n + k - 1 >= int.MaxValue)
+            return FormulaValue.Error(ExcelError.Number);
+
+        double count = Choose(n + k - 1, k);
+        return double.IsFinite(count) ? FormulaValue.Number(count) : FormulaValue.Error(ExcelError.Number);
+    }
+
+    /// <summary><c>PERMUTATIONA(n, k)</c> — ordered ways to draw <c>k</c> times from <c>n</c>, putting back what was drawn.</summary>
+    private static FormulaValue PermutationA(EvalContext context, ReadOnlySpan<FormulaValue> args)
+    {
+        if (!Args.TryNumber(context, args[0], out double n, out CellValue error) ||
+            !Args.TryNumber(context, args[1], out double k, out error))
+        {
+            return FormulaValue.Scalar(error);
+        }
+
+        // Here it is the number of draws that may.
+        k = Math.Truncate(k);
+        if (n is < 0 or >= int.MaxValue || k is < 0 or >= int.MaxValue)
+            return FormulaValue.Error(ExcelError.Number);
+
+        double count = Precision.Raise(Math.Truncate(n), k);
         return double.IsFinite(count) ? FormulaValue.Number(count) : FormulaValue.Error(ExcelError.Number);
     }
 
@@ -207,7 +246,7 @@ internal static class ExtendedMathFunctions
                 // A power of a negative number that is no real one adds nothing.
                 double power = n + (index * m);
                 bool isReal = x >= 0 || power == Math.Floor(power);
-                total += x == 0 && power == 0 ? double.NaN : isReal ? coefficient * Math.Pow(x, power) : 0;
+                total += x == 0 && power == 0 ? double.NaN : isReal ? coefficient * Precision.Raise(x, power) : 0;
                 index++;
             }
         }

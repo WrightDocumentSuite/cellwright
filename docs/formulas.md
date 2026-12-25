@@ -334,6 +334,13 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
   apostrophe only after that, so `co-op` stands between `coop` and `cop`. Comparisons, `SORT` and
   every lookup that goes by order share it. It was read off Excel and is built in: the order the
   operating system offers differs between platforms and versions.
+- **Text that looks the same** is the same to `=`, `SWITCH`, `XMATCH`, `XLOOKUP`, `UNIQUE` and
+  everything that sorts: `ß` and `ss`, `ﬁ` and `fi`, `é` as one character and as `e` with an accent
+  behind it, the way a Mac writes names of files. Soft hyphens, zero width joiners, marks of
+  direction and variation selectors, which come along from web pages, are passed over; the zero width
+  *space* is not. One of them at the very end of plain Latin text does count, in Excel as well.
+  `MATCH`, `VLOOKUP`, `SEARCH`, `EXACT` and criteria go character by character, so `XLOOKUP` can
+  find what `VLOOKUP` does not.
 - **Comparisons** look at 15 significant digits: `0.1+0.2=0.3` is TRUE.
 - **What cancelling leaves over is cleared at the very end.** `0.1+0.2-0.3` is 0 and not 5.6E-17,
   because the addition or subtraction the formula ends with gives 0 when its result lies 50
@@ -342,6 +349,12 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
   `AGGREGATE` clear it at their last number, wherever they stand; `SUMIF`, `SUMPRODUCT`, `DSUM`
   and `NPV` do not. Numbers are added in the order of the cells, so another order can leave
   another remainder. A result never is a negative zero.
+- **Every step is rounded twice.** Excel adds, subtracts, multiplies and divides with 64 binary digits
+  and rounds the result again to the 53 a number holds. In about one product of four thousand this ends at
+  the other neighbour than the arithmetic of .NET does, and an `=` or a `ROUND` further on can turn
+  on it: `1/SIN(PI()/6)` is 2 and not 2.0000000000000004. `SUM`, `PRODUCT`, `SUMPRODUCT`, averages and
+  the financial functions count the same way. A program that repeats a formula with `double` can
+  therefore be off by the last bit.
 - **The smallest numbers** are lost where Excel loses them: a product, a quotient or a whole power
   below 2.2E-308 is 0. What other functions answer is kept, so `EXP(-710)>0` is TRUE.
 - **The first wrong argument decides** which error a function answers with. Arguments are made into
@@ -349,18 +362,34 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
   `#N/A`.
 - **Powers**: `^` and `POWER` are the same. `0^0` is `#NUM!`, zero to a negative power `#DIV/0!`.
   A negative number has a root when one over the exponent is an odd whole number: `(-8)^(1/3)`
-  is −2.
-- **Trigonometric functions** answer `#NUM!` for an angle of 2²⁷ or more either way.
+  is −2. A whole exponent is multiplied out by squaring, and a negative one is one divided by that.
+  Both lose digits when the exponent is large, here as in Excel, and so do `FV`, `PV` and `EFFECT`,
+  which contain such a power. `Math.Pow` would be more exact and would not agree.
+- **Logarithms**: `LOG(1000)` is 3, and `LOG(1000,10)` is 2.9999999999999996, because with a base given
+  one logarithm is divided by another.
+- **Hyperbolic functions** and their inverses go by the formulas of a textbook, as in Excel, and lose
+  digits next to zero: `ASINH(1E-10)` is 1.00000008269037E-10. `ASINH(1E300)` is `#NUM!`, because the
+  square of the number is out of range.
+- **Trigonometric functions** answer `#NUM!` for an angle of 2²⁷ or more either way. They take
+  whole quarter turns off an angle with a π of 64 binary digits, as Excel does: `SIN(PI())` is
+  1.22515E-16, where the sine of the number `PI()` is 1.22465E-16. Far from a multiple of π nothing
+  of this shows. They are computed here and not by the platform, whose sines differ in the last bit
+  from one system to another.
 - **Reference operators** bind tighter than arithmetic: `:` first, then the space that intersects,
   then the comma that joins areas.
 - **Rounding**: `ROUND` rounds halves away from zero (not banker's rounding) and works on the
   15-digit representation of the number, so `ROUND(1.005,2)` = 1.01, as in Excel.
   When rounding to a multiple, a binary division can put the quotient just below a whole
-  step. For example, `FLOOR(3.8,0.2)` returns 3.8. The same significant-digit rule applies
-  to the scaled value in `ROUNDUP`, `ROUNDDOWN` and `TRUNC`. With a zero step, classic
+  step. For example, `FLOOR(3.8,0.2)` returns 3.8. `ROUNDUP`, `ROUNDDOWN` and `TRUNC` go by the
+  same 15 digits. With a zero step, classic
   `FLOOR` returns `#DIV/0!` for a nonzero number. `FLOOR(0,0)`, `CEILING` and the
   `.MATH` and `.PRECISE` variants return zero. `INT(4.35*100)` is 435 by the same rule, and
   `MROUND` takes a quotient for a half a little before it is one: `MROUND(0.15,0.1)` is 0.2.
+- **A number that lies exactly between two of 15 digits** is taken down to the lower one. This is
+  so in a cell, in `TEXT`, `FIXED` and `&`, and before `ROUND` looks at it: with 100000000000001.5 in
+  A1, `A1&""` and `ROUND(A1,0)` are 100000000000001. `ROUNDUP`, `ROUNDDOWN`, `TRUNC`, `INT`, `CEILING`
+  and `FLOOR` take it up instead, so `INT(A1)` is 100000000000002. .NET goes to the even neighbour, and
+  a program that formats such a number itself may show another last digit.
 - **Numeric literals** in formulas and array constants keep the first 15 significant digits.
   This happens before evaluation. For instance, Excel reads the literal
   `8.4454801128564974` as `8.44548011285649`. A stored numeric value read from a cell
@@ -416,6 +445,9 @@ follows Excel. The full list of eighteen divergences, with MS-OI29500 section re
   apostrophes it needs. A name has to stand for a reference that is written out; one made with
   `OFFSET` or `INDEX`, or one that stands for another name, is `#REF!`, as in Excel. Relative
   parts of a name count from A1. R1C1 is read here only: a formula is always written in A1.
+- **`SHEET` and `SHEETS`** count all tabs, hidden ones and chart sheets included, although the model has
+  no API for the latter. `SHEET("Jan")` takes the name of a sheet, `SHEETS(Jan:Mar!A1)` counts those
+  between the two.
 - **`CELL("address")`** names the sheet when the reference is on another one: `'Data 1'!$A$1`.
   Excel puts the name of the file in front as well, which a workbook here does not know.
 - **An error as a lookup key** is the answer: `VLOOKUP`, `HLOOKUP`, `MATCH`, `XLOOKUP` and `XMATCH`
@@ -532,38 +564,41 @@ Digits after the fifteenth count as zeros, and seconds are rounded to millisecon
 255 characters is no number, blanks included, nor is one with an exponent above 307 or below −309.
 The digits of other scripts are not read; Excel reads some of them. Criteria take no currency: `COUNTIF(A1:A9,"$5")` looks for that text.
 
-## Registered functions (472)
+## Registered functions (510)
 
-The registry includes 352 of the 356 names in §18.17.7 ISO/IEC 29500, plus modern names
+The registry includes 354 of the 356 names in §18.17.7 ISO/IEC 29500, plus modern names
 and dynamic-array functions. The count includes functions that require external state.
 For example, without a pivot model `GETPIVOTDATA` returns `#REF!`. The CUBE functions and
-RTD return `#N/A` without a data connection. The four locale-specific names `ASC`, `JIS`,
-`PHONETIC` and `BAHTTEXT` are outside the registry.
+RTD return `#N/A` without a data connection. Of the other two names, `JIS` is here as `DBCS`,
+which is what Excel writes into the file, and `PHONETIC` is left out: it reads the hints for the
+pronunciation that are kept beside a Japanese text, and the model does not have them.
 
 - **Math**: SUM, PRODUCT, ABS, SIGN, SQRT, SQRTPI, POWER, EXP, LN, LOG, LOG10, MOD, QUOTIENT,
   INT, TRUNC, ROUND, ROUNDUP, ROUNDDOWN, CEILING, FLOOR, CEILING.MATH, FLOOR.MATH, CEILING.PRECISE,
   FLOOR.PRECISE, ISO.CEILING (=ECMA.CEILING), MROUND, PI, RAND, RANDBETWEEN, trigonometry with
   hyperbolic and inverse branches (SIN…ACOTH, SEC/CSC/COT), DEGREES, RADIANS, EVEN, ODD, FACT,
-  FACTDOUBLE, COMBIN, PERMUT, MULTINOMIAL, SERIESSUM, GCD, LCM, SUMSQ, SUMX2MY2, SUMX2PY2,
-  SUMXMY2.
-- **Matrix**: MMULT, MINVERSE, MDETERM.
+  FACTDOUBLE, COMBIN, COMBINA, PERMUT, PERMUTATIONA, MULTINOMIAL, SERIESSUM, GCD, LCM, SUMSQ,
+  SUMX2MY2, SUMX2PY2, SUMXMY2, BASE, DECIMAL.
+- **Matrix**: MMULT, MINVERSE, MDETERM, MUNIT.
 - **Logic & Lambda**: IF, IFS, IFERROR, IFNA, AND, OR, XOR, NOT, TRUE, FALSE, SWITCH, LET, LAMBDA,
   ISOMITTED, MAP, REDUCE, SCAN, MAKEARRAY, BYROW, BYCOL.
 - **Text**: CONCAT, CONCATENATE, TEXTJOIN, TEXTBEFORE, TEXTAFTER, TEXTSPLIT, LEN, LEFT, RIGHT,
   MID, TRIM, CLEAN, UPPER, LOWER, PROPER, SUBSTITUTE, REPLACE, FIND, SEARCH, REPT, EXACT, CHAR,
-  CODE, VALUE, T, TEXT, FIXED, DOLLAR, USDOLLAR, ROMAN (all five forms), ARABIC, ARRAYTOTEXT,
-  VALUETOTEXT. Byte doubles
+  CODE, UNICHAR, UNICODE, VALUE, NUMBERVALUE, T, TEXT, FIXED, DOLLAR, USDOLLAR, ROMAN (all five
+  forms), ARABIC, ARRAYTOTEXT, VALUETOTEXT, ENCODEURL, FILTERXML ([XML](#xml)), and the
+  [functions of Thai and Japanese text](#thai-and-japanese) BAHTTEXT, NUMBERSTRING, ASC, DBCS. Byte doubles
   (`LEFTB` and kin) are synonyms of character-wise functions: in single-byte text they match
   Excel too.
 - **Date and time**: TODAY, NOW, DATE, TIME, YEAR, MONTH, DAY, HOUR, MINUTE, SECOND, WEEKDAY,
-  WEEKNUM, EDATE, EOMONTH, DAYS, DAYS360, DATEDIF, DATEVALUE, TIMEVALUE, WORKDAY, NETWORKDAYS,
-  WORKDAY.INTL, NETWORKDAYS.INTL, YEARFRAC (all five bases).
+  WEEKNUM, ISOWEEKNUM, EDATE, EOMONTH, DAYS, DAYS360, DATEDIF, DATEVALUE, TIMEVALUE, WORKDAY,
+  NETWORKDAYS, WORKDAY.INTL, NETWORKDAYS.INTL, YEARFRAC (all five bases),
+  [DATESTRING](#thai-and-japanese).
 - **Information**: ISBLANK, ISNUMBER, ISTEXT, ISNONTEXT, ISLOGICAL, ISERROR, ISERR, ISNA, ISEVEN,
   ISODD, ISREF, ISFORMULA, FORMULATEXT, N, NA, TYPE, ERROR.TYPE, CELL (address, col, row,
   contents, type, format, protect, width, prefix, color, parentheses), INFO (numfile, recalc,
   system; machine answers are honest `#N/A`).
 - **Lookup**: VLOOKUP, HLOOKUP, LOOKUP (vector and array forms), INDEX, MATCH, XLOOKUP, XMATCH,
-  CHOOSE, OFFSET, INDIRECT, ROW, COLUMN, ROWS, COLUMNS, AREAS, ADDRESS, HYPERLINK.
+  CHOOSE, OFFSET, INDIRECT, ROW, COLUMN, ROWS, COLUMNS, AREAS, SHEET, SHEETS, ADDRESS, HYPERLINK.
 - **Data types**: FIELDVALUE, and `_FV`, the function Excel stores the dot notation `A1.Price` as.
   They read the fields a linked data type was saved with — see [rich-data.md](rich-data.md).
 - **Conditional aggregates**: SUMIF, SUMIFS, COUNTIF, COUNTIFS, AVERAGEIF, AVERAGEIFS, MAXIFS,
@@ -575,16 +610,18 @@ RTD return `#N/A` without a data connection. The four locale-specific names `ASC
   DEVSQ, GEOMEAN, HARMEAN, KURT, SKEW, SKEW.P, FISHER, FISHERINV, SUBTOTAL, AGGREGATE.
 - **Correlation and regression**: CORREL, PEARSON, RSQ, COVAR (=COVARIANCE.P), COVARIANCE.S,
   SLOPE, INTERCEPT, STEYX, FORECAST (=FORECAST.LINEAR), LINEST, LOGEST, TREND, GROWTH.
+- **Forecasts by [exponential smoothing](#forecasts)**: FORECAST.ETS, FORECAST.ETS.CONFINT,
+  FORECAST.ETS.SEASONALITY, FORECAST.ETS.STAT.
 - **Hypothesis tests**: TTEST (=T.TEST), FTEST (=F.TEST), CHITEST (=CHISQ.TEST), ZTEST (=Z.TEST).
 - **Engineering**: BIN2DEC/HEX/OCT, DEC2…, HEX2…, OCT2… (ten digits, two's complement),
-  DELTA, GESTEP, CONVERT (weight, length, time, pressure, force, energy, power, magnetism,
+  BITAND, BITOR, BITXOR, BITLSHIFT, BITRSHIFT, DELTA, GESTEP, CONVERT (weight, length, time, pressure, force, energy, power, magnetism,
   temperature, volume, area, speed, bits and bytes — every unit of Excel, with the prefixes it takes:
   a `km2` is a million `m2`), complex COMPLEX
-  and IM-family (17 functions; `i`/`j` suffixes are not mixed, and each part is
+  and IM-family (24 functions; `i`/`j` suffixes are not mixed, and each part is
   [read like other text](#numbers-in-text): `"5%-(3)i"`), Bessel BESSELJ/Y/I/K (true values:
   Excel's own are off in the seventh or eighth digit).
 - **Finance**: PMT, PV, FV, NPER, IPMT, PPMT, RATE, NPV, IRR, XNPV, XIRR, MIRR, SLN, SYD, DDB,
-  DB, VDB, EFFECT, NOMINAL, CUMIPMT, CUMPRINC, ISPMT, FVSCHEDULE, DOLLARDE, DOLLARFR,
+  DB, VDB, EFFECT, NOMINAL, RRI, PDURATION, CUMIPMT, CUMPRINC, ISPMT, FVSCHEDULE, DOLLARDE, DOLLARFR,
   AMORLINC, AMORDEGRC.
 - **Securities**: COUPPCD, COUPNCD, COUPNUM, COUPDAYS, COUPDAYBS, COUPDAYSNC, PRICE, YIELD,
   DURATION, MDURATION, DISC, PRICEDISC, YIELDDISC, INTRATE, RECEIVED, PRICEMAT, YIELDMAT,
@@ -596,14 +633,15 @@ RTD return `#N/A` without a data connection. The four locale-specific names `ASC
   HSTACK, TOCOL, TOROW, TAKE, DROP, CHOOSEROWS, CHOOSECOLS, WRAPROWS, WRAPCOLS, EXPAND.
 - **Distributions**: NORM.DIST/INV, NORM.S.DIST/INV, LOGNORM.DIST/INV, T.DIST/.2T/.RT, T.INV/.2T,
   CHISQ.DIST/.RT, CHISQ.INV/.RT, F.DIST/.RT, F.INV/.RT, BETA.DIST/INV, GAMMA.DIST/INV, EXPON.DIST,
-  WEIBULL.DIST, POISSON.DIST, BINOM.DIST, BINOM.INV, NEGBINOM.DIST, HYPGEOM.DIST, plus GAMMA,
+  WEIBULL.DIST, POISSON.DIST, BINOM.DIST, BINOM.DIST.RANGE, BINOM.INV, NEGBINOM.DIST, HYPGEOM.DIST, plus GAMMA,
   GAMMALN(.PRECISE), ERF(.PRECISE), ERFC(.PRECISE), PHI, GAUSS, STANDARDIZE, CONFIDENCE(.NORM/.T).
   Pre-2010 names — `NORMDIST`, `TDIST`, `CHIINV`, `FINV`, `CRITBINOM`, and the other two dozen —
   are accepted alongside new ones: thirty-year-old files are full of them.
 - **Honest stubs**: functions whose answer lives outside the file — the CUBE family and RTD without
   a data connection, GETPIVOTDATA without a pivot model — are registered and answer `#N/A`
   (GETPIVOTDATA — `#REF!`), as Excel does with a disconnected source; they do not yield `#NAME?`
-  because the function is known.
+  because the function is known. WEBSERVICE answers `#VALUE!`, which is what Excel says without a
+  network. The engine never asks one.
 
 An unknown function yields `#NAME?`, not an exception, so a file with exotic functions still opens
 and recalculates everywhere else.
@@ -691,6 +729,57 @@ Excel over the ends of months, leap years, all five bases and both date systems.
 digits, and at a yield far from the usual ones it gives up with `#NUM!` where there is an answer here.
 [What is known to differ](#v1-limitations) otherwise is listed with the other differences.
 
+## Forecasts
+
+`FORECAST.ETS` smooths a series exponentially, with an additive error, trend and season (AAA). That
+name is all Microsoft says about it. The rest was worked out from the answers of Excel for some
+12,000 series and 20,000 timelines:
+
+- **The timeline** may be in any order. Its step is the one that explains most of the gaps between
+  the dates; one, three and six months and whole years are steps by the calendar. A date that is not
+  a whole number of steps from the last one gets a value in between.
+- **Gaps** are filled along a straight line, or with zeros when the argument for completion is 0. Up to
+  30% of the values may be missing; more is `#NUM!`. Several values with one date are averaged, or
+  taken together as the last argument says: 1 average, 2 count, 3 count of all, 4 largest, 5 median,
+  6 smallest, 7 sum.
+- **The weights** are not searched for but chosen from a fixed list, whichever forecasts the end of
+  the series best. `FORECAST.ETS.STAT` shows them (1 to 3), then the errors MASE, SMAPE, MAE and RMSE
+  (4 to 7) and the step (8).
+- **The season** is found when its length is not given or is 1; 0 is none. It is at most 8,784 long.
+- **`FORECAST.ETS.CONFINT`** gives half the width of the interval, for 95% unless told otherwise.
+- **Errors**: `#N/A` when the two ranges differ in size, `#VALUE!` when one is missing, `#DIV/0!` for
+  fewer than two values, `#NUM!` for a wrong option and for dates without a common step.
+
+Finding a season is the least certain part. The answer is Excel's for all but two of 6,000 ordinary
+series, and for about 96 of 100 long and noisy ones made to be difficult. Give the length of the season
+when you know it. The step is certain wherever the single steps differ by no more than 16%, as those
+of any calendar do.
+
+## XML
+
+`FILTERXML(xml, xpath)` gives what the elements or attributes found hold, one below the other, each
+read as if it had been typed into a cell. It answers `#VALUE!` when nothing is found, when the
+XPath is not one, and when it ends in a number or a text instead of nodes: `count(//b)`.
+
+- A name without a prefix means the namespace of the outermost element. By XPath alone it would mean
+  none, and nothing would be found in most documents with an `xmlns`.
+- Every prefix the document declares can be used, wherever it is declared. One that stands for two
+  namespaces is `#VALUE!`.
+- A document with a `<!DOCTYPE>` is refused. Nothing is ever loaded from elsewhere.
+- XPath is run by .NET over a tree of its own, which can be cancelled and takes no longer for deeply
+  nested documents.
+
+## Thai and Japanese
+
+- **`BAHTTEXT`** writes an amount in Thai words, with satang, in every culture.
+- **`NUMBERSTRING(number, form)`** writes a whole number in Japanese characters: `千二百三十四`,
+  `壱阡弐百参拾四` or `一二三四`. **`DATESTRING`** gives a date by the years of the emperors:
+  `DATESTRING(45000)` is `令和05年03月15日`. An Excel in another language answers `#N/A` to both. Here
+  they answer everywhere, and the rules come from workbooks a Japanese Excel has saved.
+- **`ASC`** and **`DBCS`** turn characters of full width into those of half the width and back. They do so
+  when `CalculateOptions.FormatCulture` is Japanese, Chinese or Korean, and leave the text alone
+  otherwise. The pairs are those of Windows; they have not been compared with an East Asian Excel.
+
 ## Distributions
 
 Each distribution is a thin read of one of four mathematical functions: incomplete gamma (normal
@@ -762,11 +851,15 @@ Three things worth knowing if the engine is used on large workbooks:
 - A function cannot be passed by its name: `BYROW(A1:C3,SUM)` is `#VALUE!`. Write
   `BYROW(A1:C3,LAMBDA(r,SUM(r)))`.
 - **Functions of Excel the engine does not have** are kept and saved as they should be, and answer
-  `#NAME?`: `SHEET`, `SHEETS`, `ISOWEEKNUM`, `UNICHAR`, `UNICODE`, `NUMBERVALUE`, `BASE`, `DECIMAL`,
-  `COMBINA`, `PERMUTATIONA`, `BINOM.DIST.RANGE`, `BITAND`, `BITOR`, `BITXOR`, `BITLSHIFT`,
-  `BITRSHIFT`, `MUNIT`, `RRI`, `PDURATION`, `IMSINH`, `IMCOSH`, `IMSEC`, `IMSECH`, `IMCSC`,
-  `IMCSCH`, `IMCOT`, the `FORECAST.ETS` family, `ENCODEURL`, `FILTERXML`, `WEBSERVICE`, `PY`, and
-  the functions of Japanese and Thai text.
+  `#NAME?`:
+  - `GROUPBY`, `PIVOTBY`, `PERCENTOF`, `TRIMRANGE`, `REGEXTEST`, `REGEXEXTRACT`, `REGEXREPLACE`;
+  - what asks a service or reads a file: `IMAGE`, `STOCKHISTORY`, `TRANSLATE`, `DETECTLANGUAGE`,
+    `IMPORTTEXT`, `IMPORTCSV`, `COPILOT`, `PY`;
+  - `PHONETIC`, and the functions of a Thai Excel other than `BAHTTEXT`: `THAIDIGIT`, `THAIYEAR` and
+    the like.
+
+  Excel calculates them when it opens the workbook. A range trimmed by a point, `A1:.A9`, comes from
+  a file as `_xlfn._TRO_TRAILING(A1:A9)`, is saved as that, and is `#NAME?` as well.
 - The regular expressions of `XLOOKUP` and `XMATCH` (match mode 3) are `#VALUE!`. So is
   `CELL("address")` without a reference: there is no active cell to ask about.
 - `FORMULATEXT` shows an old formula without the `@` Excel would put into it.
@@ -811,14 +904,19 @@ Where the answer is known to differ from Excel's:
 | distributions [far out](#distributions): `T.INV(1E-300,1E10)` | −77.9 | −37.0, which is right |
 | `POISSON.DIST(0.5,-2,TRUE)` | 7.39 | `#NUM!` |
 | `BINOM.INV` when the share is met exactly: `BINOM.INV(23,0.5,5546382/8388608)` | 13 | 12, by the definition |
-| `(-1.0000001)^1000001` | loses the digits after the tenth | keeps them |
-| `GAUSS`, `FISHERINV`, `ASINH`, `ACOSH`, `ACOTH`, `EFFECT` next to zero or one: `GAUSS(1E-10)` | 3.98943E-11, right to a few digits | 3.98942E-11, right to the last |
-| `SIN`, `COS` and their kin close to 2²⁷ | right to eleven digits | right to the last |
-| `ASINH(1E300)` | `#NUM!` | 691.47 |
+| `GAUSS`, `ACOS`, `ACOTH` next to zero or one: `GAUSS(1E-10)` | 3.98943E-11, right to a few digits | 3.98942E-11, right to the last |
+| `ASIN`, `ACOS`, `ACOTH`, `GAMMALN`, `PMT`, `IPMT`, `PPMT`, `NPV`, and `SINH`, `TANH`, `CSCH`, `COTH` below one | by formulas that could not be found | the last binary digit can be another one |
 | `ROUND` and its kin with 2³¹ digits or more | 0, or the next whole number | the number |
 | `NETWORKDAYS.INTL` with one number for the holidays: `NETWORKDAYS.INTL(46032,46032,"0000000",46032)`, a Saturday | 1, a holiday counts from Monday to Friday, whatever days are off | 0, a holiday counts on every working day |
 | `UPPER("ⅰ")`, `LOWER("Ა")`: circled letters, Roman numerals, accents of ancient Greek, letters new in Unicode | leaves them alone | changes them |
 | `SUBTOTAL` where the file no longer describes the filter that hid the rows | leaves the rows out | counts them |
+| `FORECAST.ETS` and its kin for a long noisy series without the length of its season | another season in some four of a hundred | the season found |
+| `FORECAST.ETS` over dates whose steps differ by more than 16% | sometimes another step | the step that explains most of them |
+| `IMCOT`, `IMCSC` and their kin next to a pole: `IMCOT("1E-10i")` | `#NUM!`, or loses the last digits | −10000000000i |
+| `ROUNDUP(-107/13,12)` and `ROUND(287316825/1024,11)`, two of some 6,400 | one of two neighbouring numbers | the other one |
+| `FILTERXML` of an attribute with a line break in it | keeps the line break | a blank, by the rules of XML |
+| the micro sign and the Greek letter: `MATCH("µ",{"μ"},0)` | `#N/A` | 1 |
+| Hebrew and Hindi letters written with their marks apart, compared with `=` | the same as in one character | not the same |
 
 A workbook that iterates is compared against a cache that is one recalculation behind. `57535.xlsx`
 stores 1.33333326 in `E5`; Excel recalculates it on opening and shows 1.333333326, which is also
@@ -849,7 +947,7 @@ mismatch.
 
   | File | What Excel was asked |
   | --- | --- |
-  | [excel-array-formulas](../tests/Cellwright.Formulas.Tests/excel-array-formulas.jsonl) | 6,307 formulas, each typed as today, as before dynamic arrays and with Ctrl+Shift+Enter, and whether Excel puts an `@` into it; 121 differ somewhere |
+  | [excel-array-formulas](../tests/Cellwright.Formulas.Tests/excel-array-formulas.jsonl) | 6,307 formulas, each typed as today, as before dynamic arrays and with Ctrl+Shift+Enter, and whether Excel puts an `@` into it; 91 differ somewhere |
   | [excel-array-places](../tests/Cellwright.Formulas.Tests/excel-array-places.jsonl) | 125 formulas once more in five other rows, 1,023 answers: where one value of a range is taken, it depends on the row |
   | [excel-array-arguments](../tests/Cellwright.Formulas.Tests/excel-array-arguments.jsonl) | what each of 1,087 arguments makes of a range, an array, text, a logical value or nothing: 15,201 answers |
   | [excel-array-areas](../tests/Cellwright.Formulas.Tests/excel-array-areas.jsonl) | 153 array formulas over areas of another size than their result |
@@ -857,8 +955,15 @@ mismatch.
   | [excel-text-order](../tests/Cellwright.Formulas.Tests/excel-text-order.jsonl) | the order of 2,468 texts |
   | [excel-text-survey](../tests/Cellwright.Formulas.Tests/excel-text-survey.jsonl) | 2,446 `TEXT`, `ARRAYTOTEXT` and `VALUETOTEXT` calls under six separator settings; 165 differ, most of them formats with English letters, which Excel rejects under a Russian locale and the engine reads on purpose |
   | [excel-securities](../tests/Cellwright.Formulas.Tests/excel-securities.jsonl) | 4,516 calls of the functions of securities and of `YEARFRAC`, a third of them under the 1904 system; 143 differ for the reasons above |
-  | [excel-functions](../tests/Cellwright.Formulas.Tests/excel-functions.jsonl) | 5,646 calls of some 250 functions at the limits of their arguments and with more than one error; all units of `CONVERT`, complex numbers, letters, formats that begin with the point; 59 differ for the reasons above |
-  | [excel-number-rules](../tests/Cellwright.Formulas.Tests/excel-number-rules.jsonl) | 3,511 formulas about rounding, powers, whole steps, depreciation and what cancelling leaves over; 6 differ |
+  | [excel-functions](../tests/Cellwright.Formulas.Tests/excel-functions.jsonl) | 5,646 calls of some 250 functions at the limits of their arguments and with more than one error; all units of `CONVERT`, complex numbers, letters, formats that begin with the point; 35 differ for the reasons above |
+  | [excel-newer-functions](../tests/Cellwright.Formulas.Tests/excel-newer-functions.jsonl) | 2,495 calls of the functions Excel 2013 brought, of trigonometry near multiples of π, `BAHTTEXT` and `FILTERXML`; 8 differ |
+  | [excel-smoothing](../tests/Cellwright.Formulas.Tests/excel-smoothing.jsonl) | 2,152 forecasts by exponential smoothing: weights, seasons, steps, gaps; 18 differ |
+  | [excel-rounding](../tests/Cellwright.Formulas.Tests/excel-rounding.jsonl) | 2,092 numbers whose sixteenth digit decides, rounded and written as text, compared to the last bit; 2 differ |
+  | [excel-same-texts](../tests/Cellwright.Formulas.Tests/excel-same-texts.jsonl) | 1,122 comparisons and lookups of texts that look the same; 34 differ |
+  | [excel-sheet-numbers](../tests/Cellwright.Formulas.Tests/excel-sheet-numbers.jsonl) | 75 uses of `SHEET` and `SHEETS` in a workbook with chart sheets and hidden ones |
+  | [excel-number-rules](../tests/Cellwright.Formulas.Tests/excel-number-rules.jsonl) | 3,511 formulas about rounding, powers, whole steps, depreciation and what cancelling leaves over; 2 differ |
+  | [excel-last-bit](../tests/Cellwright.Formulas.Tests/excel-last-bit.jsonl) | 2,211 sums, products, quotients, whole powers, sines and future values, compared to the last bit |
+  | [excel-elementary](../tests/Cellwright.Formulas.Tests/excel-elementary.jsonl) | 2,156 logarithms, broken powers, hyperbolic functions and their inverses, compared to within two bits, because the logarithm and the exponential are those of the platform |
   | [excel-sums](../tests/Cellwright.Formulas.Tests/excel-sums.jsonl) | 550 sums over cells that should come to nothing, with the cells |
   | [excel-number-texts](../tests/Cellwright.Formulas.Tests/excel-number-texts.jsonl) | 1,007 texts as numbers, in arithmetic, functions and criteria; 3 differ, digits of other scripts |
   | [excel-distributions](../tests/Cellwright.Formulas.Tests/excel-distributions.jsonl) | 2,762 distributions and inverses out to 1E-300; 143 differ where Excel is off |
@@ -867,7 +972,7 @@ mismatch.
   | [excel-depreciation](../tests/Cellwright.Formulas.Tests/excel-depreciation.jsonl) | 234 assets under `AMORLINC` and `AMORDEGRC`, with the amounts of all their periods |
   | [excel-dynamic-formulas](../tests/Cellwright.Formulas.Tests/excel-dynamic-formulas.jsonl) | which of 120 formulas the file marks as dynamic arrays |
   | [excel-index-survey](../tests/Cellwright.Formulas.Tests/excel-index-survey.jsonl) | 114 uses of `INDEX`: zero, omitted and single indexes, and what `SUMIF`, `ROW` or the range operator make of the result |
-  | [excel-formula-spelling](../tests/excel-formula-spelling.jsonl) | 393 formulas as they are typed and as the file spells them; for 180 the value too, and 16 of these differ |
+  | [excel-formula-spelling](../tests/excel-formula-spelling.jsonl) | 406 formulas as they are typed and as the file spells them; for 180 the value too, and 15 of these differ |
 
   Another check runs over 878 workbooks others have saved with Excel to record its answers, 128,989
   formulas under East Asian settings. They are not part of the tests: many of their answers belong to

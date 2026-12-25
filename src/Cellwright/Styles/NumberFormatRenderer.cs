@@ -149,7 +149,7 @@ internal static class NumberFormatRenderer
         }
 
         double magnitude = Math.Abs(number);
-        string digits = forText ? GeneralText(magnitude, culture) : magnitude.ToString("G15", culture);
+        string digits = forText ? GeneralText(magnitude, culture) : FifteenDigits.Of(magnitude).ToString("G15", culture);
         return (number < 0 ? culture.NumberFormat.NegativeSign : "") + RenderText($"{before}@{behind}", digits, forText);
     }
 
@@ -196,7 +196,7 @@ internal static class NumberFormatRenderer
     private static string General(in CellValue value, CultureInfo culture) => value.Kind switch
     {
         CellValueKind.Blank => "",
-        CellValueKind.Number => value.GetNumber().ToString("G15", culture),
+        CellValueKind.Number => FifteenDigits.Of(value.GetNumber()).ToString("G15", culture),
         _ => value.ToString(),
     };
 

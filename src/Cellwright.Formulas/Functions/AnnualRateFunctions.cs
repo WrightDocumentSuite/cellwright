@@ -34,7 +34,7 @@ internal static class AnnualRateFunctions
         if (nominal <= 0 || periods < 1)
             return FormulaValue.Error(ExcelError.Number);
 
-        return FormulaValue.Number(Math.Pow(1 + (nominal / periods), periods) - 1);
+        return FormulaValue.Number(Precision.Raise(1 + (nominal / periods), periods) - 1);
     }
 
     private static FormulaValue Nominal(EvalContext context, ReadOnlySpan<FormulaValue> args)
@@ -49,7 +49,7 @@ internal static class AnnualRateFunctions
         if (effective <= 0 || periods < 1)
             return FormulaValue.Error(ExcelError.Number);
 
-        return FormulaValue.Number((Math.Pow(1 + effective, 1 / periods) - 1) * periods);
+        return FormulaValue.Number((Precision.Raise(1 + effective, 1 / periods) - 1) * periods);
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ internal static class AnnualRateFunctions
             if (!Aggregates.TryToolPakNumber(rates.Current, readsText: !rates.FromRange, context, out double rate, out error))
                 return FormulaValue.Scalar(error);
 
-            principal *= rates.Weight == 1 ? 1 + rate : Math.Pow(1 + rate, rates.Weight);
+            principal *= rates.Weight == 1 ? 1 + rate : Precision.Raise(1 + rate, rates.Weight);
         }
 
         return FinancialFunctions.Finite(principal);
@@ -148,7 +148,7 @@ internal static class AnnualRateFunctions
         if (fraction == 0)
             return FormulaValue.Error(ExcelError.DivisionByZero);
 
-        double digits = Math.Pow(10, Math.Ceiling(Math.Log10(fraction)));
+        double digits = Precision.Raise(10, Math.Ceiling(Math.Log10(fraction)));
         double whole = Math.Truncate(amount);
         double part = amount - whole;
         double converted = toDecimal
@@ -202,7 +202,7 @@ internal static class AnnualRateFunctions
             ? During(first) * (end - start)
             : (During(first) * (first + 1 - start)) + (After(first + 1) - After(last)) + (During(last) * (end - last));
 
-        double After(double periods) => Math.Max(cost * Math.Pow(Math.Max(1 - rate, 0), periods), salvage);
+        double After(double periods) => Math.Max(cost * Precision.Raise(Math.Max(1 - rate, 0), periods), salvage);
 
         double During(double period)
         {
@@ -261,7 +261,7 @@ internal static class AnnualRateFunctions
                 else if (length > LongStretch && DecliningPeriods(Math.Min(length, life - time - 1)) is > 1 and var periods)
                 {
                     step = periods;
-                    charge = book * (1 - Math.Pow(1 - rate, periods));
+                    charge = book * (1 - Precision.Raise(1 - rate, periods));
                 }
 
                 book -= charge;
@@ -285,7 +285,7 @@ internal static class AnnualRateFunctions
                     break;
 
                 // Whether the last of that many periods still does.
-                double then = book * Math.Pow(1 - rate, middle - 1);
+                double then = book * Precision.Raise(1 - rate, middle - 1);
                 double left = then - salvage;
                 if (then * rate < left && left / (life - time - middle + 1) <= then * rate)
                     sure = middle;

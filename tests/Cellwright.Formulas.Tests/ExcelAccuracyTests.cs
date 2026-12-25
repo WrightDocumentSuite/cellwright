@@ -1,12 +1,13 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Xunit;
 
 namespace Cellwright.Formulas.Tests;
 
 /// <summary>
-/// Holds the numbers to Excel's: what Excel 16.0 (build 20326) computed for some eighteen thousand
+/// Holds the numbers to Excel's: what Excel 16.0 (build 20326) computed for some thirty-one thousand
 /// formulas chosen where an answer is easy to get wrong: ends of months, first and last days of the
 /// calendar, halves, sums that should come to nothing, tails of distributions, text that looks like
 /// a number.
@@ -17,7 +18,7 @@ namespace Cellwright.Formulas.Tests;
 /// compared to as many digits as the two can agree on: a series of divisions or a search for a root
 /// ends in noise that differs with every order of operations.
 /// </remarks>
-public sealed class ExcelAccuracyTests
+public sealed partial class ExcelAccuracyTests
 {
     /// <summary>Bonds, coupons, odd periods and the days between two dates, under both calendars.</summary>
     [Fact]
@@ -25,7 +26,7 @@ public sealed class ExcelAccuracyTests
 
     /// <summary>Depreciation, rounding, powers, whole steps and what is left near zero.</summary>
     [Fact]
-    public void NumberRulesAnswerAsExcelDid() => Check("excel-number-rules.jsonl", 1e-13, 3_511, 6);
+    public void NumberRulesAnswerAsExcelDid() => Check("excel-number-rules.jsonl", 1e-13, 3_511, 2);
 
     /// <summary>
     /// Sums over cells, and what the sum leaves when it should be nothing: that is where the order
@@ -51,7 +52,50 @@ public sealed class ExcelAccuracyTests
     /// with; the units of <c>CONVERT</c>, complex numbers, formats without a digit before the point.
     /// </summary>
     [Fact]
-    public void FunctionsAnswerAsExcelDid() => Check("excel-functions.jsonl", 1e-12, 5_646, 59);
+    public void FunctionsAnswerAsExcelDid() => Check("excel-functions.jsonl", 1e-12, 5_646, 35);
+
+    /// <summary>
+    /// The functions Excel 2013 brought and those that came to this library as late: bits and bases,
+    /// combinations with repetition, growth rates, complex hyperbolics, sines of pi and of angles,
+    /// amounts in Thai words, what an XPath finds in an XML text.
+    /// </summary>
+    [Fact]
+    public void NewerFunctionsAnswerAsExcelDid() => Check("excel-newer-functions.jsonl", 1e-12, 2_495, 8);
+
+    /// <summary>
+    /// <c>ROUND</c> and its relatives, whole steps and numbers written as text, where the sixteenth
+    /// digit is all that matters. These are the same to the last bit.
+    /// </summary>
+    [Fact]
+    public void RoundingAnswersAsExcelDidToTheLastBit() => Check("excel-rounding.jsonl", 0, 2_092, 2);
+
+    /// <summary>
+    /// Sines, whole powers, growth, products and quotients to the last bit. Everything here comes
+    /// from additions and multiplications alone, so it is the same on every system.
+    /// </summary>
+    [Fact]
+    public void ArithmeticAnswersAsExcelDidToTheLastBit() => Check("excel-last-bit.jsonl", 0, 2_211, 0);
+
+    /// <summary>
+    /// Logarithms, broken powers, hyperbolic functions and their inverses. They rest on the
+    /// logarithm and the exponential of the platform, which may be off by one bit.
+    /// </summary>
+    [Fact]
+    public void ElementaryFunctionsAnswerAsExcelDid() => Check("excel-elementary.jsonl", 4.5e-16, 2_156, 0);
+
+    /// <summary>
+    /// Texts that look the same: characters nobody sees, accents apart from their letters, joined
+    /// letters. Which functions take them for the same is part of it.
+    /// </summary>
+    [Fact]
+    public void TextsThatLookTheSameCompareAsInExcel() => Check("excel-same-texts.jsonl", 0, 1_122, 34);
+
+    /// <summary>
+    /// <c>FORECAST.ETS</c> and its companions: the weights chosen, the season found, the step read
+    /// from dates of all kinds, and what is said about a date inside the data or far from it.
+    /// </summary>
+    [Fact]
+    public void ForecastsAnswerAsExcelDid() => Check("excel-smoothing.jsonl", 1e-9, 2_152, 18);
 
     /// <summary>
     /// What <c>INDIRECT</c> takes for a reference in either notation. The formula of each line stands
@@ -207,7 +251,8 @@ public sealed class ExcelAccuracyTests
             JsonValueKind.Number => actual.Kind is CellValueKind.Number or CellValueKind.DateTime or CellValueKind.TimeSpan &&
                 Near(expected.GetDouble(), actual.ToSerialNumber(system), tolerance),
             JsonValueKind.True or JsonValueKind.False => actual.IsBoolean && actual.GetBoolean() == expected.GetBoolean(),
-            _ => actual.ToString() == expected.GetString(),
+            _ => actual.ToString() == expected.GetString() ||
+                (tolerance > 0 && SameComplex(expected.GetString()!, actual.ToString())),
         };
         if (same)
             return;
@@ -224,6 +269,27 @@ public sealed class ExcelAccuracyTests
     /// <summary>Zero is only ever near itself: a leftover of 5E-17 is the mistake being looked for.</summary>
     private static bool Near(double expected, double actual, double tolerance) =>
         expected.Equals(actual) || Math.Abs(expected - actual) <= tolerance * Math.Min(Math.Abs(expected), Math.Abs(actual));
+
+    /// <summary>
+    /// The text of a complex number shows fifteen digits, and the last of them depends on the
+    /// exponential of the platform.
+    /// </summary>
+    private static bool SameComplex(string expected, string actual)
+    {
+        Match first = ComplexNumber().Match(expected);
+        Match second = ComplexNumber().Match(actual);
+        return first.Success && second.Success && first.Groups["unit"].Value == second.Groups["unit"].Value &&
+            Near(Part(first, "real"), Part(second, "real"), FifteenthDigit) &&
+            Near(Part(first, "imaginary"), Part(second, "imaginary"), FifteenthDigit);
+
+        static double Part(Match number, string name) =>
+            number.Groups[name].Success ? double.Parse(number.Groups[name].Value, CultureInfo.InvariantCulture) : 0;
+    }
+
+    private const double FifteenthDigit = 1.01e-14;
+
+    [GeneratedRegex(@"^(?<real>[+-]?\d+(\.\d+)?(E[+-]\d+)?)??(?<imaginary>[+-]?\d+(\.\d+)?(E[+-]\d+)?)(?<unit>[ij])$", RegexOptions.ExplicitCapture)]
+    private static partial Regex ComplexNumber();
 
     /// <summary>The cells the criteria were asked over: numbers, and text that reads like them.</summary>
     private static void WriteCriteriaCells(Worksheet sheet)

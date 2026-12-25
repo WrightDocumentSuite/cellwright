@@ -142,9 +142,9 @@ internal static class CashFlowFunctions
         for (int i = 0; i < periods; i++)
         {
             if (amounts[i] < 0)
-                spent += amounts[i] / Math.Pow(1 + borrowing, i);
+                spent += amounts[i] / Precision.Raise(1 + borrowing, i);
             else
-                earned += amounts[i] * Math.Pow(1 + lending, periods - 1 - i);
+                earned += amounts[i] * Precision.Raise(1 + lending, periods - 1 - i);
         }
 
         // Money lent at a rate that leaves nothing of it cannot be reckoned with, nor can money
@@ -152,7 +152,7 @@ internal static class CashFlowFunctions
         if (periods < 2 || spent == 0 || lending == -1 || double.IsInfinity(spent))
             return FormulaValue.Error(ExcelError.DivisionByZero);
 
-        return Finite(Math.Pow(-earned / spent, 1.0 / (periods - 1)) - 1);
+        return Finite(Precision.Raise(-earned / spent, 1.0 / (periods - 1)) - 1);
     }
 
     /// <summary>What the dated flows are worth today at a given rate.</summary>
@@ -162,7 +162,7 @@ internal static class CashFlowFunctions
         for (int i = 0; i < amounts.Length; i++)
         {
             if (amounts[i] != 0)
-                total += amounts[i] / Math.Pow(1 + rate, (days[i] - days[0]) / Year);
+                total += amounts[i] / Precision.Raise(1 + rate, (days[i] - days[0]) / Year);
         }
 
         return total;

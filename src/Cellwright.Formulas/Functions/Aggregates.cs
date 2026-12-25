@@ -142,7 +142,7 @@ internal static class Aggregates
         public void Add(double value, int times = 1)
         {
             _before = Sum;
-            Sum += value * times;
+            Sum = Precision.Add(Sum, value * times);
             Min = Math.Min(Min, value);
             Max = Math.Max(Max, value);
             Count += times;

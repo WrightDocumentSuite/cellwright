@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Globalization;
 using System.Text;
 
@@ -28,6 +29,7 @@ internal static class TextFunctions
         builder.Add("FIND", 2, 3, (c, a) => Search(c, a, StringComparison.Ordinal, wildcards: false));
         builder.Add("SEARCH", 2, 3, (c, a) => Search(c, a, StringComparison.OrdinalIgnoreCase, wildcards: true));
         builder.Add("REPT", 2, 2, Repeat);
+        builder.Add("ENCODEURL", 1, 1, EncodeUrl);
         builder.Add("EXACT", 2, 2, (c, a) => FormulaValue.Boolean(string.Equals(Args.Text(c, a[0]), Args.Text(c, a[1]), StringComparison.Ordinal)));
         builder.Add("VALUE", 1, 1, Value);
         builder.Add("T", 1, 1, (c, a) => Operators.Dereference(a[0], c) is { IsText: true } text ? FormulaValue.Scalar(text) : FormulaValue.Text(""));
@@ -76,7 +78,7 @@ internal static class TextFunctions
         }
 
         string format = (grouped ? "#,##0" : "0") + (decimals > 0 ? "." + new string('0', decimals) : "");
-        string text = number.ToString(format, CultureInfo.InvariantCulture);
+        string text = FifteenDigits.Of(number).ToString(format, CultureInfo.InvariantCulture);
 
         // What rounds to nothing has no sign in Excel: −0.001 is 0.00.
         if (text[0] == '-' && !text.AsSpan(1).ContainsAnyExcept("0,."))
@@ -237,6 +239,38 @@ internal static class TextFunctions
 
         int available = Math.Min(count, text.Length - start + 1);
         return Wrap(text.Substring(start - 1, available));
+    }
+
+    /// <summary>
+    /// <c>ENCODEURL(text)</c>: everything but Latin letters, digits, <c>-</c>, <c>.</c> and <c>_</c>
+    /// as the bytes of UTF-8 behind percent signs. The tilde is written that way too, though no
+    /// address asks for it, and a result as long as a cell can hold is one character too long.
+    /// Half of a pair of characters has no bytes, and is <c>#VALUE!</c>.
+    /// </summary>
+    private static FormulaValue EncodeUrl(EvalContext context, ReadOnlySpan<FormulaValue> args)
+    {
+        var encoded = new StringBuilder();
+        Span<byte> parts = stackalloc byte[4];
+        ReadOnlySpan<char> text = Args.Text(context, args[0]);
+        while (!text.IsEmpty)
+        {
+            if (Rune.DecodeFromUtf16(text, out Rune character, out int length) != OperationStatus.Done)
+                return FormulaValue.Error(ExcelError.Value);
+
+            text = text[length..];
+            if (character.IsAscii && ((char)character.Value is '-' or '.' or '_' || char.IsAsciiLetterOrDigit((char)character.Value)))
+            {
+                encoded.Append((char)character.Value);
+                continue;
+            }
+
+            foreach (byte part in parts[..character.EncodeToUtf8(parts)])
+                encoded.Append('%').Append(part.ToString("X2", CultureInfo.InvariantCulture));
+        }
+
+        return encoded.Length >= SheetLimits.MaxCellTextLength
+            ? FormulaValue.Error(ExcelError.Value)
+            : FormulaValue.Text(encoded.ToString());
     }
 
     private static FormulaValue Substitute(EvalContext context, ReadOnlySpan<FormulaValue> args)

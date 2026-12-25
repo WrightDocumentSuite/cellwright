@@ -196,15 +196,15 @@ internal static class ConditionalFunctions
             foreach (ArrayValue factor in padded)
             {
                 ref readonly CellValue value = ref factor.Values[i];
-                product *= value.Kind switch
+                product = Precision.Multiply(product, value.Kind switch
                 {
                     CellValueKind.Number => value.GetNumber(),
                     CellValueKind.DateTime or CellValueKind.TimeSpan => value.ToSerialNumber(context.DateSystem),
                     _ => 0,
-                };
+                });
             }
 
-            total += product * padded[0].WeightAt(i);
+            total = Precision.Add(total, product * padded[0].WeightAt(i));
         }
 
         return FormulaValue.Number(total);

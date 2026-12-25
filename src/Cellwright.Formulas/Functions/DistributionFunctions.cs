@@ -211,7 +211,7 @@ internal static class DistributionFunctions
         if (x < 0 || shape <= 0 || scale <= 0)
             return FormulaValue.Error(ExcelError.Number);
 
-        double ratio = Math.Pow(x / scale, shape);
+        double ratio = Precision.Raise(x / scale, shape);
         if (double.IsInfinity(ratio))
             return FormulaValue.Error(ExcelError.Number);
         if (cumulative)
@@ -219,13 +219,13 @@ internal static class DistributionFunctions
 
         // Excel divides by the scale raised to the shape, and answers for it where that is out of
         // range. At zero it answers nothing, even where the curve is at its highest there.
-        double divisor = Math.Pow(scale, shape);
+        double divisor = Precision.Raise(scale, shape);
         if (divisor == 0 || double.IsInfinity(divisor))
             return FormulaValue.Error(divisor == 0 ? ExcelError.DivisionByZero : ExcelError.Number);
 
         return x == 0
             ? FormulaValue.Number(0)
-            : Finite(shape / scale * Math.Pow(x / scale, shape - 1) * Math.Exp(-ratio));
+            : Finite(shape / scale * Precision.Raise(x / scale, shape - 1) * Math.Exp(-ratio));
     }
 
     private static FormulaValue GammaDistribution(EvalContext context, ReadOnlySpan<FormulaValue> args)

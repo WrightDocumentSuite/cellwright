@@ -52,16 +52,26 @@ internal static class LookupSearch
     /// different types are never equal, and neither a blank cell nor an error equals anything
     /// here but itself.
     /// </summary>
-    public static int Equal(in LookupLine line, in CellValue key, bool wildcards, bool backwards, ExcelDateSystem dateSystem)
+    /// <param name="line">The values to search.</param>
+    /// <param name="key">What to look for.</param>
+    /// <param name="wildcards">Whether <c>*</c> and <c>?</c> in the key stand for other characters.</param>
+    /// <param name="asWords">Whether texts are compared as <see cref="TextFolding.KeyOf"/> has them.</param>
+    /// <param name="backwards">Whether to find the last one.</param>
+    /// <param name="dateSystem">The date system of the workbook.</param>
+    public static int Equal(
+        in LookupLine line, in CellValue key, bool wildcards, bool asWords, bool backwards, ExcelDateSystem dateSystem)
     {
+        CellValue wanted = asWords && key.IsText ? CellValue.Text(TextFolding.KeyOf(key.GetText())) : key;
         string? pattern = wildcards && key.IsText && Wildcard.IsPattern(key.GetText()) ? key.GetText() : null;
         for (int step = 0; step < line.Count; step++)
         {
             int at = line.PositionAt(step, backwards);
             ref readonly CellValue value = ref line[at];
-            if (pattern is null
-                ? AreEqual(value, key, dateSystem)
-                : value.IsText && Wildcard.IsMatch(value.GetText(), pattern))
+            if (pattern is not null
+                ? value.IsText && Wildcard.IsMatch(value.GetText(), pattern)
+                : asWords && value.IsText
+                    ? wanted.IsText && string.Equals(TextFolding.KeyOf(value.GetText()), wanted.GetText(), StringComparison.OrdinalIgnoreCase)
+                    : AreEqual(value, wanted, dateSystem))
             {
                 return at;
             }

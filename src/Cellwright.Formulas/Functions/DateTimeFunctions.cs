@@ -22,6 +22,7 @@ internal static class DateTimeFunctions
         builder.Add("SECOND", 1, 1, (c, a) => PartOfTime(c, a[0], static seconds => seconds % 60));
         builder.Add("WEEKDAY", 1, 2, Weekday);
         builder.Add("WEEKNUM", 1, 2, WeekNumber);
+        builder.Add("ISOWEEKNUM", 1, 1, IsoWeekNumber);
         builder.Add("EDATE", 2, 2, (c, a) => Shift(c, a, endOfMonth: false));
         builder.Add("EOMONTH", 2, 2, (c, a) => Shift(c, a, endOfMonth: true));
         builder.Add("DAYS", 2, 2, Days);
@@ -254,10 +255,21 @@ internal static class DateTimeFunctions
     /// </summary>
     private static bool TryMoment(EvalContext context, in FormulaValue value, out int day, out int second, out CellValue error)
     {
+        bool isMoment = TrySerial(context, value, out double serial, out error);
+        if (TryMoment(serial, context.DateSystem, out day, out second))
+            return isMoment;
+
+        error = CellValue.Error(ExcelError.Number);
+        return false;
+    }
+
+    /// <summary>Splits a number that is not below zero into its day and the second its time is rounded to.</summary>
+    /// <returns>Whether the calendar has the day.</returns>
+    internal static bool TryMoment(double serial, ExcelDateSystem system, out int day, out int second)
+    {
         // Half a second is added to the whole number, where most of the digits are taken up by
         // the day, and the hours, minutes and seconds are taken off one after another. In this
         // order a time half way between two seconds is rounded the way Excel rounds it.
-        bool isMoment = TrySerial(context, value, out double serial, out error);
         serial += 0.5 / 86_400;
         day = (int)serial;
         double rest = (serial - day) * 24;
@@ -265,11 +277,7 @@ internal static class DateTimeFunctions
         rest = (rest - hour) * 60;
         int minute = (int)rest;
         second = (((hour * 60) + minute) * 60) + (int)((rest - minute) * 60);
-        if (day <= CalendarDay.LastSerial(context.DateSystem))
-            return isMoment;
-
-        error = CellValue.Error(ExcelError.Number);
-        return false;
+        return day <= CalendarDay.LastSerial(system);
     }
 
     /// <summary>
@@ -317,6 +325,11 @@ internal static class DateTimeFunctions
         int before = (CalendarDay.DayOfWeek(newYear, context.DateSystem) - first + 7) % 7;
         return FormulaValue.Number(Math.Floor((day - newYear + before) / 7.0) + 1);
     }
+
+    private static FormulaValue IsoWeekNumber(EvalContext context, ReadOnlySpan<FormulaValue> args) =>
+        TryDay(context, args[0], out int day, out CellValue error)
+            ? FormulaValue.Number(IsoWeek(day, context.DateSystem))
+            : FormulaValue.Scalar(error);
 
     /// <summary>The week of the year by ISO 8601: a week belongs to the year its Thursday is in.</summary>
     private static int IsoWeek(int day, ExcelDateSystem dateSystem)

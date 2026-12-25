@@ -1,0 +1,75 @@
+{"formula": "SHEET()", "excel": 2}
+{"formula": "SHEETS()", "excel": 5}
+{"formula": "SHEET(One!A1)", "excel": 1}
+{"formula": "SHEET(Four!A1)", "excel": 5}
+{"formula": "SHEET(Three!A1)", "excel": 4}
+{"formula": "SHEET('Two words'!A1)", "excel": 2}
+{"formula": "SHEET(A1)", "excel": 2}
+{"formula": "SHEET(\"One\")", "excel": 1}
+{"formula": "SHEET(\"one\")", "excel": 1}
+{"formula": "SHEET(\"Two words\")", "excel": 2}
+{"formula": "SHEET(\"'Two words'\")", "excel": "#N/A"}
+{"formula": "SHEET(\"Chart\")", "excel": 3}
+{"formula": "SHEET(\"Three\")", "excel": 4}
+{"formula": "SHEET(\"Four\")", "excel": 5}
+{"formula": "SHEET(\"Four \")", "excel": "#N/A"}
+{"formula": "SHEET(\" Four\")", "excel": "#N/A"}
+{"formula": "SHEET(\"Fo*\")", "excel": "#N/A"}
+{"formula": "SHEET(\"Cell\")", "excel": "#N/A"}
+{"formula": "SHEET(\"Tbl\")", "excel": "#N/A"}
+{"formula": "SHEET(\"Four!A1\")", "excel": "#N/A"}
+{"formula": "SHEET(Cell)", "excel": 2}
+{"formula": "SHEET(Num)", "excel": "#N/A"}
+{"formula": "SHEET(Txt)", "excel": 4}
+{"formula": "SHEET(Across)", "excel": 1}
+{"formula": "SHEET(Tbl[a])", "excel": 5}
+{"formula": "SHEET(Tbl)", "excel": 5}
+{"formula": "SHEET(Z1)", "excel": 2}
+{"formula": "SHEET(Z1:Z2)", "excel": 2}
+{"formula": "SHEET(Z3)", "excel": 2}
+{"formula": "SHEET(4)", "excel": "#N/A"}
+{"formula": "SHEET(\"4\")", "excel": "#N/A"}
+{"formula": "SHEET(Z1&\"\")", "excel": 4}
+{"formula": "SHEET(T(Z2))", "excel": 5}
+{"formula": "SHEET(One:Four!A1)", "excel": 1}
+{"formula": "SHEET('Two words:Four'!A1)", "excel": 2}
+{"formula": "SHEET(One:Three!B2:C3)", "excel": 1}
+{"formula": "SHEET(INDIRECT(\"Four!A1\"))", "excel": 5}
+{"formula": "SHEET(INDIRECT(\"'Two words'!A1\"))", "excel": 2}
+{"formula": "SHEET(INDIRECT(\"Nope!A1\"))", "excel": "#REF!"}
+{"formula": "SHEET(OFFSET(Four!A1,1,1))", "excel": 5}
+{"formula": "SHEET(INDEX(Three!A1:B2,1,1))", "excel": 4}
+{"formula": "SHEET((Four!A1,Four!B2))", "excel": 5}
+{"formula": "SHEET({\"One\",\"Four\"})", "excel": "#N/A"}
+{"formula": "SHEET({\"nope\",\"Four\"})", "excel": "#N/A"}
+{"formula": "SHEET(IF(TRUE,Four!A1,A1))", "excel": 5}
+{"formula": "SHEET(IF({TRUE,FALSE},\"One\",\"Four\"))", "excel": "#N/A"}
+{"formula": "SHEET(TRUE)", "excel": "#N/A"}
+{"formula": "SHEET(\"\")", "excel": "#N/A"}
+{"formula": "SHEET(NA())", "excel": "#N/A"}
+{"formula": "SHEET(1/0)", "excel": "#DIV/0!"}
+{"formula": "SHEET(#REF!)", "excel": "#REF!"}
+{"formula": "SHEETS(One!A1)", "excel": 1}
+{"formula": "SHEETS(Four!A1:B2)", "excel": 1}
+{"formula": "SHEETS(One:Four!A1)", "excel": 5}
+{"formula": "SHEETS('Two words:Four'!A1)", "excel": 4}
+{"formula": "SHEETS(One:Three!B2:C3)", "excel": 4}
+{"formula": "SHEETS(Cell)", "excel": 1}
+{"formula": "SHEETS(Across)", "excel": 5}
+{"formula": "SHEETS(Num)", "excel": "#N/A"}
+{"formula": "SHEETS(Tbl)", "excel": 1}
+{"formula": "SHEETS(\"One\")", "excel": "#N/A"}
+{"formula": "SHEETS(Z1)", "excel": 1}
+{"formula": "SHEETS(1)", "excel": "#N/A"}
+{"formula": "SHEETS({1,2})", "excel": "#N/A"}
+{"formula": "SHEETS(NA())", "excel": "#N/A"}
+{"formula": "SHEETS(1/0)", "excel": "#DIV/0!"}
+{"formula": "SHEETS(\"\")", "excel": "#N/A"}
+{"formula": "SHEETS(TRUE)", "excel": "#N/A"}
+{"formula": "SHEETS(#REF!)", "excel": "#REF!"}
+{"formula": "SHEETS(INDIRECT(\"Four!A1\"))", "excel": 1}
+{"formula": "SHEETS((Four!A1,Four!B2))", "excel": 1}
+{"formula": "SHEETS(IF(TRUE,Four!A1,A1))", "excel": 1}
+{"formula": "SUM(SHEET({\"One\",\"Four\"}))", "excel": "#N/A"}
+{"formula": "SUM(SHEET(Z1:Z2))", "excel": 2}
+{"formula": "ISNA(SHEET(\"nope\"))", "excel": true}

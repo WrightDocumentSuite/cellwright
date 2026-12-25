@@ -5,10 +5,13 @@ namespace Cellwright.Formulas.Functions;
 
 /// <summary>
 /// The functions that turn a number into a piece of text with a shape of its own: currency
-/// (<c>DOLLAR</c>) and Roman numerals (<c>ROMAN</c>).
+/// (<c>DOLLAR</c>) and Roman numerals (<c>ROMAN</c>), and those that read such a text again.
 /// </summary>
 internal static class NumberTextFunctions
 {
+    /// <summary>Longer text <c>NUMBERVALUE</c> does not look at.</summary>
+    private const int LongestNumber = 255;
+
     private static readonly NumberFormatInfo DollarFormat = new() { CurrencySymbol = "$" };
 
     public static void Register(FunctionRegistryBuilder builder)
@@ -17,6 +20,45 @@ internal static class NumberTextFunctions
         builder.Add("USDOLLAR", 1, 2, Dollar);
         builder.Add("ROMAN", 1, 2, Roman);
         builder.Add("ARABIC", 1, 1, Arabic);
+        builder.Add("NUMBERVALUE", 1, 3, NumberValue);
+    }
+
+    /// <summary>
+    /// <c>NUMBERVALUE(text, [decimal_separator], [group_separator])</c> — reads a number written
+    /// with separators of its own, by the rules of <c>VALUE</c> once they are gone. Blanks count
+    /// for nothing wherever they stand, every percent sign at the end divides by a hundred, and no
+    /// text at all is a zero. A comma as the only separator given leaves the point for the groups.
+    /// </summary>
+    private static FormulaValue NumberValue(EvalContext context, ReadOnlySpan<FormulaValue> args)
+    {
+        string text = Args.Text(context, args[0]);
+        string point = args.Length > 1 ? Args.Text(context, args[1]) : ".";
+        string comma = args.Length > 2 ? Args.Text(context, args[2]) : point.StartsWith(',') ? "." : ",";
+        if (point.Length == 0 || comma.Length == 0 || point[0] == comma[0] || text.Length > LongestNumber)
+            return FormulaValue.Error(ExcelError.Value);
+
+        var plain = new StringBuilder(text.Length);
+        bool isWhole = true;
+        foreach (char c in text)
+        {
+            if (c is ' ' or '\t' or '\n' or '\r' || (isWhole && c == comma[0]))
+                continue;
+
+            isWhole &= c != point[0];
+            plain.Append(c == point[0] ? '.' : c);
+        }
+
+        int length = plain.Length;
+        while (length > 0 && plain[length - 1] == '%')
+            length--;
+        if (length == 0)
+            return FormulaValue.Number(0);
+
+        if (!NumberText.TryRead(plain.ToString(0, length), context.DateSystem, out double number))
+            return FormulaValue.Error(ExcelError.Value);
+        for (int i = length; i < plain.Length; i++)
+            number *= 0.01;
+        return FormulaValue.Number(Precision.Settle(number));
     }
 
     /// <summary>

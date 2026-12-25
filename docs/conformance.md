@@ -8,7 +8,7 @@ standard — because in those places the correct answer is Excel's, not the stan
 
 | Document | What we implement from it |
 | --- | --- |
-| ISO/IEC 29500-1 (ECMA-376 Part 1) | SpreadsheetML: workbook, sheet, style, and formula markup; external links and their cache (§18.14); functions §18.17.7 — 352 of 356 |
+| ISO/IEC 29500-1 (ECMA-376 Part 1) | SpreadsheetML: workbook, sheet, style, and formula markup; external links and their cache (§18.14); functions §18.17.7 — 354 of 356 |
 | ISO/IEC 29500-1, DrawingML | Pictures and anchors (§20.5), theme schema (§20.1.6.2), tint (§18.8.3) |
 | ECMA-376 Part 2 | OPC: part names, content types, relationships |
 | ISO/IEC 29500-3 | Markup Compatibility: `Ignorable`/`mc:AlternateContent` passthrough, `MustUnderstand` diagnostics; `Choice`/`Fallback` branch selection is not performed |

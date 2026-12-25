@@ -27,7 +27,7 @@ internal static class TextOrder
     private const string Breaks = "'＇-－−₋⁻‐‑‧⁃‒–—―〜〰";
 
     private const string Symbols =
-        " \u00A0\t\n\v\f\r\u2000\u2002\u2001\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200A\u2028" +
+        " \u00A0\t\n\v\f\r\u2000\u2002\u2001\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200A\u200B\u2028" +
         " \u202F⁕⁖⁘⁙⁚⁛!‼⁉\"⁍⁎#⁗⁔$⁒⁐%⁏⁌&⁋(₍⁽)₎⁾*ˉ⁑,.․/:;?⁇⁈@[⁅\\]⁆^ˆ_`ˋ{|}~¡¦¨¯´ˊ¸¿ǃˇ˘˙˚˛˜˝‖‗‘’‚‛“”„‟′″‶‴‷‵‸⁊‹⁓›‽‾‿¢£¤¥₱₠" +
         "₣₤₥₭₦₧₨₩₯₰₮₢€₡₲₳₴₵₪₫₹₺₶₷₸₻₼₽₾₿ː+₊⁺⁄<=₌⁼>±«»×÷ǀǁǂ§©¬®°µ¶·‥…†‡•‣‰‱※⁀⁁⁂⁜⁝⁞";
 
@@ -68,6 +68,8 @@ internal static class TextOrder
 
     private static readonly string[] Pairs = Ligatures.Split(' ');
 
+    private static readonly string[] Seconds = SecondForms.Split(' ');
+
     /// <summary>
     /// The weight of every character before that one: zero for what is looked at last, and below
     /// zero the number of a ligature.
@@ -75,10 +77,12 @@ internal static class TextOrder
     private static readonly int[] Weights = BuildWeights();
 
     /// <summary>
-    /// Compares two texts. Zero means that they are the same but for the case of their letters
-    /// and for ligatures.
+    /// Compares two texts. Zero means that they are the same but for the case of their letters,
+    /// for ligatures and for what <see cref="TextFolding"/> makes the same.
     /// </summary>
-    public static int Compare(string left, string right)
+    public static int Compare(string left, string right) => Compare(left, right, settled: false);
+
+    private static int Compare(string left, string right, bool settled)
     {
         // Whatever the two begin with alike decides nothing, and most texts of a column begin alike.
         int same = left.AsSpan().CommonPrefixLength(right);
@@ -91,6 +95,8 @@ internal static class TextOrder
         {
             bool hasOne = one.MoveNext();
             bool hasOther = other.MoveNext();
+            if (!settled && (one.IsUnsettled || other.IsUnsettled))
+                return CompareUnsettled(left, right);
             if (byBreaks == 0)
                 byBreaks = CompareBreaks(one.Breaks, other.Breaks);
             if (!hasOne || !hasOther)
@@ -109,6 +115,38 @@ internal static class TextOrder
             if (byWidth == 0)
                 byWidth = one.IsWide.CompareTo(other.IsWide);
         }
+    }
+
+    /// <summary>
+    /// The letters that a character is the same as, or <see langword="null"/> when it is one of its own.
+    /// </summary>
+    public static string? SameAs(char c)
+    {
+        if (c >= FirstUnlisted)
+            return null;
+        if (Weights[c] < 0)
+            return Pairs[-1 - Weights[c]][1..];
+        return Array.Find(Seconds, form => form[0] == c)?[1..];
+    }
+
+    /// <summary>
+    /// Compares two texts with characters in them that nobody sees or that belong to the one
+    /// before. As long as both are plain Latin letters Excel goes character by character, so
+    /// <c>a</c> with a soft hyphen behind it is not the same as <c>a</c>, but <c>é</c> is.
+    /// </summary>
+    private static int CompareUnsettled(string left, string right)
+    {
+        int length = Math.Min(left.Length, right.Length);
+        int same = 0;
+        while (same < length && char.IsAscii(left[same]) &&
+            char.ToUpperInvariant(left[same]) == char.ToUpperInvariant(right[same]))
+        {
+            same++;
+        }
+
+        return same == length
+            ? left.Length.CompareTo(right.Length)
+            : Compare(TextFolding.Settle(left), TextFolding.Settle(right), settled: true);
     }
 
     /// <summary>
@@ -134,8 +172,8 @@ internal static class TextOrder
     private static int WeightOfUnlisted(char c)
     {
         UnicodeCategory category = char.GetUnicodeCategory(c);
-        if (category is UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark or UnicodeCategory.Format ||
-            Breaks.Contains(c))
+        if (category is UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark || c is < ' ' or '\u007F' ||
+            Breaks.Contains(c) || TextFolding.IsUnsettled(c))
         {
             return 0;
         }
@@ -143,7 +181,7 @@ internal static class TextOrder
         int group = category switch
         {
             UnicodeCategory.Surrogate => Surrogates,
-            >= UnicodeCategory.SpaceSeparator and <= UnicodeCategory.Control => OtherSymbols,
+            >= UnicodeCategory.SpaceSeparator and <= UnicodeCategory.Format => OtherSymbols,
             >= UnicodeCategory.ConnectorPunctuation and <= UnicodeCategory.OtherSymbol => OtherSymbols,
             _ => c is >= '\u3400' and <= '\u9FFF' ? Ideographs : OtherLetters,
         };
@@ -171,7 +209,7 @@ internal static class TextOrder
 
         for (int i = 0; i < Pairs.Length; i++)
             Set(Pairs[i][0], -1 - i);
-        foreach (string form in SecondForms.Split(' '))
+        foreach (string form in Seconds)
             weights[form[0]] = weights[form[1]];
         return weights;
 
@@ -201,6 +239,9 @@ internal static class TextOrder
         /// <summary>Whether it is written in the width of an ideograph.</summary>
         public bool IsWide { get; private set; }
 
+        /// <summary>Whether <see cref="TextFolding"/> has something to do in what was passed over so far.</summary>
+        public bool IsUnsettled { get; private set; }
+
         /// <summary>The hyphens and the like that were passed over on the way to it.</summary>
         public ReadOnlySpan<char> Breaks { get; private set; }
 
@@ -224,7 +265,10 @@ internal static class TextOrder
 
                 int weight = WeightOf(c);
                 if (weight == 0)
+                {
+                    IsUnsettled |= TextFolding.IsUnsettled(c);
                     continue;
+                }
 
                 if (weight < 0)
                 {
@@ -235,6 +279,15 @@ internal static class TextOrder
 
                 Weight = weight;
                 Breaks = _text[start..(_next - 1)];
+
+                // An accent that is left on its own comes after those that letters are made with,
+                // and one that is not can make another letter of this one: и and й.
+                if (_next < _text.Length && TextFolding.IsAccent(_text[_next]))
+                {
+                    Weight |= (1 << MarkBits) - 1;
+                    IsUnsettled = true;
+                }
+
                 return true;
             }
 

@@ -17,8 +17,8 @@ internal static class ExtendedStatisticalFunctions
         builder.Add("SKEW", 1, FunctionDefinition.Unlimited, (c, a) => Moments(c, a, MomentKind.Skewness), wantsRawReferences: true);
         builder.Add("SKEW.P", 1, FunctionDefinition.Unlimited, (c, a) => Moments(c, a, MomentKind.SkewnessPopulation), wantsRawReferences: true);
         builder.Add("TRIMMEAN", 2, 2, TrimMean, wantsRawReferences: true);
-        builder.Add("FISHER", 1, 1, (c, a) => Args.Map(c, a[0], static x => Math.Abs(x) < 1 ? 0.5 * Math.Log((1 + x) / (1 - x)) : double.NaN));
-        builder.Add("FISHERINV", 1, 1, (c, a) => Args.Map(c, a[0], static y => Math.Tanh(y)));
+        builder.Add("FISHER", 1, 1, (c, a) => Args.Map(c, a[0], static x => Math.Abs(x) < 1 ? Hyperbolic.Fisher(x) : double.NaN));
+        builder.Add("FISHERINV", 1, 1, (c, a) => Args.Map(c, a[0], Hyperbolic.FisherInverse));
         builder.Add("PERCENTRANK", 2, 3, (c, a) => PercentRank(c, a, exclusive: false), wantsRawReferences: true);
         builder.Alias("PERCENTRANK.INC", "PERCENTRANK");
         builder.Add("PERCENTRANK.EXC", 2, 3, (c, a) => PercentRank(c, a, exclusive: true), wantsRawReferences: true);
@@ -216,7 +216,7 @@ internal static class ExtendedStatisticalFunctions
             ? (position + 1) / (n + 1)
             : n == 1 ? 1 : position / (n - 1);
 
-        double factor = Math.Pow(10, significance);
+        double factor = Precision.Raise(10, significance);
         return FormulaValue.Number(Math.Truncate(rank * factor) / factor);
     }
 

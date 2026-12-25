@@ -80,7 +80,7 @@ internal static class DepreciationFunctions
         // A period need not be whole: the balance is taken that far along the curve, and the first
         // period starts from the cost however short it is.
         double rate = factor / life;
-        double remaining = period <= 1 ? cost : rate >= 1 ? 0 : cost * Math.Pow(1 - rate, period - 1);
+        double remaining = period <= 1 ? cost : rate >= 1 ? 0 : cost * Precision.Raise(1 - rate, period - 1);
         return Finite(Math.Max(Math.Min(remaining * rate, remaining - salvage), 0));
     }
 
@@ -114,7 +114,7 @@ internal static class DepreciationFunctions
         if (cost == 0)
             return FormulaValue.Number(0);
 
-        double rate = Math.Round(1 - Math.Pow(salvage / cost, 1 / life), 3, MidpointRounding.AwayFromZero);
+        double rate = Math.Round(1 - Precision.Raise(salvage / cost, 1 / life), 3, MidpointRounding.AwayFromZero);
 
         // The first period is short by however much of the year had already gone, and the last
         // one picks up the remainder of that same year.
@@ -123,7 +123,7 @@ internal static class DepreciationFunctions
             return Finite(first);
 
         double left = cost - first;
-        double charge = left * Math.Pow(1 - rate, Math.Max(period - 2, 0)) * rate;
+        double charge = left * Precision.Raise(1 - rate, Math.Max(period - 2, 0)) * rate;
         return Finite(period > life ? charge * (12 - month) / 12 : charge);
     }
 

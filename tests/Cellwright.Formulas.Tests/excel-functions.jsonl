@@ -1767,11 +1767,11 @@
 {"formula": "FISHER(-1.5)", "excel": "#NUM!"}
 {"formula": "FISHERINV(1000)", "excel": 1}
 {"formula": "FTEST(2,\"x\")", "excel": "#DIV/0!"}
-{"formula": "ACOSH(1E300)", "excel": "#NUM!", "cellwright": 691.4686750787736, "why": "the square goes past what a double holds"}
-{"formula": "ASINH(1E300)", "excel": "#NUM!", "cellwright": 691.4686750787736, "why": "the square goes past what a double holds"}
+{"formula": "ACOSH(1E300)", "excel": "#NUM!"}
+{"formula": "ASINH(1E300)", "excel": "#NUM!"}
 {"formula": "BETA.DIST(0,0.5,2,FALSE,-1,2)", "excel": "#NUM!", "cellwright": 0.2886751345948128, "why": "the density at a zero between bounds of its own"}
-{"formula": "COS(2^27-1)", "excel": -0.2933884035577216, "cellwright": -0.2933884035556727, "why": "Excel loses digits of a large angle"}
-{"formula": "COT(2^27-1)", "excel": 0.3068937771086555, "cellwright": 0.30689377710631044, "why": "Excel loses digits of a large angle"}
+{"formula": "COS(2^27-1)", "excel": -0.2933884035577216}
+{"formula": "COT(2^27-1)", "excel": 0.3068937771086555}
 {"formula": "DATE(-1E20,1,1)", "excel": 1, "cellwright": "#NUM!", "why": "a year past what a whole number of 32 bits holds"}
 {"formula": "DATE(-2147483648,1,1)", "excel": 1, "cellwright": "#NUM!", "why": "a year past what a whole number of 32 bits holds"}
 {"formula": "NETWORKDAYS.INTL(46032,46032,\"0000000\",46032)", "excel": 1, "cellwright": 0, "why": "Excel takes a holiday off that was no working day"}
@@ -1783,8 +1783,8 @@
 {"formula": "ROUNDDOWN(1.1,2147483648)", "excel": 1, "cellwright": 1.1, "why": "digits past what a whole number of 32 bits holds"}
 {"formula": "ROUNDUP(8.88,-2147483648)", "excel": 9, "cellwright": "#NUM!", "why": "digits past what a whole number of 32 bits holds"}
 {"formula": "ROUNDUP(1.1,2147483648)", "excel": 2, "cellwright": 1.1, "why": "digits past what a whole number of 32 bits holds"}
-{"formula": "SEC(2^27-1)", "excel": -3.408451008539125, "cellwright": -3.408451008562928, "why": "Excel loses digits of a large angle"}
-{"formula": "TAN(2^27-1)", "excel": 3.258456425611884, "cellwright": 3.2584564256367834, "why": "Excel loses digits of a large angle"}
+{"formula": "SEC(2^27-1)", "excel": -3.408451008539125}
+{"formula": "TAN(2^27-1)", "excel": 3.258456425611884}
 {"formula": "TRUNC(8.88,-2147483648)", "excel": 8, "cellwright": 0, "why": "digits past what a whole number of 32 bits holds"}
 {"formula": "TRUNC(1.1,2147483648)", "excel": 1, "cellwright": 1.1, "why": "digits past what a whole number of 32 bits holds"}
 {"formula": "AVERAGE(\"1\",1/0)", "excel": "#DIV/0!"}
@@ -3245,16 +3245,16 @@
 {"formula": "CONVERT(1,\"cNmi^2\",\"m2\")", "excel": "#N/A"}
 {"formula": "CONVERT(1,\"dasurvey_mi3\",\"l\")", "excel": "#N/A"}
 {"formula": "CONVERT(1,\"Yiuk_pt\",\"l\")", "excel": "#N/A"}
-{"formula": "COS(1E8)", "excel": -0.3633850893542029, "cellwright": -0.3633850893556906, "why": "Excel loses digits of a large angle"}
-{"formula": "COS(134217727.9)", "excel": 0.5664821485373545, "cellwright": 0.5664821485391206, "why": "Excel loses digits of a large angle"}
-{"formula": "SEC(1E8)", "excel": -2.751901575755819, "cellwright": -2.7519015757445526, "why": "Excel loses digits of a large angle"}
-{"formula": "SEC(-134217727.9)", "excel": 1.7652806934551777, "cellwright": 1.7652806934496739, "why": "Excel loses digits of a large angle"}
-{"formula": "SIN(-134217727.9)", "excel": 0.824074010868261, "cellwright": 0.8240740108670469, "why": "Excel loses digits of a large angle"}
-{"formula": "SIN(2^26)", "excel": 0.42075989775945316, "cellwright": 0.42075989775848105, "why": "Excel loses digits of a large angle"}
-{"formula": "SIN(134217727.9)", "excel": -0.824074010868261, "cellwright": -0.8240740108670469, "why": "Excel loses digits of a large angle"}
-{"formula": "TAN(2^26)", "excel": -0.4638148880770495, "cellwright": -0.46381488807574733, "why": "Excel loses digits of a large angle"}
-{"formula": "TAN(1E8)", "excel": -2.56377890674047, "cellwright": -2.5637789067283774, "why": "Excel loses digits of a large angle"}
-{"formula": "TAN(-134217727.9)", "excel": 1.4547219413639134, "cellwright": 1.4547219413572348, "why": "Excel loses digits of a large angle"}
+{"formula": "COS(1E8)", "excel": -0.3633850893542029}
+{"formula": "COS(134217727.9)", "excel": 0.5664821485373545}
+{"formula": "SEC(1E8)", "excel": -2.751901575755819}
+{"formula": "SEC(-134217727.9)", "excel": 1.7652806934551777}
+{"formula": "SIN(-134217727.9)", "excel": 0.824074010868261}
+{"formula": "SIN(2^26)", "excel": 0.42075989775945316}
+{"formula": "SIN(134217727.9)", "excel": -0.824074010868261}
+{"formula": "TAN(2^26)", "excel": -0.4638148880770495}
+{"formula": "TAN(1E8)", "excel": -2.56377890674047}
+{"formula": "TAN(-134217727.9)", "excel": 1.4547219413639134}
 {"formula": "ADDRESS(1,NA(),1,\"x\")", "excel": "#N/A"}
 {"formula": "ADDRESS(1,1,\"x\",NA())", "excel": "#VALUE!"}
 {"formula": "ATAN2(NA(),\"x\")", "excel": "#N/A"}
@@ -4391,15 +4391,15 @@
 {"formula": "IMREAL(\"1+2\")", "excel": "#NUM!"}
 {"formula": "IMREAL(\"1.\")", "excel": 1}
 {"formula": "ACOS(0.9999999999)", "excel": 1.4142136208761258e-05, "cellwright": 1.4142136208911564e-05, "why": "Excel loses digits near zero"}
-{"formula": "ACOSH(1+1E-10)", "excel": 1.4142136208289859e-05, "cellwright": 1.414213620867586e-05, "why": "Excel loses digits near zero"}
+{"formula": "ACOSH(1+1E-10)", "excel": 1.4142136208289859e-05}
 {"formula": "ACOTH(1+1E-10)", "excel": 11.859499013905017, "cellwright": 11.859499013855018, "why": "Excel loses digits near zero"}
-{"formula": "ASINH(1E-5)", "excel": 9.999999999902983e-06, "cellwright": 9.999999999833334e-06, "why": "Excel loses digits near zero"}
-{"formula": "ASINH(1E-10)", "excel": 1.000000082690371e-10, "cellwright": 1e-10, "why": "Excel loses digits near zero"}
-{"formula": "ASINH(-1E-10)", "excel": -1.000000082690371e-10, "cellwright": -1e-10, "why": "Excel loses digits near zero"}
-{"formula": "EFFECT(1E-5,12)", "excel": 1.0000045831404236e-05, "cellwright": 1.0000045832292415e-05, "why": "Excel loses digits near zero"}
-{"formula": "FISHERINV(-1E-10)", "excel": -1.000000082840371e-10, "cellwright": -1e-10, "why": "Excel loses digits near zero"}
-{"formula": "FISHERINV(1E-10)", "excel": 1.000000082640371e-10, "cellwright": 1e-10, "why": "Excel loses digits near zero"}
-{"formula": "FISHERINV(1E-300)", "excel": 0, "cellwright": 1e-300, "why": "Excel loses digits near zero"}
+{"formula": "ASINH(1E-5)", "excel": 9.999999999902983e-06}
+{"formula": "ASINH(1E-10)", "excel": 1.000000082690371e-10}
+{"formula": "ASINH(-1E-10)", "excel": -1.000000082690371e-10}
+{"formula": "EFFECT(1E-5,12)", "excel": 1.0000045831404236e-05}
+{"formula": "FISHERINV(-1E-10)", "excel": -1.000000082840371e-10}
+{"formula": "FISHERINV(1E-10)", "excel": 1.000000082640371e-10}
+{"formula": "FISHERINV(1E-300)", "excel": 0}
 {"formula": "GAUSS(-1E-10)", "excel": -3.9894254566519294e-11, "cellwright": -3.9894228040143264e-11, "why": "Excel loses digits near zero"}
 {"formula": "GAUSS(1E-10)", "excel": 3.9894310077670525e-11, "cellwright": 3.9894228040143264e-11, "why": "Excel loses digits near zero"}
 {"formula": "GAUSS(1E-5)", "excel": 3.989422803885034e-06, "cellwright": 3.989422803947837e-06, "why": "Excel loses digits near zero"}
