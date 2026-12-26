@@ -121,6 +121,13 @@ internal sealed record FunctionSignature
     /// <summary>What the function answers when it is given several areas of one sheet and cannot work with them.</summary>
     private ExcelError Refusal { get; init; } = ExcelError.Value;
 
+    /// <summary>
+    /// The error that a function named in the place of a value is: <c>LEN(SUM)</c>. It is no value
+    /// to look for either, but that only means that it is not found.
+    /// </summary>
+    public ExcelError RefusalOfFunction =>
+        Refusal == ExcelError.NotAvailable ? ExcelError.NotAvailable : ExcelError.Value;
+
     /// <summary>The signature of a function by its canonical name.</summary>
     public static FunctionSignature Of(string name) => Table.GetValueOrDefault(name, Default);
 
@@ -278,7 +285,7 @@ internal sealed record FunctionSignature
         Add("SSV", ResultKind.Value, "GETPIVOTDATA");
         Add("R", ResultKind.Value,
             "AND AVEDEV AVERAGE AVERAGEA CONCAT COUNT COUNTA DEVSQ GEOMEAN HARMEAN ISREF KURT MAX MAXA MEDIAN MIN MINA " +
-            "OR PRODUCT SHEET SINGLE SKEW SKEW.P STDEV STDEV.P STDEV.S STDEVA STDEVP STDEVPA SUM SUMSQ VAR VAR.P VAR.S " +
+            "OR PERCENTOF PRODUCT SHEET SINGLE SKEW SKEW.P STDEV STDEV.P STDEV.S STDEVA STDEVP STDEVPA SUM SUMSQ VAR VAR.P VAR.S " +
             "VARA VARP VARPA XOR ISOMITTED");
         Add("RV", ResultKind.Value,
             "LARGE PERCENTILE PERCENTILE.EXC PERCENTILE.INC PERCENTRANK PERCENTRANK.EXC PERCENTRANK.INC QUARTILE " +
@@ -331,6 +338,8 @@ internal sealed record FunctionSignature
         Add("B1", ResultKind.Reference, "INDEX");
         Add("FV", ResultKind.Reference, "OFFSET");
         Add("V", ResultKind.Reference, "INDIRECT");
+        Add("BVV", ResultKind.Reference, "TRIMRANGE", isModern: true);
+        Add("F", ResultKind.Reference, "_TRO_ALL _TRO_LEADING _TRO_TRAILING", isModern: true);
 
         Add("A", ResultKind.Array, "MINVERSE MMULT MODE.MULT");
         Add("B", ResultKind.Array, "FREQUENCY");
@@ -351,10 +360,18 @@ internal sealed record FunctionSignature
         Add("AV", ResultKind.Array, "DROP TAKE TOCOL TOROW WRAPCOLS WRAPROWS", isModern: true);
         Add("AVVR", ResultKind.Array, "EXPAND", isModern: true);
         Add("VRRVVR", ResultKind.Array, "TEXTSPLIT", isModern: true);
-        Add("R", ResultKind.Array, "BYCOL BYROW MAP REDUCE SCAN", isModern: true);
+        Add("V", ResultKind.Array, "REGEXEXTRACT", isModern: true);
+        Add("AARVVAAV", ResultKind.Array, "GROUPBY", isModern: true);
+        Add("AAARVVAVAAV", ResultKind.Array, "PIVOTBY", isModern: true);
+        Add("R", ResultKind.Array, "MAP", isModern: true);
+
+        // Of several functions each is run by itself and leaves its first value:
+        // BYROW(A1:C9,HSTACK(SUM,MAX)) is the sum and the maximum of the first row.
+        Add("RV", ResultKind.Array, "BYCOL BYROW", isModern: true);
+        Add("RRV", ResultKind.Array, "REDUCE SCAN", isModern: true);
         Add("VVR", ResultKind.Array, "MAKEARRAY", isModern: true);
 
-        Mark("DROP INDIRECT OFFSET TAKE", static signature => signature with { MovesReferences = true });
+        Mark("DROP INDIRECT OFFSET TAKE TRIMRANGE", static signature => signature with { MovesReferences = true });
         Mark(
             "CHISQ.TEST CHITEST CORREL COVAR COVARIANCE.P COVARIANCE.S F.TEST FORECAST FORECAST.LINEAR FTEST INTERCEPT " +
             "MDETERM MINVERSE MMULT MODE MODE.MULT MODE.SNGL PEARSON PROB RSQ SLOPE STEYX SUMPRODUCT SUMX2MY2 SUMX2PY2 " +
@@ -362,13 +379,13 @@ internal sealed record FunctionSignature
             static signature => signature with { ComputesWithArrays = true });
         Mark(
             "AVEDEV AVERAGE AVERAGEA DEVSQ GEOMEAN HARMEAN KURT LARGE MATCH MAX MAXA MEDIAN MIN MINA PERCENTILE " +
-            "PERCENTILE.EXC PERCENTILE.INC PERCENTRANK PERCENTRANK.EXC PERCENTRANK.INC PRODUCT QUARTILE QUARTILE.EXC " +
+            "PERCENTILE.EXC PERCENTILE.INC PERCENTOF PERCENTRANK PERCENTRANK.EXC PERCENTRANK.INC PRODUCT QUARTILE QUARTILE.EXC " +
             "QUARTILE.INC SKEW SKEW.P SMALL STDEV STDEV.P STDEV.S STDEVA STDEVP STDEVPA SUM SUMSQ TRIMMEAN VAR VAR.P " +
             "VAR.S VARA VARP VARPA Z.TEST ZTEST",
             static signature => signature with { ReadsNumbers = true });
 
         Mark(
-            "AVEDEV AVERAGE AVERAGEA DEVSQ FREQUENCY GEOMEAN MAX MAXA MIN MINA NPV PRODUCT STDEV STDEV.P STDEV.S " +
+            "AVEDEV AVERAGE AVERAGEA DEVSQ FREQUENCY GEOMEAN MAX MAXA MIN MINA NPV PERCENTOF PRODUCT STDEV STDEV.P STDEV.S " +
             "STDEVA STDEVP STDEVPA SUM SUMSQ VAR VAR.P VAR.S VARA VARP VARPA Z.TEST ZTEST",
             static signature => signature with { RangeElements = RangeElements.FirstCells });
         Mark("SUMPRODUCT", static signature => signature with { RangeElements = RangeElements.Nothing });
@@ -376,7 +393,7 @@ internal sealed record FunctionSignature
 
         Mark(
             "AND AVEDEV AVERAGE AVERAGEA COUNT COUNTA DEVSQ FREQUENCY GEOMEAN HARMEAN KURT LARGE MAX MAXA MEDIAN MIN " +
-            "MINA MIRR NPV OR PERCENTILE PERCENTILE.EXC PERCENTILE.INC PERCENTRANK PERCENTRANK.EXC PERCENTRANK.INC " +
+            "MINA MIRR NPV OR PERCENTILE PERCENTILE.EXC PERCENTILE.INC PERCENTOF PERCENTRANK PERCENTRANK.EXC PERCENTRANK.INC " +
             "PRODUCT QUARTILE QUARTILE.EXC QUARTILE.INC RANK RANK.AVG RANK.EQ SKEW SKEW.P SMALL STDEV STDEV.P STDEV.S " +
             "SHEET SHEETS SINGLE STDEVA STDEVP STDEVPA SUM SUMSQ TRIMMEAN VAR VAR.P VAR.S VARA VARP VARPA XOR Z.TEST ZTEST " +
             "HSTACK TOCOL TOROW VSTACK",

@@ -58,7 +58,8 @@ internal static class ValueTextFunctions
             {
                 if (row > 0 || column > 0)
                     text.Append(strict ? (column == 0 ? ";" : ",") : ", ");
-                Append(text, array[row, column], strict, context);
+                LambdaValue? lambda = array.LambdaAt(row, column);
+                Append(text, lambda is null ? array[row, column] : CellValue.Text(lambda.ToString()), strict, context);
             }
 
             if (text.Length > SheetLimits.MaxCellTextLength)
@@ -80,6 +81,8 @@ internal static class ValueTextFunctions
         FormulaValue source = args[0];
         bool whole = source.Kind == FormulaValueKind.Array ||
             (source.Kind == FormulaValueKind.Reference && !source.AsReference.IsSingleCell);
+        if (source.IsLambda)
+            return Describe(CellValue.Text(source.AsLambda.ToString()), strict, context);
         if (!whole)
             return Describe(Operators.Dereference(source, context), strict, context);
 
@@ -89,7 +92,11 @@ internal static class ValueTextFunctions
 
         var values = new CellValue[array.Count];
         for (int i = 0; i < values.Length; i++)
-            values[i] = Describe(array.Values[i], strict, context).AsScalar;
+        {
+            CellValue value = array.Referents?[i] is LambdaValue lambda ? CellValue.Text(lambda.ToString()) : array.Values[i];
+            values[i] = Describe(value, strict, context).AsScalar;
+        }
+
         return FormulaValue.Array(new ArrayValue(array.Rows, array.Columns, values));
     }
 

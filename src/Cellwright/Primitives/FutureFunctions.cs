@@ -14,9 +14,11 @@ namespace Cellwright;
 /// (MS-XLSX 2.2.3). The prefix is a spelling of the file format and nothing more, so it is
 /// stripped when a formula is read and restored when one is written: what the model holds, and
 /// what <see cref="Cell.Formula"/> returns, is the name a person would type. The same goes for
-/// the names <c>LET</c> and <c>LAMBDA</c> introduce and for <c>A1#</c>, which a file spells
-/// <c>_xlpm.x</c> and <c>_xlfn.ANCHORARRAY(A1)</c>. The table shorthand <c>[@Column]</c> goes
-/// one way only: a file holds the long form, and so does the model once the file is read.
+/// the names <c>LET</c> and <c>LAMBDA</c> introduce, for <c>A1#</c>, for <c>A1:.C9</c> and for the
+/// function in <c>BYROW(A1:C9,SUM)</c>, which a file spells <c>_xlpm.x</c>,
+/// <c>_xlfn.ANCHORARRAY(A1)</c>, <c>_xlfn._TRO_TRAILING(A1:C9)</c> and <c>_xleta.SUM</c>. The table
+/// shorthand <c>[@Column]</c> goes one way only: a file holds the long form, and so does the model
+/// once the file is read.
 /// </remarks>
 public static class FutureFunctions
 {
@@ -32,7 +34,11 @@ public static class FutureFunctions
         new[] { "FILTER", "PY", "SORT" }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Whether a function has to carry a prefix when written to a file.</summary>
-    public static bool NeedsPrefix(string name) => Names.Contains(name) || WorksheetOnlyNames.Contains(name);
+    public static bool NeedsPrefix(string name) => NeedsPrefix(name.AsSpan());
+
+    internal static bool NeedsPrefix(ReadOnlySpan<char> name) =>
+        Names.GetAlternateLookup<ReadOnlySpan<char>>().Contains(name) ||
+        WorksheetOnlyNames.GetAlternateLookup<ReadOnlySpan<char>>().Contains(name);
 
     /// <summary>Returns the name as a file spells it, e.g. <c>XLOOKUP</c> to <c>_xlfn.XLOOKUP</c>.</summary>
     public static string Qualify(string name)
@@ -44,22 +50,42 @@ public static class FutureFunctions
 
     /// <summary>
     /// Rewrites a formula to the spelling a file uses: function calls, the names <c>LET</c> and
-    /// <c>LAMBDA</c> introduce, spill references and the <c>[@Column]</c> shorthand. Returns the
-    /// same string when nothing needed respelling, which is the usual case.
+    /// <c>LAMBDA</c> introduce, spill references, ranges such as <c>A1:.C9</c>, functions that are
+    /// named without being called, and the <c>[@Column]</c> shorthand. Returns the same string when
+    /// nothing needed respelling, which is the usual case.
     /// </summary>
-    public static string? QualifyAll(string? formula) =>
+    /// <remarks>
+    /// The word <c>Rate</c> may be a name of the workbook or the function <c>RATE</c>, and nothing
+    /// in the formula says which. So a function is respelled only where it can be nothing else: in
+    /// the last argument of <c>BYROW</c> and the like, in the third of <c>GROUPBY</c> and the fourth
+    /// of <c>PIVOTBY</c>. Anywhere else write <c>_xleta.SUM</c>. <see cref="Workbook"/> knows its
+    /// names and needs no such help.
+    /// </remarks>
+    public static string? QualifyAll(string? formula) => QualifyAll(formula, isName: null);
+
+    /// <summary>
+    /// Rewrites a formula to the spelling a file uses, for someone who knows which words are names
+    /// or tables of the workbook.
+    /// </summary>
+    internal static string? QualifyAll(string? formula, Func<string, bool>? isName) =>
         string.IsNullOrEmpty(formula)
             ? formula
-            : FormulaText.ExpandThisRow(FormulaLocals.Qualify(RespellCalls(formula, qualify: true)));
+            : FormulaText.ExpandThisRow(FormulaLocals.Qualify(RespellCalls(formula, qualify: true), isName));
 
     /// <summary>
     /// Rewrites a formula from a file to what a person would type, taking off the prefixes
-    /// <see cref="QualifyAll"/> adds. A prefixed function this table does not know is left
+    /// <see cref="QualifyAll(string?)"/> adds. A prefixed function this table does not know is left
     /// alone: it belongs to a newer Excel than this, and dropping its prefix would break the
     /// file. So is a prefix without which the formula would mean something else.
     /// </summary>
-    public static string? UnqualifyAll(string? formula) =>
-        string.IsNullOrEmpty(formula) ? formula : FormulaLocals.Unqualify(RespellCalls(formula, qualify: false));
+    public static string? UnqualifyAll(string? formula) => UnqualifyAll(formula, isName: null);
+
+    /// <summary>
+    /// Rewrites a formula from a file to what a person would type, for someone who knows which words
+    /// are names or tables of the workbook.
+    /// </summary>
+    internal static string? UnqualifyAll(string? formula, Func<string, bool>? isName) =>
+        string.IsNullOrEmpty(formula) ? formula : FormulaLocals.Unqualify(RespellCalls(formula, qualify: false), isName);
 
     /// <summary>
     /// Walks a formula's function names and respells them. Literals and column names are

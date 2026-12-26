@@ -20,7 +20,7 @@ public sealed partial class XlsxReader
         await EnsureSharedStringsAsync(cancellationToken).ConfigureAwait(false);
         await EnsureStylesAsync(cancellationToken).ConfigureAwait(false);
 
-        var capture = new SheetCapture(sink);
+        var capture = new SheetCapture(sink, _nameWords.Contains);
         int lastRowNumber = 0;
         Stream stream = await _package.OpenPartAsync(_sheetParts[sheetIndex], cancellationToken).ConfigureAwait(false);
         await using (stream.ConfigureAwait(false))
@@ -256,7 +256,7 @@ public sealed partial class XlsxReader
     }
 
     /// <summary>Reads one <c>dataValidation</c> element, including its two formula children.</summary>
-    private static void ParseDataValidation(XmlReader fragment, ISheetContentSink sink)
+    private static void ParseDataValidation(XmlReader fragment, ISheetContentSink sink, Func<string, bool> isName)
     {
         if (fragment.GetAttribute("sqref") is not { Length: > 0 } sqref)
             return;
@@ -310,7 +310,7 @@ public sealed partial class XlsxReader
         string? prompt = fragment.GetAttribute("prompt");
         string? errorTitle = fragment.GetAttribute("errorTitle");
         string? error = fragment.GetAttribute("error");
-        string? formula1 = ReadFormulas(fragment, out string? formula2);
+        string? formula1 = ReadFormulas(fragment, isName, out string? formula2);
 
         sink.OnDataValidation(new DataValidation
         {
@@ -334,7 +334,7 @@ public sealed partial class XlsxReader
     }
 
     /// <summary>Reads both formula children of the current element in one pass over its subtree.</summary>
-    private static string? ReadFormulas(XmlReader xml, out string? formula2)
+    private static string? ReadFormulas(XmlReader xml, Func<string, bool> isName, out string? formula2)
     {
         string? formula1 = null;
         formula2 = null;
@@ -356,12 +356,12 @@ public sealed partial class XlsxReader
                 continue;
             if (subtree.LocalName == "formula1")
             {
-                formula1 = FutureFunctions.UnqualifyAll(subtree.ReadElementContentAsString());
+                formula1 = FutureFunctions.UnqualifyAll(subtree.ReadElementContentAsString(), isName);
                 advance = false;
             }
             else if (subtree.LocalName == "formula2")
             {
-                formula2 = FutureFunctions.UnqualifyAll(subtree.ReadElementContentAsString());
+                formula2 = FutureFunctions.UnqualifyAll(subtree.ReadElementContentAsString(), isName);
                 advance = false;
             }
         }
@@ -484,7 +484,7 @@ public sealed partial class XlsxReader
         // The file spells a post-2007 function as _xlfn.NAME; that prefix belongs to the format
         // and not to the formula, so the model keeps the name a person would type. Saving puts
         // it back.
-        string text = FutureFunctions.UnqualifyAll(formula.Text)!;
+        string text = FutureFunctions.UnqualifyAll(formula.Text, _nameWords.Contains)!;
 
         if (formula.IsShared && formula.SharedIndex is { } masterIndex)
         {
@@ -506,7 +506,9 @@ public sealed partial class XlsxReader
     /// Routes each unmodelled worksheet element into the schema slot it has to be replayed
     /// from. Elements arrive in document order, which is schema order in any readable file.
     /// </summary>
-    private sealed class SheetCapture(ISheetContentSink sink)
+    /// <param name="sink">What receives the content.</param>
+    /// <param name="isName">Whether a word is a name of the workbook.</param>
+    private sealed class SheetCapture(ISheetContentSink sink, Func<string, bool> isName)
     {
         private StringBuilder? _buffer;
         private Slot _slot = Slot.BeforeAutoFilter;
@@ -558,7 +560,7 @@ public sealed partial class XlsxReader
             _slot = Slot.PrintSetup;
             string block = await xml.ReadOuterXmlAsync().ConfigureAwait(false);
             Markup.ConditionalFormats += block;
-            ConditionalFormatPart.Read(block, sink);
+            ConditionalFormatPart.Read(block, sink, isName);
         }
 
         /// <summary>
@@ -582,7 +584,7 @@ public sealed partial class XlsxReader
             while (fragment.Read())
             {
                 if (fragment.NodeType == XmlNodeType.Element && fragment.LocalName == "dataValidation")
-                    ParseDataValidation(fragment, sink);
+                    ParseDataValidation(fragment, sink, isName);
             }
         }
 

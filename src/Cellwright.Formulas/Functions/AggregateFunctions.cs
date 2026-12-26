@@ -92,7 +92,7 @@ internal static class AggregateFunctions
 
         // An error handed in whole is the answer even when errors are to be left out, and a range
         // of ranges is no array.
-        if (args.Length != 4 || args[2] is { IsArray: true, AsArray.References: not null })
+        if (args.Length != 4 || args[2] is { IsArray: true, AsArray.Referents: not null })
             return FormulaValue.Error(ExcelError.Value);
         if (args[2].IsError)
             return args[2];

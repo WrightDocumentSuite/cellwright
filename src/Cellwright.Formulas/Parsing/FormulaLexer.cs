@@ -47,6 +47,9 @@ internal ref struct FormulaLexer
     /// <summary>Whether the last reference token carried the spill suffix (<c>A1#</c>).</summary>
     public bool SpilledReference { get; private set; }
 
+    /// <summary>Which empty edges the last reference token leaves out, as <c>A1:.C9</c> does.</summary>
+    public RangeTrim Trim { get; private set; }
+
     /// <summary>Second part of the most recent reference token, for ranges.</summary>
     public RefPart End { get; private set; }
 
@@ -340,14 +343,12 @@ internal ref struct FormulaLexer
             return canBeName && TryScanName(probe, out token);
 
         RefPart end = default;
-        if (i < _text.Length && _text[i] == ':')
+        int afterJoint = i;
+        if (ReferenceScanner.TryScanJoint(_text, ref afterJoint, out RangeTrim trim) &&
+            ReferenceScanner.TryScanPart(_text, ref afterJoint, out RefPart second) && second.Kind == start.Kind)
         {
-            int afterColon = i + 1;
-            if (ReferenceScanner.TryScanPart(_text, ref afterColon, out RefPart second) && second.Kind == start.Kind)
-            {
-                end = second;
-                i = afterColon;
-            }
+            end = second;
+            i = afterJoint;
         }
 
         // A bare column or row is only a reference as part of a range.
@@ -375,6 +376,7 @@ internal ref struct FormulaLexer
         Start = start;
         End = end;
         SpilledReference = spilled;
+        Trim = end.Kind == RefPartKind.None ? RangeTrim.None : trim;
         int length = i - _position;
         token = Emit(TokenKind.Reference, _position, length);
         return true;

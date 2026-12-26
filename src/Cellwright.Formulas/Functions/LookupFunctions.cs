@@ -66,7 +66,7 @@ internal static class LookupFunctions
         var values = new CellValue[positions.Count];
         for (int i = 0; i < values.Length; i++)
         {
-            CellValue at = positions.References?[i] is { } cell
+            CellValue at = positions.Referents?[i] is ReferenceValue cell
                 ? context.ReadCell(cell.Sheet, cell.FirstRow, cell.FirstColumn)
                 : positions.Values[i];
             CellValue number = Coercion.ToNumber(at, context.DateSystem);
@@ -180,7 +180,8 @@ internal static class LookupFunctions
     /// </summary>
     private static FormulaValue XLookup(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        if (!TryGetKey(context, args[0], out CellValue key, findsBlanks: true))
+        bool isFunction = args[0].IsLambda;
+        if (!TryGetKey(context, args[0], out CellValue key, findsBlanks: true) && !isFunction)
             return FormulaValue.Scalar(key);
 
         // An error to answer with is only an answer once nothing was found.
@@ -199,7 +200,10 @@ internal static class LookupFunctions
         if (!vertical && (line.Rows != 1 || results.Columns != line.Columns))
             return FormulaValue.Error(ExcelError.Value);
 
-        int found = Find(context, line, key, match, search);
+        // A function is not equal to anything there is to search.
+        int found = -1;
+        if (!isFunction && !TryFind(context, line, key, match, search, out found))
+            return FormulaValue.Error(ExcelError.Value);
         if (found >= 0)
             return results.LineAt(found, row: vertical);
         return args.Length > 3 && !args[3].IsOmitted ? args[3] : FormulaValue.Error(ExcelError.NotAvailable);
@@ -214,8 +218,8 @@ internal static class LookupFunctions
             return FormulaValue.Scalar(error);
 
         var line = new LookupArea(args[1]);
-        return line.IsLine
-            ? PositionOf(Find(context, line, key, match, search))
+        return line.IsLine && TryFind(context, line, key, match, search, out int found)
+            ? PositionOf(found)
             : FormulaValue.Error(ExcelError.Value);
     }
 
@@ -239,7 +243,7 @@ internal static class LookupFunctions
         matching = Math.Floor(matching);
         searching = Math.Floor(searching);
         bool halves = searching is 2 or -2;
-        if (matching is < -1 or > 2 || !(halves || searching is 1 or -1) || (halves && matching == 2))
+        if (matching is < -1 or > 3 || !(halves || searching is 1 or -1) || (halves && matching >= 2))
         {
             error = CellValue.Error(ExcelError.Value);
             return false;
@@ -248,6 +252,26 @@ internal static class LookupFunctions
         match = (int)matching;
         search = (int)searching;
         return true;
+    }
+
+    /// <summary>
+    /// Searches as the modes say. Only the search for a regular expression can fail: the key may be
+    /// none, or its search in a text may take too long.
+    /// </summary>
+    private static bool TryFind(
+        EvalContext context, in LookupArea line, in CellValue key, int match, int search, out int found)
+    {
+        if (match != 3)
+        {
+            found = Find(context, line, key, match, search);
+            return true;
+        }
+
+        found = -1;
+        return context.Patterns.Find(Coercion.ToText(key, context.DateSystem), ignoreCase: false) is { } pattern &&
+            LookupSearch.TryMatch(
+                line.Line(line.Axis, context, out _), pattern, backwards: search < 0, context.DateSystem,
+                context.CancellationToken, out found);
     }
 
     private static int Find(EvalContext context, in LookupArea line, in CellValue key, int match, int search)

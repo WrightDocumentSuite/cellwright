@@ -14,7 +14,7 @@ internal readonly struct LookupArea
         if (value.IsReference)
             _range = value.AsReference;
         else
-            _array = value.IsArray ? value.AsArray : ArrayValue.Single(value.AsScalar);
+            _array = value.IsArray ? value.AsArray : value.IsLambda ? ArrayValue.Single(value.AsLambda) : ArrayValue.Single(value.AsScalar);
     }
 
     public int Rows => _range?.FullRows ?? _array!.FullRows;
@@ -55,6 +55,6 @@ internal readonly struct LookupArea
 
         ArrayValue array = _array!.Counted();
         ArrayValue line = row ? array.RowAt(index) : array.ColumnAt(index);
-        return line is { Count: 1, IsCut: false } ? FormulaValue.Scalar(line.Values[0]) : FormulaValue.Array(line);
+        return line is { Count: 1, IsCut: false } ? line.ElementAt(0, 0) : FormulaValue.Array(line);
     }
 }

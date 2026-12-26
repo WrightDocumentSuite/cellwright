@@ -18,6 +18,65 @@ internal enum RefPartKind : byte
     Row,
 }
 
+/// <summary>
+/// Which empty edges of a range are left out, as in <c>A1:.C9</c>. A point on either side of the
+/// colon leaves out the empty rows and columns on that side.
+/// </summary>
+[Flags]
+internal enum RangeTrim : byte
+{
+    None = 0,
+
+    /// <summary><c>A1.:C9</c>: from the top and the left.</summary>
+    Leading = 1,
+
+    /// <summary><c>A1:.C9</c>: from the bottom and the right.</summary>
+    Trailing = 2,
+
+    /// <summary><c>A1.:.C9</c>: from every side.</summary>
+    All = Leading | Trailing,
+}
+
+/// <summary>What there is to know about the operators that trim a range.</summary>
+internal static class RangeTrims
+{
+    /// <summary>What every function begins with that a file writes in the place of such an operator.</summary>
+    public const string FunctionPrefix = "_TRO_";
+
+    /// <summary>The operator as it is typed.</summary>
+    public static string ToOperator(this RangeTrim trim) => trim switch
+    {
+        RangeTrim.Leading => ".:",
+        RangeTrim.Trailing => ":.",
+        RangeTrim.All => ".:.",
+        _ => ":",
+    };
+
+    /// <summary>The function a file writes in its place, without the prefix of later functions.</summary>
+    public static string ToFunction(this RangeTrim trim) => trim switch
+    {
+        RangeTrim.Leading => FunctionPrefix + "LEADING",
+        RangeTrim.Trailing => FunctionPrefix + "TRAILING",
+        _ => FunctionPrefix + "ALL",
+    };
+
+    /// <summary>The operator a function of a file stands for, or <see cref="RangeTrim.None"/>.</summary>
+    public static RangeTrim Of(ReadOnlySpan<char> function)
+    {
+        foreach (RangeTrim trim in (ReadOnlySpan<RangeTrim>)[RangeTrim.Leading, RangeTrim.Trailing, RangeTrim.All])
+        {
+            if (function.Equals(trim.ToFunction(), StringComparison.OrdinalIgnoreCase))
+                return trim;
+        }
+
+        return RangeTrim.None;
+    }
+
+    /// <summary>Whether a formula may hold such an operator. A text or a sheet name with these characters only costs a scan.</summary>
+    public static bool MayBeIn(string formula) =>
+        formula.Contains(":.", StringComparison.Ordinal) || formula.Contains(".:", StringComparison.Ordinal);
+}
+
 /// <summary>One parsed side of an A1 reference, with the anchors that survive shifting.</summary>
 internal readonly record struct RefPart(RefPartKind Kind, int Row, int Column, bool RowAbsolute, bool ColumnAbsolute);
 
@@ -58,7 +117,7 @@ internal static class ReferenceScanner
             {
                 // Letters alone form a column reference; a stray '$' belongs to nothing, and
                 // the first three letters of a longer name are not a column.
-                if (rowAbsolute || (i < text.Length && IsNameChar(text[i], first: false)))
+                if (rowAbsolute || (i < text.Length && IsNameChar(text[i], first: false) && !StartsTrim(text, i)))
                     return false;
                 if (!TryColumn(text[letterStart..afterLetters], out int columnOnly))
                     return false;
@@ -85,7 +144,7 @@ internal static class ReferenceScanner
 
         // A cell reference must not be glued to further identifier characters, so that
         // names such as A1B or LOG10X are not mistaken for cells.
-        if (i < text.Length && (char.IsAsciiLetterOrDigit(text[i]) || text[i] is '_' or '.'))
+        if (i < text.Length && (char.IsAsciiLetterOrDigit(text[i]) || text[i] is '_' or '.') && !StartsTrim(text, i))
             return false;
 
         if (!TryColumn(text[letterStart..(letterStart + letterCount)], out int column) ||
@@ -97,6 +156,56 @@ internal static class ReferenceScanner
         part = new RefPart(RefPartKind.Cell, row, column, rowAbsolute, columnAbsolute);
         position = i;
         return true;
+    }
+
+    /// <summary>
+    /// Reads what joins the two parts of a range: a colon, or one of the operators that trim it,
+    /// around which there may be spaces: <c>A1 :. C9</c>.
+    /// </summary>
+    public static bool TryScanJoint(ReadOnlySpan<char> text, ref int position, out RangeTrim trim)
+    {
+        trim = RangeTrim.None;
+        int i = SkipSpaces(text, position);
+        if (StartsTrim(text, i))
+        {
+            trim = RangeTrim.Leading;
+            i++;
+        }
+
+        if (i >= text.Length || text[i] != ':')
+            return false;
+
+        i++;
+        if (i < text.Length && text[i] == '.')
+        {
+            trim |= RangeTrim.Trailing;
+            i++;
+        }
+
+        // Around a plain colon spaces make an operator between two operands of it.
+        if (trim == RangeTrim.None)
+        {
+            if (text[position] != ':')
+                return false;
+        }
+        else
+        {
+            i = SkipSpaces(text, i);
+        }
+
+        position = i;
+        return true;
+    }
+
+    /// <summary>Whether a point begins <c>.:</c> rather than going on with a name.</summary>
+    private static bool StartsTrim(ReadOnlySpan<char> text, int position) =>
+        position + 1 < text.Length && text[position] == '.' && text[position + 1] == ':';
+
+    private static int SkipSpaces(ReadOnlySpan<char> text, int position)
+    {
+        while (position < text.Length && char.IsWhiteSpace(text[position]))
+            position++;
+        return position;
     }
 
     /// <summary>Parses a sheet name prefix ending in <c>!</c>, unquoting <c>'…'</c> form.</summary>

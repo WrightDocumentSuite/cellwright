@@ -108,15 +108,22 @@ internal static class ElementwiseCall
         int rows = overlay.Rows;
         int columns = overlay.Columns;
         var values = new CellValue[rows * columns];
-        ReferenceValue?[]? references = null;
+        object?[]? referents = null;
         for (int row = 0, at = 0; row < rows; row++)
         {
             for (int column = 0; column < columns; column++, at++)
             {
                 FormulaValue result = ResultAt(row, column);
-                if (result.IsReference && signature.MovesReferences)
+                object? referent = result.Kind switch
                 {
-                    (references ??= new ReferenceValue?[values.Length])[at] = result.AsReference;
+                    FormulaValueKind.Reference when signature.MovesReferences => result.AsReference,
+                    FormulaValueKind.Lambda => result.AsLambda,
+                    FormulaValueKind.Array => result.AsArray.LambdaAt(0, 0),
+                    _ => null,
+                };
+                if (referent is not null)
+                {
+                    (referents ??= new object?[values.Length])[at] = referent;
                     values[at] = CellValue.Error(ExcelError.Value);
                     continue;
                 }
@@ -126,10 +133,11 @@ internal static class ElementwiseCall
             }
         }
 
-        return FormulaValue.Array(new ArrayValue(rows, columns, values, references)
+        // Without any array to go through, there is still the one answer.
+        return FormulaValue.Array(new ArrayValue(rows, columns, values, referents)
         {
-            FullRows = overlay.FullRows,
-            FullColumns = overlay.FullColumns,
+            FullRows = Math.Max(overlay.FullRows, rows),
+            FullColumns = Math.Max(overlay.FullColumns, columns),
             CountsOn = rest == ArrayRest.CountsOn,
         });
 
@@ -175,13 +183,13 @@ internal static class ElementwiseCall
     /// </summary>
     public static ArrayValue ReadRanges(ArrayValue array, RangeElements elements, EvalContext context)
     {
-        if (array.References is not { } references || elements == RangeElements.Errors)
+        if (array.Referents is not { } referents || elements == RangeElements.Errors)
             return array;
 
         var values = (CellValue[])array.Values.Clone();
         for (int i = 0; i < values.Length; i++)
         {
-            if (references[i] is not { } range)
+            if (referents[i] is not ReferenceValue range)
                 continue;
 
             values[i] = elements switch
@@ -231,6 +239,9 @@ internal static class ElementwiseCall
         {
             return FormulaValue.Reference(reference);
         }
+
+        if (source.LambdaAt(row, column) is { } lambda)
+            return FormulaValue.Lambda(lambda);
 
         CellValue value = source.Broadcast(row, column);
         return kind == ParameterKind.Reference && !value.IsError

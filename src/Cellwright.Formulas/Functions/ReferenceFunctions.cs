@@ -14,6 +14,9 @@ internal static class ReferenceFunctions
         builder.Add("CHOOSE", 2, FunctionDefinition.Unlimited, Choose, wantsRawReferences: true, acceptsErrors: true);
         builder.Add("OFFSET", 3, 5, Offset, wantsRawReferences: true, acceptsErrors: true, isVolatile: true);
         builder.Add("INDIRECT", 1, 2, Indirect, isVolatile: true);
+        builder.Add("TRIMRANGE", 1, 3, TrimRange, wantsRawReferences: true);
+        foreach (RangeTrim trim in (ReadOnlySpan<RangeTrim>)[RangeTrim.Leading, RangeTrim.Trailing, RangeTrim.All])
+            builder.Add(trim.ToFunction(), 1, 1, (c, a) => WithoutEdges(c, a[0], trim, trim), wantsRawReferences: true);
         builder.Add("ROW", 0, 1, (c, a) => Position(c, a, row: true), wantsRawReferences: true);
         builder.Add("COLUMN", 0, 1, (c, a) => Position(c, a, row: false), wantsRawReferences: true);
         builder.Add("ROWS", 1, 1, (_, a) => Size(a[0], rows: true), wantsRawReferences: true);
@@ -153,9 +156,7 @@ internal static class ReferenceFunctions
             // What a single index picks from a column is still an array, one of a single element.
             if (args.Length < 3 && rows > 1)
                 return FormulaValue.Array(table!.Take(1, 1, (_, _) => (down, across), 1, 1));
-            return table!.ReferenceAt(down, across) is { } range
-                ? FormulaValue.Reference(range)
-                : FormulaValue.Scalar(table.At(down, across));
+            return table!.ElementAt(down, across);
         }
 
         return FormulaValue.Array((row, column) switch
@@ -221,6 +222,151 @@ internal static class ReferenceFunctions
         first = (int)Math.Min(one, other);
         last = (int)Math.Max(one, other);
         return true;
+    }
+
+    /// <summary>
+    /// <c>TRIMRANGE(range, [rows], [columns])</c>: the range without the empty rows and columns at
+    /// its edges. A one leaves out those at the top or the left, a two those at the other end, and
+    /// a three, which is also what an argument left out means, those at both.
+    /// </summary>
+    private static FormulaValue TrimRange(EvalContext context, ReadOnlySpan<FormulaValue> args)
+    {
+        if (!TryGetTrim(context, args, 1, out RangeTrim rows, out CellValue error) ||
+            !TryGetTrim(context, args, 2, out RangeTrim columns, out error))
+        {
+            return FormulaValue.Scalar(error);
+        }
+
+        return WithoutEdges(context, args[0], rows, columns);
+    }
+
+    private static bool TryGetTrim(
+        EvalContext context, ReadOnlySpan<FormulaValue> args, int place, out RangeTrim trim, out CellValue error)
+    {
+        trim = RangeTrim.All;
+        error = CellValue.Blank;
+        if (!Args.IsGiven(args, place))
+            return true;
+        if (!Args.TryNumber(context, args[place], out double number, out error))
+            return false;
+        if (number is not (0 or 1 or 2 or 3))
+        {
+            error = CellValue.Error(ExcelError.Value);
+            return false;
+        }
+
+        trim = (RangeTrim)number;
+        return true;
+    }
+
+    /// <summary>
+    /// What is left of a range or an array once its empty edges are gone. Of a range that is a
+    /// smaller range. When nothing is left there is no range either, and <c>SUM(A1:.A9)</c> over
+    /// empty cells is <c>#REF!</c>.
+    /// </summary>
+    /// <remarks>
+    /// Only a cell without anything in it is empty. One that shows nothing, because there is
+    /// <c>=""</c> or a space in it, stays.
+    /// </remarks>
+    private static FormulaValue WithoutEdges(EvalContext context, in FormulaValue source, RangeTrim rows, RangeTrim columns)
+    {
+        if (source.IsScalar || (rows | columns) == RangeTrim.None)
+            return source;
+
+        if (source.IsReference)
+        {
+            ReferenceValue range = source.AsReference;
+            var used = UsedPart.Of(
+                range.RowCount, range.ColumnCount,
+                (row, column) => context.ReadCell(range.Sheet, range.FirstRow + row, range.FirstColumn + column).IsBlank);
+            if (used.IsNothing)
+                return FormulaValue.Error(ExcelError.Reference);
+
+            (int firstRow, int rowCount) = used.Rows.Trim(rows, range.RowCount, range.FullRows);
+            (int firstColumn, int columnCount) = used.Columns.Trim(columns, range.ColumnCount, range.FullColumns);
+            return FormulaValue.Reference(range.Part(firstRow, firstColumn, rowCount, columnCount));
+        }
+
+        if (!Operators.TryGetElements(source, context, out ArrayValue array))
+            return FormulaValue.Error(ExcelError.Value);
+
+        var held = UsedPart.Of(array.Rows, array.Columns, (row, column) => array[row, column].IsBlank);
+        if (held.IsNothing)
+            return FormulaValue.Error(ExcelError.Calc);
+
+        (int top, int height) = held.Rows.Trim(rows, array.Rows, array.FullRows);
+        (int left, int width) = held.Columns.Trim(columns, array.Columns, array.FullColumns);
+        return FormulaValue.Array(array.Take(
+            Math.Min(height, array.Rows - top), Math.Min(width, array.Columns - left),
+            (row, column) => (top + row, left + column), height, width));
+    }
+
+    /// <summary>The first and the last row or column that is not empty.</summary>
+    private readonly record struct UsedLines(int First, int Last)
+    {
+        /// <summary>What is left after trimming: where it begins and how many there are.</summary>
+        /// <param name="trim">The edges to leave out.</param>
+        /// <param name="held">How many rows or columns were looked at.</param>
+        /// <param name="all">How many there are with those the last one stands for.</param>
+        public (int First, int Count) Trim(RangeTrim trim, int held, int all)
+        {
+            int first = trim.HasFlag(RangeTrim.Leading) ? First : 0;
+            int end = trim.HasFlag(RangeTrim.Trailing) && Last < held - 1 ? Last + 1 : all;
+            return (first, end - first);
+        }
+    }
+
+    /// <summary>The smallest rectangle that holds every cell with something in it.</summary>
+    private readonly record struct UsedPart(UsedLines Rows, UsedLines Columns)
+    {
+        public bool IsNothing => Rows.Last < 0;
+
+        /// <summary>
+        /// Looks at no more cells than it takes: rows from either end until one is in use, and in
+        /// those between them only the columns that were empty so far.
+        /// </summary>
+        public static UsedPart Of(int rows, int columns, Func<int, int, bool> isBlank)
+        {
+            int top = 0;
+            while (top < rows && IsBlankRow(top))
+                top++;
+            if (top == rows)
+                return new UsedPart(new UsedLines(0, -1), default);
+
+            int bottom = rows - 1;
+            while (IsBlankRow(bottom))
+                bottom--;
+
+            int left = columns;
+            int right = -1;
+            for (int row = top; row <= bottom && (left > 0 || right < columns - 1); row++)
+            {
+                for (int column = 0; column < left; column++)
+                {
+                    if (!isBlank(row, column))
+                        left = column;
+                }
+
+                for (int column = columns - 1; column > right; column--)
+                {
+                    if (!isBlank(row, column))
+                        right = column;
+                }
+            }
+
+            return new UsedPart(new UsedLines(top, bottom), new UsedLines(left, right));
+
+            bool IsBlankRow(int row)
+            {
+                for (int column = 0; column < columns; column++)
+                {
+                    if (!isBlank(row, column))
+                        return false;
+                }
+
+                return true;
+            }
+        }
     }
 
     private static FormulaValue Indirect(EvalContext context, ReadOnlySpan<FormulaValue> args)

@@ -503,7 +503,10 @@ internal static class ConditionalFormatPart
     }
 
     /// <summary>Parses one captured <c>conditionalFormatting</c> element into rules.</summary>
-    public static void Read(string block, ISheetContentSink sink)
+    /// <param name="block">The element.</param>
+    /// <param name="sink">What receives the rules.</param>
+    /// <param name="isName">Whether a word is a name of the workbook.</param>
+    public static void Read(string block, ISheetContentSink sink, Func<string, bool> isName)
     {
         using var xml = XmlReader.Create(new StringReader(block), XmlDefaults.ReaderSettings);
         IReadOnlyList<RangeRef>? ranges = null;
@@ -526,7 +529,7 @@ internal static class ConditionalFormatPart
             if (xml.LocalName != "cfRule" || ranges is null)
                 continue;
 
-            sink.OnConditionalFormat(ReadRule(xml, ranges));
+            sink.OnConditionalFormat(ReadRule(xml, ranges, isName));
             advance = false;
         }
     }
@@ -551,7 +554,7 @@ internal static class ConditionalFormatPart
     /// the known children do not explain has to travel with the rule, and there is no second
     /// pass over a forward-only reader.
     /// </summary>
-    private static ConditionalFormatRule ReadRule(XmlReader xml, IReadOnlyList<RangeRef> ranges)
+    private static ConditionalFormatRule ReadRule(XmlReader xml, IReadOnlyList<RangeRef> ranges, Func<string, bool> isName)
     {
         ConditionalFormatType? type = ParseType(xml.GetAttribute("type"));
         int priority = ParseInt(xml.GetAttribute("priority"), 1);
@@ -602,17 +605,17 @@ internal static class ConditionalFormatPart
                 // Reading the content leaves the reader on the node after the element, so the
                 // next bound already has one; two formulas in a row would otherwise lose one.
                 case "formula":
-                    formulas.Add(FutureFunctions.UnqualifyAll(fragment.ReadElementContentAsString())!);
+                    formulas.Add(FutureFunctions.UnqualifyAll(fragment.ReadElementContentAsString(), isName)!);
                     advance = false;
                     break;
                 case "colorScale":
-                    scale = ReadColorScale(fragment);
+                    scale = ReadColorScale(fragment, isName);
                     break;
                 case "dataBar":
-                    bar = ReadDataBar(fragment);
+                    bar = ReadDataBar(fragment, isName);
                     break;
                 case "iconSet":
-                    icons = ReadIconSet(fragment);
+                    icons = ReadIconSet(fragment, isName);
                     break;
 
                 // An extension list holds the modern rule variants, which only Excel's own
@@ -647,20 +650,20 @@ internal static class ConditionalFormatPart
         };
     }
 
-    private static ColorScale? ReadColorScale(XmlReader xml)
+    private static ColorScale? ReadColorScale(XmlReader xml, Func<string, bool> isName)
     {
-        (List<ConditionalValue> values, List<ExcelColor> colors) = ReadStops(xml, "colorScale");
+        (List<ConditionalValue> values, List<ExcelColor> colors) = ReadStops(xml, "colorScale", isName);
         return values.Count >= 2 && colors.Count == values.Count
             ? new ColorScale { Values = values, Colors = colors }
             : null;
     }
 
-    private static DataBar? ReadDataBar(XmlReader xml)
+    private static DataBar? ReadDataBar(XmlReader xml, Func<string, bool> isName)
     {
         bool showValue = xml.GetAttribute("showValue") is not { } shown || IsTrue(shown);
         int minimumLength = ParseInt(xml.GetAttribute("minLength"), 10);
         int maximumLength = ParseInt(xml.GetAttribute("maxLength"), 90);
-        (List<ConditionalValue> values, List<ExcelColor> colors) = ReadStops(xml, "dataBar");
+        (List<ConditionalValue> values, List<ExcelColor> colors) = ReadStops(xml, "dataBar", isName);
         if (values.Count < 2)
             return null;
 
@@ -675,19 +678,20 @@ internal static class ConditionalFormatPart
         };
     }
 
-    private static IconSet? ReadIconSet(XmlReader xml)
+    private static IconSet? ReadIconSet(XmlReader xml, Func<string, bool> isName)
     {
         string name = xml.GetAttribute("iconSet") ?? "3TrafficLights1";
         bool showValue = xml.GetAttribute("showValue") is not { } shown || IsTrue(shown);
         bool reverse = IsTrue(xml.GetAttribute("reverse"));
-        (List<ConditionalValue> values, _) = ReadStops(xml, "iconSet");
+        (List<ConditionalValue> values, _) = ReadStops(xml, "iconSet", isName);
         return values.Count == 0
             ? null
             : new IconSet { Name = name, Values = values, ShowValue = showValue, Reverse = reverse };
     }
 
     /// <summary>Reads the <c>cfvo</c> stops and <c>color</c> elements of a graded rule.</summary>
-    private static (List<ConditionalValue> Values, List<ExcelColor> Colors) ReadStops(XmlReader xml, string container)
+    private static (List<ConditionalValue> Values, List<ExcelColor> Colors) ReadStops(
+        XmlReader xml, string container, Func<string, bool> isName)
     {
         List<ConditionalValue> values = [];
         List<ExcelColor> colors = [];
@@ -708,7 +712,7 @@ internal static class ConditionalFormatPart
                     string? threshold = xml.GetAttribute("val");
                     values.Add(new ConditionalValue(
                         type,
-                        type == ConditionalValueType.Formula ? FutureFunctions.UnqualifyAll(threshold) : threshold)
+                        type == ConditionalValueType.Formula ? FutureFunctions.UnqualifyAll(threshold, isName) : threshold)
                     {
                         GreaterThanOrEqual = container != "iconSet" ||
                             xml.GetAttribute("gte") is not { } gte || IsTrue(gte),

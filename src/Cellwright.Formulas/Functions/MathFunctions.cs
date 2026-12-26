@@ -8,6 +8,7 @@ internal static class MathFunctions
     public static void Register(FunctionRegistryBuilder builder)
     {
         builder.Add("SUM", 1, FunctionDefinition.Unlimited, Sum, wantsRawReferences: true);
+        builder.Add("PERCENTOF", 2, 2, PercentOf, wantsRawReferences: true);
         builder.Add("PRODUCT", 1, FunctionDefinition.Unlimited, Product, wantsRawReferences: true);
         builder.Add("ABS", 1, 1, (c, a) => Args.Map(c, a[0], Math.Abs));
         builder.Add("SIGN", 1, 1, (c, a) => Args.Map(c, a[0], x => Math.Sign(x)));
@@ -43,6 +44,26 @@ internal static class MathFunctions
         builder.Add("FACT", 1, 1, Factorial);
         builder.Add("GCD", 1, FunctionDefinition.Unlimited, (c, a) => IntegerFold(c, a, Gcd), wantsRawReferences: true);
         builder.Add("LCM", 1, FunctionDefinition.Unlimited, (c, a) => IntegerFold(c, a, Lcm), wantsRawReferences: true);
+    }
+
+    /// <summary>
+    /// <c>PERCENTOF(part, all)</c>: the sum of the one as a share of the sum of the other. An error
+    /// among the values of either is <c>#NUM!</c>, whatever it was.
+    /// </summary>
+    private static FormulaValue PercentOf(EvalContext context, ReadOnlySpan<FormulaValue> args)
+    {
+        Span<double> sums = stackalloc double[2];
+        for (int i = 0; i < sums.Length; i++)
+        {
+            FormulaValue sum = Sum(context, args.Slice(i, 1));
+            if (sum.IsError)
+                return args[i].IsScalar ? sum : FormulaValue.Error(ExcelError.Number);
+            sums[i] = sum.AsScalar.GetNumber();
+        }
+
+        return Precision.IsLost(sums[1])
+            ? FormulaValue.Error(ExcelError.DivisionByZero)
+            : FormulaValue.Number(Precision.Settle(Precision.Divide(sums[0], sums[1])));
     }
 
     private static FormulaValue Sum(EvalContext context, ReadOnlySpan<FormulaValue> args)

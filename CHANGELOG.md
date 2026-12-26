@@ -6,6 +6,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 While the major version is zero, breaking changes may land in minor releases: the public surface
 is not frozen yet.
 
+## [0.5.1] - 2026-12-26
+
+The functions Excel got last: tables by group, regular expressions, trimmed ranges, and functions
+passed by their names. Each was compared with a running Excel, 5,422 answers in all, and the regular
+expressions with PCRE2, the library Excel has them from. No public member was added, changed or
+removed.
+
+### Added
+
+- **[`GROUPBY` and `PIVOTBY`](docs/formulas.md#tables-by-group)** with headings, subtotals, sorting,
+  filters, several functions at once and everything `relative_to` can mean, and **`PERCENTOF`**.
+- **[Regular expressions](docs/formulas.md#regular-expressions)**: `REGEXTEST`, `REGEXEXTRACT`,
+  `REGEXREPLACE`, and match mode 3 of `XLOOKUP` and `XMATCH`, which was `#VALUE!`. They follow PCRE2
+  10.46, not .NET, down to the step at which Excel gives a search up.
+- **[Functions passed by name](docs/formulas.md#functions-passed-by-name)**: `BYROW(A1:C9,SUM)`,
+  `LET(f,MAX,f(A1:C9))`. The file has them as `_xleta.SUM`, and reading and writing translate.
+- **[Trimmed ranges](docs/formulas.md#trimmed-ranges)**: `TRIMRANGE`, `A1:.C99`, `A1.:C99` and
+  `A1.:.C99`. A file that has them was read before, with `_TRO_TRAILING` in the formula and `#NAME?` for
+  an answer. In `.xls` they are stored as Excel does it.
+- `THIRD-PARTY-NOTICES.md` with the terms of PCRE2 and of the data of Unicode, also in the package
+  `Cellwright.Formulas`.
+
+### Changed
+
+- `BYROW(A1:C3,SUM)` was `#VALUE!` and is calculated. A name or a table of the workbook called `SUM`
+  still comes first.
+- `OFFSET(A1:C9,0,0,1,1)`, a single cell by its arguments, is stored as a plain formula like in Excel.
+  It was marked as a dynamic array.
+
 ## [0.5.0] - 2026-12-25
 
 The functions that were missing, and arithmetic that agrees with Excel to the last binary digit. All
@@ -732,7 +761,8 @@ silence. The main ones as of this release:
 
 The full lists are in [docs/](docs/).
 
-[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.2.2...v0.3.0

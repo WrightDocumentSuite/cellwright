@@ -135,7 +135,16 @@ internal sealed class FormulaProgramBuilder
         _instructions.Add(new Instruction(OpCode.PushTableReference, index));
     }
 
-    public void EmitName(string name) => _instructions.Add(new Instruction(OpCode.PushName, InternString(name)));
+    /// <summary>Emits a read of a name.</summary>
+    /// <param name="name">The name.</param>
+    /// <param name="function">The function it stands for when the workbook has no such name.</param>
+    public void EmitName(string name, FunctionDefinition? function = null)
+    {
+        // MAP(A1:A9,INDIRECT) calls the function as much as INDIRECT(A1) does.
+        IsVolatile |= function?.IsVolatile == true;
+        DependsOnVisibility |= function?.DependsOnVisibility == true;
+        _instructions.Add(new Instruction(OpCode.PushName, function is null ? (byte)0 : (byte)1, InternString(name)));
+    }
 
     public void EmitArray(ArrayLiteral array)
     {

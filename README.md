@@ -37,14 +37,16 @@ formula engine.
   date conversion (the 1900 bug, the 1904 system).
 - **Typed mapping** (`Cellwright.Mapping`): `[ExcelRow]` + an incremental source generator →
   `IRowSchema<T>` (static abstract members), zero reflection, Native AOT.
-- **Formula engine** (`Cellwright.Formulas`) with 510 registered names, including functions
-  that return an [error without an external data source](docs/formulas.md#registered-functions-510).
+- **Formula engine** (`Cellwright.Formulas`) with 520 registered names, including functions
+  that return an [error without an external data source](docs/formulas.md#registered-functions-520).
   Local calculations cover securities, engineering, complex
   numbers, Bessel, correlation, hypothesis tests and forecasts by exponential smoothing — with incremental recalculation over a
   dependency graph, circular references iterated the way Excel iterates them, shared-formula
   expansion, defined names, structured references `Table[Column]`, 3-D ranges `'Q1:Q4'!A1`,
   references into closed workbooks from the `externalLink` cache, `LET`, `LAMBDA` (`MAP`,
-  `REDUCE`, `SCAN`, `MAKEARRAY`, `BYROW`, `BYCOL`, `ISOMITTED`) and `TEXT`.
+  `REDUCE`, `SCAN`, `MAKEARRAY`, `BYROW`, `BYCOL`, `ISOMITTED`), functions passed by name
+  (`BYROW(A1:C9,SUM)`), [`GROUPBY` and `PIVOTBY`](docs/formulas.md#tables-by-group),
+  [regular expressions](docs/formulas.md#regular-expressions) as in Excel, and `TEXT`.
 - **Arrays as in Excel today**: `SUM(IF(A1:A9>0,A1:A9*B1:B9))` works on every row of its ranges.
   A formula returning an array occupies its rectangle, `A1#` references the whole of it, and
   anything in the way makes it `#SPILL!` rather than a partial answer. Formulas of older workbooks

@@ -280,7 +280,7 @@ internal sealed class PtgEncoder(XlsWriteContext context)
                     return EmitTable(_program.TableReferences[instruction.Operand], ClassOf(at));
 
                 case OpCode.PushName:
-                    return EmitName(_program.Strings[instruction.Operand], ClassOf(at));
+                    return EmitName(_program.Strings[instruction.Operand], instruction.ArgCount > 0, ClassOf(at));
 
                 case OpCode.PushArray:
                     return EmitArray(_program.Arrays[instruction.Operand], ClassOf(at));
@@ -416,8 +416,12 @@ internal sealed class PtgEncoder(XlsWriteContext context)
             return true;
         }
 
-        private bool EmitName(string name, byte operandClass)
+        private bool EmitName(string name, bool mayBeFunction, byte operandClass)
         {
+            // Excel has no way to say this here either and leaves #VALUE! in place of the formula.
+            if (mayBeFunction && _context.Names.IsFunction(name, _place.Sheet))
+                return false;
+
             if (_context.Workbook.Names.Resolve(name, _place.Sheet) is not { } defined)
             {
                 // The name of a table stands for its data.

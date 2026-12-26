@@ -2927,3 +2927,151 @@
 {"formula":"SUM(A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1)","entered":"before","excel":"plain: R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 V:SUM/29"}
 {"formula":"GCD(A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1)","entered":"before","excel":"plain: R:function GCD R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 V:call/31"}
 {"formula":"SUM(A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1)","entered":"before","excel":"plain: R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 R:A1 V:SUM/30"}
+{"formula":"SUM(TRIMRANGE(B2:E9))","entered":"now","excel":"plain: R:function TRIMRANGE R:B2:E9 R:call/2 SUM"}
+{"formula":"SUM(TRIMRANGE(B2:E9)*1)","entered":"now","excel":"array: R:function TRIMRANGE R:B2:E9 A:call/2 1 * SUM"}
+{"formula":"TRIMRANGE(B2:E9)+1","entered":"now","excel":"array: R:function TRIMRANGE R:B2:E9 V:call/2 1 +"}
+{"formula":"INDEX(TRIMRANGE(B2:E9),1,1)","entered":"now","excel":"plain: R:function TRIMRANGE R:B2:E9 R:call/2 1 1 V:INDEX/3"}
+{"formula":"SUM(B2:.E9)","entered":"now","excel":"plain: R:function _TRO_TRAILING R:B2:E9 R:call/2 SUM"}
+{"formula":"SUM(B2:.E9*1)","entered":"now","excel":"array: R:function _TRO_TRAILING R:B2:E9 A:call/2 1 * SUM"}
+{"formula":"SUMPRODUCT(B2:.E9*1)","entered":"now","excel":"array: R:function _TRO_TRAILING R:B2:E9 A:call/2 1 * V:SUMPRODUCT/1"}
+{"formula":"ROWS(B2:.E9)","entered":"now","excel":"plain: R:function _TRO_TRAILING R:B2:E9 R:call/2 V:ROWS"}
+{"formula":"ROW(B2:.E9)","entered":"now","excel":"array: R:function _TRO_TRAILING R:B2:E9 R:call/2 V:ROW/1"}
+{"formula":"INDEX(B2:.E9,1,1)","entered":"now","excel":"plain: R:function _TRO_TRAILING R:B2:E9 R:call/2 1 1 V:INDEX/3"}
+{"formula":"INDEX(B2:.E9,1)","entered":"now","excel":"plain: R:function _TRO_TRAILING R:B2:E9 R:call/2 1 V:INDEX/2"}
+{"formula":"B2:.B9","entered":"now","excel":"array: R:function _TRO_TRAILING R:B2:B9 V:call/2"}
+{"formula":"ABS(B2:.E9)","entered":"now","excel":"array: R:function _TRO_TRAILING R:B2:E9 V:call/2 V:ABS"}
+{"formula":"SUM(ABS(B2:.E9))","entered":"now","excel":"array: R:function _TRO_TRAILING R:B2:E9 A:call/2 A:ABS SUM"}
+{"formula":"XLOOKUP(1,B2:.B9,C2:.C9)","entered":"now","excel":"array: R:function XLOOKUP 1 R:function _TRO_TRAILING R:B2:B9 R:call/2 R:function _TRO_TRAILING R:C2:C9 R:call/2 V:call/4"}
+{"formula":"XLOOKUP(1,B2:B9,C2:.C9)","entered":"now","excel":"array: R:function XLOOKUP 1 R:B2:B9 R:function _TRO_TRAILING R:C2:C9 R:call/2 V:call/4"}
+{"formula":"OFFSET(B2:.E9,0,0,1,1)","entered":"now","excel":"plain: volatile R:function _TRO_TRAILING R:B2:E9 R:call/2 0 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(B2:.E9,1,0)","entered":"now","excel":"array: volatile R:function _TRO_TRAILING R:B2:E9 R:call/2 1 0 V:OFFSET/3"}
+{"formula":"IF(TRUE,B2:.E9)","entered":"now","excel":"array: TRUE if>22 R:function _TRO_TRAILING R:B2:E9 R:call/2 goto>3 V:IF/2"}
+{"formula":"SUM(IF(TRUE,B2:.E9))","entered":"now","excel":"plain: TRUE if>22 R:function _TRO_TRAILING R:B2:E9 R:call/2 goto>3 R:IF/2 SUM"}
+{"formula":"VLOOKUP(1,B:.C,2,0)","entered":"now","excel":"plain: 1 R:function _TRO_TRAILING R:B$1:C$65536 R:call/2 2 0 V:VLOOKUP/4"}
+{"formula":"COUNTIF(B:.B,5)","entered":"now","excel":"plain: R:function _TRO_TRAILING R:B$1:B$65536 R:call/2 5 V:COUNTIF"}
+{"formula":"B2:.B2","entered":"now","excel":"array: R:function _TRO_TRAILING R:B2:B2 V:call/2"}
+{"formula":"PERCENTOF(B2:B3,B2:B7)","entered":"now","excel":"plain: R:function PERCENTOF R:B2:B3 R:B2:B7 V:call/3"}
+{"formula":"LET(x,5,x)","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"SUM(BYROW(B2:E7,SUM))","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"COUNTA(TRIMRANGE(B2:E9,{1,2}))","entered":"now","excel":"array: R:function TRIMRANGE R:B2:E9 V:{1,2} R:call/3 V:COUNTA/1"}
+{"formula":"COLUMNS(TRIMRANGE(B2:E9))","entered":"now","excel":"plain: R:function TRIMRANGE R:B2:E9 R:call/2 V:COLUMNS"}
+{"formula":"TRIMRANGE(B2)","entered":"now","excel":"array: R:function TRIMRANGE R:B2 V:call/2"}
+{"formula":"SUMIF(B:.B,11,C:.C)","entered":"now","excel":"plain: R:function _TRO_TRAILING R:B$1:B$65536 R:call/2 11 R:function _TRO_TRAILING R:C$1:C$65536 R:call/2 V:SUMIF/3"}
+{"formula":"TRIMRANGE(5)","entered":"now","excel":"array: R:function TRIMRANGE 5 V:call/2"}
+{"formula":"SUM(TRIMRANGE(B2:E9),1)","entered":"now","excel":"plain: R:function TRIMRANGE R:B2:E9 R:call/2 1 V:SUM/2"}
+{"formula":"REGEXTEST(B2:B3,\"a\")","entered":"now","excel":"array: R:function REGEXTEST V:B2:B3 \"a\" V:call/3"}
+{"formula":"REGEXEXTRACT(B2,\"a\")","entered":"now","excel":"array: R:function REGEXEXTRACT V:B2 \"a\" V:call/3"}
+{"formula":"REGEXEXTRACT(B2,\"a\",1)","entered":"now","excel":"array: R:function REGEXEXTRACT V:B2 \"a\" 1 V:call/4"}
+{"formula":"REGEXREPLACE(B2,\"a\",\"b\")","entered":"now","excel":"plain: R:function REGEXREPLACE V:B2 \"a\" \"b\" V:call/4"}
+{"formula":"LEN(REGEXEXTRACT(\"ab\",\".\"))","entered":"now","excel":"array: R:function REGEXEXTRACT \"ab\" \".\" V:call/3 V:LEN"}
+{"formula":"LEN(REGEXEXTRACT(\"ab\",\".\",1))","entered":"now","excel":"array: R:function REGEXEXTRACT \"ab\" \".\" 1 V:call/4 V:LEN"}
+{"formula":"TEXTJOIN(\",\",TRUE,REGEXEXTRACT(\"ab\",\".\",1))","entered":"now","excel":"plain: R:function TEXTJOIN \",\" TRUE R:function REGEXEXTRACT \"ab\" \".\" 1 A:call/4 V:call/4"}
+{"formula":"XMATCH(\"a\",{\"a\"},3)","entered":"now","excel":"plain: R:function XMATCH \"a\" A:{\"a\"} 3 V:call/4"}
+{"formula":"SUM(GROUPBY(B2:B7,C2:C7,SUM))","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"ROWS(PIVOTBY(B2:B7,C2:C7,D2:D7,SUM))","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"OFFSET(B2:E9,0,0,1,1)","entered":"now","excel":"plain: volatile R:B2:E9 0 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(INDEX(B2:E9,0,1),0,0,1,1)","entered":"now","excel":"plain: volatile R:B2:E9 0 1 R:INDEX/3 0 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(INDIRECT(\"B2:E9\"),0,0,1,1)","entered":"now","excel":"plain: volatile \"B2:E9\" R:INDIRECT/1 0 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(OFFSET(B2:E9,1,1),0,0,1,1)","entered":"now","excel":"plain: volatile R:B2:E9 1 1 R:OFFSET/3 0 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(TRIMRANGE(B2:E9),0,0,1,1)","entered":"now","excel":"plain: volatile R:function TRIMRANGE R:B2:E9 R:call/2 0 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET((B2:E9),0,0,1,1)","entered":"now","excel":"plain: volatile R:B2:E9 () 0 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(IF(TRUE,B2:E9),0,0,1,1)","entered":"now","excel":"plain: volatile TRUE if>13 R:B2:E9 goto>3 R:IF/2 0 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(CHOOSE(1,B2:E9),0,0,1,1)","entered":"now","excel":"plain: volatile 1 choose>4,17 R:B2:E9 goto>3 R:CHOOSE/2 0 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(B2:C3:D9,0,0,1,1)","entered":"now","excel":"plain: volatile R:mem R:B2:C3 R:D9 range 0 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(B2:E9 C3:D8,0,0,1,1)","entered":"now","excel":"plain: volatile R:mem R:B2:E9 R:C3:D8 isect 0 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(B2,0,0,1,1)","entered":"now","excel":"plain: volatile R:B2 0 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(XLOOKUP(11,B2:B9,B2:E9),0,0,1,1)","entered":"now","excel":"plain: volatile R:function XLOOKUP 11 R:B2:B9 R:B2:E9 R:call/4 0 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(B2:.E9,0,0,1)","entered":"now","excel":"array: volatile R:function _TRO_TRAILING R:B2:E9 R:call/2 0 0 1 V:OFFSET/4"}
+{"formula":"OFFSET(B2:.E9,0,0)","entered":"now","excel":"array: volatile R:function _TRO_TRAILING R:B2:E9 R:call/2 0 0 V:OFFSET/3"}
+{"formula":"OFFSET(TAKE(B2:E9,1),0,0,1,1)","entered":"now","excel":"array: volatile R:function TAKE R:B2:E9 1 R:call/3 0 0 1 1 V:OFFSET/5","cellwright":"array: volatile R:function TAKE A:B2:E9 1 R:call/3 0 0 1 1 V:OFFSET/5","why":"The range is handed on as an array, which has the same values."}
+{"formula":"GROUPBY(B2:B7,C2:C7,SUM)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"SUM(PIVOTBY(B2:B7,C2:C7,D2:D7,SUM))","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"INDEX(GROUPBY(B2:B7,C2:C7,SUM),1,1)","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"SUM(GROUPBY(B2:B7,C2:C7,LAMBDA(x,SUM(x))))","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"SUM(PIVOTBY(B2:B7,C2:C7,D2:D7,LAMBDA(x,SUM(x))))","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"SUM(MAP(B2:B7,ABS))","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"SUM(MAKEARRAY(2,2,PRODUCT))","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"REDUCE(0,B2:B7,SUM)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"SUM(SCAN(0,B2:B7,SUM))","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"COUNT(BYCOL(B2:C7,MAX))","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"MAX(BYROW(B2:C7,LAMBDA(r,SUM(r))))","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"MATCH(\"a\",REGEXREPLACE({\"a\",\"b\"},\"b\",\"a\"),0)","entered":"now","excel":"array: \"a\" R:function REGEXREPLACE A:{\"a\",\"b\"} \"b\" \"a\" A:call/4 0 V:MATCH/3","cellwright":"plain: \"a\" R:function REGEXREPLACE A:{\"a\",\"b\"} \"b\" \"a\" V:call/4 0 V:MATCH/3","why":"Means the same either way, so it is no array formula here."}
+{"formula":"AND(REGEXTEST(B2:B7,\"1\"))","entered":"now","excel":"array: R:function REGEXTEST A:B2:B7 \"1\" A:call/3 V:AND/1"}
+{"formula":"IF(REGEXTEST(B2,\"1\"),1,2)","entered":"now","excel":"plain: R:function REGEXTEST V:B2 \"1\" V:call/3 if>7 1 goto>10 2 goto>3 V:IF/3"}
+{"formula":"REGEXTEST(B2,\"1\")","entered":"now","excel":"plain: R:function REGEXTEST V:B2 \"1\" V:call/3"}
+{"formula":"REGEXTEST(\"a\",B2:B3)","entered":"now","excel":"array: R:function REGEXTEST \"a\" V:B2:B3 V:call/3"}
+{"formula":"REGEXREPLACE(B2:B3,\"1\",\"2\")","entered":"now","excel":"array: R:function REGEXREPLACE V:B2:B3 \"1\" \"2\" V:call/4"}
+{"formula":"REGEXEXTRACT(B2,\"1\",0)","entered":"now","excel":"array: R:function REGEXEXTRACT V:B2 \"1\" 0 V:call/4"}
+{"formula":"IFERROR(REGEXEXTRACT(B2,\"1\"),\"\")","entered":"now","excel":"array: R:function IFERROR R:function REGEXEXTRACT V:B2 \"1\" A:call/3 \"\" V:call/3","cellwright":"array: R:function IFERROR R:function REGEXEXTRACT A:B2 \"1\" A:call/3 \"\" V:call/3","why":"Excel asks for one value of the text even where the formula goes over a range, and after opening its own file shows another result."}
+{"formula":"VALUE(REGEXEXTRACT(B2,\"1\"))","entered":"now","excel":"array: R:function REGEXEXTRACT V:B2 \"1\" V:call/3 V:VALUE"}
+{"formula":"REGEXEXTRACT(B2,\"1\")&\"x\"","entered":"now","excel":"array: R:function REGEXEXTRACT V:B2 \"1\" V:call/3 \"x\" &"}
+{"formula":"SUM(REGEXEXTRACT(B2,\"1\"),1)","entered":"now","excel":"plain: R:function REGEXEXTRACT V:B2 \"1\" A:call/3 1 V:SUM/2"}
+{"formula":"COUNTIF(B2:B9,REGEXEXTRACT(B2,\"1\"))","entered":"now","excel":"array: R:B2:B9 R:function REGEXEXTRACT V:B2 \"1\" V:call/3 V:COUNTIF"}
+{"formula":"XLOOKUP(\"a\",B2:B9,C2:C9,\"\",3)","entered":"now","excel":"plain: R:function XLOOKUP \"a\" R:B2:B9 R:C2:C9 \"\" 3 V:call/6"}
+{"formula":"XLOOKUP(\"a\",B2:B9,C2:D9,\"\",3)","entered":"now","excel":"array: R:function XLOOKUP \"a\" R:B2:B9 R:C2:D9 \"\" 3 V:call/6"}
+{"formula":"SUM(PERCENTOF(B2:B3,B2:B7))","entered":"now","excel":"plain: R:function PERCENTOF R:B2:B3 R:B2:B7 V:call/3 SUM"}
+{"formula":"PERCENTOF(B2:B3*1,B2:B7)","entered":"now","excel":"array: R:function PERCENTOF A:B2:B3 1 * R:B2:B7 V:call/3"}
+{"formula":"PERCENTOF(TRIMRANGE(B2:B3),B2:.B7)","entered":"now","excel":"plain: R:function PERCENTOF R:function TRIMRANGE R:B2:B3 R:call/2 R:function _TRO_TRAILING R:B2:B7 R:call/2 V:call/3"}
+{"formula":"OFFSET(B2:E9,0,0,1+0,1)","entered":"now","excel":"array: volatile R:B2:E9 0 0 1 0 + 1 V:OFFSET/5"}
+{"formula":"OFFSET(B2:E9,0,0,-1,1)","entered":"now","excel":"array: volatile R:B2:E9 0 0 -1 1 V:OFFSET/5"}
+{"formula":"OFFSET(B2:E9,0,0,1.5,1)","entered":"now","excel":"array: volatile R:B2:E9 0 0 1.5 1 V:OFFSET/5"}
+{"formula":"OFFSET(B2:E9,0,0,1,)","entered":"now","excel":"array: volatile R:B2:E9 0 0 1 miss V:OFFSET/5"}
+{"formula":"OFFSET(B2:E9,0,0,,1)","entered":"now","excel":"array: volatile R:B2:E9 0 0 miss 1 V:OFFSET/5"}
+{"formula":"OFFSET(B2:E9,0,0,TRUE,1)","entered":"now","excel":"array: volatile R:B2:E9 0 0 TRUE 1 V:OFFSET/5"}
+{"formula":"OFFSET(B2:E9,B2,C2,1,1)","entered":"now","excel":"plain: volatile R:B2:E9 V:B2 V:C2 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(B2:E9,B2:B3,0,1,1)","entered":"now","excel":"array: volatile R:B2:E9 V:B2:B3 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(B2,B2:B3,0,1,1)","entered":"now","excel":"array: volatile R:B2 V:B2:B3 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(B2,B2:B3,0)","entered":"now","excel":"array: volatile R:B2 V:B2:B3 0 V:OFFSET/3"}
+{"formula":"SUM(OFFSET(B2:E9,0,0,1,1))","entered":"now","excel":"plain: volatile R:B2:E9 0 0 1 1 R:OFFSET/5 SUM"}
+{"formula":"OFFSET(B2:E9,0,0,1,1)+1","entered":"now","excel":"plain: volatile R:B2:E9 0 0 1 1 V:OFFSET/5 1 +"}
+{"formula":"OFFSET(B2:B2,0,0,1,1)","entered":"now","excel":"plain: volatile R:B2:B2 0 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(B2:B2,0,0)","entered":"now","excel":"array: volatile R:B2:B2 0 0 V:OFFSET/3"}
+{"formula":"OFFSET(B:B,0,0,1,1)","entered":"now","excel":"plain: volatile R:B$1:B$65536 0 0 1 1 V:OFFSET/5"}
+{"formula":"OFFSET(B2:E9,{1,2},0,1,1)","entered":"now","excel":"array: volatile R:B2:E9 V:{1,2} 0 1 1 V:OFFSET/5"}
+{"formula":"GROUPBY(B2:B7,C2:C7,LAMBDA(x,SUM(x)))","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"GROUPBY(B2:B7,C2:D7,HSTACK(SUM,MAX),0,0,-2)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"GROUPBY(B2:B7,C2:C7,VSTACK(SUM,COUNT))","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"INDEX(GROUPBY(B2:B7,C2:C7,SUM),1,2)","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"ROWS(GROUPBY(B:B,C:C,SUM))","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"PIVOTBY(B2:B7,C2:C7,D2:D7,SUM)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"SUM(PIVOTBY(B2:B7,C2:C7,D2:D7,PERCENTOF,,,,,,,1))","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"PIVOTBY(B2:B7,C2:C7,D2:D7,LAMBDA(a,b,SUM(a)/SUM(b)),,,,,,,2)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"GROUPBY(B2:B7,C2:C7,PERCENTOF,,,,B2:B7>20)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"GROUPBY(B2:B7,C2:C7,PERCENTOF,,0,,C2:C7)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"REGEXTEST(\"abc\",\"b\")","entered":"now","excel":"plain: R:function REGEXTEST \"abc\" \"b\" V:call/3"}
+{"formula":"REGEXTEST(B2:B7,\"^1\")","entered":"now","excel":"array: R:function REGEXTEST V:B2:B7 \"^1\" V:call/3"}
+{"formula":"SUM(--REGEXTEST(B2:B7,\"^1\"))","entered":"now","excel":"array: R:function REGEXTEST A:B2:B7 \"^1\" A:call/3 u- u- SUM"}
+{"formula":"REGEXTEST(B2,\"^1\")","entered":"now","excel":"plain: R:function REGEXTEST V:B2 \"^1\" V:call/3"}
+{"formula":"IF(REGEXTEST(B2,\"^1\"),1,2)","entered":"now","excel":"plain: R:function REGEXTEST V:B2 \"^1\" V:call/3 if>7 1 goto>10 2 goto>3 V:IF/3"}
+{"formula":"REGEXEXTRACT(\"abc\",\"b\")","entered":"now","excel":"array: R:function REGEXEXTRACT \"abc\" \"b\" V:call/3"}
+{"formula":"REGEXEXTRACT(B2,\"\\d\")","entered":"now","excel":"array: R:function REGEXEXTRACT V:B2 \"\\d\" V:call/3"}
+{"formula":"REGEXEXTRACT(B2,\"\\d\",1)","entered":"now","excel":"array: R:function REGEXEXTRACT V:B2 \"\\d\" 1 V:call/4"}
+{"formula":"REGEXEXTRACT(B2,\"(\\d)(\\d)\",2)","entered":"now","excel":"array: R:function REGEXEXTRACT V:B2 \"(\\d)(\\d)\" 2 V:call/4"}
+{"formula":"LEN(REGEXEXTRACT(B2,\"\\d\"))","entered":"now","excel":"array: R:function REGEXEXTRACT V:B2 \"\\d\" V:call/3 V:LEN"}
+{"formula":"IFERROR(REGEXEXTRACT(B2,\"x\"),\"no\")","entered":"now","excel":"array: R:function IFERROR R:function REGEXEXTRACT V:B2 \"x\" A:call/3 \"no\" V:call/3","cellwright":"array: R:function IFERROR R:function REGEXEXTRACT A:B2 \"x\" A:call/3 \"no\" V:call/3","why":"Excel asks for one value of the text even where the formula goes over a range, and after opening its own file shows another result."}
+{"formula":"REGEXEXTRACT(B2,\"\\d\")&\"x\"","entered":"now","excel":"array: R:function REGEXEXTRACT V:B2 \"\\d\" V:call/3 \"x\" &"}
+{"formula":"IF(TRUE,REGEXEXTRACT(B2,\"\\d\"))","entered":"now","excel":"array: TRUE if>23 R:function REGEXEXTRACT V:B2 \"\\d\" A:call/3 goto>3 V:IF/2","cellwright":"array: TRUE if>23 R:function REGEXEXTRACT A:B2 \"\\d\" A:call/3 goto>3 V:IF/2","why":"Excel asks for one value of the text even where the formula goes over a range, and after opening its own file shows another result."}
+{"formula":"SUM(--REGEXEXTRACT(B2:B7,\"\\d\"))","entered":"now","excel":"array: R:function REGEXEXTRACT V:B2:B7 \"\\d\" A:call/3 u- u- SUM","cellwright":"array: R:function REGEXEXTRACT A:B2:B7 \"\\d\" A:call/3 u- u- SUM","why":"Excel asks for one value of the text even where the formula goes over a range, and after opening its own file shows another result."}
+{"formula":"REGEXREPLACE(\"abc\",\"b\",\"x\")","entered":"now","excel":"plain: R:function REGEXREPLACE \"abc\" \"b\" \"x\" V:call/4"}
+{"formula":"REGEXREPLACE(B2:B7,\"1\",\"x\")","entered":"now","excel":"array: R:function REGEXREPLACE V:B2:B7 \"1\" \"x\" V:call/4"}
+{"formula":"REGEXREPLACE(B2,\"(\\d)(\\d)\",\"$2$1\",1,1)","entered":"now","excel":"plain: R:function REGEXREPLACE V:B2 \"(\\d)(\\d)\" \"$2$1\" 1 1 V:call/6"}
+{"formula":"XLOOKUP(\"^3\",B2:B7,C2:C7,,3)","entered":"now","excel":"plain: R:function XLOOKUP \"^3\" R:B2:B7 R:C2:C7 miss 3 V:call/6"}
+{"formula":"XMATCH(\"^3\",B2:B7,3)","entered":"now","excel":"plain: R:function XMATCH \"^3\" R:B2:B7 3 V:call/4"}
+{"formula":"XMATCH({\"^3\",\"^4\"},B2:B7,3)","entered":"now","excel":"array: R:function XMATCH V:{\"^3\",\"^4\"} R:B2:B7 3 V:call/4"}
+{"formula":"BYROW(B2:D7,SUM)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"BYCOL(B2:D7,MAX)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"MAP(B2:B7,ABS)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"SCAN(0,B2:B7,SUM)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"MAKEARRAY(2,2,PRODUCT)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"LET(f,SUM,f(B2:B7))","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"LET(f,SUM,BYROW(B2:D7,f))","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"LAMBDA(f,f(B2:B7))(SUM)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"SUM(BYROW(B2:D7,SUM))","entered":"now","excel":"plain: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"GROUPBY(B2:.B99,C2:.C99,SUM)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"GROUPBY(TRIMRANGE(B:B),TRIMRANGE(C:C),SUM)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"BYROW(B2:.D99,SUM)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"SUM(TRIMRANGE(B:D))","entered":"now","excel":"plain: R:function TRIMRANGE R:B$1:D$65536 R:call/2 SUM"}
+{"formula":"GROUPBY(B2:B7,C2:C7,SINGLE)","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"GROUPBY(B2:B7,C2:C7,IF(TRUE,SUM))","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"GROUPBY(B2:B7,C2:C7,CHOOSE(1,SUM,MAX))","entered":"now","excel":"array: #VALUE!","cellwright":"value","why":"The format has no functions as values and no names within a formula: Excel stores #VALUE!, here the value is kept."}
+{"formula":"XLOOKUP(12,C2:C7,B2:D7,,3)","entered":"now","excel":"array: R:function XLOOKUP 12 R:C2:C7 R:B2:D7 miss 3 V:call/6"}

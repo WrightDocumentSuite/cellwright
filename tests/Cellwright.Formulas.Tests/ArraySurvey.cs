@@ -111,11 +111,15 @@ internal static partial class ArraySurvey
         return true;
     }
 
-    /// <summary>Whether a value is the expected one. An empty cell shows as a zero.</summary>
+    /// <summary>
+    /// Whether a value is the expected one. An empty cell shows as a zero, and an error is given by
+    /// its name, on its own or as <c>{"error": "…"}</c>.
+    /// </summary>
     public static bool IsSame(JsonElement expected, CellValue actual, double tolerance = 1e-9) => expected.ValueKind switch
     {
         JsonValueKind.Null => actual.IsBlank || (actual.IsNumber && actual.GetNumber() == 0),
         JsonValueKind.True or JsonValueKind.False => actual.IsBoolean && actual.GetBoolean() == expected.GetBoolean(),
+        JsonValueKind.Object => actual.IsError && actual.ToString() == expected.GetProperty("error").GetString(),
         JsonValueKind.String when actual.IsError => actual.ToString() == expected.GetString(),
         JsonValueKind.String => actual.IsText && actual.GetText() == expected.GetString(),
         _ => IsNear(expected.GetDouble(), actual, tolerance),

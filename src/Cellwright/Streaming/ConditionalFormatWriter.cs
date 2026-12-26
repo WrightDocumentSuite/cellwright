@@ -19,11 +19,13 @@ internal static class ConditionalFormatWriter
     /// <param name="rules">Rules of the sheet, in priority order.</param>
     /// <param name="styleIds">Differential format index per rule, or -1 for a rule that paints nothing.</param>
     /// <param name="reservedPriorities">Priorities already owned by extension-only x14 rules.</param>
+    /// <param name="isName">Whether a word is a name or a table of the workbook, when that is known.</param>
     public static void Write(
         Utf8XmlWriter xml,
         IReadOnlyList<ConditionalFormatRule> rules,
         IReadOnlyList<int> styleIds,
-        IReadOnlySet<int>? reservedPriorities = null)
+        IReadOnlySet<int>? reservedPriorities = null,
+        Func<string, bool>? isName = null)
     {
         int[] priorities = NormalizePriorities(rules, reservedPriorities);
         int index = 0;
@@ -38,7 +40,7 @@ internal static class ConditionalFormatWriter
             WriteRanges(xml, ranges);
             xml.WriteRaw("\">"u8);
             for (int i = index; i <= last; i++)
-                WriteRule(xml, rules[i], styleIds[i], priorities[i]);
+                WriteRule(xml, rules[i], styleIds[i], priorities[i], isName);
             xml.WriteRaw("</conditionalFormatting>"u8);
             index = last + 1;
         }
@@ -119,7 +121,7 @@ internal static class ConditionalFormatWriter
     }
 
     private static void WriteRule(
-        Utf8XmlWriter xml, ConditionalFormatRule rule, int styleId, int priority)
+        Utf8XmlWriter xml, ConditionalFormatRule rule, int styleId, int priority, Func<string, bool>? isName)
     {
         if (rule.RawXml is { } raw)
         {
@@ -156,13 +158,13 @@ internal static class ConditionalFormatWriter
 
         xml.WriteRaw(">"u8);
         foreach (string formula in rule.Formulas)
-            WriteFormula(xml, formula);
+            WriteFormula(xml, formula, isName);
         if (generated is not null)
-            WriteFormula(xml, generated);
+            WriteFormula(xml, generated, isName);
 
-        WriteColorScale(xml, rule.ColorScale);
-        WriteDataBar(xml, rule.DataBar);
-        WriteIconSet(xml, rule.IconSet);
+        WriteColorScale(xml, rule.ColorScale, isName);
+        WriteDataBar(xml, rule.DataBar, isName);
+        WriteIconSet(xml, rule.IconSet, isName);
         xml.WriteRaw("</cfRule>"u8);
     }
 
@@ -238,10 +240,10 @@ internal static class ConditionalFormatWriter
 
     private static bool IsXmlWhitespace(char value) => value is ' ' or '\t' or '\r' or '\n';
 
-    private static void WriteFormula(Utf8XmlWriter xml, string formula)
+    private static void WriteFormula(Utf8XmlWriter xml, string formula, Func<string, bool>? isName)
     {
         xml.WriteRaw("<formula>"u8);
-        xml.WriteText(FutureFunctions.QualifyAll(formula)!);
+        xml.WriteText(FutureFunctions.QualifyAll(formula, isName)!);
         xml.WriteRaw("</formula>"u8);
     }
 
@@ -308,20 +310,20 @@ internal static class ConditionalFormatWriter
         }
     }
 
-    private static void WriteColorScale(Utf8XmlWriter xml, ColorScale? scale)
+    private static void WriteColorScale(Utf8XmlWriter xml, ColorScale? scale, Func<string, bool>? isName)
     {
         if (scale is null)
             return;
 
         xml.WriteRaw("<colorScale>"u8);
         foreach (ConditionalValue value in scale.Values)
-            WriteValue(xml, value, writeGreaterThanOrEqual: false);
+            WriteValue(xml, value, writeGreaterThanOrEqual: false, isName);
         foreach (ExcelColor color in scale.Colors)
             WriteColor(xml, color);
         xml.WriteRaw("</colorScale>"u8);
     }
 
-    private static void WriteDataBar(Utf8XmlWriter xml, DataBar? bar)
+    private static void WriteDataBar(Utf8XmlWriter xml, DataBar? bar, Func<string, bool>? isName)
     {
         if (bar is null)
             return;
@@ -347,13 +349,13 @@ internal static class ConditionalFormatWriter
         if (!bar.ShowValue)
             xml.WriteRaw(" showValue=\"0\""u8);
         xml.WriteRaw(">"u8);
-        WriteValue(xml, bar.Minimum, writeGreaterThanOrEqual: false);
-        WriteValue(xml, bar.Maximum, writeGreaterThanOrEqual: false);
+        WriteValue(xml, bar.Minimum, writeGreaterThanOrEqual: false, isName);
+        WriteValue(xml, bar.Maximum, writeGreaterThanOrEqual: false, isName);
         WriteColor(xml, bar.Color);
         xml.WriteRaw("</dataBar>"u8);
     }
 
-    private static void WriteIconSet(Utf8XmlWriter xml, IconSet? icons)
+    private static void WriteIconSet(Utf8XmlWriter xml, IconSet? icons, Func<string, bool>? isName)
     {
         if (icons is null)
             return;
@@ -367,12 +369,12 @@ internal static class ConditionalFormatWriter
             xml.WriteRaw(" reverse=\"1\""u8);
         xml.WriteRaw(">"u8);
         foreach (ConditionalValue value in icons.Values)
-            WriteValue(xml, value, writeGreaterThanOrEqual: true);
+            WriteValue(xml, value, writeGreaterThanOrEqual: true, isName);
         xml.WriteRaw("</iconSet>"u8);
     }
 
     private static void WriteValue(
-        Utf8XmlWriter xml, ConditionalValue value, bool writeGreaterThanOrEqual)
+        Utf8XmlWriter xml, ConditionalValue value, bool writeGreaterThanOrEqual, Func<string, bool>? isName)
     {
         xml.WriteRaw("<cfvo type=\""u8);
         xml.WriteRaw(ValueTypeName(value.Type));
@@ -380,7 +382,7 @@ internal static class ConditionalFormatWriter
         if (value.Value is { Length: > 0 } text)
         {
             xml.WriteRaw(" val=\""u8);
-            xml.WriteAttributeText(value.Type == ConditionalValueType.Formula ? FutureFunctions.QualifyAll(text)! : text);
+            xml.WriteAttributeText(value.Type == ConditionalValueType.Formula ? FutureFunctions.QualifyAll(text, isName)! : text);
             xml.WriteRaw("\""u8);
         }
         else if (value.Type is ConditionalValueType.Number or ConditionalValueType.Percent or ConditionalValueType.Percentile)

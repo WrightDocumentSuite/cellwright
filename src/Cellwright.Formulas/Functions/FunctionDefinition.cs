@@ -36,6 +36,9 @@ internal sealed class FunctionDefinition
     /// <summary>The implementation.</summary>
     public FunctionHandler Handler { get; }
 
+    /// <summary>The function as a value, for <c>MAP</c> and the like to call.</summary>
+    public LambdaValue AsValue => field ??= new LambdaValue(this);
+
     /// <summary>How the function takes ranges and arrays.</summary>
     public FunctionSignature Signature { get; }
 

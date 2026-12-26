@@ -60,7 +60,7 @@ internal static class ArrayShapeFunctions
 
         int current = 0;
         int start = 0;
-        ArrayValue stacked = ArrayValue.Compose((int)rows, columns, ElementAt, CellValue.Error(ExcelError.NotAvailable), (int)length, width);
+        ArrayValue stacked = ArrayValue.Compose((int)rows, columns, ElementAt, FormulaValue.Error(ExcelError.NotAvailable), (int)length, width);
         return FormulaValue.Array(byColumn ? stacked.Transpose() : stacked);
 
         ElementSource ElementAt(int row, int column)
@@ -122,7 +122,7 @@ internal static class ArrayShapeFunctions
         if (kept.Count + more > MaxLength)
             return FormulaValue.Error(ExcelError.Number);
 
-        ArrayValue flat = ArrayValue.Compose(kept.Count, 1, (row, _) => kept[row], CellValue.Blank, kept.Count + more, 1);
+        ArrayValue flat = ArrayValue.Compose(kept.Count, 1, (row, _) => kept[row], FormulaValue.Blank, kept.Count + more, 1);
         return FormulaValue.Array(toColumn ? flat : flat.Transpose());
     }
 
@@ -247,9 +247,9 @@ internal static class ArrayShapeFunctions
         if (count is < 1 or > int.MaxValue)
             return FormulaValue.Error(ExcelError.Number);
 
-        CellValue pad = args.Length > 2 && !args[2].IsOmitted
-            ? Operators.Dereference(args[2], context)
-            : CellValue.Error(ExcelError.NotAvailable);
+        FormulaValue pad = args.Length > 2 && !args[2].IsOmitted
+            ? PadOf(args[2], context)
+            : FormulaValue.Error(ExcelError.NotAvailable);
 
         int length = Math.Max(vector.FullRows, vector.FullColumns);
         int columns = (int)Math.Min(count, length);
@@ -281,12 +281,12 @@ internal static class ArrayShapeFunctions
             return FormulaValue.Scalar(error);
         }
 
-        CellValue pad = CellValue.Error(ExcelError.NotAvailable);
+        FormulaValue pad = FormulaValue.Error(ExcelError.NotAvailable);
         if (args.Length > 3)
         {
             if (args[3].IsArray || (args[3].IsReference && !args[3].AsReference.IsSingleCell))
                 return FormulaValue.Error(ExcelError.Value);
-            pad = Operators.Dereference(args[3], context);
+            pad = PadOf(args[3], context);
         }
 
         if (!Operators.TryGetElements(args[0], context, out ArrayValue array))
@@ -307,6 +307,10 @@ internal static class ArrayShapeFunctions
             (row, column) => row < array.FullRows && column < array.FullColumns ? new ElementSource(array, row, column) : default,
             pad, (int)fullRows, (int)fullColumns));
     }
+
+    /// <summary>What to fill an array up with, which may be a function.</summary>
+    private static FormulaValue PadOf(in FormulaValue value, EvalContext context) =>
+        value.IsLambda ? value : FormulaValue.Scalar(Operators.Dereference(value, context));
 
     /// <summary>
     /// Adds the array an argument is, or one for every area of a reference to several, with rows

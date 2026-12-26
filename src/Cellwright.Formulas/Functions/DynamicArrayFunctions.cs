@@ -153,7 +153,7 @@ internal static class DynamicArrayFunctions
         {
             if (!Args.IsGiven(args, 2))
                 return FormulaValue.Error(ExcelError.Calc);
-            if (args[2].IsArray || (args[2].IsReference && !args[2].AsReference.IsSingleCell))
+            if (args[2].IsArray || args[2].IsLambda || (args[2].IsReference && !args[2].AsReference.IsSingleCell))
                 return args[2];
 
             CellValue otherwise = Operators.Dereference(args[2], context);
@@ -317,6 +317,10 @@ internal static class DynamicArrayFunctions
 
         public CellValue At(int lane, int depth) => byColumn ? array.At(depth, lane) : array.At(lane, depth);
 
+        /// <summary>The name of the function an element is, which tells it from any other.</summary>
+        public string? FunctionAt(int lane, int depth) => array.Referents is null ? null
+            : (byColumn ? array.LambdaAt(depth, lane) : array.LambdaAt(lane, depth))?.ToString();
+
         /// <summary>Puts together an array of the lanes at the places given, in that order.</summary>
         /// <param name="places">The lanes to pick.</param>
         /// <param name="fullCount">How many it makes with those the last one of them stands for.</param>
@@ -332,8 +336,11 @@ internal static class DynamicArrayFunctions
         {
             for (int i = 0; i < lanes.Depth; i++)
             {
-                if (LookupSearch.Compare(lanes.At(x, i), lanes.At(y, i), dateSystem) != 0)
+                if (LookupSearch.Compare(lanes.At(x, i), lanes.At(y, i), dateSystem) != 0 ||
+                    lanes.FunctionAt(x, i) != lanes.FunctionAt(y, i))
+                {
                     return false;
+                }
             }
 
             return true;

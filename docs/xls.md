@@ -264,9 +264,10 @@ So the writer stores what Excel derives when a person types the formula:
   this spelling works in every one. LibreOffice does not know it for the ToolPak functions and
   shows the stored values until it recalculates.
 - **What does not fit is stored as its last value**, with `UnwritableFormula`: a reference past row
-  65,536 or column IV, `LET` and `LAMBDA`, a function this library does not know, a reference to
-  another workbook, a formula longer than one record (8,224 bytes; array constants may go on in
-  further ones, except in array formulas). Table references are stored as the cells they stand for.
+  65,536 or column IV, `LET`, `LAMBDA` and a function passed by name as in `BYROW(A1:C9,SUM)` (Excel
+  stores `#VALUE!` for these), a function this library does not know, a reference to another
+  workbook, a formula longer than one record (8,224 bytes; array constants may go on in further ones,
+  except in array formulas). Table references are stored as the cells they stand for.
 - **Relative references of names and conditional formats** reach 127 columns and 32,767 rows. Excel
   reads a longer one as the way round the other edge of the sheet, so the name or the rule is left
   out instead, with `UnwritableName` or `ConditionalFormatsNotWritten`. Formulas that use the name

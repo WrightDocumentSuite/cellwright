@@ -323,6 +323,7 @@ internal static class WorkbookSaver
             Columns = sheet.ColumnTable.Count > 0 ? sheet.ColumnTable : null,
             Rows = sheet.RowTable.Count > 0 ? sheet.RowTable : null,
             ArrayFormulaRanges = arrayRanges,
+            IsName = word => IsName(sheet.Workbook, sheet, word),
             FormulaMarkup = sheet.FormulaMarkupTable.Count > 0 ? sheet.FormulaMarkupTable : null,
             CellMarkup = cellMarkup,
             RichStrings = sheet.RichStringTable.Count > 0 ? sheet.RichStringTable : null,
@@ -708,6 +709,9 @@ internal static class WorkbookSaver
         return written;
     }
 
+    private static bool IsName(Workbook workbook, Worksheet? scope, string word) =>
+        workbook.Names.Resolve(word, scope) is not null || workbook.LocateTable(word) is not null;
+
     private static SearchValues<string>? TableNamesOf(Workbook workbook)
     {
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -748,6 +752,7 @@ internal static class WorkbookSaver
             }
 
             string refersTo = tableNames is null ? name.RefersTo : SpellTables(name.RefersTo, workbook, name.Scope, tableNames);
+            refersTo = FutureFunctions.QualifyAll(refersTo, word => IsName(workbook, name.Scope, word))!;
             writer.AddDefinedName(name.Name, refersTo, scopeIndex, name.IsHidden, name.Markup);
         }
     }

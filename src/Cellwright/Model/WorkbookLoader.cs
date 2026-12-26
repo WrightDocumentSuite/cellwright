@@ -150,6 +150,7 @@ internal static class WorkbookLoader
             ReconcileThreadedComments(workbook, placeholders, Warn);
             await LoadCellMetadataAsync(workbook, reader, Warn, cancellationToken).ConfigureAwait(false);
             LoadDefinedNames(workbook, reader.DefinedNames, Warn);
+            KeepFunctionsApartFromTables(workbook);
             workbook.ExternalBooks = await ExternalBookLoader.LoadAsync(reader, Warn, cancellationToken).ConfigureAwait(false);
 
             if (preserve)
@@ -749,6 +750,24 @@ internal static class WorkbookLoader
             defined.IsHidden = info.IsHidden;
             defined.Markup = info.Attributes;
         }
+    }
+
+    /// <summary>
+    /// Puts the prefix back on functions that share their name with a table. The tables of a file
+    /// are known only after its formulas, and by then <c>BYROW(A1:C9,Count)</c> would read as the
+    /// table <c>Count</c>.
+    /// </summary>
+    private static void KeepFunctionsApartFromTables(Workbook workbook)
+    {
+        if (!workbook.Sheets.Any(static sheet => sheet.Tables.Any(static table => FormulaLocals.IsFunction(table.DisplayName ?? table.Name))))
+            return;
+
+        Func<string?, string?> respell = formula =>
+            formula is null ? null : FormulaLocals.QualifyFunctions(formula, word => workbook.LocateTable(word) is not null);
+        foreach (Worksheet sheet in workbook.Sheets)
+            sheet.RewriteFormulas(respell);
+        foreach (DefinedName name in workbook.Names)
+            name.RefersTo = respell(name.RefersTo)!;
     }
 
     /// <summary>Adds a sheet, repairing invalid or duplicate names instead of failing the load.</summary>

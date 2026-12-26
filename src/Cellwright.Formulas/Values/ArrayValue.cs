@@ -20,12 +20,12 @@ internal sealed class ArrayValue
     /// <summary>Largest array the engine will materialize, guarding against runaway formulas.</summary>
     public const int MaxCells = 4_000_000;
 
-    public ArrayValue(int rows, int columns, CellValue[] values, ReferenceValue?[]? references = null)
+    public ArrayValue(int rows, int columns, CellValue[] values, object?[]? referents = null)
     {
         Rows = FullRows = rows;
         Columns = FullColumns = columns;
         Values = values;
-        References = references;
+        Referents = referents;
     }
 
     public int Rows { get; }
@@ -35,11 +35,12 @@ internal sealed class ArrayValue
     public CellValue[] Values { get; }
 
     /// <summary>
-    /// The ranges the elements stand for, when <c>OFFSET</c> or <c>INDIRECT</c> was given several
-    /// positions at once. As a value such an element is <c>#VALUE!</c>; only what works with
-    /// ranges can make something of it.
+    /// What the elements stand for that have no value of their own. That is a
+    /// <see cref="ReferenceValue"/> when <c>OFFSET</c> or <c>INDIRECT</c> was given several positions
+    /// at once, and a <see cref="LambdaValue"/> in <c>HSTACK(SUM,MAX)</c>. As a value such an element
+    /// is <c>#VALUE!</c>; only what works with ranges or calls functions can make something of it.
     /// </summary>
-    public ReferenceValue?[]? References { get; }
+    public object?[]? Referents { get; }
 
     /// <summary>How many rows there are with all those the last one stands for.</summary>
     public int FullRows { get; init; }
@@ -87,6 +88,25 @@ internal sealed class ArrayValue
 
     /// <summary>Wraps a single value as a one-by-one array.</summary>
     public static ArrayValue Single(CellValue value) => new(1, 1, [value]);
+
+    /// <summary>Wraps a function as a one-by-one array.</summary>
+    public static ArrayValue Single(LambdaValue lambda) => new(1, 1, [CellValue.Error(ExcelError.Value)], [lambda]);
+
+    /// <summary>The array as cells show it, for which there is no way to show a function.</summary>
+    public ArrayValue ToShow()
+    {
+        if (Referents is null || !Array.Exists(Referents, static referent => referent is LambdaValue))
+            return this;
+
+        var values = (CellValue[])Values.Clone();
+        for (int i = 0; i < values.Length; i++)
+        {
+            if (Referents[i] is LambdaValue)
+                values[i] = CellValue.Error(ExcelError.Calc);
+        }
+
+        return new ArrayValue(Rows, Columns, values, Referents) { FullRows = FullRows, FullColumns = FullColumns };
+    }
 
     /// <summary>The values read from a reference, with a note of how much of it was left out.</summary>
     public ArrayValue CutFrom(ReferenceValue reference) =>
@@ -137,19 +157,19 @@ internal sealed class ArrayValue
         int rows, int columns, Func<int, int, (int Row, int Column)> from, int fullRows, int fullColumns)
     {
         var values = new CellValue[rows * columns];
-        ReferenceValue?[]? references = References is null ? null : new ReferenceValue?[values.Length];
+        object?[]? referents = Referents is null ? null : new object?[values.Length];
         for (int row = 0, at = 0; row < rows; row++)
         {
             for (int column = 0; column < columns; column++, at++)
             {
                 (int sourceRow, int sourceColumn) = from(row, column);
                 values[at] = At(sourceRow, sourceColumn);
-                if (references is not null)
-                    references[at] = References![IndexOf(sourceRow, sourceColumn)];
+                if (referents is not null)
+                    referents[at] = Referents![IndexOf(sourceRow, sourceColumn)];
             }
         }
 
-        return new ArrayValue(rows, columns, values, references) { FullRows = fullRows, FullColumns = fullColumns };
+        return new ArrayValue(rows, columns, values, referents) { FullRows = fullRows, FullColumns = fullColumns };
     }
 
     /// <summary>Puts together an array from elements of several others.</summary>
@@ -160,28 +180,27 @@ internal sealed class ArrayValue
     /// <param name="fullRows">How many rows there are with those the last one stands for.</param>
     /// <param name="fullColumns">How many columns there are with those the last one stands for.</param>
     public static ArrayValue Compose(
-        int rows, int columns, Func<int, int, ElementSource> from, CellValue otherwise, int fullRows, int fullColumns)
+        int rows, int columns, Func<int, int, ElementSource> from, FormulaValue otherwise, int fullRows, int fullColumns)
     {
         var values = new CellValue[rows * columns];
-        ReferenceValue?[]? references = null;
+        object?[]? referents = null;
+        ArrayValue rest = otherwise.IsLambda ? Single(otherwise.AsLambda) : Single(otherwise.AsScalar);
         for (int row = 0, at = 0; row < rows; row++)
         {
             for (int column = 0; column < columns; column++, at++)
             {
                 ElementSource source = from(row, column);
-                if (source.Array is not { } array)
-                {
-                    values[at] = otherwise;
-                    continue;
-                }
+                if (source.Array is null)
+                    source = new ElementSource(rest, 0, 0);
 
+                ArrayValue array = source.Array!;
                 values[at] = array.At(source.Row, source.Column);
-                if (array.References is not null)
-                    (references ??= new ReferenceValue?[values.Length])[at] = array.References[array.IndexOf(source.Row, source.Column)];
+                if (array.Referents is not null)
+                    (referents ??= new object?[values.Length])[at] = array.Referents[array.IndexOf(source.Row, source.Column)];
             }
         }
 
-        return new ArrayValue(rows, columns, values, references) { FullRows = fullRows, FullColumns = fullColumns };
+        return new ArrayValue(rows, columns, values, referents) { FullRows = fullRows, FullColumns = fullColumns };
     }
 
     /// <summary>The value at a position, which may be one the last row stands for.</summary>
@@ -212,8 +231,21 @@ internal sealed class ArrayValue
         : CellValue.Error(ExcelError.NotAvailable);
 
     /// <summary>The range an element stands for, reused along a single row or column as in <see cref="Broadcast"/>.</summary>
-    public ReferenceValue? ReferenceAt(int row, int column) =>
-        References is not null && TryRepeat(ref row, ref column) ? References[IndexOf(row, column)] : null;
+    public ReferenceValue? ReferenceAt(int row, int column) => ReferentAt(row, column) as ReferenceValue;
+
+    /// <summary>The function an element is, reused as in <see cref="Broadcast"/>.</summary>
+    public LambdaValue? LambdaAt(int row, int column) => ReferentAt(row, column) as LambdaValue;
+
+    /// <summary>An element for what it is: a value, a range or a function.</summary>
+    public FormulaValue ElementAt(int row, int column) => ReferentAt(row, column) switch
+    {
+        ReferenceValue range => FormulaValue.Reference(range),
+        LambdaValue lambda => FormulaValue.Lambda(lambda),
+        _ => FormulaValue.Scalar(Broadcast(row, column)),
+    };
+
+    private object? ReferentAt(int row, int column) =>
+        Referents is not null && TryRepeat(ref row, ref column) ? Referents[IndexOf(row, column)] : null;
 
     private bool TryRepeat(ref int row, ref int column)
     {

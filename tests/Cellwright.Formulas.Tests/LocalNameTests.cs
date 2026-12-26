@@ -156,8 +156,9 @@ public sealed class LocalNameTests
     [Fact]
     public void EveryFunctionOfTheEngineIsAWorksheetFunctionToTheCore()
     {
-        // _FV is what a file writes for A1.Field; nobody can call it by that name.
-        string[] missing = [.. FunctionRegistry.Names.Where(static name => name != "_FV" && !WorksheetFunctions.Contains(name))];
+        // _FV is what a file writes for A1.Field, and _TRO_ALL for A1.:.B9; nobody can call them by these names.
+        string[] missing = [.. FunctionRegistry.Names.Where(static name =>
+            name != "_FV" && RangeTrims.Of(name) == RangeTrim.None && !WorksheetFunctions.Contains(name))];
         Assert.True(missing.Length == 0, string.Join(", ", missing));
     }
 

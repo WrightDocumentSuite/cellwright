@@ -1,4 +1,5 @@
 using Cellwright.Formulas.Parsing;
+using Cellwright.Formulas.Patterns;
 
 namespace Cellwright.Formulas;
 
@@ -90,6 +91,9 @@ internal sealed class EvalContext
     /// inside them.
     /// </summary>
     public RangeCache Ranges { get; } = new();
+
+    /// <summary>Regular expressions already read. They are the same whichever workbook they are for.</summary>
+    public PatternCache Patterns { get; } = new();
 
     /// <summary>How deep defined-name resolution currently is; bounded to stop name cycles.</summary>
     public int NameDepth { get; set; }
@@ -187,7 +191,14 @@ internal sealed class EvalContext
         if (LambdaDepth >= MaxLambdaDepth)
             return FormulaValue.Error(ExcelError.Number);
 
-        int parameters = lambda.Definition.Parameters.Length;
+        if (lambda.Closure is not { } closure)
+        {
+            return lambda.Takes(args.Length)
+                ? Evaluator.Invoke(lambda.Function!, args.ToArray(), this)
+                : FormulaValue.Error(ExcelError.Value);
+        }
+
+        int parameters = closure.Definition.Parameters.Length;
         if (args.Length > parameters || (args.Length == 0 && parameters > 0))
             return FormulaValue.Error(ExcelError.Value);
 
@@ -195,7 +206,7 @@ internal sealed class EvalContext
         Evaluator evaluator = _spareEvaluators.Count > 0 ? _spareEvaluators.Pop() : new Evaluator();
         try
         {
-            return evaluator.EvaluateLambda(lambda, args, this);
+            return evaluator.EvaluateLambda(closure, args, this);
         }
         finally
         {

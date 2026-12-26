@@ -23,3 +23,6 @@
 # Native Windows launchers, when present, keep their conventional endings.
 *.cmd         text eol=crlf
 *.bat         text eol=crlf
+
+# Packed tables.
+*.bin         binary

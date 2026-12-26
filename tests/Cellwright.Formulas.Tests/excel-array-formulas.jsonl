@@ -1689,7 +1689,7 @@
 {"formula": "XLOOKUP(3,M1:M5,A1:A5,,-1)", "now": 3, "dynamic": false, "before": 3, "array": 3}
 {"formula": "XLOOKUP(\"x\",M1:M5,A1:A5)", "now": 5, "dynamic": false, "before": 5, "array": 5}
 {"formula": "XLOOKUP(2,A1:A5,C1:C5,,5)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
-{"formula": "XLOOKUP(2,A1:A5,C1:C5,,3)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
+{"formula": "XLOOKUP(2,A1:A5,C1:C5,,3)", "now": 20, "dynamic": false, "before": 20, "array": 20}
 {"formula": "XLOOKUP(2,A1:A5,C1:C5,,0,3)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "XLOOKUP(2,A1:A5,C1:C5,,0,0)", "now": "#VALUE!", "dynamic": false, "before": "#VALUE!", "array": "#VALUE!"}
 {"formula": "XLOOKUP(2,A1:A5,C1:C5,,,)", "now": 20, "dynamic": false, "before": 20, "array": 20}

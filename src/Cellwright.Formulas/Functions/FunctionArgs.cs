@@ -28,6 +28,10 @@ internal ref struct ArgumentValues
                 _array = value.AsArray.Counted();
                 _source = Source.Array;
                 break;
+            case FormulaValueKind.Lambda:
+                _scalar = CellValue.Error(ExcelError.Value);
+                _source = Source.Scalar;
+                break;
             default:
                 _scalar = value.AsScalar;
                 _source = Source.Scalar;

@@ -78,6 +78,15 @@ internal static class FunctionRegistry
         return SpanLookup.TryGetValue(name, out FunctionDefinition? definition) ? definition : null;
     }
 
+    /// <summary>
+    /// The function a word stands for that is not followed by a bracket: <c>SUM</c>, or
+    /// <c>_xleta.SUM</c> as a file spells it. Names and variables come before that.
+    /// </summary>
+    public static FunctionDefinition? ResolveNamed(ReadOnlySpan<char> word) =>
+        SpanLookup.TryGetValue(FormulaLocals.WithoutPrefix(word, FormulaLocals.FunctionPrefix), out FunctionDefinition? definition)
+            ? definition
+            : null;
+
     private static FrozenDictionary<string, FunctionDefinition> Build()
     {
         var builder = new FunctionRegistryBuilder();
@@ -91,6 +100,8 @@ internal static class FunctionRegistry
         CharacterCodes.Register(builder);
         CharacterWidthFunctions.Register(builder);
         TextSplitFunctions.Register(builder);
+        PatternFunctions.Register(builder);
+        GroupingFunctions.Register(builder);
         NumberTextFunctions.Register(builder);
         NumberWordFunctions.Register(builder);
         XmlFunctions.Register(builder);

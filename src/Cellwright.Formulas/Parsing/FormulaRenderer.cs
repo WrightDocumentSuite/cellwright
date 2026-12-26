@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 namespace Cellwright.Formulas.Parsing;
@@ -155,7 +156,19 @@ internal static class FormulaRenderer
     {
         int argCount = instruction.ArgCount;
         var builder = new StringBuilder();
-        builder.Append(program.FunctionNames[instruction.Operand]).Append('(');
+        string name = program.FunctionNames[instruction.Operand];
+        if (RangeTrims.Of(name) is not RangeTrim.None and var trim)
+        {
+            if (TryRenderTrim(trim, stack[^1].Text, out string? range))
+            {
+                stack[^1] = new Fragment(range, RenderPrecedence.Atom);
+                return;
+            }
+
+            builder.Append(FutureFunctions.Prefix);
+        }
+
+        builder.Append(name).Append('(');
         int first = stack.Count - argCount;
         for (int i = 0; i < argCount; i++)
         {
@@ -167,6 +180,26 @@ internal static class FormulaRenderer
         stack.RemoveRange(first, argCount);
         builder.Append(')');
         Push(stack, builder.ToString());
+    }
+
+    /// <summary>
+    /// Writes a range without its empty edges with the operator, which has to stand between the two
+    /// parts of one. Of anything else that a file may hold there the function is left.
+    /// </summary>
+    private static bool TryRenderTrim(RangeTrim trim, string operand, [NotNullWhen(true)] out string? text)
+    {
+        text = operand == ExcelError.Reference.ToText() ? operand : null;
+        int position = 0;
+        if (text is null && FormulaText.TryScanReference(operand, ref position, out FormulaText.ReferenceToken token) &&
+            position == operand.Length && token is { SheetSpanEnd: null, End.Kind: not RefPartKind.None, Trim: RangeTrim.None })
+        {
+            token.Trim = trim;
+            var typed = new StringBuilder();
+            token.AppendTo(typed);
+            text = typed.ToString();
+        }
+
+        return text is not null;
     }
 
     private static void RenderUnary(List<Fragment> stack, string op, bool prefix)

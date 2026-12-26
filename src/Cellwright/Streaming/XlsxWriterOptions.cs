@@ -104,6 +104,13 @@ public sealed record SheetOptions
     /// </summary>
     public IReadOnlyDictionary<CellRef, RangeRef>? ArrayFormulaRanges { get; init; }
 
+    /// <summary>
+    /// Whether a word is a name or a table for the formulas of the sheet, which tells the function
+    /// in <c>LET(f,SUM,f(1,2))</c> from a name. Someone who writes row by row may add names later,
+    /// so <see langword="null"/> here means that nobody can say.
+    /// </summary>
+    internal Func<string, bool>? IsName { get; init; }
+
     /// <summary>Attributes of cells' formula elements the model does not represent, keyed by cell.</summary>
     internal IReadOnlyDictionary<CellRef, FormulaMarkup>? FormulaMarkup { get; init; }
 

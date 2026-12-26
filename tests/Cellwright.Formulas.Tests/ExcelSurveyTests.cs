@@ -173,7 +173,7 @@ public sealed class ExcelSurveyTests
                 failures.Add($"{formula}: expected {expected}, got {actual} (Excel: {excel})");
         }
 
-        Assert.True(agreed >= 120, $"Only {agreed} formulas are expected to agree with Excel; the survey file looks wrong.");
+        Assert.True(agreed >= 281, $"Only {agreed} formulas are expected to agree with Excel; the survey file looks wrong.");
         Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 

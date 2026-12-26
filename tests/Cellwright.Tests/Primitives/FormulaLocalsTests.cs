@@ -15,9 +15,9 @@ public sealed class FormulaLocalsTests
     public void TheFileSpellsEveryFormulaAsExcelDoes()
     {
         IReadOnlyList<FormulaSpellingSurvey.Answer> answers = FormulaSpellingSurvey.Read();
-        Assert.True(answers.Count > 380, $"Only {answers.Count} answers were read; the survey file looks wrong.");
+        Assert.True(answers.Count > 505, $"Only {answers.Count} answers were read; the survey file looks wrong.");
 
-        AssertAll(answers, static answer => (Unquoted(answer.File), FutureFunctions.QualifyAll(answer.Formula)));
+        AssertAll(answers, static answer => (Unquoted(answer.File), FutureFunctions.QualifyAll(answer.Formula, IsNameOfTheSurvey)));
     }
 
     /// <summary>
@@ -29,10 +29,13 @@ public sealed class FormulaLocalsTests
     {
         IReadOnlyList<FormulaSpellingSurvey.Answer> answers =
             [.. FormulaSpellingSurvey.Read().Where(static answer => !SpillsSomethingOtherThanACell(answer.File))];
-        Assert.True(answers.Count > 370, $"Only {answers.Count} answers are left to compare.");
+        Assert.True(answers.Count > 490, $"Only {answers.Count} answers are left to compare.");
 
-        AssertAll(answers, static answer => (answer.Formula, FutureFunctions.UnqualifyAll(Unquoted(answer.File))));
+        AssertAll(answers, static answer => (answer.Formula, FutureFunctions.UnqualifyAll(Unquoted(answer.File), IsNameOfTheSurvey)));
     }
+
+    /// <summary>Whether a word is a name or a table of the workbook: any other can be a function passed on.</summary>
+    private static bool IsNameOfTheSurvey(string word) => word is "Rate" or "Sales";
 
     [Fact]
     public void ReadingAndWritingLeadsBackToTheSameFile()

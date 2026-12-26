@@ -550,7 +550,7 @@ public sealed class XlsxSheetWriter : IAsyncDisposable
             return;
 
         ConditionalFormatWriter.Write(
-            _xml, rules, styleIds, markup?.ExtensionConditionalFormatPriorities);
+            _xml, rules, styleIds, markup?.ExtensionConditionalFormatPriorities, _options.IsName);
     }
 
     /// <summary>
@@ -667,7 +667,7 @@ public sealed class XlsxSheetWriter : IAsyncDisposable
         if (formula is null)
             return;
         _xml.WriteRaw(open);
-        _xml.WriteText(FutureFunctions.QualifyAll(formula)!);
+        _xml.WriteText(FutureFunctions.QualifyAll(formula, _options.IsName)!);
         _xml.WriteRaw(close);
     }
 
@@ -950,7 +950,7 @@ public sealed class XlsxSheetWriter : IAsyncDisposable
 
         // A function the standard never listed has to be spelled _xlfn.NAME here, or Excel
         // reads the file back as #NAME? even though it implements the function.
-        _xml.WriteText(FutureFunctions.QualifyAll(formula) ?? "");
+        _xml.WriteText(FutureFunctions.QualifyAll(formula, _options.IsName) ?? "");
         _xml.WriteRaw("</f>"u8);
     }
 

@@ -56,8 +56,19 @@ internal static class Operators
     {
         FormulaValueKind.Scalar => value.AsScalar,
         FormulaValueKind.Reference => RangeReader.Intersect(value.AsReference, context),
-        FormulaValueKind.Lambda => CellValue.Error(ExcelError.Calc),
+        FormulaValueKind.Lambda => CellValue.Error(ExcelError.Value),
         _ => value.AsArray.Count > 0 ? value.AsArray.Values[0] : CellValue.Error(ExcelError.Value),
+    };
+
+    /// <summary>
+    /// What a cell makes of the result of a formula. A function is <c>#VALUE!</c> to whatever
+    /// computes with it, but a cell that is left with one shows <c>#CALC!</c>.
+    /// </summary>
+    public static FormulaValue ToShow(in FormulaValue value) => value.Kind switch
+    {
+        FormulaValueKind.Lambda => FormulaValue.Error(ExcelError.Calc),
+        FormulaValueKind.Array => FormulaValue.Array(value.AsArray.ToShow()),
+        _ => value,
     };
 
     private static CellValue Scalar(
@@ -303,7 +314,7 @@ internal static class Operators
         }
 
         return FormulaValue.Array(new ArrayValue(
-            source.Rows, source.Columns, values, code == OpCode.Plus ? source.References : null)
+            source.Rows, source.Columns, values, code == OpCode.Plus ? source.Referents : null)
         {
             FullRows = source.FullRows,
             FullColumns = source.FullColumns,
@@ -333,6 +344,10 @@ internal static class Operators
                 array = source?.Array.CutFrom(value.AsReference) ??
                     ArrayValue.Single(CellValue.Error(value.AsReference.ErrorAsValue));
                 return source is not null;
+
+            case FormulaValueKind.Lambda:
+                array = ArrayValue.Single(value.AsLambda);
+                return true;
 
             default:
                 array = ArrayValue.Single(Dereference(value, context));

@@ -81,7 +81,7 @@ internal sealed class PtgDecoder(XlsGlobals globals, IReadOnlyList<string> sheet
         }
 
         string? text = _writer.Finish();
-        return text is not null && _hasFileSpelling ? FutureFunctions.UnqualifyAll(text) : text;
+        return text is not null && _hasFileSpelling ? FutureFunctions.UnqualifyAll(text, IsName) : text;
     }
 
     /// <summary>Handles the tokens below 0x20: operators, literals and the control hints.</summary>
@@ -356,6 +356,12 @@ internal sealed class PtgDecoder(XlsGlobals globals, IReadOnlyList<string> sheet
 
     private static string? Name(ExcelTable table, int index) =>
         (uint)index < (uint)table.Columns.Count ? FormulaText.EscapeColumn(table.Columns[index]) : null;
+
+    /// <summary>Whether a word is a name or a table of the workbook.</summary>
+    private bool IsName(string word) =>
+        globals.Names.Exists(name =>
+            name.Name.Equals(word, StringComparison.OrdinalIgnoreCase) && !DefinedNameLoader.IsPlaceholder(name)) ||
+        Tables.Values.Any(table => (table.DisplayName ?? table.Name).Equals(word, StringComparison.OrdinalIgnoreCase));
 
     private string? NameAt(int oneBasedIndex)
     {

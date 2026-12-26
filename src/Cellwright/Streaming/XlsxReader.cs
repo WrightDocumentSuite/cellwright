@@ -20,6 +20,12 @@ public sealed partial class XlsxReader : IAsyncDisposable
     private readonly List<string> _sheetParts = [];
     private readonly List<string> _sheetRelationshipIds = [];
     private readonly List<DefinedNameInfo> _definedNames = [];
+
+    /// <summary>
+    /// The names of the workbook, whatever they are limited to. Next to one that is called like a
+    /// function the prefix has to stay on the function.
+    /// </summary>
+    private readonly HashSet<string> _nameWords = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _relationshipTypes = new(StringComparer.Ordinal);
     private readonly List<ForeignSheet> _foreignSheets = [];
     private readonly Dictionary<int, int> _sheetPositions = [];
@@ -343,6 +349,8 @@ public sealed partial class XlsxReader : IAsyncDisposable
             _markup.AfterCalculationProperties = trailing?.ToString();
         }
 
+        RespellDefinedNames();
+
         // A workbook of nothing but chart sheets is valid, and the model simply has no grid to
         // show for it; only a workbook with no tabs at all is broken.
         if (_sheets.Count == 0 && _foreignSheets.Count == 0)
@@ -401,10 +409,21 @@ public sealed partial class XlsxReader : IAsyncDisposable
         }
 
         _definedNames.Add(
-            new DefinedNameInfo(name, FutureFunctions.UnqualifyAll(refersTo)!, scopeIndex, hidden)
+            new DefinedNameInfo(name, refersTo, scopeIndex, hidden)
             {
                 Attributes = attributes,
             });
+        _nameWords.Add(name);
+    }
+
+    /// <summary>Respells what the names refer to, which takes knowing all of them.</summary>
+    private void RespellDefinedNames()
+    {
+        for (int i = 0; i < _definedNames.Count; i++)
+        {
+            DefinedNameInfo name = _definedNames[i];
+            _definedNames[i] = name with { RefersTo = FutureFunctions.UnqualifyAll(name.RefersTo, _nameWords.Contains)! };
+        }
     }
 
     private void AddSheet(XmlReader xml, Dictionary<string, string> relationshipTargets)

@@ -20,6 +20,9 @@ internal ref struct FormulaParser
     private readonly List<LocalBinding> _bindings;
     private FormulaLexer _lexer;
     private FormulaToken _current;
+
+    /// <summary>Where the formula names functions without calling them, once that was asked for.</summary>
+    private HashSet<int>? _namedFunctions;
     private int _depth;
 
     /// <summary>
@@ -257,7 +260,7 @@ internal ref struct FormulaParser
             if (TryEmitLocal(name))
                 return;
 
-            _builder.EmitName(name);
+            _builder.EmitName(name, FunctionRegistry.ResolveNamed(name) is { } named && IsNamedAt(nameStart, name) ? named : null);
             return;
         }
 
@@ -291,6 +294,14 @@ internal ref struct FormulaParser
 
         _builder.EmitCall(definition, name, argCount);
     }
+
+    /// <summary>
+    /// Whether a word stands for the function of that name rather than for a name that is missing:
+    /// it says so by its prefix, or it stands where a function is of use.
+    /// </summary>
+    private bool IsNamedAt(int start, string word) =>
+        word.StartsWith(FormulaLocals.FunctionPrefix, StringComparison.OrdinalIgnoreCase) ||
+        (_namedFunctions ??= FormulaLocals.FindFunctions(_text)).Contains(start);
 
     /// <summary>
     /// Parses <c>LET(name, value, …, calculation)</c>. The names are not expressions, so this
@@ -579,6 +590,13 @@ internal ref struct FormulaParser
             sheetId, sheetNameIndex, start, end, spanSheetId, spanSheetNameIndex, externalBook,
             externalBook > 0 ? sheetName : null, externalBook > 0 ? spanEnd : null,
             IsSpilled: _lexer.SpilledReference));
+
+        // A1:.C9 is the range A1:C9 handed to a function, which is also how a file spells it.
+        if (_lexer.Trim != RangeTrim.None)
+        {
+            string function = _lexer.Trim.ToFunction();
+            _builder.EmitCall(FunctionRegistry.Resolve(function), function, 1);
+        }
     }
 
     /// <summary>

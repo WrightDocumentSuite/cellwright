@@ -240,7 +240,7 @@ internal sealed class CalculationEngine
 
         BeginAdHocPass();
         _context.MoveTo(sheet, cell);
-        FormulaValue value = _evaluator.Evaluate(program, _context);
+        FormulaValue value = Operators.ToShow(_evaluator.Evaluate(program, _context));
         return Operators.Dereference(Evaluator.FirstOf(value), _context);
     }
 
@@ -258,11 +258,11 @@ internal sealed class CalculationEngine
 
         BeginAdHocPass();
         _context.MoveTo(sheet, target);
-        FormulaValue value = _evaluator.Evaluate(
+        FormulaValue value = Operators.ToShow(_evaluator.Evaluate(
             program,
             _context,
             rowDelta: target.Row - source.Row,
-            columnDelta: target.Column - source.Column);
+            columnDelta: target.Column - source.Column));
         return Operators.Dereference(Evaluator.FirstOf(value), _context);
     }
 
@@ -294,7 +294,7 @@ internal sealed class CalculationEngine
         _blockedSpills.Remove(entry);
         FormulaReading reading = entry.Reading;
         _context.MoveTo(entry.Sheet, entry.Cell, reading, entry.ArrayRange);
-        FormulaValue value = _evaluator.Evaluate(entry.Program, _context);
+        FormulaValue value = Operators.ToShow(_evaluator.Evaluate(entry.Program, _context));
 
         // A formula is a dynamic array when the file said so, or when it only means the same in
         // Excel if stored as one: it returned an array, or went on with several values in a place

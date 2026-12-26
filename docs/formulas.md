@@ -142,6 +142,102 @@ What to look out for:
   `SUM((A:A="")*1)` is over a million. A result as long as the sheet fits only into row 1. It is
   shown there down to the last row in use, without a million cells after it.
 
+## Functions passed by name
+
+```csharp
+sheet.Cell("F1").SetFormula("BYROW(A1:C9,SUM)");             // the same as LAMBDA(r,SUM(r))
+sheet.Cell("G1").SetFormula("LET(f,MAX,f(A1:C9))");
+sheet.Cell("H1").SetFormula("GROUPBY(A1:A9,C1:C9,HSTACK(SUM,COUNT))");
+```
+
+A word is a function where one is of use: as the last argument of `BYROW`, `BYCOL`, `MAP`, `REDUCE`,
+`SCAN` and `MAKEARRAY`, as the function of `GROUPBY` and `PIVOTBY`, as a value in `LET`, and handed to a
+`LAMBDA` or a name. It may stand inside of `HSTACK`, `VSTACK`, `IF` and `CHOOSE` there. A name or a
+table of the workbook with the same letters comes first. Anywhere else the word is a name, and
+`#NAME?` if there is none. `_xleta.SUM` means the function wherever it stands. That is also how to
+pass `LOG10`, which would be a cell. A [streaming writer](streaming.md) does not know the names of the
+workbook yet, so it leaves a word in `LET` or behind a `LAMBDA` alone: write `LET(f,_xleta.MAX,…)` there.
+
+A cell cannot show a function. One that is left as the result is `#CALC!`.
+
+## Trimmed ranges
+
+A point beside the colon leaves out the empty rows and columns at that end: `A1:.C99` those below and
+to the right, `A1.:C99` those above and to the left, `A1.:.C99` both. `SUM(A:.A)` works on whole
+columns. `TRIMRANGE(A1:C99,3,0)` says rows and columns apart. The result is a reference, so `ROW`,
+`OFFSET` and `SUMIF` take it, and it moves with inserted rows like any other.
+
+Empty is a cell with nothing in it. One with a formula that shows `""` is not. A range with nothing
+in it is `#REF!`. The points belong to the range as it is written: `INDEX(…):.C99` is refused, as in
+Excel.
+
+## Tables by group
+
+```csharp
+sheet.Cell("F1").SetFormula("GROUPBY(A1:B99,D1:D99,SUM,3,2)");             // headings, subtotals
+sheet.Cell("K1").SetFormula("PIVOTBY(A1:A99,B1:B99,D1:D99,PERCENTOF,,,,,,,1)");
+```
+
+`GROUPBY` and `PIVOTBY` follow Excel in all their arguments: 3,048 calls were compared, over
+a thousand of them with data and arguments drawn at random. What Microsoft's description leaves out:
+
+- **Headings** are found by the first column of values when the argument is left out: its first cell
+  is a text and no other is. A column of texts has none. One that is mixed in any other way is
+  `#VALUE!`. Headings found like this are shown only beside those of several functions, as in
+  `HSTACK(SUM,COUNT)`; otherwise ask for them with 3.
+- **Groups are equal** as `=` has it, so `North` and `NORTH` are one. The label is the one that comes
+  first. Blank keys come last.
+- **A sort by a column of values** goes by the total of the group. The number is the place among the
+  columns of keys and values together, negative for the other direction. It also brings the subtotals
+  of every level with it, unless the argument for totals says how many there should be. With
+  `field_relationship` 1 groups with equal totals are not in alphabetical order: the first part of
+  every group comes first, then the second ones.
+- **A filter** may leave out the row of headings or have anything there, its own heading as well:
+  `GROUPBY(A1:A9,B1:B9,SUM,3,,,C1:C9)`. Elsewhere a text or an error is `#VALUE!`.
+- **`LAMBDA(a,b,…)`** gets the values of the group in `a` and those it is compared to in `b`: all of
+  them in `GROUPBY`, and in `PIVOTBY` the column, the row, everything, or the group above in either
+  direction, as the last argument says. `PERCENTOF` is such a function.
+- **Several columns of values and one function**: `PIVOTBY` leaves the columns of totals empty, as in
+  Excel, but sorts the rows by what belongs there. `HSTACK(SUM,SUM)` fills them.
+- **The words** are in English: `Total`, `Grand Total`, `Row Field 1`, `Value 1`, `CUSTOM` for a
+  `LAMBDA`, and the names of functions. Excel writes them in the language of its interface, so a
+  formula that looks for `"Total"` in the result finds it only in an English one.
+
+Whole columns cost what is in use. A hundred thousand rows take about a tenth of a second.
+
+## Regular expressions
+
+`REGEXTEST`, `REGEXEXTRACT` and `REGEXREPLACE`, and `XLOOKUP` and `XMATCH` with match mode 3, are PCRE2
+in Excel, version 10.46 by its answers. The expressions of .NET differ from it in what is a
+mistake, in what the classes contain and in what is matched. They have no recursion, no `\K`, no
+possessive quantifiers and no verbs such as `(*SKIP)`, and write `[[a-z]--[aeiou]]` in another way.
+So the engine has a matcher of its own that goes the way of PCRE2 step by step:
+
+```csharp
+sheet.Cell("B1").SetFormula("REGEXEXTRACT(A1,\"\\d{4}-\\d{2}\")");            // the first match
+sheet.Cell("B2").SetFormula("REGEXEXTRACT(A1,\"(\\w+)@(\\w+)\",2)");          // its groups, side by side
+sheet.Cell("B3").SetFormula("REGEXREPLACE(A1,\"(\\w+) (\\w+)\",\"\\U$2\\E $1\")"); // \U, \L, \u, \l
+sheet.Cell("B4").SetFormula("XLOOKUP(\"^INV-\\d+$\",A1:A99,B1:B99,,3)");
+```
+
+- Letters, digits and `\b` go by Unicode 16: `\w` finds `я`, and `\d` finds `٣`. `(?aD)` turns that off
+  for digits.
+- A line ends with CR, LF or both. Without `(?m)`, `^` is the start of the text and `$` its end, or
+  the place before a line end that closes it.
+- In the replacement `$1`, `${1}`, `$<name>` and `\1` are groups, `$0` and `$&` the match, `$_` the
+  whole text. `${1:+yes:no}` asks whether a group took part. A mistake in it is `#VALUE!`.
+- `REGEXEXTRACT` answers with text. `VALUE` makes a number of it.
+- **A search is given up** after a million steps from one place of the text, and the answer is
+  `#VALUE!`, as in Excel. The steps are counted as PCRE2 counts them, so it happens to the same
+  patterns and texts. This stops `(a+)+$`, but a pattern can stay just below the limit in every
+  place of a long text and take minutes. Where patterns come from strangers, pass a
+  `CancellationToken` to `Calculate`; the search looks at it all the time.
+
+The tables of Unicode are in `Patterns/UnicodeData.bin`. `eng/unicode/generate.py` makes the file out
+of the sources of PCRE2, whose terms are in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md). A newer
+version of Excel can bring a newer PCRE2 with it: compare
+[the pinned answers](#how-correctness-is-verified) before going along.
+
 ## 3-D ranges and other workbooks
 
 ```csharp
@@ -189,9 +285,10 @@ looks for a relative path in its own current folder, not in the folder of the fi
   in front and compute a different number. A formula read from a file keeps what the file said.
   One entered with `SetFormula` is marked where evaluation went on with several values in a place
   that takes one, or could have. The mark comes from the calculation: **call `Calculate()` before
-  saving**, or Excel reads the new formula the old way. All 120 formulas whose storage Excel was
-  asked about come out as Excel stores them. A formula that means the same either way, such as
-  `SUMPRODUCT(A1:A3*2)`, stays plain here where Excel marks it.
+  saving**, or Excel reads the new formula the old way. Of 282 formulas whose storage Excel was
+  asked about, 281 come out as Excel stores them. A formula that means the same either way, such as
+  `SUMPRODUCT(A1:A3*2)`, stays plain here where Excel marks it. `REGEXEXTRACT` is always marked, as in
+  Excel, since it can answer with several values.
 - **Text spilled from an array** is written inline (`t="str"`), not through the shared string
   table. Excel shows `#VALUE!` for a spilled cell holding a shared string until it recalculates.
 - **Errors newer than the file format** — `#SPILL!`, `#CALC!`, `#FIELD!`, `#CONNECT!`, `#BLOCKED!`,
@@ -219,6 +316,8 @@ looks for a relative path in its own current folder, not in the folder of the fi
   | `LET(x,A1,x+1)`, `LAMBDA(x,x+1)` | `_xlfn.LET(_xlpm.x,A1,_xlpm.x+1)`: each mention of a name is marked |
   | `LAMBDA(x,[y],…)` | `_xlop.y` where the optional parameter is declared, `_xlpm.y` where it is read |
   | `A1#` | `_xlfn.ANCHORARRAY(A1)` |
+  | `BYROW(A1:C3,SUM)` | `_xlfn.BYROW(A1:C3,_xleta.SUM)` |
+  | `A1:.A9`, `A1.:A9`, `A1.:.A9` | `_xlfn._TRO_TRAILING(A1:A9)`, `_xlfn._TRO_LEADING(A1:A9)`, `_xlfn._TRO_ALL(A1:A9)` |
   | `[@Qty]`, `Sales[@Qty]` | `[[#This Row],[Qty]]`, `Sales[[#This Row],[Qty]]` |
   | `Sales`, the table as a whole | `Sales[]` |
 
@@ -564,7 +663,7 @@ Digits after the fifteenth count as zeros, and seconds are rounded to millisecon
 255 characters is no number, blanks included, nor is one with an exponent above 307 or below −309.
 The digits of other scripts are not read; Excel reads some of them. Criteria take no currency: `COUNTIF(A1:A9,"$5")` looks for that text.
 
-## Registered functions (510)
+## Registered functions (520)
 
 The registry includes 354 of the 356 names in §18.17.7 ISO/IEC 29500, plus modern names
 and dynamic-array functions. The count includes functions that require external state.
@@ -578,14 +677,15 @@ pronunciation that are kept beside a Japanese text, and the model does not have 
   FLOOR.PRECISE, ISO.CEILING (=ECMA.CEILING), MROUND, PI, RAND, RANDBETWEEN, trigonometry with
   hyperbolic and inverse branches (SIN…ACOTH, SEC/CSC/COT), DEGREES, RADIANS, EVEN, ODD, FACT,
   FACTDOUBLE, COMBIN, COMBINA, PERMUT, PERMUTATIONA, MULTINOMIAL, SERIESSUM, GCD, LCM, SUMSQ,
-  SUMX2MY2, SUMX2PY2, SUMXMY2, BASE, DECIMAL.
+  SUMX2MY2, SUMX2PY2, SUMXMY2, BASE, DECIMAL, PERCENTOF.
 - **Matrix**: MMULT, MINVERSE, MDETERM, MUNIT.
 - **Logic & Lambda**: IF, IFS, IFERROR, IFNA, AND, OR, XOR, NOT, TRUE, FALSE, SWITCH, LET, LAMBDA,
   ISOMITTED, MAP, REDUCE, SCAN, MAKEARRAY, BYROW, BYCOL.
 - **Text**: CONCAT, CONCATENATE, TEXTJOIN, TEXTBEFORE, TEXTAFTER, TEXTSPLIT, LEN, LEFT, RIGHT,
   MID, TRIM, CLEAN, UPPER, LOWER, PROPER, SUBSTITUTE, REPLACE, FIND, SEARCH, REPT, EXACT, CHAR,
   CODE, UNICHAR, UNICODE, VALUE, NUMBERVALUE, T, TEXT, FIXED, DOLLAR, USDOLLAR, ROMAN (all five
-  forms), ARABIC, ARRAYTOTEXT, VALUETOTEXT, ENCODEURL, FILTERXML ([XML](#xml)), and the
+  forms), ARABIC, ARRAYTOTEXT, VALUETOTEXT, ENCODEURL, FILTERXML ([XML](#xml)),
+  REGEXTEST, REGEXEXTRACT, REGEXREPLACE ([regular expressions](#regular-expressions)), and the
   [functions of Thai and Japanese text](#thai-and-japanese) BAHTTEXT, NUMBERSTRING, ASC, DBCS. Byte doubles
   (`LEFTB` and kin) are synonyms of character-wise functions: in single-byte text they match
   Excel too.
@@ -630,7 +730,9 @@ pronunciation that are kept beside a Japanese text, and the model does not have 
 - **Database**: DSUM, DAVERAGE, DCOUNT, DCOUNTA, DMAX, DMIN, DPRODUCT, DGET, DSTDEV, DSTDEVP, DVAR,
   DVARP.
 - **Arrays**: SORT, SORTBY, FILTER, UNIQUE, SEQUENCE, RANDARRAY, TRANSPOSE, SINGLE (`@`), VSTACK,
-  HSTACK, TOCOL, TOROW, TAKE, DROP, CHOOSEROWS, CHOOSECOLS, WRAPROWS, WRAPCOLS, EXPAND.
+  HSTACK, TOCOL, TOROW, TAKE, DROP, CHOOSEROWS, CHOOSECOLS, WRAPROWS, WRAPCOLS, EXPAND,
+  [GROUPBY, PIVOTBY](#tables-by-group), [TRIMRANGE](#trimmed-ranges) and the three functions `_TRO_…`
+  that a file has for its points.
 - **Distributions**: NORM.DIST/INV, NORM.S.DIST/INV, LOGNORM.DIST/INV, T.DIST/.2T/.RT, T.INV/.2T,
   CHISQ.DIST/.RT, CHISQ.INV/.RT, F.DIST/.RT, F.INV/.RT, BETA.DIST/INV, GAMMA.DIST/INV, EXPON.DIST,
   WEIBULL.DIST, POISSON.DIST, BINOM.DIST, BINOM.DIST.RANGE, BINOM.INV, NEGBINOM.DIST, HYPGEOM.DIST, plus GAMMA,
@@ -848,20 +950,15 @@ Three things worth knowing if the engine is used on large workbooks:
 - **`#` works behind one cell**, `A1#` or `Other!A1#`. Behind a name, a variable or a function
   (`Rate#`, `LET(x,A1,SUM(x#))`, `OFFSET(A1,0,0)#`) the formula is saved correctly and Excel
   calculates it, but here it is `#NAME?`.
-- A function cannot be passed by its name: `BYROW(A1:C3,SUM)` is `#VALUE!`. Write
-  `BYROW(A1:C3,LAMBDA(r,SUM(r)))`.
 - **Functions of Excel the engine does not have** are kept and saved as they should be, and answer
   `#NAME?`:
-  - `GROUPBY`, `PIVOTBY`, `PERCENTOF`, `TRIMRANGE`, `REGEXTEST`, `REGEXEXTRACT`, `REGEXREPLACE`;
   - what asks a service or reads a file: `IMAGE`, `STOCKHISTORY`, `TRANSLATE`, `DETECTLANGUAGE`,
     `IMPORTTEXT`, `IMPORTCSV`, `COPILOT`, `PY`;
   - `PHONETIC`, and the functions of a Thai Excel other than `BAHTTEXT`: `THAIDIGIT`, `THAIYEAR` and
     the like.
 
-  Excel calculates them when it opens the workbook. A range trimmed by a point, `A1:.A9`, comes from
-  a file as `_xlfn._TRO_TRAILING(A1:A9)`, is saved as that, and is `#NAME?` as well.
-- The regular expressions of `XLOOKUP` and `XMATCH` (match mode 3) are `#VALUE!`. So is
-  `CELL("address")` without a reference: there is no active cell to ask about.
+  Excel calculates them when it opens the workbook.
+- `CELL("address")` without a reference is `#VALUE!`: there is no active cell to ask about.
 - `FORMULATEXT` shows an old formula without the `@` Excel would put into it.
 - No R1C1 input except in the text of `INDIRECT`.
 - **`INDIRECT` knows only English words** in a table reference, `Sales[#All]`, and `TRUE` or `FALSE`
@@ -916,6 +1013,14 @@ Where the answer is known to differ from Excel's:
 | `ROUNDUP(-107/13,12)` and `ROUND(287316825/1024,11)`, two of some 6,400 | one of two neighbouring numbers | the other one |
 | `FILTERXML` of an attribute with a line break in it | keeps the line break | a blank, by the rules of XML |
 | the micro sign and the Greek letter: `MATCH("µ",{"μ"},0)` | `#N/A` | 1 |
+| what `GROUPBY` and `PIVOTBY` write themselves: `INDEX(GROUPBY(A1:A9,B1:B9,SUM),9,1)` | `Total` in the language of the interface | `Total` |
+| `GROUPBY` with several columns of values and one function beside its name: `GROUPBY(A1:A9,B1:C9,HSTACK(SUM,"s"))` | the numbers of other groups, then empty cells | a row for each group and column |
+| the empty totals of `PIVOTBY` with several columns of values and one function | numbers of other cells in some of them, or `#VALUE!` for the whole table if a total is an error | empty |
+| `GROUPBY` with functions one below the other, `field_relationship` 1 and an order of the fields: `GROUPBY(A1:A9,B1:B9,VSTACK(SUM,MAX),,,-1,,1)` | the total of `MAX` stands at the other end of the table than that of `SUM` | both are where the argument for totals says |
+| a logical value to a regular expression: `REGEXTEST(TRUE,"TRUE")` | the word in the language of the interface | `TRUE` |
+| `REGEXREPLACE` with a result of more than 32,767 characters: `LEN(REGEXREPLACE(REPT("a",20000),"a","bb"))` | 40000; `#CALC!` from 65,536 on | `#CALC!` |
+| `CELL` passed by name: `MAP({"row","col"},CELL)` | 1, 1 | `#VALUE!` |
+| a function passed on while the workbook has a name of the same letters for a `LAMBDA`: `BYROW(A1:B9,Max)` | the function | the name, as anywhere else |
 | Hebrew and Hindi letters written with their marks apart, compared with `=` | the same as in one character | not the same |
 
 A workbook that iterates is compared against a cache that is one recalculation behind. `57535.xlsx`
@@ -970,9 +1075,18 @@ mismatch.
   | [excel-matrices](../tests/Cellwright.Formulas.Tests/excel-matrices.jsonl) | 368 elements of inverses and determinants, nearly singular matrices among them; 2 differ in the last digit |
   | [excel-indirect](../tests/Cellwright.Formulas.Tests/excel-indirect.jsonl) | 982 texts for `INDIRECT` in both notations; 26 differ, words of Excel's own language and `#` behind a name |
   | [excel-depreciation](../tests/Cellwright.Formulas.Tests/excel-depreciation.jsonl) | 234 assets under `AMORLINC` and `AMORDEGRC`, with the amounts of all their periods |
-  | [excel-dynamic-formulas](../tests/Cellwright.Formulas.Tests/excel-dynamic-formulas.jsonl) | which of 120 formulas the file marks as dynamic arrays |
+  | [excel-dynamic-formulas](../tests/Cellwright.Formulas.Tests/excel-dynamic-formulas.jsonl) | which of 282 formulas the file marks as dynamic arrays |
+  | [excel-grouping](../tests/Cellwright.Formulas.Tests/excel-grouping.jsonl) | 3,048 tables of `GROUPBY` and `PIVOTBY`; 71 differ, nearly all for the reasons above |
+  | [excel-regular-expressions](../tests/Cellwright.Formulas.Tests/excel-regular-expressions.jsonl) | 1,480 uses of regular expressions; 39 differ: results over 32,767 characters, `TRUE` as text, and patterns whose match ends before it begins |
+  | [excel-trimmed-references](../tests/Cellwright.Formulas.Tests/excel-trimmed-references.jsonl) | 475 ranges with points and calls of `TRIMRANGE`, half of them drawn at random; 3 differ |
+  | [excel-functions-as-values](../tests/Cellwright.Formulas.Tests/excel-functions-as-values.jsonl) | 419 formulas that pass functions by name, `PERCENTOF` among them; 16 differ |
   | [excel-index-survey](../tests/Cellwright.Formulas.Tests/excel-index-survey.jsonl) | 114 uses of `INDEX`: zero, omitted and single indexes, and what `SUMIF`, `ROW` or the range operator make of the result |
-  | [excel-formula-spelling](../tests/excel-formula-spelling.jsonl) | 406 formulas as they are typed and as the file spells them; for 180 the value too, and 15 of these differ |
+  | [excel-formula-spelling](../tests/excel-formula-spelling.jsonl) | 531 formulas as they are typed and as the file spells them; for 180 the value too, and 15 of these differ |
+
+  Regular expressions are held against PCRE2 itself as well:
+  [pcre2-answers](../tests/Cellwright.Formulas.Tests/pcre2-answers.jsonl) has some four thousand random
+  patterns, many with a limit of a few steps, so that both engines have to take the same ones. Before
+  that, almost three million such lines and the patterns of PCRE2's own tests gave the same answers.
 
   Another check runs over 878 workbooks others have saved with Excel to record its answers, 128,989
   formulas under East Asian settings. They are not part of the tests: many of their answers belong to

@@ -535,6 +535,9 @@ internal sealed class FormulaReadings
                 "OFFSET" => ExtentOfOffset(at, call.ArgCount),
                 "INDIRECT" => Extent.Range,
 
+                // Excel expects several cells of these even where one goes in.
+                _ when signature.IsModern => Extent.Range,
+
                 // Excel does not look any further here, although one value is all most of these return.
                 "CELL" or "IFS" or "SWITCH" => Extent.Array,
                 "IF" or "CHOOSE" or "IFERROR" or "IFNA" => handedOn,
@@ -572,6 +575,11 @@ internal sealed class FormulaReadings
             return Extent.One;
         }
 
+        /// <summary>
+        /// <c>OFFSET</c> is a single cell where both sizes are written as 1, whatever it starts from,
+        /// or where it starts from one and has no size. Excel does not look into a name here, and it
+        /// takes a function such as <c>TAKE</c> for several cells all the same.
+        /// </summary>
         private readonly Extent ExtentOfOffset(int at, int arguments)
         {
             Extent source = _extents[Argument(at, arguments, 0)];
@@ -582,7 +590,7 @@ internal sealed class FormulaReadings
                     return source | Extent.Range;
             }
 
-            return source;
+            return arguments < 5 || (source & Extent.Modern) != 0 ? source : source & Extent.Unknown;
         }
 
         /// <summary>
@@ -731,6 +739,11 @@ internal sealed class FormulaReadings
                 case OpCode.PushReference or OpCode.PushTableReference or OpCode.PushName or OpCode.PushLocal or
                     OpCode.Range or OpCode.Intersect or OpCode.Let or OpCode.Invoke:
                     return hasLevel && demand.Form is Form.Value or Form.Picked;
+
+                // No formula from before dynamic arrays has a range without its empty edges, so there
+                // was no way to compute with one that did not take a single value of it.
+                case OpCode.Call when SignatureOf(_program, instruction) is { Result: ResultKind.Reference, IsModern: true }:
+                    return demand.Form is Form.Value or Form.Picked;
 
                 case OpCode.Call:
                     return hasLevel && (SignatureOf(_program, instruction)?.Result ?? ResultKind.Reference) switch

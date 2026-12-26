@@ -400,14 +400,12 @@ internal static class FormulaText
             return false;
 
         RefPart end = default;
-        if (i < text.Length && text[i] == ':')
+        int afterJoint = i;
+        if (ReferenceScanner.TryScanJoint(text, ref afterJoint, out RangeTrim trim) &&
+            ReferenceScanner.TryScanPart(text, ref afterJoint, out RefPart second) && second.Kind == start.Kind)
         {
-            int afterColon = i + 1;
-            if (ReferenceScanner.TryScanPart(text, ref afterColon, out RefPart second) && second.Kind == start.Kind)
-            {
-                end = second;
-                i = afterColon;
-            }
+            end = second;
+            i = afterJoint;
         }
 
         if (start.Kind != RefPartKind.Cell && end.Kind == RefPartKind.None)
@@ -422,6 +420,7 @@ internal static class FormulaText
             ExternalBook = externalBook,
             Start = start,
             End = end,
+            Trim = end.Kind == RefPartKind.None ? RangeTrim.None : trim,
         };
         position = i;
         return true;
@@ -569,6 +568,9 @@ internal static class FormulaText
         /// <summary>Bottom-right part, or <see cref="RefPartKind.None"/> for a single cell.</summary>
         public RefPart End;
 
+        /// <summary>Which empty edges of the range are left out.</summary>
+        public RangeTrim Trim;
+
         /// <summary>Set by a rewriter when the reference no longer has a target.</summary>
         public bool IsBroken;
 
@@ -586,7 +588,7 @@ internal static class FormulaText
             builder.Append(Name);
             AppendPart(builder, Start);
             if (End.Kind != RefPartKind.None)
-                AppendPart(builder.Append(':'), End);
+                AppendPart(builder.Append(Trim.ToOperator()), End);
         }
 
         private static void AppendPart(StringBuilder builder, RefPart part)

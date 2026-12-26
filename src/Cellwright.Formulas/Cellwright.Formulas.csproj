@@ -11,7 +11,7 @@
     <RootNamespace>Cellwright.Formulas</RootNamespace>
     <IsPackable>true</IsPackable>
     <PackageId>Cellwright.Formulas</PackageId>
-    <Description>Formula engine for Cellwright: span-based parser into a compact RPN program, allocation-light stack-machine evaluator with Excel semantics, dependency-driven incremental recalculation and 510 worksheet functions. Zero reflection, Native AOT ready.</Description>
+    <Description>Formula engine for Cellwright: span-based parser into a compact RPN program, allocation-light stack-machine evaluator with Excel semantics, dependency-driven incremental recalculation and 520 worksheet functions. Zero reflection, Native AOT ready.</Description>
     <PackageTags>excel;xlsx;formula;calculation;spreadsheet;aot</PackageTags>
     <IsAotCompatible>true</IsAotCompatible>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -19,6 +19,13 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Cellwright\Cellwright.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- What Unicode says about every character, for regular expressions; made by eng/unicode/generate.py. -->
+    <EmbeddedResource Include="Patterns/UnicodeData.bin" LogicalName="Cellwright.Formulas.Patterns.UnicodeData.bin" />
+    <!-- The licences of PCRE2 and of the data ask to go along with a binary. -->
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>

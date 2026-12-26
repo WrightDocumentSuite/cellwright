@@ -40,7 +40,8 @@ internal sealed class NameTable(XlsWriteContext context)
         // Excel notes the later functions a workbook calls as names without a meaning. They come
         // back below as the formulas need them.
         List<DefinedName> names = [.. context.Workbook.Names.Where(static name =>
-            !name.Name.StartsWith(FutureFunctions.Prefix, StringComparison.OrdinalIgnoreCase))];
+            !name.Name.StartsWith(FutureFunctions.Prefix, StringComparison.OrdinalIgnoreCase) &&
+            !name.Name.StartsWith(FormulaLocals.FunctionPrefix, StringComparison.OrdinalIgnoreCase))];
         int before;
         do
         {
@@ -91,7 +92,10 @@ internal sealed class NameTable(XlsWriteContext context)
     /// <param name="sheet">The sheet of the formula, whose own names come first.</param>
     public Extent ExtentOf(string name, Worksheet? sheet)
     {
-        // What is no name is a table, and that stands for its data.
+        if (IsFunction(name, sheet))
+            return Extent.One;
+
+        // What else is no name is a table, and that stands for its data.
         if (context.Workbook.Names.Resolve(name, sheet) is not { } defined)
             return Extent.Range;
         if (_extents.TryGetValue(defined, out Extent extent))
@@ -111,6 +115,13 @@ internal sealed class NameTable(XlsWriteContext context)
 
         return _extents[defined] = extent;
     }
+
+    /// <summary>Whether a word is neither a name nor a table where it can also be a function.</summary>
+    /// <param name="word">The word as a formula has it.</param>
+    /// <param name="sheet">The sheet of the formula, whose own names come first.</param>
+    public bool IsFunction(string word, Worksheet? sheet) =>
+        word.StartsWith(FormulaLocals.FunctionPrefix, StringComparison.OrdinalIgnoreCase) ||
+        (context.Workbook.Names.Resolve(word, sheet) is null && context.Workbook.LocateTable(word) is null);
 
     /// <summary>The position of the name a later function is called by, added on first use.</summary>
     /// <param name="spelling">The name as a file has it, prefix included.</param>

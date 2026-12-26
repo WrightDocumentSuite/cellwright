@@ -1,3 +1,5 @@
+using Cellwright.Formulas.Patterns;
+
 namespace Cellwright.Formulas;
 
 /// <summary>
@@ -78,6 +80,34 @@ internal static class LookupSearch
         }
 
         return -1;
+    }
+
+    /// <summary>
+    /// The first value, or the last one, in which a regular expression matches anywhere. Numbers and
+    /// logicals are searched as the text they convert to, an empty cell as an empty text; errors are
+    /// passed over.
+    /// </summary>
+    /// <returns><see langword="false"/> if the search in one of the values was given up.</returns>
+    public static bool TryMatch(
+        in LookupLine line, Pattern pattern, bool backwards, ExcelDateSystem dateSystem,
+        CancellationToken cancellation, out int found)
+    {
+        found = -1;
+        for (int step = 0; step < line.Count; step++)
+        {
+            int at = line.PositionAt(step, backwards);
+            if (line[at].IsError)
+                continue;
+
+            MatchOutcome outcome = pattern.Search(Coercion.ToText(line[at], dateSystem), cancellation).FindNext();
+            if (outcome == MatchOutcome.NotFound)
+                continue;
+            if (outcome == MatchOutcome.Found)
+                found = at;
+            return outcome == MatchOutcome.Found;
+        }
+
+        return true;
     }
 
     /// <summary>

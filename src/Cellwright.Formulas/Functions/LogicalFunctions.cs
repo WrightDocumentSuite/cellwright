@@ -55,14 +55,14 @@ internal static class LogicalFunctions
     private static FormulaValue IfError(EvalContext context, ReadOnlySpan<FormulaValue> args) =>
         IsErrorValue(context, args[0]) ? args[1] : args[0];
 
-    private static FormulaValue IfNa(EvalContext context, ReadOnlySpan<FormulaValue> args)
-    {
-        CellValue value = Operators.Dereference(args[0], context);
-        return value.IsError && value.GetError() == ExcelError.NotAvailable ? args[1] : args[0];
-    }
+    private static FormulaValue IfNa(EvalContext context, ReadOnlySpan<FormulaValue> args) =>
+        IsErrorValue(context, args[0]) && Operators.Dereference(args[0], context).GetError() == ExcelError.NotAvailable
+            ? args[1]
+            : args[0];
 
+    /// <summary>A function is no error, although nothing can be computed with it.</summary>
     private static bool IsErrorValue(EvalContext context, in FormulaValue value) =>
-        Operators.Dereference(value, context).IsError;
+        !value.IsLambda && Operators.Dereference(value, context).IsError;
 
     private static FormulaValue Fold(EvalContext context, ReadOnlySpan<FormulaValue> args, bool all)
     {
@@ -120,13 +120,17 @@ internal static class LogicalFunctions
 
     private static FormulaValue Switch(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
-        CellValue subject = Operators.Dereference(args[0], context);
+        // A function is not equal to anything, so that what is left is the default.
+        CellValue subject = args[0].IsLambda ? CellValue.Blank : Operators.Dereference(args[0], context);
         if (subject.IsError)
             return FormulaValue.Scalar(subject);
 
-        int pairs = (args.Length - 1) / 2;
+        int pairs = args[0].IsLambda ? 0 : (args.Length - 1) / 2;
         for (int i = 0; i < pairs; i++)
         {
+            if (args[1 + (i * 2)].IsLambda)
+                continue;
+
             CellValue candidate = Operators.Dereference(args[1 + (i * 2)], context);
             if (candidate.IsError)
                 return FormulaValue.Scalar(candidate);

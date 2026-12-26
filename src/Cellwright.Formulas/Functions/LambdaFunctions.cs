@@ -10,7 +10,8 @@ namespace Cellwright.Formulas.Functions;
 /// <remarks>
 /// Of a range the lambda is handed the cells themselves and not what is in them: <c>ROW(x)</c>
 /// works, and an empty cell is still empty. It has to return one value each time, or else the
-/// whole answer is <c>#CALC!</c>. Only <c>REDUCE</c> goes on with whatever it returns.
+/// whole answer is <c>#CALC!</c>. Only <c>REDUCE</c> goes on with whatever it returns. A worksheet
+/// function does in the place of a lambda, and one value it may return is a function.
 /// </remarks>
 internal static class LambdaFunctions
 {
@@ -69,9 +70,9 @@ internal static class LambdaFunctions
         if ((rows < fullRows && columns < fullColumns) || (long)rows * columns > ArrayValue.MaxCells)
             return FormulaValue.Error(ExcelError.Number);
 
-        var values = new CellValue[rows * columns];
+        var results = new Results(rows * columns);
         var call = new FormulaValue[sources.Length];
-        for (int at = 0; at < values.Length; at++)
+        for (int at = 0; at < results.Values.Length; at++)
         {
             (int row, int column) = Math.DivRem(at, columns);
             for (int i = 0; i < call.Length; i++)
@@ -81,11 +82,15 @@ internal static class LambdaFunctions
                     : FormulaValue.Error(ExcelError.NotAvailable);
             }
 
-            if (!TryRun(lambda, call, context, out values[at]))
+            if (!results.TryRun(at, lambda, call, context))
                 return FormulaValue.Error(ExcelError.Calc);
         }
 
-        return FormulaValue.Array(new ArrayValue(rows, columns, values) { FullRows = fullRows, FullColumns = fullColumns });
+        return FormulaValue.Array(new ArrayValue(rows, columns, results.Values, results.Referents)
+        {
+            FullRows = fullRows,
+            FullColumns = fullColumns,
+        });
     }
 
     /// <summary>
@@ -122,7 +127,7 @@ internal static class LambdaFunctions
                     return FormulaValue.Error(ExcelError.Calc);
                 if (steps.Count == ArrayValue.MaxCells)
                     return FormulaValue.Error(ExcelError.Number);
-                steps.Add(step);
+                steps.Add(total.IsLambda ? CellValue.Error(ExcelError.Calc) : step);
             }
 
             if (row < source.Rows - 1)
@@ -158,15 +163,15 @@ internal static class LambdaFunctions
         if (rows * columns > ArrayValue.MaxCells)
             return FormulaValue.Error(ExcelError.Number);
 
-        var values = new CellValue[(int)rows * (int)columns];
-        for (int at = 0; at < values.Length; at++)
+        var results = new Results((int)rows * (int)columns);
+        for (int at = 0; at < results.Values.Length; at++)
         {
             (int row, int column) = Math.DivRem(at, (int)columns);
-            if (!TryRun(lambda, [FormulaValue.Number(row + 1), FormulaValue.Number(column + 1)], context, out values[at]))
+            if (!results.TryRun(at, lambda, [FormulaValue.Number(row + 1), FormulaValue.Number(column + 1)], context))
                 return FormulaValue.Error(ExcelError.Calc);
         }
 
-        return FormulaValue.Array(new ArrayValue((int)rows, (int)columns, values));
+        return FormulaValue.Array(new ArrayValue((int)rows, (int)columns, results.Values, results.Referents));
     }
 
     /// <summary><c>BYROW(array, lambda)</c> and <c>BYCOL</c>: one value for every row or column.</summary>
@@ -182,39 +187,44 @@ internal static class LambdaFunctions
         int count = TellsEmptyCellsApart(lambda, context) ? fullCount
             : byColumn ? source.Columns
             : source.Rows;
-        var values = new CellValue[count];
-        for (int i = 0; i < values.Length; i++)
+        var results = new Results(count);
+        for (int i = 0; i < count; i++)
         {
-            if (!TryRun(lambda, [byColumn ? source.ColumnAt(i) : source.RowAt(i)], context, out values[i]))
+            if (!results.TryRun(i, lambda, [byColumn ? source.ColumnAt(i) : source.RowAt(i)], context))
                 return FormulaValue.Error(ExcelError.Calc);
         }
 
         return FormulaValue.Array(byColumn
-            ? new ArrayValue(1, count, values) { FullColumns = fullCount }
-            : new ArrayValue(count, 1, values) { FullRows = fullCount });
+            ? new ArrayValue(1, count, results.Values, results.Referents) { FullColumns = fullCount }
+            : new ArrayValue(count, 1, results.Values, results.Referents) { FullRows = fullCount });
     }
 
     /// <summary>The lambda an argument is, provided that it can be called with so many arguments.</summary>
     private static bool TryGetLambda(in FormulaValue value, int arguments, [NotNullWhen(true)] out LambdaValue? lambda)
     {
-        lambda = value.IsLambda ? value.AsLambda : null;
-        if (lambda is not null)
-        {
-            ReadOnlySpan<LambdaParameter> parameters = lambda.Definition.Parameters;
-            if (parameters.Length < arguments)
-                lambda = null;
-            else if (parameters.Length > arguments && !parameters[arguments].IsOptional)
-                lambda = null;
-        }
-
+        lambda = value.IsLambda && value.AsLambda.Takes(arguments) ? value.AsLambda : null;
         return lambda is not null;
     }
 
-    /// <summary>Calls a lambda that has to return one value.</summary>
-    private static bool TryRun(LambdaValue lambda, ReadOnlySpan<FormulaValue> args, EvalContext context, out CellValue value)
+    /// <summary>What a lambda returned for every element: one value each time, or one function.</summary>
+    private struct Results(int count)
     {
-        context.CancellationToken.ThrowIfCancellationRequested();
-        return TryGetOne(context.InvokeLambda(lambda, args), context, out value);
+        public CellValue[] Values { get; } = new CellValue[count];
+
+        public object?[]? Referents { get; private set; }
+
+        /// <summary>Calls a lambda for the element at a place, unless it returns more than fits there.</summary>
+        public bool TryRun(int at, LambdaValue lambda, ReadOnlySpan<FormulaValue> args, EvalContext context)
+        {
+            context.CancellationToken.ThrowIfCancellationRequested();
+            FormulaValue result = context.InvokeLambda(lambda, args);
+            if (!TryGetOne(result, context, out Values[at]))
+                return false;
+
+            if ((result.IsLambda ? result.AsLambda : result.IsArray ? result.AsArray.LambdaAt(0, 0) : null) is { } returned)
+                (Referents ??= new object?[Values.Length])[at] = returned;
+            return true;
+        }
     }
 
     private static bool TryGetOne(in FormulaValue result, EvalContext context, out CellValue value)
@@ -224,7 +234,6 @@ internal static class LambdaFunctions
         {
             FormulaValueKind.Reference => result.AsReference.IsSingleCell,
             FormulaValueKind.Array => result.AsArray is { Count: 1, IsCut: false },
-            FormulaValueKind.Lambda => false,
             _ => true,
         };
     }
@@ -234,8 +243,11 @@ internal static class LambdaFunctions
     /// of the empty rows of whole columns stands for all of them. It might if it asks for the
     /// place of a cell or goes from there to others, or if it calls what cannot be looked into.
     /// </summary>
-    private static bool TellsEmptyCellsApart(LambdaValue lambda, EvalContext context)
+    private static bool TellsEmptyCellsApart(LambdaValue value, EvalContext context)
     {
+        if (value.Closure is not { } lambda)
+            return value.Function!.IsVolatile || value.Function.Signature.Result == ResultKind.Position;
+
         FormulaProgram program = lambda.Program;
         if (program.IsVolatile)
             return true;
@@ -248,7 +260,7 @@ internal static class LambdaFunctions
                 OpCode.Range or OpCode.Intersect or OpCode.Invoke => true,
                 OpCode.Call => program.Functions[instruction.Operand]?.Signature.Result is null or ResultKind.Position,
                 OpCode.PushLocal => lambda.CapturedLocals is { } captured && captured[instruction.Operand].IsLambda,
-                OpCode.PushName => NameResolver.Resolve(program.Strings[instruction.Operand], context).IsLambda,
+                OpCode.PushName => NameResolver.Resolve(program, instruction, context).IsLambda,
                 _ => false,
             };
             if (mayDiffer)
@@ -277,7 +289,7 @@ internal static class LambdaFunctions
                 return ReferenceEquals(left, right) ||
                     (left.Rows == right.Rows && left.FullRows == right.FullRows &&
                      left.Columns == right.Columns && left.FullColumns == right.FullColumns &&
-                     left.CountsOn == right.CountsOn && left.References is null && right.References is null &&
+                     left.CountsOn == right.CountsOn && left.Referents is null && right.Referents is null &&
                      left.Values.AsSpan().SequenceEqual(right.Values));
 
             default:
@@ -312,16 +324,13 @@ internal static class LambdaFunctions
         public int FullColumns => _range?.FullColumns ?? _array!.FullColumns;
 
         /// <summary>Whether an argument is anything to run a lambda over.</summary>
-        public static bool IsPossible(in FormulaValue value) => !value.IsBlank && !value.IsLambda;
+        public static bool IsPossible(in FormulaValue value) => !value.IsBlank;
 
         public FormulaValue ElementAt(int row, int column)
         {
-            if (_range is not null)
-                return FormulaValue.Reference(_range.CellAt(row, column));
-
-            return _array!.ReferenceAt(row, column) is { } range
-                ? FormulaValue.Reference(range)
-                : FormulaValue.Scalar(_array.At(row, column));
+            return _range is not null
+                ? FormulaValue.Reference(_range.CellAt(row, column))
+                : _array!.ElementAt(row, column);
         }
 
         public FormulaValue RowAt(int row) => _range is not null

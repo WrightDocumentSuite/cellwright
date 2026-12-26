@@ -67,7 +67,7 @@ internal sealed class Evaluator
     }
 
     public FormulaValue EvaluateLambda(
-        LambdaValue lambda, ReadOnlySpan<FormulaValue> args, EvalContext context)
+        LambdaClosure lambda, ReadOnlySpan<FormulaValue> args, EvalContext context)
     {
         FormulaProgram program = lambda.Program;
         Prepare(program);
@@ -139,9 +139,8 @@ internal sealed class Evaluator
         ArrayValue array = value.AsArray;
         if (array.Count == 0)
             return FormulaValue.Error(ExcelError.Value);
-        return array.ReferenceAt(0, 0) is { } reference
-            ? FormulaValue.Reference(RangeReader.FirstCellOf(reference))
-            : FormulaValue.Scalar(array.Values[0]);
+        FormulaValue first = array.ElementAt(0, 0);
+        return first.IsReference ? FormulaValue.Reference(RangeReader.FirstCellOf(first.AsReference)) : first;
     }
 
     private void Step(
@@ -173,7 +172,7 @@ internal sealed class Evaluator
                 PushReference(program.References[instruction.Operand], context, rowDelta, columnDelta);
                 break;
             case OpCode.PushName:
-                Push(NameResolver.Resolve(program.Strings[instruction.Operand], context));
+                Push(NameResolver.Resolve(program, instruction, context));
                 break;
             case OpCode.PushTableReference:
                 PushTableReference(program.TableReferences[instruction.Operand], context);
@@ -300,6 +299,12 @@ internal sealed class Evaluator
         Push(result);
     }
 
+    /// <summary>Calls a function that was named rather than written with its arguments.</summary>
+    internal static FormulaValue Invoke(FunctionDefinition definition, Span<FormulaValue> args, EvalContext context) =>
+        ElementwiseCall.IsNeeded(definition.Signature, args)
+            ? ElementwiseCall.Run(definition, args, context, keepsBlanks: false)
+            : InvokeOnce(definition, args, context);
+
     /// <summary>
     /// Calls a function with arguments that are what it takes at a time: a range or an array
     /// only where the function is made for one.
@@ -374,9 +379,13 @@ internal sealed class Evaluator
             if (ValueRead(definition, arg.AsReference, kind, context) is { } value)
                 arg = FormulaValue.Scalar(value);
         }
-        else if (arg.IsArray && arg.AsArray.References is not null)
+        else if (arg.IsArray && arg.AsArray.Referents is not null)
         {
             arg = FormulaValue.Array(ElementwiseCall.ReadRanges(arg.AsArray, signature.RangeElements, context));
+        }
+        else if (arg.IsLambda && !definition.AcceptsErrors && kind.TakesArraysApart())
+        {
+            arg = FormulaValue.Error(signature.RefusalOfFunction);
         }
 
         if (signature.ChoosesValues && arg.IsScalar && !arg.IsError &&

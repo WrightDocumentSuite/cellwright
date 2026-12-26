@@ -62,11 +62,12 @@ internal static class DefinedNameLoader
     /// no number for: a function of a macro, a later one such as <c>_xlfn.IFERROR</c>, a variable
     /// of LET. Excel gives those of the last two kinds the formula <c>#NAME?</c> and hides them.
     /// </summary>
-    private static bool IsPlaceholder(in XlsDefinedName name) =>
+    public static bool IsPlaceholder(in XlsDefinedName name) =>
         name.Tokens.Length == 0 ||
         name is { IsHidden: true, Tokens: [0x1C, 0x1D] } ||
-        name.Name.StartsWith("_xlfn.", StringComparison.OrdinalIgnoreCase) ||
-        name.Name.StartsWith("_xlpm.", StringComparison.OrdinalIgnoreCase);
+        name.Name.StartsWith(FutureFunctions.Prefix, StringComparison.OrdinalIgnoreCase) ||
+        name.Name.StartsWith(FormulaLocals.FunctionPrefix, StringComparison.OrdinalIgnoreCase) ||
+        name.Name.StartsWith(FormulaLocals.Prefix, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Takes over the range an auto filter covers.</summary>
     private static void SetFilter(Worksheet sheet, string reference)

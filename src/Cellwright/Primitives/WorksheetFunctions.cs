@@ -15,7 +15,11 @@ namespace Cellwright;
 internal static class WorksheetFunctions
 {
     /// <summary>Whether a bare name in front of a bracket is a function and not a variable.</summary>
-    public static bool Contains(string name) => StandardNames.Contains(name) || FutureFunctions.NeedsPrefix(name);
+    public static bool Contains(string name) => Contains(name.AsSpan());
+
+    /// <summary>Whether a bare name in front of a bracket is a function and not a variable.</summary>
+    public static bool Contains(ReadOnlySpan<char> name) =>
+        StandardNames.GetAlternateLookup<ReadOnlySpan<char>>().Contains(name) || FutureFunctions.NeedsPrefix(name);
 
     /// <summary>
     /// The functions a file names without a prefix: the worksheet part of <c>function-list</c>

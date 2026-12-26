@@ -11,7 +11,7 @@ internal static class InformationFunctions
         builder.Add("ISBLANK", 1, 1, (c, a) => Test(c, a[0], static v => v.IsBlank), acceptsErrors: true);
         builder.Add("ISNUMBER", 1, 1, (c, a) => Test(c, a[0], static v => v.IsNumber || v.IsDateTime || v.IsTimeSpan), acceptsErrors: true);
         builder.Add("ISTEXT", 1, 1, (c, a) => Test(c, a[0], static v => v.IsText), acceptsErrors: true);
-        builder.Add("ISNONTEXT", 1, 1, (c, a) => Test(c, a[0], static v => !v.IsText), acceptsErrors: true);
+        builder.Add("ISNONTEXT", 1, 1, (c, a) => FormulaValue.Boolean(!Operators.Dereference(a[0], c).IsText), acceptsErrors: true);
         builder.Add("ISLOGICAL", 1, 1, (c, a) => Test(c, a[0], static v => v.IsBoolean), acceptsErrors: true);
         builder.Add("ISERROR", 1, 1, (c, a) => Test(c, a[0], static v => v.IsError), acceptsErrors: true);
         builder.Add("ISERR", 1, 1, (c, a) => Test(c, a[0], static v => v.IsError && v.GetError() != ExcelError.NotAvailable), acceptsErrors: true);
@@ -25,8 +25,9 @@ internal static class InformationFunctions
         builder.Add("ERROR.TYPE", 1, 1, ErrorType, acceptsErrors: true);
     }
 
+    /// <summary>Asks something about a value. A function is none of the things there are to ask for.</summary>
     private static FormulaValue Test(EvalContext context, in FormulaValue value, Func<CellValue, bool> predicate) =>
-        FormulaValue.Boolean(predicate(Operators.Dereference(value, context)));
+        FormulaValue.Boolean(!value.IsLambda && predicate(Operators.Dereference(value, context)));
 
     private static FormulaValue Parity(EvalContext context, in FormulaValue value, bool even)
     {
@@ -58,6 +59,8 @@ internal static class InformationFunctions
     {
         if (args[0].IsArray || args[0] is { IsReference: true, AsReference: { Next: null, IsSingleCell: false } })
             return FormulaValue.Number(64);
+        if (args[0].IsLambda)
+            return FormulaValue.Number(128);
 
         CellValue value = Operators.Dereference(args[0], context);
         return FormulaValue.Number(value.Kind switch
@@ -72,7 +75,7 @@ internal static class InformationFunctions
     private static FormulaValue ErrorType(EvalContext context, ReadOnlySpan<FormulaValue> args)
     {
         CellValue value = Operators.Dereference(args[0], context);
-        if (!value.IsError)
+        if (!value.IsError || args[0].IsLambda)
             return FormulaValue.Error(ExcelError.NotAvailable);
 
         return FormulaValue.Number(value.GetError() switch
