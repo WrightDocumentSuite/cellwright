@@ -43,7 +43,7 @@ internal sealed record TextAppearance
 
     /// <summary>How wide a stretch of text is at this size.</summary>
     /// <param name="text">The text to measure.</param>
-    public double Measure(string text) => Font.Measure(text, Size);
+    public double Measure(string text) => Font.Measure(Letters.WellFormed(text), Size);
 
     /// <summary>How wide a digit is, which is what a column's width counts in.</summary>
     public double DigitWidth => Measure("0");

@@ -4,11 +4,11 @@
     "net10.0": {
       "Inkwright.Layout": {
         "type": "Direct",
-        "requested": "[0.3.0, 0.3.0]",
-        "resolved": "0.3.0",
-        "contentHash": "50PB70C50rPsyTLcR3LwnN1QJ0DiA8m0ko4SFq9no/asrR4t11/Gy19pQQQtQ3zDF3gZiviA+yuQhhEWs2haqA==",
+        "requested": "[0.3.1, 0.3.1]",
+        "resolved": "0.3.1",
+        "contentHash": "zuyXrkwXnFs4UaoF5edE0bj4pSqhLBBgQiX5FjFamHyU4Syzn5PeetgYQLh7bhidzAkWB3DU/KE6wOdqhrSJ6w==",
         "dependencies": {
-          "Inkwright": "0.3.0"
+          "Inkwright": "0.3.1"
         }
       },
       "Microsoft.NET.Test.Sdk": {
@@ -131,15 +131,15 @@
       "cellwright.pdf": {
         "type": "Project",
         "dependencies": {
-          "Cellwright": "[0.5.2, )",
-          "Inkwright": "[0.3.0, 0.3.0]"
+          "Cellwright": "[0.5.3, )",
+          "Inkwright": "[0.3.1, 0.3.1]"
         }
       },
       "Inkwright": {
         "type": "CentralTransitive",
-        "requested": "[0.3.0, 0.3.0]",
-        "resolved": "0.3.0",
-        "contentHash": "GS3jQeI9VwKHyRN6ni90QWNz3zUTo70qviBdVvpMdjICZKMZ53HaH6FKS7dq5PzLarfPPSbGgJzHBylaNN/HRw==",
+        "requested": "[0.3.1, 0.3.1]",
+        "resolved": "0.3.1",
+        "contentHash": "4CT7zXYN0n5+LHG6/8428d93cX1G/c80GHbuEhJKBY7cXxzIgzXJ0FFYaUmIkOsu3PlMpJJLBh5SQ1OoJHzRlQ==",
         "dependencies": {
           "System.Security.Cryptography.Pkcs": "10.0.13"
         }

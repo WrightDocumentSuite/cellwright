@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 While the major version is zero, breaking changes may land in minor releases: the public surface
 is not frozen yet.
 
+## [0.5.3] - 2026-12-30
+
+### Fixed
+
+- **PDF export of a workbook with an emoji in a wrapped cell** stopped with `ArgumentException` when the
+  end of a line fell inside the emoji. Text is now
+  [wrapped, clipped and stacked by whole letters](docs/pdf-export.md#what-prints), so an emoji, or a letter with
+  its accents, is never taken apart. Clipped and stacked text stopped the export in the same way.
+- Half an emoji in a cell, which is what `=MID("😀",1,1)` returns, no longer stops the export. It
+  prints as `U+FFFD`, or as the box the font has for it.
+- A document that `PdfExporter.Render` returned can be joined, redacted and searched before it is
+  saved. Its text came out as other characters, or was not found, with Inkwright 0.3.0.
+
+### Changed
+
+- PDF export now requires Inkwright 0.3.1. When an application also uses `Quillwright.Pdf`, upgrade
+  that to 0.3.4 together with this package.
+
 ## [0.5.2] - 2026-12-29
 
 ### Changed
@@ -769,7 +787,8 @@ silence. The main ones as of this release:
 
 The full lists are in [docs/](docs/).
 
-[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.4.0...v0.5.0

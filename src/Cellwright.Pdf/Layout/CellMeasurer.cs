@@ -161,8 +161,8 @@ internal sealed class CellMeasurer
             // Stacked text puts one upright letter under the next, so what runs across the
             // column is the widest single letter rather than the string.
             double widestLetter = 0;
-            foreach (char letter in text)
-                widestLetter = Math.Max(widestLetter, appearance.Measure(letter.ToString()));
+            foreach (string letter in Letters.Of(text))
+                widestLetter = Math.Max(widestLetter, appearance.Measure(letter));
 
             return widestLetter + (2 * Padding);
         }

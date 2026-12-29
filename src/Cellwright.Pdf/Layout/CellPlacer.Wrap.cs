@@ -92,24 +92,26 @@ internal sealed partial class CellPlacer
         return lines.Count == 0 ? [""] : lines;
     }
 
-    /// <summary>How many characters of the text fit one line.</summary>
+    /// <summary>How many characters of the text fit one line; at least one whole letter always does.</summary>
     private static int Fit(string text, TextAppearance appearance, double room)
     {
         if (appearance.Measure(text) <= room)
             return text.Length;
 
         int lastSpace = -1;
-        for (int i = 1; i <= text.Length; i++)
+        for (int fitted = 0; fitted < text.Length;)
         {
-            if (appearance.Measure(text[..i]) > room)
+            int next = fitted + Letters.LengthAt(text, fitted);
+            if (appearance.Measure(text[..next]) > room)
             {
                 // Back up to the last place a reader would expect a break; with none, the word
                 // is wider than the cell and is cut where it stopped fitting.
-                return lastSpace > 0 ? lastSpace : Math.Max(1, i - 1);
+                return lastSpace > 0 ? lastSpace : fitted > 0 ? fitted : next;
             }
 
-            if (i < text.Length && text[i] == ' ')
-                lastSpace = i;
+            fitted = next;
+            if (fitted < text.Length && text[fitted] == ' ')
+                lastSpace = fitted;
         }
 
         return text.Length;
@@ -180,12 +182,11 @@ internal sealed partial class CellPlacer
     {
         double top = cell.Y + Padding;
 
-        foreach (char c in text)
+        foreach (string letter in Letters.Of(text))
         {
             if (top + appearance.LineHeight > cell.Bottom)
                 break;
 
-            string letter = c.ToString();
             double measured = appearance.Measure(letter);
 
             _page.Items.Add(new TextItem

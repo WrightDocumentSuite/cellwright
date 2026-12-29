@@ -47,7 +47,7 @@ internal sealed partial class ItemPainter
                .FillColor(appearance.Color)
                .Font(appearance.Font, appearance.Size)
                .TextMatrix(PdfMatrix.Translation(x, _geometry.ToPdfY(baseline) + appearance.Rise))
-               .ShowText(item.Text)
+               .ShowText(Letters.WellFormed(item.Text))
                .EndText()
                .Restore();
         EndTag(item.Tag, mcid);

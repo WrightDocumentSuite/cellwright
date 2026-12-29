@@ -167,27 +167,29 @@ internal sealed partial class CellPlacer
     }
 
     /// <summary>
-    /// Cuts a line down to the characters that fall inside the room it may use, and says where
-    /// what is left begins. A character straddling the edge is kept and the clip cuts it in half,
+    /// Cuts a line down to the letters that fall inside the room it may use, and says where
+    /// what is left begins. A letter straddling the edge is kept and the clip cuts it in half,
     /// which is what Excel shows at the edge of a column.
     /// </summary>
     private static (string Text, double X) Trim(
         string text, TextAppearance appearance, double x, double left, double right)
     {
         int from = 0;
-        while (from < text.Length && x + appearance.Measure(text[..(from + 1)]) <= left)
-            from++;
+        while (from < text.Length && After(from) is var next && x + appearance.Measure(text[..next]) <= left)
+            from = next;
 
         double start = x + (from > 0 ? appearance.Measure(text[..from]) : 0);
         int to = from;
-        while (to < text.Length && start + appearance.Measure(text[from..(to + 1)]) <= right + 0.01)
-            to++;
+        while (to < text.Length && After(to) is var next && start + appearance.Measure(text[from..next]) <= right + 0.01)
+            to = next;
 
-        // One character over the edge is kept so that the clip has something to cut.
+        // One letter over the edge is kept so that the clip has something to cut.
         if (to < text.Length)
-            to++;
+            to = After(to);
 
-        return (text[from..Math.Max(from, to)], start);
+        return (text[from..to], start);
+
+        int After(int index) => index + Letters.LengthAt(text, index);
     }
 
     /// <summary>
@@ -474,10 +476,13 @@ internal sealed partial class CellPlacer
                 chars.Add((ch, seg.Appearance));
         }
 
+        // Letters are found in the paragraph as a whole: a mark may be formatted unlike its letter.
+        string text = string.Concat(paragraph.Select(seg => seg.Text));
+
         int pos = 0;
         while (pos < chars.Count)
         {
-            int take = FitRich(chars, pos, room);
+            int take = FitRich(chars, text, pos, room);
             int end = pos + take;
             while (end > pos && chars[end - 1].Char == ' ')
                 end--;
@@ -489,20 +494,24 @@ internal sealed partial class CellPlacer
         }
     }
 
-    private static int FitRich(List<(char Char, TextAppearance Appearance)> chars, int start, double room)
+    private static int FitRich(
+        List<(char Char, TextAppearance Appearance)> chars, string text, int start, double room)
     {
         int remaining = chars.Count - start;
         if (MeasureSlice(chars, start, remaining) <= room)
             return remaining;
 
         int lastSpace = -1;
-        for (int len = 1; len <= remaining; len++)
+        for (int fitted = 0; fitted < remaining;)
         {
-            if (MeasureSlice(chars, start, len) > room)
-                return lastSpace > 0 ? lastSpace : Math.Max(1, len - 1);
+            int next = fitted + Letters.LengthAt(text, start + fitted);
+            if (MeasureSlice(chars, start, next) > room)
+                return lastSpace > 0 ? lastSpace : fitted > 0 ? fitted : next;
 
-            if (chars[start + len - 1].Char == ' ')
-                lastSpace = len - 1;
+            if (text[start + fitted] == ' ')
+                lastSpace = fitted;
+
+            fitted = next;
         }
 
         return remaining;

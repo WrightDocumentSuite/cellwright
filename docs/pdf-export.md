@@ -247,6 +247,13 @@ cells (right for left align, left for right, both ways for center) and clips at 
 that has content. What the reader will not see is not drawn at all: clipping does not hide glyphs
 behind a clip path but omits them, otherwise search would find text not on the page.
 
+**Whole letters.** Text is wrapped, clipped and stacked between letters, never inside one: an emoji, or
+a letter with its accents, stays in one piece. A cell can hold half an emoji, which is what
+`=MID("😀",1,1)` returns; that half prints as `U+FFFD` or as the box the font has for it.
+
+A character the cell's font lacks prints as the box of that font, and the export does not report it.
+Calibri and Arial have no emoji: give such cells a font that does, such as Segoe UI Emoji.
+
 **Wrap and row height.** `wrapText` wraps on word boundaries; a word wider than the cell is cut where
 space runs out. A row with no height in the file grows for wrapped lines; a row with a set height
 keeps it, and extra lines simply do not print — Excel does the same.

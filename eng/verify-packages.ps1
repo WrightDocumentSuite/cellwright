@@ -1,9 +1,9 @@
 [CmdletBinding()]
 param(
     [string] $PackageVersion,
-    [string] $BaseVersion = '0.5.2',
+    [string] $BaseVersion = '0.5.3',
     [string] $BaselineVersion = '0.5.2',
-    [string] $InkwrightVersion = '0.3.0',
+    [string] $InkwrightVersion = '0.3.1',
     [string] $RuntimeIdentifier,
     [switch] $AllowStablePackageVersion,
     [switch] $SkipSourceLinkContentCheck,
