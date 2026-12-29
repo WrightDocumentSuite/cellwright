@@ -2,7 +2,7 @@
 param(
     [string] $PackageVersion,
     [string] $BaseVersion = '0.5.3',
-    [string] $BaselineVersion = '0.5.2',
+    [string] $BaselineVersion = '0.5.3',
     [string] $InkwrightVersion = '0.3.1',
     [string] $RuntimeIdentifier,
     [switch] $AllowStablePackageVersion,
