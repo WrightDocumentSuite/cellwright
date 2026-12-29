@@ -317,22 +317,22 @@
       "cellwright.formulas": {
         "type": "Project",
         "dependencies": {
-          "Cellwright": "[0.2.2, )",
+          "Cellwright": "[0.5.2, )",
           "System.Numerics.Tensors": "[10.0.13, )"
         }
       },
       "cellwright.pdf": {
         "type": "Project",
         "dependencies": {
-          "Cellwright": "[0.2.2, )",
-          "Inkwright": "[0.2.1, 0.2.1]"
+          "Cellwright": "[0.5.2, )",
+          "Inkwright": "[0.3.0, 0.3.0]"
         }
       },
       "cellwright.xls": {
         "type": "Project",
         "dependencies": {
-          "Cellwright": "[0.2.2, )",
-          "Cellwright.Formulas": "[0.2.2, )"
+          "Cellwright": "[0.5.2, )",
+          "Cellwright.Formulas": "[0.5.2, )"
         }
       },
       "DocumentFormat.OpenXml": {
@@ -346,9 +346,9 @@
       },
       "Inkwright": {
         "type": "CentralTransitive",
-        "requested": "[0.2.1, 0.2.1]",
-        "resolved": "0.2.1",
-        "contentHash": "Hufu8s9Ujyw5xsml+K05HQrdfoRs8fOEN85R9o4heIXOgJwaeaYzfz0uOOXx3vWNHTInDl+ISBv4F/dxiIKcXA==",
+        "requested": "[0.3.0, 0.3.0]",
+        "resolved": "0.3.0",
+        "contentHash": "GS3jQeI9VwKHyRN6ni90QWNz3zUTo70qviBdVvpMdjICZKMZ53HaH6FKS7dq5PzLarfPPSbGgJzHBylaNN/HRw==",
         "dependencies": {
           "System.Security.Cryptography.Pkcs": "10.0.13"
         }
