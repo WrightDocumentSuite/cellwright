@@ -29,18 +29,20 @@ internal sealed partial class ItemPainter
     private readonly PdfPage _page;
     private readonly PageGeometry _geometry;
     private readonly ImageEmbedder _images;
+    private readonly GlyphGaps _glyphs;
     private readonly ITagSink? _tags;
 
     private double _scale = 1;
     private (double X, double Y) _offset;
 
     internal ItemPainter(
-        ContentCanvas canvas, PdfPage page, ComposedPage composed, ImageEmbedder images, ITagSink? tags)
+        ContentCanvas canvas, PdfPage page, ComposedPage composed, ImageEmbedder images, GlyphGaps glyphs, ITagSink? tags)
     {
         _canvas = canvas;
         _page = page;
         _geometry = composed.Geometry;
         _images = images;
+        _glyphs = glyphs;
         _tags = tags;
     }
 

@@ -6,6 +6,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 While the major version is zero, breaking changes may land in minor releases: the public surface
 is not frozen yet.
 
+## [0.5.4] - 2026-12-31
+
+### Changed
+
+- **PDF export draws a character the cell's font lacks with another font**, as Excel does: emoji, `✓` or
+  Chinese in Calibri and Arial. They came out as boxes, without a warning. What no font has is now
+  [reported](docs/pdf-export.md#characters-the-font-lacks), so an export with `RefuseWhen` may
+  refuse a workbook it accepted before.
+- A line break or a tab in a cell without wrap prints as a space, and a no-break hyphen as a hyphen. They
+  printed as boxes too.
+- PDF export now requires Inkwright 0.3.2. When an application also uses `Quillwright.Pdf`, upgrade
+  that to 0.3.5 together with this package. `System.Security.Cryptography.Pkcs` must be 10.0.16 or later.
+
+### Fixed
+
+- Text in Wingdings, Webdings and Symbol prints the signs of the font instead of boxes.
+- A line break in a cell with wrap (Alt+Enter) starts a new line also when all of the text fits on one.
+  It printed on one line, with a box in place of the break.
+- **A wrapped cell in a row that is too low prints the beginning of its text.** With the default alignment
+  it printed the end, and in the middle of a cell it could print nothing at all. See
+  [Wrap and row height](docs/pdf-export.md#what-prints).
+- Text with formatting inside the cell stays on one line when the cell does not wrap. A line break split it,
+  and the part that did not fit the row was lost.
+- `AutoFitColumns` makes room for the whole line when a cell without wrap holds a line break. The column was
+  as wide as the longest part, and the text was cut.
+- An empty line that ends in `\r\n` takes its room in a wrapped cell. It was left out.
+
 ## [0.5.3] - 2026-12-30
 
 ### Fixed
@@ -787,7 +814,8 @@ silence. The main ones as of this release:
 
 The full lists are in [docs/](docs/).
 
-[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.4...HEAD
+[0.5.4]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.0...v0.5.1

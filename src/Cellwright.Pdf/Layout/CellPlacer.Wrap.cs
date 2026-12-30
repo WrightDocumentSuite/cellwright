@@ -23,20 +23,13 @@ internal sealed partial class CellPlacer
     private void Wrapped(
         CellText text, Alignment alignment, TextAppearance appearance, CellBox cell, double room, TagRef? tag)
     {
-        List<string> lines = Break(text.Text, appearance, room, alignment);
-        double total = lines.Count * appearance.LineHeight;
+        List<string> lines = Fitting(
+            Break(text.Text, appearance, room, alignment), _ => appearance.LineHeight, line => line.Length == 0,
+            alignment.Vertical, cell, out double total);
         double top = Down(alignment.Vertical, cell.Y, cell.Height, total);
 
         foreach (string line in lines)
         {
-            // A line that falls outside its cell is not drawn: the cell does not grow, and a
-            // reader must not find text the page does not show.
-            if (top + appearance.LineHeight > cell.Bottom + 0.01 || top < cell.Y - 0.01)
-            {
-                top += appearance.LineHeight;
-                continue;
-            }
-
             double measured = appearance.Measure(line);
             double x = text.Alignment switch
             {
@@ -63,6 +56,40 @@ internal sealed partial class CellPlacer
     }
 
     /// <summary>
+    /// The lines of a text that are drawn. The cell does not grow for its text, and what does not fit
+    /// is left out from the end, so a low row shows how its text begins however it is aligned. Excel
+    /// counts from the start too, but takes one line more and cuts it at the edge, which leaves halves
+    /// of lines. The first line is always drawn, and the clip cuts it if the row is lower still.
+    /// </summary>
+    /// <param name="lines">All lines of the text.</param>
+    /// <param name="height">How tall a line is.</param>
+    /// <param name="empty">Whether a line shows nothing.</param>
+    /// <param name="vertical">Where the cell puts its text; text in the middle needs no padding.</param>
+    /// <param name="cell">The cell.</param>
+    /// <param name="total">How tall the lines that are drawn are together.</param>
+    private static List<T> Fitting<T>(
+        List<T> lines, Func<T, double> height, Func<T, bool> empty, VerticalAlignment vertical, CellBox cell, out double total)
+    {
+        double room = cell.Height - (vertical == VerticalAlignment.Center ? 0 : Padding) + 0.01;
+        double left = lines.Sum(height);
+        int from = 0;
+
+        // An empty line at the start is what the edge cuts off first, unless the text hangs from the top.
+        while (vertical is VerticalAlignment.Bottom or VerticalAlignment.Center &&
+            left > room && from < lines.Count - 1 && empty(lines[from]))
+        {
+            left -= height(lines[from++]);
+        }
+
+        int to = from;
+        total = 0;
+        while (to < lines.Count && (to == from || total + height(lines[to]) <= room))
+            total += height(lines[to++]);
+
+        return lines.GetRange(from, to - from);
+    }
+
+    /// <summary>
     /// Breaks text into the lines a cell's width allows: at spaces where it can, and inside a
     /// word only when the word is wider than the cell and there is nowhere else to break.
     /// </summary>
@@ -77,6 +104,8 @@ internal sealed partial class CellPlacer
         foreach (string paragraph in text.Split('\n'))
         {
             string rest = paragraph.TrimEnd('\r');
+            if (rest.Length == 0)
+                lines.Add("");
 
             while (rest.Length > 0)
             {
@@ -84,9 +113,6 @@ internal sealed partial class CellPlacer
                 lines.Add(Visual(rest[..take].TrimEnd(), alignment));
                 rest = rest[take..].TrimStart();
             }
-
-            if (paragraph.Length == 0)
-                lines.Add("");
         }
 
         return lines.Count == 0 ? [""] : lines;

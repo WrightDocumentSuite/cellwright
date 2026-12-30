@@ -33,11 +33,15 @@ public sealed class PdfExportOptions
     /// <summary>
     /// Faces to draw a family with, by family name — optionally with a style, as in
     /// <c>"Calibri Bold"</c>. A machine with no fonts installed needs these; anything not named
-    /// here is looked for among the installed fonts.
+    /// here is looked for among the installed fonts. The same holds for the fonts that lend a
+    /// character the cell's own font lacks, so a file for <c>"Segoe UI Emoji"</c> brings the emoji.
     /// </summary>
     public IDictionary<string, string> FontFiles { get; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>The family drawn when the one a cell asks for is nowhere to be found.</summary>
+    /// <summary>
+    /// The family drawn when the one a cell asks for is nowhere to be found. Characters a font lacks
+    /// are looked for in it too, before the general fonts.
+    /// </summary>
     public string FallbackFontFamily { get; set; } = "Arial";
 
     /// <summary>Whether embedded faces carry only the glyphs the workbook used.</summary>

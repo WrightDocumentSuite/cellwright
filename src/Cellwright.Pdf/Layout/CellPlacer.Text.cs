@@ -96,7 +96,8 @@ internal sealed partial class CellPlacer
         string shown = Visual(text.Text, alignment);
         double measured = appearance.Measure(shown);
 
-        if (alignment.WrapText && measured > room)
+        // A line break in the cell starts a new line however much room there is.
+        if (alignment.WrapText && (measured > room || text.Text.Contains('\n')))
         {
             Wrapped(text, alignment, appearance, cell, room, tag);
             return;
@@ -331,19 +332,11 @@ internal sealed partial class CellPlacer
             return;
         }
 
-        double totalHeight = 0;
-        foreach (RichLine line in lines)
-            totalHeight += line.LineHeight;
-
+        lines = Fitting(
+            lines, line => line.LineHeight, line => line.Segments.Count == 0, alignment.Vertical, cell, out double totalHeight);
         double cursorTop = Down(alignment.Vertical, cell.Y, cell.Height, totalHeight);
         foreach (RichLine line in lines)
         {
-            if (cursorTop + line.LineHeight > cell.Bottom + 0.01 || cursorTop < cell.Y - 0.01)
-            {
-                cursorTop += line.LineHeight;
-                continue;
-            }
-
             double x = horizontal switch
             {
                 HorizontalAlignment.Right => cell.Right - Padding - line.Width,
@@ -365,6 +358,7 @@ internal sealed partial class CellPlacer
         double reachRight,
         TagRef? tag)
     {
+        bool cut = lineTop < cell.Y - 0.01 || lineTop + line.LineHeight > cell.Bottom + 0.01;
         double cursorX = startX;
         foreach (RichSegment segment in line.Segments)
         {
@@ -393,7 +387,7 @@ internal sealed partial class CellPlacer
                 Appearance = segment.Appearance,
                 Width = segWidth,
                 Height = segment.Appearance.LineHeight,
-                Clip = clipped ? (reachLeft, cell.Y, reachRight, cell.Bottom) : null,
+                Clip = clipped || cut ? (reachLeft, cell.Y, reachRight, cell.Bottom) : null,
                 Tag = tag,
             });
         }
@@ -439,7 +433,7 @@ internal sealed partial class CellPlacer
                 continue;
 
             TextAppearance runAppearance = run.Font is { } font ? appearances.Of(font) : baseAppearance;
-            string[] parts = run.Text.Split('\n');
+            string[] parts = alignment.WrapText ? run.Text.Split('\n') : [run.Text];
             for (int i = 0; i < parts.Length; i++)
             {
                 if (i > 0)

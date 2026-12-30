@@ -134,7 +134,7 @@
       "cellwright.mapping": {
         "type": "Project",
         "dependencies": {
-          "Cellwright": "[0.5.3, )"
+          "Cellwright": "[0.5.4, )"
         }
       },
       "cellwright.mapping.generator": {

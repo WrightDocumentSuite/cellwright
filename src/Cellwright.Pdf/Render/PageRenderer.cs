@@ -42,7 +42,7 @@ internal sealed class PageRenderer
         ITagSink? sink = tags?.ForPage(page, composed);
 
         using var canvas = ContentCanvas.ForPage(page);
-        var painter = new ItemPainter(canvas, page, composed, _images, sink);
+        var painter = new ItemPainter(canvas, page, composed, _images, _context.Glyphs, sink);
 
         // The furniture is drawn at page scale; the body carries the sheet's own scale and
         // wherever the grid was placed on the paper.

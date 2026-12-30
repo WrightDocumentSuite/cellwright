@@ -1,3 +1,4 @@
+using Cellwright.Pdf.Fonts;
 using Cellwright.Styles;
 
 namespace Cellwright.Pdf.Layout;
@@ -182,7 +183,7 @@ internal sealed class CellAppearances
 
     private TextAppearance Build(FontStyle font)
     {
-        Inkwright.Fonts.PdfFont face = _context.Fonts.Resolve(font);
+        TextFace face = _context.Fonts.Resolve(font);
         double size = font.Size > 0 ? font.Size : 11;
 
         // A superscript or subscript is drawn smaller and off the baseline, as Excel draws it.
@@ -196,11 +197,11 @@ internal sealed class CellAppearances
 
         return new TextAppearance
         {
-            Font = face,
+            Face = face,
             Size = drawn,
             Color = _context.ColorOf(font.Color, Inkwright.PdfColor.Black),
-            Ascent = face.Ascent * size / 1000,
-            Descent = -face.Descent * size / 1000,
+            Ascent = face.Font.Ascent * size / 1000,
+            Descent = -face.Font.Descent * size / 1000,
             Underline = font.Underline,
             Strikethrough = font.Strikethrough,
             Rise = rise,

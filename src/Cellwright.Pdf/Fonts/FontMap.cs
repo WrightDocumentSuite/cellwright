@@ -17,6 +17,10 @@ namespace Cellwright.Pdf.Fonts;
 /// in <see cref="PdfExportDiagnostics"/> instead of being silently accepted.
 /// </para>
 /// <para>
+/// A character the font lacks is a different matter: it alone is drawn with another font, which
+/// <see cref="TextFace"/> sees to, and Excel does the same without telling anyone.
+/// </para>
+/// <para>
 /// A face is embedded once per document however many cells use it, because
 /// <see cref="PdfFontCollection"/> already interns by file path.
 /// </para>
@@ -59,20 +63,31 @@ internal sealed class FontMap
     private readonly PdfExportOptions _options;
     private readonly PdfExportDiagnostics _diagnostics;
     private readonly Dictionary<(string Family, bool Bold, bool Italic), PdfFont> _cache = [];
+    private readonly Dictionary<string, string[]> _lookAlikes = new(StringComparer.OrdinalIgnoreCase);
+    private readonly PdfFontFallback _fallback;
 
     internal FontMap(PdfDocument pdf, PdfExportOptions options, PdfExportDiagnostics diagnostics)
     {
         _pdf = pdf;
         _options = options;
         _diagnostics = diagnostics;
+        _fallback = new PdfFontFallback(pdf, new PdfFontFallbackOptions { Locate = FindPath, Subset = options.SubsetFonts });
     }
 
-    /// <summary>The font a cell's character formatting draws with.</summary>
+    /// <summary>What a cell's character formatting draws with.</summary>
     /// <param name="font">The font a style names.</param>
-    public PdfFont Resolve(FontStyle font)
+    public TextFace Resolve(FontStyle font)
     {
         ArgumentNullException.ThrowIfNull(font);
-        return Resolve(font.Name, font.Bold, font.Italic);
+
+        string family = FamilyOrDefault(font.Name);
+        if (!_lookAlikes.TryGetValue(family, out string[]? lookAlikes))
+        {
+            lookAlikes = [.. Substitutes.GetValueOrDefault(family) ?? [], _options.FallbackFontFamily];
+            _lookAlikes[family] = lookAlikes;
+        }
+
+        return new TextFace(Resolve(family, font.Bold, font.Italic), _fallback, lookAlikes);
     }
 
     /// <summary>The font a family and style draw with, after substitution.</summary>
@@ -81,7 +96,7 @@ internal sealed class FontMap
     /// <param name="italic">Whether an italic face is wanted.</param>
     public PdfFont Resolve(string? family, bool bold, bool italic)
     {
-        string wanted = string.IsNullOrWhiteSpace(family) ? _options.FallbackFontFamily : family.Trim();
+        string wanted = FamilyOrDefault(family);
 
         if (_cache.TryGetValue((wanted, bold, italic), out PdfFont? cached))
             return cached;
@@ -90,6 +105,9 @@ internal sealed class FontMap
         _cache[(wanted, bold, italic)] = font;
         return font;
     }
+
+    private string FamilyOrDefault(string? family) =>
+        string.IsNullOrWhiteSpace(family) ? _options.FallbackFontFamily : family.Trim();
 
     private PdfFont Locate(string family, bool bold, bool italic)
     {
@@ -131,14 +149,11 @@ internal sealed class FontMap
     }
 
     /// <summary>Embeds a face from the caller's own files or from the machine, or answers null.</summary>
-    private PdfFont? Embed(string family, bool bold, bool italic)
-    {
-        if (FindFile(family, bold, italic) is { } path)
-            return _pdf.Fonts.Embed(path, _options.SubsetFonts);
+    private PdfFont? Embed(string family, bool bold, bool italic) =>
+        FindPath(family, bold, italic) is { } path ? _pdf.Fonts.Embed(path, _options.SubsetFonts) : null;
 
-        string? system = FindSystemFont(family, bold, italic);
-        return system is null ? null : _pdf.Fonts.Embed(system, _options.SubsetFonts);
-    }
+    private string? FindPath(string family, bool bold, bool italic) =>
+        FindFile(family, bold, italic) ?? FindSystemFont(family, bold, italic);
 
     /// <summary>
     /// Resolves installed Office faces while remaining compatible with Inkwright releases that

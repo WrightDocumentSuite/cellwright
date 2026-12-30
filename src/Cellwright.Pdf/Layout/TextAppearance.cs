@@ -1,6 +1,6 @@
+using Cellwright.Pdf.Fonts;
 using Cellwright.Styles;
 using Inkwright;
-using Inkwright.Fonts;
 
 namespace Cellwright.Pdf.Layout;
 
@@ -15,7 +15,7 @@ namespace Cellwright.Pdf.Layout;
 internal sealed record TextAppearance
 {
     /// <summary>The face to draw with.</summary>
-    public required PdfFont Font { get; init; }
+    public required TextFace Face { get; init; }
 
     /// <summary>The size in points.</summary>
     public required double Size { get; init; }
@@ -43,7 +43,7 @@ internal sealed record TextAppearance
 
     /// <summary>How wide a stretch of text is at this size.</summary>
     /// <param name="text">The text to measure.</param>
-    public double Measure(string text) => Font.Measure(Letters.WellFormed(text), Size);
+    public double Measure(string text) => Face.Measure(text, Size);
 
     /// <summary>How wide a digit is, which is what a column's width counts in.</summary>
     public double DigitWidth => Measure("0");

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Cellwright.Pdf.Fonts;
+using Cellwright.Pdf.Render;
 using Cellwright.Styles;
 using Inkwright;
 
@@ -62,6 +63,9 @@ internal sealed class PdfExportContext : IDisposable
 
     /// <summary>What had to be worked around.</summary>
     public PdfExportDiagnostics Diagnostics { get; } = new();
+
+    /// <summary>The characters no font had.</summary>
+    internal GlyphGaps Glyphs { get; } = new();
 
     /// <summary>Comment metadata losses accumulated across all selected sheets.</summary>
     internal PdfCommentLosses CommentLosses { get; } = new();

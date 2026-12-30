@@ -17,7 +17,7 @@
     <PackageReference Include="Cellwright.Pdf" Version="[$(CellwrightPackageVersion)]" />
     <PackageReference Include="Cellwright.Xls" Version="[$(CellwrightPackageVersion)]" />
     <!-- A private reference appears in the build output but is omitted from the native compiler inputs. -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
   </ItemGroup>
 
 </Project>

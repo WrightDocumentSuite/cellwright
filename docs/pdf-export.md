@@ -82,6 +82,32 @@ options.FontFiles["Calibri"] = "/srv/fonts/Carlito-Regular.ttf";
 options.FontFiles["Calibri Bold"] = "/srv/fonts/Carlito-Bold.ttf";
 ```
 
+### Characters the font lacks
+
+Calibri and Arial have no emoji, no `✓` and no Chinese. Such a character alone is drawn with another
+font, as Excel does, and the rest of the cell keeps its own. The search goes through the close faces of
+the table above, then `FallbackFontFamily`, then the
+[general list](https://github.com/WrightDocumentSuite/inkwright/blob/main/docs/layout.md#text-the-font-does-not-cover)
+of Inkwright, where emoji come from Segoe UI Emoji or Noto Emoji. Each family is looked for in
+`FontFiles` first, so a server without fonts needs one more line:
+
+```csharp
+options.FontFiles["Noto Emoji"] = "/srv/fonts/NotoEmoji-Regular.ttf";
+```
+
+- **Column widths and line breaks** count the letters that get printed. Give `AutoFitOptions` the same
+  `FontFiles` and `FallbackFontFamily`, or it measures with the installed fonts.
+- **A line keeps the height of its own font**, so a tall emoji does not move the rows.
+- **Emoji print in the colour of the text.** A font that holds them only as coloured pictures, such as Noto
+  Color Emoji, is passed over: the text of a PDF page cannot show those.
+- **Skin tones, flags and families** print as their separate parts.
+- **Wingdings, Webdings and Symbol** print the signs that cells hold as plain letters: `ü` in Wingdings is
+  a tick.
+
+A character drawn with another font is not reported, since the reader sees what the sheet says. One that
+no font has prints as an empty box, and that is a `ContentSkipped` warning with the font as its
+`Subject` and the code points in its message.
+
 System lookup reads the family, PostScript name, weight, and italic angle from the font file.
 Consequently Office/PDF aliases and subset-prefixed names resolve independently of platform file
 names such as Windows' `times.ttf`; regular, bold, italic, and bold-italic cells keep distinct faces
@@ -249,14 +275,19 @@ behind a clip path but omits them, otherwise search would find text not on the p
 
 **Whole letters.** Text is wrapped, clipped and stacked between letters, never inside one: an emoji, or
 a letter with its accents, stays in one piece. A cell can hold half an emoji, which is what
-`=MID("😀",1,1)` returns; that half prints as `U+FFFD` or as the box the font has for it.
+`=MID("😀",1,1)` returns; that half prints as `U+FFFD`, the sign for an unknown character.
 
-A character the cell's font lacks prints as the box of that font, and the export does not report it.
-Calibri and Arial have no emoji: give such cells a font that does, such as Segoe UI Emoji.
+**Line breaks and tabs.** In a cell without wrap the text stays on one line, and both print as a space.
+Excel leaves them out there, so that `one⏎two` becomes `onetwo`; the space keeps the words apart, and
+AutoFit counts it. A header or footer of several lines prints on one line in the same way.
 
-**Wrap and row height.** `wrapText` wraps on word boundaries; a word wider than the cell is cut where
-space runs out. A row with no height in the file grows for wrapped lines; a row with a set height
-keeps it, and extra lines simply do not print — Excel does the same.
+**Wrap and row height.** `wrapText` wraps on word boundaries and at the line breaks of the text; a word
+wider than the cell is cut where space runs out. A row with no height in the file grows for wrapped
+lines. A row with a set height keeps it, and the lines that do not fit are left out from the end: a low
+row shows how its text begins, also when the text is aligned to the bottom, as it is by default. Excel
+counts from the start as well, but prints one line more and cuts it at the edge of the cell, so there
+the first line can be cut or missing. The first line always prints here, cut only if the row is lower
+than that one line; empty lines before it give way, unless the text is aligned to the top.
 
 **Rotation.** Quarter turns (90° and 180° in Excel's `TextRotation` encoding) and arbitrary diagonal
 angles (1°–89° anticlockwise and 91°–179° clockwise) are drawn with an exact rotation matrix around the

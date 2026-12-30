@@ -42,6 +42,7 @@ public static class PdfExporter
             DocumentTagger? tagger = options.Tagged ? new DocumentTagger(context) : null;
             new PageRenderer(context).Render(pages, tagger);
             tagger?.Build();
+            context.Glyphs.Report(context.Diagnostics);
 
             Metadata.Apply(context);
             EnforceRefusals(options, context.Diagnostics);

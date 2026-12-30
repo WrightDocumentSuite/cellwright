@@ -12,6 +12,16 @@ public sealed class CellTextTests
 {
     private const string Long = "A sentence that is far too long for the column it sits in";
 
+    private static void Write(Worksheet sheet, string text, bool rich, Alignment alignment)
+    {
+        sheet["A1"] = text;
+        if (rich)
+            sheet.Cell("A1").SetRichText(new RichText(
+                new RichTextRun(text[..2], FontStyle.Default with { Underline = UnderlineStyle.Single }), new RichTextRun(text[2..])));
+
+        sheet.Cell("A1").SetStyle(CellStyle.Default with { Alignment = alignment });
+    }
+
     private static Worksheet Sheet(Workbook book) => book.Sheets.Add("Sheet1");
 
     private static CellStyle Wrapped => CellStyle.Default with
@@ -31,6 +41,95 @@ public sealed class CellTextTests
         using Rendered rendered = Rendered.Of(book);
 
         Assert.True(rendered.Lines().Count >= 4, $"the text came out on {rendered.Lines().Count} lines");
+    }
+
+    /// <summary>Alt+Enter ends the line also in a cell that has room for all of the text on one.</summary>
+    [Theory]
+    [InlineData(true, "\n", false, new[] { "one", "two", "three" })]
+    [InlineData(true, "\r\n", false, new[] { "one", "two", "three" })]
+    [InlineData(true, "\n", true, new[] { "one", "two", "three" })]
+    [InlineData(false, "\n", false, new[] { "one two  three" })]
+    [InlineData(false, "\n", true, new[] { "one two  three" })]
+    public void ALineBreakInACellEndsTheLineWhereTextWraps(bool wrap, string end, bool rich, string[] lines)
+    {
+        Workbook book = Workbook.Create();
+        Worksheet sheet = Sheet(book);
+        Write(sheet, $"one{end}two{end}{end}three", rich, Alignment.Default with { WrapText = wrap });
+        sheet.Column("A").SetWidth(40);
+
+        using Rendered rendered = Rendered.Of(book);
+
+        Assert.Equal(lines, rendered.Lines());
+        // The empty line takes its room too.
+        double one = rendered.Find("one")!.Value.Y, two = rendered.Find("two")!.Value.Y, three = rendered.Find("three")!.Value.Y;
+        Assert.Equal(2 * (one - two), two - three, 0.01);
+    }
+
+    /// <summary>
+    /// The row keeps its height, and what does not fit is left out from the end. Excel 16 takes lines
+    /// from the start until they cover the row and aligns those, so of ten lines at the bottom of a
+    /// low row it prints the first or the second; the tenth, which used to be printed here, never.
+    /// </summary>
+    [Theory]
+    [InlineData("one\ntwo\nthree\nfour", 1.5, "one")]
+    [InlineData("one\ntwo\nthree\nfour", 2.5, "one two")]
+    [InlineData("one\ntwo\nthree\nfour", 4.5, "one two three four")]
+    [InlineData("one\ntwo\nthree\nfour", 0.7, "one")]
+    [InlineData("label\n", 1.5, "label")]
+    public void ARowTooLowForItsTextShowsHowItBegins(string text, double height, string shown)
+    {
+        foreach (VerticalAlignment vertical in Enum.GetValues<VerticalAlignment>())
+        {
+            foreach (bool rich in new[] { false, true })
+            {
+                Workbook book = Workbook.Create();
+                Worksheet sheet = Sheet(book);
+                Write(sheet, text, rich, Alignment.Default with { WrapText = true, Vertical = vertical });
+                sheet.Row(1).SetHeight(height * FontStyle.Default.Size);
+
+                using Rendered rendered = Rendered.Of(book);
+
+                Assert.Equal(shown, string.Join(' ', rendered.Lines()));
+                if (height < 1)
+                    Assert.Contains("\nW\nn\n", rendered.Content(), StringComparison.Ordinal);
+            }
+        }
+    }
+
+    /// <summary>An empty line at the start goes before the text does, as it goes over the edge in Excel.</summary>
+    [Theory]
+    [InlineData(VerticalAlignment.Bottom, 1.5, "one")]
+    [InlineData(VerticalAlignment.Center, 1.5, "one")]
+    [InlineData(VerticalAlignment.Bottom, 3.5, "one two")]
+    [InlineData(VerticalAlignment.Top, 2.5, "one")]
+    public void EmptyLinesDoNotPushTheTextOutOfALowRow(VerticalAlignment vertical, double height, string shown)
+    {
+        foreach (bool rich in new[] { false, true })
+        {
+            Workbook book = Workbook.Create();
+            Worksheet sheet = Sheet(book);
+            Write(sheet, "\none\ntwo", rich, Alignment.Default with { WrapText = true, Vertical = vertical });
+            sheet.Row(1).SetHeight(height * FontStyle.Default.Size);
+
+            using Rendered rendered = Rendered.Of(book);
+
+            Assert.Equal(shown, string.Join(' ', rendered.Lines()));
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AColumnIsFittedToTheWholeLineWhereTextDoesNotWrap(bool rich)
+    {
+        Workbook book = Workbook.Create();
+        Worksheet sheet = Sheet(book);
+        Write(sheet, "a longer first line\nand a second one", rich, Alignment.Default);
+        sheet["B1"] = "a longer first line and a second one";
+
+        sheet.AutoFitColumns();
+
+        Assert.Equal(sheet.Column("B").Width!.Value, sheet.Column("A").Width!.Value, 0.01);
     }
 
     /// <summary>A number the calendar has no date for is shown as Excel shows it, and the page goes on.</summary>
@@ -94,9 +193,8 @@ public sealed class CellTextTests
         double fromTop = 842 - below!.Value.Y;
         Assert.InRange(fromTop, 54, 100);
 
-        // Only what fits the short row is drawn: bottom-aligned, that is the last wrapped line.
-        Assert.Equal(2, rendered.Lines().Count);
-        Assert.DoesNotContain("A sentence", rendered.Text(0), StringComparison.Ordinal);
+        // Only what fits the short row is drawn, and that is how the text begins.
+        Assert.Equal(["A sentence", "Below"], rendered.Lines());
     }
 
     [Fact]

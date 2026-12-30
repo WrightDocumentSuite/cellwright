@@ -195,21 +195,8 @@ internal sealed class CellMeasurer
             return widestRich + (2 * Padding) + (style.Alignment.Indent * IndentStep);
         }
 
-        // A cell holding several lines is as wide as its widest one. Splitting is worth avoiding
-        // in the case that is almost every cell: one line, already a string, measured as it is.
-        double widest;
-        if (text.Contains('\n'))
-        {
-            widest = 0;
-            foreach (ReadOnlySpan<char> line in text.AsSpan().EnumerateLines())
-                widest = Math.Max(widest, appearance.Measure(line.ToString()));
-        }
-        else
-        {
-            widest = appearance.Measure(text);
-        }
-
-        return widest + (2 * Padding) + (style.Alignment.Indent * IndentStep);
+        // Without wrap a line break in the text does not end the line.
+        return appearance.Measure(text) + (2 * Padding) + (style.Alignment.Indent * IndentStep);
     }
 
     /// <summary>How much of a column's width the text may actually use.</summary>

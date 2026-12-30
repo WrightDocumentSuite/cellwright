@@ -29,9 +29,9 @@
 
   <ItemGroup Label="PDF output">
     <!-- Exact NuGet ranges: bare 0.1.3 means the open-ended range [0.1.3, ). -->
-    <PackageVersion Include="Inkwright" Version="[0.3.1]" />
-    <PackageVersion Include="Inkwright.Layout" Version="[0.3.1]" />
-    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageVersion Include="Inkwright" Version="[0.3.2]" />
+    <PackageVersion Include="Inkwright.Layout" Version="[0.3.2]" />
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup Label="Legacy xls">

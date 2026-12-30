@@ -4,11 +4,11 @@
     "net10.0": {
       "Inkwright": {
         "type": "Direct",
-        "requested": "[0.3.1, 0.3.1]",
-        "resolved": "0.3.1",
-        "contentHash": "4CT7zXYN0n5+LHG6/8428d93cX1G/c80GHbuEhJKBY7cXxzIgzXJ0FFYaUmIkOsu3PlMpJJLBh5SQ1OoJHzRlQ==",
+        "requested": "[0.3.2, 0.3.2]",
+        "resolved": "0.3.2",
+        "contentHash": "gY6z4rg1r64qj0SKusDaenYIXOBdZl+BXJW/I2V/iIH2oTcjlKW5vYgbjheg1RfdqYoJ4SKJqOE6mkVGITtH/w==",
         "dependencies": {
-          "System.Security.Cryptography.Pkcs": "10.0.13"
+          "System.Security.Cryptography.Pkcs": "10.0.16"
         }
       },
       "Microsoft.NET.ILLink.Tasks": {
@@ -19,9 +19,9 @@
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "Direct",
-        "requested": "[10.0.13, )",
-        "resolved": "10.0.13",
-        "contentHash": "a+EovgC1fBnwdlQ6cn3j4JFBfKqiFaFvoAhjisOoSvazLAcIznaBzPQP0oYnvccmeXfqUH1KebVZOxSeH6rMaw=="
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "gRnExUQuTqqhqKjmluyrH+oALicoAA+2wXWgT4zEIwOdLkNdcZwnUh4nEjyNh1HjhFEQLDwA2fCibQaNbMPKag=="
       },
       "cellwright": {
         "type": "Project"

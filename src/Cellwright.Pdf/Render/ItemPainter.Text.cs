@@ -1,6 +1,7 @@
 using Cellwright.Pdf.Layout;
 using Cellwright.Styles;
 using Inkwright;
+using Inkwright.Fonts;
 
 namespace Cellwright.Pdf.Render;
 
@@ -40,16 +41,28 @@ internal sealed partial class ItemPainter
     private void PaintUpright(TextItem item, double x, double baseline)
     {
         TextAppearance appearance = item.Appearance;
+        IReadOnlyList<PdfTextPiece> pieces = appearance.Face.Pieces(item.Text);
+        if (pieces.Count == 0)
+            return;
 
         int mcid = BeginTag(item.Tag);
         _canvas.Save()
                .BeginText()
                .FillColor(appearance.Color)
-               .Font(appearance.Font, appearance.Size)
-               .TextMatrix(PdfMatrix.Translation(x, _geometry.ToPdfY(baseline) + appearance.Rise))
-               .ShowText(Letters.WellFormed(item.Text))
-               .EndText()
-               .Restore();
+               .Font(pieces[0].Font, appearance.Size)
+               .TextMatrix(PdfMatrix.Translation(x, _geometry.ToPdfY(baseline) + appearance.Rise));
+
+        // Each piece goes on where the one before it ended, so only the font changes between them.
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            if (i > 0)
+                _canvas.Font(pieces[i].Font, appearance.Size);
+
+            _glyphs.Note(pieces[i]);
+            _canvas.ShowText(pieces[i].Text);
+        }
+
+        _canvas.EndText().Restore();
         EndTag(item.Tag, mcid);
 
         Decorate(item, x, baseline);
