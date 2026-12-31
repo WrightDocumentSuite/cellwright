@@ -108,6 +108,7 @@ internal static class WorksheetCopier
     {
         target.BaseColumnWidth = source.BaseColumnWidth;
         target.DefaultColumnWidth = source.DefaultColumnWidth;
+        target.DefaultRowHeight = source.DefaultRowHeight;
         if (source.ImportedHiddenRows is { } hidden)
             target.ImportedHiddenRows = [.. hidden];
         foreach ((int row, RowProperties properties) in source.RowTable)
@@ -390,6 +391,8 @@ internal static class WorksheetCopier
         StyleName = table.StyleName,
         ShowRowStripes = table.ShowRowStripes,
         ShowColumnStripes = table.ShowColumnStripes,
+        ShowFirstColumn = table.ShowFirstColumn,
+        ShowLastColumn = table.ShowLastColumn,
         DisplayName = table.DisplayName is null ? null : name,
     };
 }

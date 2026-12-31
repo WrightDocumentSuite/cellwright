@@ -98,6 +98,8 @@ equal whatever remainder they carry.
 Load is recovery-oriented: recoverable problems (broken references, unknown cell types, missing
 shared-string indices, shared formulas whose master cannot be parsed) become `WorkbookWarning` with a code and cell
 address — collected in `Workbook.LoadDiagnostics` and surfaced through `LoadOptions.OnWarning`.
+A binary file may state a range outside the sheet, which has no address to show or to save: merges and
+hyperlinks there are dropped with a warning (`BadMerge`, `BrokenHyperlink`), ranges of rules without one.
 `XlsxFormatException` is thrown only when the package is structurally broken.
 
 Wrong-format files also get an explicit rejection instead of a deep parser error. By signature

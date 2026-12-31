@@ -90,10 +90,14 @@ internal static class WorkbookLoader
                 reader.Package, reader.WorkbookPartPath, cancellationToken).ConfigureAwait(false);
 
             StylesPart styles = await reader.GetStylesAsync(cancellationToken).ConfigureAwait(false);
+            if (styles.CellFormats.Count > 0)
+                workbook.StylePool.StartFrom(styles.CellFormats[0]);
             var styleMap = new int[styles.CellFormats.Count];
             for (int i = 0; i < styleMap.Length; i++)
                 styleMap[i] = workbook.StylePool.Intern(styles.CellFormats[i]);
             workbook.LoadedDifferentialStyles = styles.DifferentialStyles;
+            workbook.LoadedTableStyles = styles.TableStyles;
+            workbook.LoadedStyleFormats = styles.Markup.StyleFormats ?? [];
 
             var placeholders = new List<PlaceholderCandidate>();
             foreach (SheetInfo info in reader.Sheets)

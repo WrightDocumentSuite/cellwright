@@ -40,6 +40,15 @@ public sealed record DifferentialStyle
     /// <summary>Border override, or <see langword="null"/> to keep the cell's borders.</summary>
     public BorderStyle? Border { get; init; }
 
+    /// <summary>
+    /// The line between the columns of the area the format covers, where <see cref="Border"/> goes round it.
+    /// Only the parts of a table style cover more than a cell, so nothing else looks at it.
+    /// </summary>
+    internal BorderEdge InnerVertical { get; init; }
+
+    /// <summary>The line between the rows of the area the format covers.</summary>
+    internal BorderEdge InnerHorizontal { get; init; }
+
     /// <summary>Whether the format would change anything at all.</summary>
     public bool IsEmpty =>
         Bold is null && Italic is null && Underline is null && Strikethrough is null &&
@@ -68,7 +77,7 @@ public sealed record DifferentialStyle
 
     /// <summary>
     /// This format laid over a cell's own style: the properties it sets replace the cell's, and
-    /// everything it leaves alone stays as the cell had it.
+    /// everything it leaves alone, each side of the border included, stays as the cell had it.
     /// </summary>
     /// <param name="baseStyle">The style the cell wears without the format.</param>
     /// <remarks>
@@ -96,12 +105,36 @@ public sealed record DifferentialStyle
         if (!FontColor.IsAuto)
             font = font with { Color = FontColor };
 
+        BorderStyle border = baseStyle.Border;
+        if (Border is { } lines)
+        {
+            border = border with
+            {
+                Left = Or(lines.Left, border.Left),
+                Right = Or(lines.Right, border.Right),
+                Top = Or(lines.Top, border.Top),
+                Bottom = Or(lines.Bottom, border.Bottom),
+            };
+
+            if (lines.Diagonal.Line != BorderLineStyle.None)
+            {
+                border = border with
+                {
+                    Diagonal = lines.Diagonal,
+                    DiagonalUp = lines.DiagonalUp,
+                    DiagonalDown = lines.DiagonalDown,
+                };
+            }
+        }
+
         return baseStyle with
         {
             Font = font,
             Fill = FillColor.IsAuto ? baseStyle.Fill : FillStyle.Solid(FillColor),
-            Border = Border ?? baseStyle.Border,
+            Border = border,
             NumberFormat = NumberFormat ?? baseStyle.NumberFormat,
         };
+
+        static BorderEdge Or(BorderEdge edge, BorderEdge other) => edge.Line == BorderLineStyle.None ? other : edge;
     }
 }

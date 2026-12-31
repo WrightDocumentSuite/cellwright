@@ -23,6 +23,9 @@ internal sealed record StylesPart(IReadOnlyList<CellStyle> CellFormats, Temporal
     /// </summary>
     public IReadOnlyList<DifferentialStyle> DifferentialStyles { get; init; } = [];
 
+    /// <summary>The table styles the file defines itself, by name. Excel's own are only named in a file.</summary>
+    public IReadOnlyDictionary<string, TableStyle> TableStyles { get; init; } = new Dictionary<string, TableStyle>();
+
     /// <summary>Parses a buffered styles.xml stream.</summary>
     public static StylesPart Parse(Stream stream)
     {
@@ -124,10 +127,12 @@ internal sealed class StylesPartParser
         if (_styleFormats.Count > 0)
             _markup.StyleFormats = _styleFormats;
 
+        List<DifferentialStyle> differential = ParseDifferentialFormats(_markup.DifferentialFormats);
         return new StylesPart(_cellFormats, temporal)
         {
             Markup = _markup,
-            DifferentialStyles = ParseDifferentialFormats(_markup.DifferentialFormats),
+            DifferentialStyles = differential,
+            TableStyles = TableStyle.Read(_markup.TableStyles, differential),
         };
     }
 
@@ -234,8 +239,13 @@ internal sealed class StylesPartParser
         return gradient with { Stops = stops };
     }
 
-    private BorderStyle ParseBorder(XmlReader xml)
+    private BorderStyle ParseBorder(XmlReader xml) => ParseBorder(xml, out _, out _);
+
+    /// <summary>Reads a border together with the lines inside the area, which only a partial format can have.</summary>
+    private BorderStyle ParseBorder(XmlReader xml, out BorderEdge vertical, out BorderEdge horizontal)
     {
+        vertical = default;
+        horizontal = default;
         BorderStyle border = BorderStyle.None;
         if (xml.IsEmptyElement)
             return border;
@@ -256,10 +266,22 @@ internal sealed class StylesPartParser
                 continue;
 
             string edgeName = xml.LocalName;
-            if (edgeName is not ("left" or "right" or "top" or "bottom" or "diagonal"))
+            if (edgeName is not ("left" or "right" or "top" or "bottom" or "diagonal" or "vertical" or "horizontal"))
                 continue;
 
             BorderEdge edge = ParseEdge(xml, edgeName);
+            if (edgeName == "vertical")
+            {
+                vertical = edge;
+                continue;
+            }
+
+            if (edgeName == "horizontal")
+            {
+                horizontal = edge;
+                continue;
+            }
+
             border = edgeName switch
             {
                 "left" => border with { Left = edge },
@@ -541,9 +563,10 @@ internal sealed class StylesPartParser
                         style = style with { FillColor = paint };
                     break;
                 case "border":
-                    BorderStyle border = ParseBorder(xml);
+                    BorderStyle border = ParseBorder(xml, out BorderEdge vertical, out BorderEdge horizontal);
                     if (border != BorderStyle.None)
                         style = style with { Border = border };
+                    style = style with { InnerVertical = vertical, InnerHorizontal = horizontal };
                     break;
                 default:
                     break;

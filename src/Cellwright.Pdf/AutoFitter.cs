@@ -26,8 +26,8 @@ internal static class AutoFitter
     /// <param name="only">The one column to fit, or <see langword="null"/> for all of them.</param>
     public static void Columns(PdfExportContext context, Worksheet sheet, AutoFitOptions options, int? only = null)
     {
-        var measurer = new CellMeasurer(context, sheet, new CellAppearances(context));
-        double digit = SheetUnits.DigitPixels(measurer.Appearances.Standard.DigitWidth);
+        var measurer = new CellMeasurer(context, sheet, new CellAppearances(context), new TableFormats(sheet));
+        PrintUnits units = measurer.Appearances.Units;
         int lastRow = LastMeasuredRow(sheet, options);
 
         Dictionary<int, double> widest = [];
@@ -42,8 +42,8 @@ internal static class AutoFitter
             CellStyle style = measurer.StyleOf(row, column);
 
             // A wrapped cell states how tall its row is, not how wide its column: sizing the
-            // column to it would undo the wrapping the author asked for.
-            if (style.Alignment.WrapText)
+            // column to it would undo the wrapping the author asked for. Only text wraps.
+            if (style.Alignment.WrapText && !CellContent.HasToFit(value))
                 continue;
 
             double needed = measurer.WidthNeeded(value, row, column);
@@ -59,7 +59,7 @@ internal static class AutoFitter
             if (options.OnlySizedColumns && target.Width is null)
                 continue;
 
-            double width = SheetUnits.ColumnWidth(points, digit);
+            double width = units.ColumnWidth(points);
             target.Width = Math.Clamp(width, options.MinWidth, Math.Min(options.MaxWidth, SheetLimits.MaxColumnWidth));
         }
     }
@@ -67,8 +67,8 @@ internal static class AutoFitter
     /// <summary>Sizes rows to the tallest cell in each, at the column widths now in effect.</summary>
     public static void Rows(PdfExportContext context, Worksheet sheet, AutoFitOptions options)
     {
-        var measurer = new CellMeasurer(context, sheet, new CellAppearances(context));
-        double digit = SheetUnits.DigitPixels(measurer.Appearances.Standard.DigitWidth);
+        var measurer = new CellMeasurer(context, sheet, new CellAppearances(context), new TableFormats(sheet));
+        PrintUnits units = measurer.Appearances.Units;
         int lastRow = LastMeasuredRow(sheet, options);
         Dictionary<int, double> columnPoints = [];
 
@@ -89,7 +89,7 @@ internal static class AutoFitter
                 if (!options.IncludeMergedCells || merge.Start.Row != row || merge.Start.Column != column)
                     continue;
 
-                double width = WidthOf(sheet, merge, digit, columnPoints);
+                double width = WidthOf(sheet, merge, units, columnPoints);
                 if (width <= 0)
                     continue;
 
@@ -101,32 +101,39 @@ internal static class AutoFitter
                 continue;
             }
 
-            double points = ColumnPoints(sheet, column, digit, columnPoints);
+            double points = ColumnPoints(sheet, column, units, columnPoints);
             double needed = measurer.HeightNeeded(value, row, column, points);
             tallest[row] = Math.Max(tallest.GetValueOrDefault(row), needed);
         }
 
+        // The other cells of these rows take a line of their font too, empty ones included.
+        foreach ((int row, _, int style) in sheet.StyleIndexes.EnumerateOccupied())
+        {
+            if (tallest.TryGetValue(row, out double height))
+                tallest[row] = Math.Max(height, measurer.LineOf(style));
+        }
+
+        double standard = units.StandardRowHeight;
         foreach ((int row, double height) in tallest)
         {
-            sheet.Row(row).Height =
-                Math.Clamp(height, options.MinHeight, Math.Min(options.MaxHeight, SheetLimits.MaxRowHeight));
+            sheet.Row(row).Height = Math.Clamp(
+                Math.Max(height, standard), options.MinHeight, Math.Min(options.MaxHeight, SheetLimits.MaxRowHeight));
         }
 
         // A merge across several rows owns their combined height, not one row's height. Preserve
         // an already sufficient layout and grow as few rows as necessary when the text needs more.
         foreach ((RangeRef range, double height) in merged)
-            GrowMergedRows(sheet, range, height, options);
+            GrowMergedRows(sheet, range, height, sheet.DefaultRowHeight ?? standard, options);
     }
 
     /// <summary>The effective width of one column, cached because rows usually reuse columns.</summary>
     private static double ColumnPoints(
-        Worksheet sheet, int column, double digit, Dictionary<int, double> columnPoints)
+        Worksheet sheet, int column, PrintUnits units, Dictionary<int, double> columnPoints)
     {
         if (columnPoints.TryGetValue(column, out double points))
             return points;
 
-        points = SheetUnits.ColumnPoints(
-            sheet.Column(column).Width ?? SheetUnits.DefaultColumnWidth, digit);
+        points = units.WidthOf(sheet, column);
         columnPoints[column] = points;
         return points;
     }
@@ -135,14 +142,14 @@ internal static class AutoFitter
     private static double WidthOf(
         Worksheet sheet,
         RangeRef range,
-        double digit,
+        PrintUnits units,
         Dictionary<int, double> columnPoints)
     {
         double width = 0;
         for (int column = range.Start.Column; column <= range.End.Column; column++)
         {
             if (!sheet.Column(column).Hidden)
-                width += ColumnPoints(sheet, column, digit, columnPoints);
+                width += ColumnPoints(sheet, column, units, columnPoints);
         }
 
         return width;
@@ -153,14 +160,14 @@ internal static class AutoFitter
     /// is already sufficient. Growth starts at the anchor row and observes the per-row ceiling.
     /// </summary>
     private static void GrowMergedRows(
-        Worksheet sheet, RangeRef range, double needed, AutoFitOptions options)
+        Worksheet sheet, RangeRef range, double needed, double standard, AutoFitOptions options)
     {
         double current = 0;
         for (int row = range.Start.Row; row <= range.End.Row; row++)
         {
             SheetRow target = sheet.Row(row);
             if (options.IncludeHiddenRows || !target.Hidden)
-                current += target.Height ?? SheetUnits.DefaultRowHeight;
+                current += target.Height ?? standard;
         }
 
         double remaining = needed - current;
@@ -174,7 +181,7 @@ internal static class AutoFitter
             if (!options.IncludeHiddenRows && target.Hidden)
                 continue;
 
-            double height = target.Height ?? SheetUnits.DefaultRowHeight;
+            double height = target.Height ?? standard;
             if (height >= maximum)
                 continue;
 

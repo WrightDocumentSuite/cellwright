@@ -36,6 +36,10 @@ internal sealed class FontMap
     {
         ["Calibri"] = ["Carlito", "Segoe UI", "Arial", "Liberation Sans", "DejaVu Sans"],
         ["Calibri Light"] = ["Carlito", "Segoe UI", "Calibri", "Arial", "Liberation Sans"],
+        // What new workbooks start from since 2023. Its digits are as wide as Calibri's, so columns stay as wide as they were made.
+        ["Aptos Narrow"] = ["Calibri", "Carlito", "Arial Narrow", "Liberation Sans Narrow", "Arial", "Liberation Sans"],
+        ["Aptos"] = ["Calibri", "Carlito", "Segoe UI", "Arial", "Liberation Sans"],
+        ["Aptos Display"] = ["Calibri Light", "Calibri", "Carlito", "Segoe UI", "Arial", "Liberation Sans"],
         ["Cambria"] = ["Caladea", "Georgia", "Times New Roman", "Liberation Serif", "DejaVu Serif"],
         ["Times New Roman"] = ["Liberation Serif", "Tinos", "Georgia", "DejaVu Serif"],
         ["Arial"] = ["Liberation Sans", "Arimo", "Helvetica", "DejaVu Sans"],
@@ -64,6 +68,7 @@ internal sealed class FontMap
     private readonly PdfExportDiagnostics _diagnostics;
     private readonly Dictionary<(string Family, bool Bold, bool Italic), PdfFont> _cache = [];
     private readonly Dictionary<string, string[]> _lookAlikes = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _unknown = new(StringComparer.OrdinalIgnoreCase);
     private readonly PdfFontFallback _fallback;
 
     internal FontMap(PdfDocument pdf, PdfExportOptions options, PdfExportDiagnostics diagnostics)
@@ -87,7 +92,13 @@ internal sealed class FontMap
             _lookAlikes[family] = lookAlikes;
         }
 
-        return new TextFace(Resolve(family, font.Bold, font.Italic), _fallback, lookAlikes);
+        PdfFont resolved = Resolve(family, font.Bold, font.Italic);
+        return new TextFace(resolved, _fallback, lookAlikes)
+        {
+            IsStandIn = _unknown.Contains(family),
+            Bold = font.Bold,
+            Italic = font.Italic,
+        };
     }
 
     /// <summary>The font a family and style draw with, after substitution.</summary>
@@ -129,6 +140,7 @@ internal sealed class FontMap
             }
         }
 
+        _unknown.Add(family);
         if (!family.Equals(_options.FallbackFontFamily, StringComparison.OrdinalIgnoreCase) &&
             Embed(_options.FallbackFontFamily, bold, italic) is { } fallback)
         {

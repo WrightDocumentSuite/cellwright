@@ -171,28 +171,19 @@ internal static class EscherPictures
 
         private static long ColumnEmu(Worksheet sheet, int column, int offset)
         {
-            double characters = sheet.ColumnTable.GetValueOrDefault(column + 1).Width ?? DefaultColumnWidth;
-            double pixels = Math.Round((characters * MaximumDigitWidth) + ColumnPadding);
+            double pixels = ColumnWidths.UsualPixels(sheet, column + 1);
             return (long)Math.Round(pixels * Emu.PerPixel * offset / 1024.0);
         }
 
         private static long RowEmu(Worksheet sheet, int row, int offset)
         {
-            double points = sheet.RowTable.GetValueOrDefault(row + 1).Height ?? DefaultRowHeight;
+            double points = sheet.RowTable.GetValueOrDefault(row + 1).Height ??
+                sheet.DefaultRowHeight ?? UsualRowHeight;
             return (long)Math.Round(points * Emu.PerPoint * offset / 256.0);
         }
 
-        /// <summary>Width of a column Excel calls "8.43 characters", in the Calibri 11 default.</summary>
-        private const double DefaultColumnWidth = 8.43;
-
-        /// <summary>Height of a row Excel calls default, in points.</summary>
-        private const double DefaultRowHeight = 15.0;
-
-        /// <summary>Pixels the widest digit of the default font occupies, which a width is counted in.</summary>
-        private const double MaximumDigitWidth = 7.0;
-
-        /// <summary>Pixels of padding a column carries beside its characters.</summary>
-        private const double ColumnPadding = 5.0;
+        /// <summary>Height of a row under Calibri 11, in points.</summary>
+        private const double UsualRowHeight = 15.0;
     }
 
     /// <summary>
@@ -310,7 +301,7 @@ internal static class EscherPictures
     /// <summary>The shape name, a NUL-terminated UTF-16 string sitting after the property table.</summary>
     private static string? ReadName(ReadOnlySpan<byte> body, int start, int length)
     {
-        if (start < 0 || length < 2 || start + length > body.Length)
+        if (start < 0 || length < 2 || length > body.Length - start)
             return null;
 
         string text = Encoding.Unicode.GetString(body.Slice(start, length & ~1)).TrimEnd('\0');

@@ -144,11 +144,6 @@ internal readonly record struct XlsXfRecord
         uint borders3 = BinaryPrimitives.ReadUInt32LittleEndian(body[14..]);
         ushort fill = BinaryPrimitives.ReadUInt16LittleEndian(body[18..]);
 
-        var diagonalLine = (BorderLineStyle)0;
-        int diagonalFlags = (indentation >> 4) & 0x03;
-        if (diagonalFlags != 0)
-            diagonalLine = MapLine((byte)((borders3 >> 21) & 0x0F));
-
         return new XlsXfRecord
         {
             FontIndex = fontIndex,
@@ -168,12 +163,12 @@ internal readonly record struct XlsXfRecord
             Bottom = MapLine((byte)((borders1 >> 12) & 0x0F)),
             LeftColorIndex = borders2 & 0x7F,
             RightColorIndex = (borders2 >> 7) & 0x7F,
-            DiagonalUp = (borders2 & 0x4000) != 0,
-            DiagonalDown = (borders2 & 0x8000) != 0,
+            DiagonalDown = (borders2 & 0x4000) != 0,
+            DiagonalUp = (borders2 & 0x8000) != 0,
             TopColorIndex = (int)(borders3 & 0x7F),
             BottomColorIndex = (int)((borders3 >> 7) & 0x7F),
             DiagonalColorIndex = (int)((borders3 >> 14) & 0x7F),
-            Diagonal = diagonalLine,
+            Diagonal = MapLine((byte)((borders3 >> 21) & 0x0F)),
             FillPattern = MapPattern((byte)((borders3 >> 26) & 0x3F)),
             ForegroundColorIndex = fill & 0x7F,
             BackgroundColorIndex = (fill >> 7) & 0x7F,
@@ -234,7 +229,7 @@ internal readonly record struct XlsXfRecord
         };
     }
 
-    private static HorizontalAlignment MapHorizontal(int value) => value switch
+    internal static HorizontalAlignment MapHorizontal(int value) => value switch
     {
         1 => HorizontalAlignment.Left,
         2 => HorizontalAlignment.Center,
@@ -246,7 +241,7 @@ internal readonly record struct XlsXfRecord
         _ => HorizontalAlignment.General,
     };
 
-    private static VerticalAlignment MapVertical(int value) => value switch
+    internal static VerticalAlignment MapVertical(int value) => value switch
     {
         0 => VerticalAlignment.Top,
         1 => VerticalAlignment.Center,
@@ -259,7 +254,7 @@ internal readonly record struct XlsXfRecord
     /// Maps BIFF's rotation byte onto the model's. They agree from 0 to 90; BIFF says 91-180 for
     /// clockwise, which the model repeats, and 255 for stacked, which it also repeats.
     /// </summary>
-    private static int MapRotation(byte value) => value switch
+    internal static int MapRotation(byte value) => value switch
     {
         255 => Alignment.StackedRotation,
         <= 180 => value,

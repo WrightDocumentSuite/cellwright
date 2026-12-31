@@ -16,9 +16,37 @@ public sealed class XlsbDxfTests
         Workbook workbook = Workbook.Create();
 
         DifferentialStyle style = Assert.Single(
-            XlsbStyles.Read(StylesWithDifferentialFormat(), globals, workbook.StylePool));
+            XlsbStyles.Read(StylesWithDifferentialFormat(), globals, workbook.StylePool, out _));
 
         Assert.Equal("0.0000", style.NumberFormat);
+    }
+
+    [Fact]
+    public void CellsWithoutAFormatWearTheFirstOneOfTheFile()
+    {
+        byte[] styles = new Biff12Builder()
+            .Record(Biff12RecordType.Font, new Biff12Builder.Body()
+                .UInt16(200)                    // dyHeight: ten points.
+                .UInt16(0)
+                .UInt16(400)                    // bls.
+                .UInt16(0)
+                .UInt32(0)                      // uls, bFamily, bCharSet, unused.
+                .UInt32(0)                      // brtColor, automatic.
+                .UInt32(0)
+                .Byte(0)                        // bFontScheme.
+                .Text("Arial")
+                .ToArray())
+            .Record(Biff12RecordType.BeginCellXFs, new Biff12Builder.Body().UInt32(1).ToArray())
+            .Record(Biff12RecordType.Xf, new byte[16])
+            .Record(Biff12RecordType.EndCellXFs)
+            .ToArray();
+        var globals = new XlsGlobals { Version = BiffVersion.Biff12 };
+        Workbook workbook = Workbook.Create();
+
+        XlsbStyles.Read(styles, globals, workbook.StylePool, out _);
+
+        Assert.Equal(StyleId.Default, Assert.Single(globals.CellFormats));
+        Assert.Equal(("Arial", 10), (workbook.GetStyle(default).Font.Name, workbook.GetStyle(default).Font.Size));
     }
 
     [Fact]
@@ -61,7 +89,7 @@ public sealed class XlsbDxfTests
         Workbook workbook = Workbook.Create();
         Worksheet sheet = workbook.Sheets.Add("Sheet1");
         IReadOnlyList<DifferentialStyle> differentialStyles =
-            XlsbStyles.Read(stylesPart, globals, workbook.StylePool);
+            XlsbStyles.Read(stylesPart, globals, workbook.StylePool, out _);
         workbook.LoadedDifferentialStyles = differentialStyles;
 
         var decoder = new PtgDecoder(globals, [sheet.Name]);

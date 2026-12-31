@@ -65,4 +65,26 @@ public sealed class RangeRefTests
         Assert.True(range.TryFormat(buffer, out int written, default, null));
         Assert.Equal("A1:XFD1048576"u8, buffer[..written]);
     }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, SheetLimits.MaxColumn + 1)]
+    public void ARangeWithACornerWithoutANameFormatsAsAnEmptyText(int row, int column)
+    {
+        var range = new RangeRef(new CellRef(2, 2), new CellRef(row, column));
+        Assert.True(range.TryFormat(new char[RangeRef.MaxTextLength], out int characters, default, null));
+        Assert.True(range.TryFormat(new byte[RangeRef.MaxTextLength], out int bytes, default, null));
+        Assert.Equal(0, characters + bytes);
+        Assert.Equal("", range.ToString());
+        Assert.Equal("range .", $"range {range}.");
+    }
+
+    [Fact]
+    public void TryFormat_ABufferThatIsTooSmall_IsRefused()
+    {
+        var range = RangeRef.Parse("B2:C3");
+        Assert.False(range.TryFormat(new char[4], out int characters, default, null));
+        Assert.False(range.TryFormat(new byte[4], out int bytes, default, null));
+        Assert.Equal(0, characters + bytes);
+    }
 }

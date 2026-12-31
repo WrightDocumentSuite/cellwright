@@ -105,7 +105,7 @@ internal sealed class BiffReader : IDisposable
     {
         type = 0;
         size = 0;
-        if (offset < 0 || offset + 4 > _stream.Length)
+        if (offset < 0 || offset > _stream.Length - 4)
             return false;
 
         type = BinaryPrimitives.ReadUInt16LittleEndian(_stream.AsSpan(offset));

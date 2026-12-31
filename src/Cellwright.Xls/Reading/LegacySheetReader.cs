@@ -219,7 +219,7 @@ internal static class LegacySheetReader
         int cursor = 7;
         string text = BiffStrings.ReadByteString(body, ref cursor, encoding, lengthBytes: 1);
         (StyleId style, _) = ResolveStyle(workbook, formats, cellFormats, xf);
-        sink.OnPooledCell(cell, CellValue.Text(text), style, formula: null);
+        SetCell(sink, cell, CellValue.Text(text), style);
     }
 
     private static void ReadLabelBiff5(
@@ -236,7 +236,7 @@ internal static class LegacySheetReader
         int cursor = 6;
         string text = BiffStrings.ReadByteString(body, ref cursor, encoding, lengthBytes: 2);
         (StyleId style, _) = ResolveStyle(workbook, formats, cellFormats, xf);
-        sink.OnPooledCell(cell, CellValue.Text(text), style, formula: null);
+        SetCell(sink, cell, CellValue.Text(text), style);
     }
 
     private static void ReadBoolErr(
@@ -251,7 +251,7 @@ internal static class LegacySheetReader
             ? CellValue.Error(BiffValues.DecodeError(body[7]))
             : CellValue.Boolean(body[7] != 0);
         (StyleId style, _) = ResolveStyle(workbook, formats, cellFormats, xf);
-        sink.OnPooledCell(cell, value, style, formula: null);
+        SetCell(sink, cell, value, style);
     }
 
     private static void ReadFormulaValue(
@@ -264,18 +264,22 @@ internal static class LegacySheetReader
         (CellRef cell, int xf) = ReadHeader(body, pendingXf);
         BiffValues.TryReadCachedValue(body[7..15], out CellValue value);
         (StyleId style, TemporalKind temporal) = ResolveStyle(workbook, formats, cellFormats, xf);
-        sink.OnPooledCell(cell, Retype(value, temporal, workbook.DateSystem), style, formula: null);
+        SetCell(sink, cell, Retype(value, temporal, workbook.DateSystem), style);
     }
 
     private static void Set(
         WorksheetContentSink sink, Workbook workbook, Dictionary<int, string> formats,
         List<XlsXfRecord> cellFormats, CellRef cell, int xf, double number)
     {
-        if (!SheetLimits.IsValidRow(cell.Row) || !SheetLimits.IsValidColumn(cell.Column))
-            return;
-
         (StyleId style, TemporalKind temporal) = ResolveStyle(workbook, formats, cellFormats, xf);
-        sink.OnPooledCell(cell, Retype(CellValue.Number(number), temporal, workbook.DateSystem), style, formula: null);
+        SetCell(sink, cell, Retype(CellValue.Number(number), temporal, workbook.DateSystem), style);
+    }
+
+    /// <summary>The records have room for more columns than a sheet has, and a damaged file states them.</summary>
+    private static void SetCell(WorksheetContentSink sink, CellRef cell, in CellValue value, StyleId style)
+    {
+        if (cell.IsValid)
+            sink.OnPooledCell(cell, value, style, formula: null);
     }
 
     /// <summary>Reinterprets a number as a date or a duration when its format says so.</summary>

@@ -140,6 +140,13 @@ internal sealed class GlobalsParser(
         foreach (XlsFontRecord font in _fonts)
             globals.Fonts.Add(BuildFontStyle(font));
 
+        // The first format after those of the named styles is the one of cells that state none.
+        if (rawFormats.Count > XlsGlobals.DefaultCellFormat)
+        {
+            XlsXfRecord normal = rawFormats[XlsGlobals.DefaultCellFormat];
+            stylePool.StartFrom(BuildStyle(normal, ResolveFormatCode(normal.FormatIndex)));
+        }
+
         foreach (XlsXfRecord xf in rawFormats)
         {
             string numberFormat = ResolveFormatCode(xf.FormatIndex);
@@ -354,6 +361,7 @@ internal sealed class GlobalsParser(
         if (read == unique)
             return strings;
 
+        strings.AsSpan(read).Fill("");
         warn(new WorkbookWarning(
             "TruncatedSst",
             $"The shared string table promises {unique} strings but holds {read}; the rest read as empty."));
@@ -472,8 +480,8 @@ internal sealed class GlobalsParser(
             // The name here has a length that was already read, so only the flags byte and the
             // characters remain.
             bool wide = cursor < body.Length && (body[cursor] & 0x01) != 0;
-            cursor++;
-            int byteCount = Math.Min(wide ? nameLength * 2 : nameLength, Math.Max(0, body.Length - cursor));
+            cursor = Math.Min(cursor + 1, body.Length);
+            int byteCount = Math.Min(wide ? nameLength * 2 : nameLength, body.Length - cursor);
             name = wide
                 ? Encoding.Unicode.GetString(body.Slice(cursor, byteCount))
                 : Encoding.Latin1.GetString(body.Slice(cursor, byteCount));

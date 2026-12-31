@@ -57,6 +57,10 @@ internal static class Biff12RecordType
     public const int BeginDXFs = 505;
     public const int EndDXFs = 506;
     public const int Dxf = 507;
+    public const int BeginTableStyle = 510;
+    public const int EndTableStyle = 511;
+    public const int TableStyleElement = 512;
+    public const int TableStyleClient = 513;
     public const int BeginStyleSheet = 278;
     public const int EndStyleSheet = 279;
 
@@ -97,12 +101,14 @@ internal static class Biff12RecordType
     public const int BeginSheet = 129;
     public const int EndSheet = 130;
     public const int BeginWsView = 137;
+    public const int Pane = 151;
     public const int BeginSheetData = 145;
     public const int EndSheetData = 146;
     public const int WsDim = 148;
     public const int MergeCell = 176;
     public const int BeginMergeCells = 177;
     public const int EndMergeCells = 178;
+    public const int WsFmtInfo = 485;
     public const int ColInfo = 60;
     public const int BeginColInfos = 390;
     public const int EndColInfos = 391;

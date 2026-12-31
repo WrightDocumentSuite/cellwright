@@ -44,8 +44,8 @@ ExcelColor.Auto;                        // consumer decides
 ```
 
 Excel’s default palette is theme-based, so a theme color is not exotic — it is how most files are
-colored. The theme part is carried into the saved file as-is, so the slot stays meaningful even
-though the library does not resolve it to pixels. Legacy `indexed` colors resolve on read through a
+colored. The theme part is carried into the saved file as-is, and cells keep the slot;
+`workbook.Theme.Resolve(color)` gives the color it stands for, see [Theme colors](pictures.md#theme-colors). Legacy `indexed` colors resolve on read through a
 fixed 64-entry palette.
 
 ## Fluent builders (C# 14 extension members)
@@ -138,9 +138,9 @@ to get wrong from the documentation alone.
   the dollar sign and the first hyphen, each character for itself. The mark of a language behind
   the hyphen [names the months](#languages-of-months-and-days). Two such parts in one section are no
   format to Excel, and `#VALUE!` in `TEXT`. A cell here shows both, and the first names the language.
-- **`General` may have company**: `General" kg"`, `0;[Red]-General`. A cell shows 15 significant
-  digits here, while Excel stops at 11 or at the width of the column. Beside digit placeholders or
-  date letters it is no format.
+- **`General` may have company**: `General" kg"`, `0;[Red]-General`. CSV and Markdown show 15 significant
+  digits, for they know no column width; [PDF export](pdf-export.md#what-prints) rounds to the column, and
+  to 11 places at most, as Excel does. Beside digit placeholders or date letters it is no format.
 - **A date no calendar has**, below zero or after 31 December 9999, is `#####` in a cell and
   `#VALUE!` in `TEXT`. Under the 1904 system a number below zero is a date with a minus in front.
 - **A negative value that rounds to zero** has no minus: −0.001 under `0.00` is `0.00`. A section
@@ -232,6 +232,24 @@ point into tables the writer rebuilds, so byte copying here would lie — and ea
 `xfId` is preserved and still names its master. A style that differs only by named-style membership
 does not collapse with a duplicate: record equality deliberately includes `xfId`. There is no API
 to create named styles — a workbook built from scratch carries one `Normal`.
+
+## The default format of a file
+
+A cell without a style of its own wears the first cell format of the workbook. In a book made here that is
+Calibri 11, in a loaded one whatever the file says: Arial 10 in many older ones, Aptos Narrow 11 in new ones.
+The same font decides how wide a column of ten digits is and how tall an empty row.
+
+`StyleId.Default` means that format, `CellStyle.Default` always means Calibri 11 without a number format, a
+fill or borders. To change one thing and keep the font of the file, start from the cell:
+
+```csharp
+Cell cell = sheet.Cell("B2");
+cell.SetStyle(cell.StyleValue.Bold());          // the font of the file, in bold
+cell.SetStyle(CellStyle.Default.Bold());        // Calibri 11, in bold
+```
+
+Saving writes the default format back as the first one, and its font as the first font, which is where
+`.xls` and column widths look for it.
 
 ## Rich text in a cell
 

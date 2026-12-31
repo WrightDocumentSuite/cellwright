@@ -85,7 +85,10 @@ public sealed class ExcelTable
     /// <summary>What the loaded part declares about the totals row, or null when there is no such row or no part.</summary>
     internal TableTotals? LoadedTotals { get; set; }
 
-    /// <summary>Name of the built-in table style, e.g. <c>TableStyleMedium2</c>.</summary>
+    /// <summary>
+    /// Name of the table style, e.g. <c>TableStyleMedium2</c>: one built into Excel or one the loaded file
+    /// defines. <see langword="null"/> leaves the table without one.
+    /// </summary>
     public string? StyleName { get; init; } = "TableStyleMedium2";
 
     /// <summary>Whether rows are banded.</summary>
@@ -93,6 +96,12 @@ public sealed class ExcelTable
 
     /// <summary>Whether columns are banded.</summary>
     public bool ShowColumnStripes { get; init; }
+
+    /// <summary>Whether the first column stands out, as row names do.</summary>
+    public bool ShowFirstColumn { get; init; }
+
+    /// <summary>Whether the last column stands out, as row totals do.</summary>
+    public bool ShowLastColumn { get; init; }
 
     /// <summary>Display name shown in the UI; defaults to <see cref="Name"/>.</summary>
     public string? DisplayName { get; init; }

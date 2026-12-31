@@ -51,21 +51,22 @@ binary form.
 | Strings | `XLWideString` (UTF-16 with four-byte length) and the shared string table (`BrtSSTItem` with rich-text formatting runs) |
 | Numbers | RK encoding same as BIFF8 — `fx100`/`fInt` bits |
 | Dates | Both epochs, 1900 and 1904, from bit `f1904`; value type inferred from number format |
-| Styles | Number formats, fonts, fills, borders, and the `cellXfs` table — into the shared `StylePool` |
+| Styles | Number formats, fonts, fills with gradients, borders, alignment and protection — into the shared `StylePool` |
 | Formulas | Text decoded from Ptg tokens; cached value comes in the cell record itself |
 | Shared and array formulas | `BrtShrFmla`: group members take the master expression and expand it from their own position. `BrtArrFmla`: one formula over its cells, a dynamic array where the metadata of the cell says so |
 | Names | Defined names for book and sheet, with their expressions. Print areas, print titles and the range of a filter are applied to the sheet |
 | Links | References to cells and names of other workbooks, with the path of the workbook |
 | Calculation | `BrtCalcProp`: iterative calculation on or off, round count and threshold → `Workbook.Iteration` |
 | 3-D references | Link table `BrtSupSelf`/`BrtExternSheet` with `Xti` structures |
-| Sheet structure | Rows (height, hidden, outline, style), columns, merged cells, hyperlinks |
+| Sheet structure | Rows (height, hidden, outline, style), columns, the size of those that state none, merged cells, hyperlinks |
+| Sheet view | Frozen panes, grid lines and zoom. A window that is only split is not frozen |
 | Data validation | `BrtDVal`: ranges, type, operator, both condition formulas, input and error messages |
 | Notes | Separate part by relationship: author list and text of each note |
 | Conditional formatting | `BrtBeginCFRule`: value comparison, expression, text, blanks, errors, duplicates, average, top/bottom, date periods, priority and "stop if true"; graded activity formulas; color scales, data bars (including length limits), and icon sets (including `fGTE` thresholds) from their own records (`BrtBeginColorScale`/`BrtBeginDatabar`/`BrtBeginIconSet` + formula-aware `BrtCFVO`/`BrtColor`). `BrtDXF` properties are decoded into `DifferentialStyle` (font, fill, borders, and number format), attached by `dxfId`, and retained when converting `.xlsb` to `.xlsx`. |
-| Tables | Table parts by relationship: name, range, header, totals, and column names |
+| Tables | Table parts by relationship: name, range, header, totals, column names, the style and what it applies to. Table styles of the file itself are read for printing; they are not written to `.xlsx` |
 | Structured references | `PtgList` rendered as `Table[Column]`, including `[#Data]`, `[#Headers]`, `[@]`, and column ranges |
 | Pictures | Drawing part by relationship — the same DrawingML as xlsx; see [pictures.md](pictures.md) |
-| Theme colors | `xl/theme/theme1.xml` is read; `BrtColor` with palette and theme slot is resolved |
+| Theme colors | `xl/theme/theme1.xml` is read; `BrtColor` with palette and theme slot is resolved. The slots are numbered as in styles, see [Theme colors](pictures.md#theme-colors) |
 
 ## How BIFF12 differs from BIFF8
 
@@ -126,6 +127,8 @@ when it opens the file again.
 - **No writing.** The format is read but not written; save as xlsx or `.xls`.
 - **No preservation of “unknown”**, as in `.xls`: records are not self-contained. Charts, pivot
   tables, and everything in the drawing part except pictures are skipped on read.
+- **The page setup of a sheet is not read, and no warning says so**: paper, orientation, margins, scale, headers and
+  footers, page breaks, the color of the tab. The sheet prints upright on A4 with the default margins.
 - **Chart, macro, and dialog sheets are skipped** with a warning. Sheet indices stay consistent —
   names and 3-D references still point where they should.
 - **A gradient rule without its own records** — a color scale with no following `BrtCFVO` — is
@@ -138,6 +141,10 @@ when it opens the file again.
 
 ## How it is verified
 
+- **Excel's own files**: `styles`, `table-cells` and `table-own` in the tests are books Excel 16 saved as `.xlsb` and as
+  `.xlsx`. The formats of all cells have to come out the same from both, and the tables have to look as Excel
+  shows them. Records built by hand cannot check an offset that was misread when they were written: that is how
+  borders and alignment stayed unread until 0.5.5.
 - **Corpus**: 66 `.xlsb` files from ExcelDataReader test data and neighboring libraries — both date
   epochs, rich text, column widths, collapsed rows, double precision, broken OADate, a 10×10,000
   sheet. 53 read; of the rest 12 are encrypted and one is an intentionally empty zip.

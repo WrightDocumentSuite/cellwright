@@ -69,13 +69,10 @@ internal static class XlsbTablePart
         // A formula names a table by its display name; the other one is for code that goes
         // looking for it. Either may be absent, and only the pair together is always present.
         string chosen = Pick(displayName, name);
-        if (chosen.Length == 0 ||
-            !SheetLimits.IsValidRow(range.End.Row) || !SheetLimits.IsValidColumn(range.End.Column))
-        {
+        if (chosen.Length == 0 || !range.IsInsideGrid)
             return null;
-        }
 
-        List<string> columns = ReadColumns(reader, range.ColumnCount);
+        List<string> columns = ReadColumns(reader, range.ColumnCount, out int look, out string? style);
         if (columns.Count != range.ColumnCount)
             return null;
 
@@ -86,34 +83,54 @@ internal static class XlsbTablePart
             Columns = columns,
             HasHeaderRow = hasHeader,
             HasTotalsRow = hasTotals,
+            StyleName = style,
+            ShowFirstColumn = (look & 0x1) != 0,
+            ShowLastColumn = (look & 0x2) != 0,
+            ShowRowStripes = (look & 0x4) != 0,
+            ShowColumnStripes = (look & 0x8) != 0,
         };
     }
 
     /// <summary>
-    /// Reads the column names that follow, stopping at the end of the table. A column whose
-    /// name the file leaves out is given the same generated one Excel shows.
+    /// Reads the column names that follow and the style after them, stopping at the end of the table. A
+    /// column whose name the file leaves out is given the same generated one Excel shows.
     /// </summary>
-    private static List<string> ReadColumns(Biff12Reader reader, int expected)
+    /// <param name="reader">The reader, past the record that begins the table.</param>
+    /// <param name="expected">How many columns the range has.</param>
+    /// <param name="look">The flags of <c>BrtTableStyleClient</c>, which say what of the style is shown.</param>
+    /// <param name="style">The name of the style, or <see langword="null"/> for a table without one.</param>
+    private static List<string> ReadColumns(Biff12Reader reader, int expected, out int look, out string? style)
     {
+        look = 0;
+        style = null;
         var columns = new List<string>(expected);
         while (reader.Read())
         {
             if (reader.RecordType is Biff12RecordType.EndList or Biff12RecordType.BeginList)
                 break;
+
+            ReadOnlySpan<byte> body = reader.Record;
+            if (reader.RecordType == Biff12RecordType.TableStyleClient && body.Length >= 2)
+            {
+                look = BinaryPrimitives.ReadUInt16LittleEndian(body);
+                int at = 2;
+                style = Biff12Values.ReadNullableString(body, ref at) is { Length: > 0 } name ? name : null;
+                continue;
+            }
+
             if (reader.RecordType != Biff12RecordType.BeginListCol)
                 continue;
 
-            ReadOnlySpan<byte> body = reader.Record;
             if (body.Length < ColumnHeader)
                 continue;
 
             int offset = ColumnHeader;
-            string? name = Biff12Values.ReadNullableString(body, ref offset);
+            string? identifier = Biff12Values.ReadNullableString(body, ref offset);
             string? caption = Biff12Values.ReadNullableString(body, ref offset);
 
             // The caption is what the header cell says, and so what a structured reference
             // spells; the name is the programmatic identifier beside it.
-            string chosen = Pick(caption, name);
+            string chosen = Pick(caption, identifier);
             columns.Add(chosen.Length > 0 ? chosen : $"Column{columns.Count + 1}");
         }
 

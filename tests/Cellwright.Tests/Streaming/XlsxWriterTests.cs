@@ -99,6 +99,21 @@ public sealed class XlsxWriterTests
         Assert.Equal("  padded  ", workbook.Worksheet("S").Cell(1, 2).GetString());
     }
 
+    /// <summary>
+    /// On a screen scaled to 125 % Excel takes the rows of a sheet without a view a fifth lower than the
+    /// file states them.
+    /// </summary>
+    [Fact]
+    public async Task ASheetWithNothingToSayAboutItsViewHasOne()
+    {
+        using MemoryStream stream = await WriteWorkbookAsync(async writer => await writer.BeginSheetAsync("Data"));
+        AssertPackageIsValid(stream);
+
+        using SpreadsheetDocument document = SpreadsheetDocument.Open(stream, isEditable: false);
+        Assert.Single(document.WorkbookPart!.WorksheetParts.Single().Worksheet!
+            .Descendants<DocumentFormat.OpenXml.Spreadsheet.SheetView>());
+    }
+
     [Fact]
     public async Task EmptyWorkbook_GetsDefaultSheet()
     {

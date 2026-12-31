@@ -58,7 +58,7 @@ Use the package verifier for development builds:
 pwsh ./eng/verify-packages.ps1
 ```
 
-It assigns one unique `0.5.4-dev.<UTC>.g<commit>.<random>` version to the whole package set, uses an
+It assigns one unique `0.5.5-dev.<UTC>.g<commit>.<random>` version to the whole package set, uses an
 isolated NuGet cache, validates the finished nuspecs and analyzer/SourceLink assets, installs the
 packages into an empty consumer, then publishes and runs that consumer with trimming and Native AOT.
 The output lives below `artifacts/package-verification/runs/<version>/`. A normal `dotnet pack` is
@@ -132,6 +132,14 @@ corpus-related skipped test through the produced TRX files. The monthly `Securit
 the complete dependency graph and runs the coverage-guided spreadsheet fuzz target. Update
 `eng/corpus/manifest.json` deliberately when advancing an upstream corpus: verify both the commit
 and the new archive digest, then run the corpus suite before merging.
+
+**Look at the last `Security` run before every release.** It runs once a month and nothing else reports what it
+finds. When its fuzz job fails, the file that caused it is in the artifact `spreadsheet-fuzz-artifacts`, folder
+`crashes`: `crash-*` stopped the reader with an exception it must not throw, `timeout-*` took longer than ten
+seconds, `oom-*` more than 1 GiB. Open the file with `Spreadsheet.LoadAsync` on an ordinary build first; the
+instrumented one is several times slower, so a timeout may be only that. Add the case to
+`DamagedWorkbookTests` as records changed in a sound file, not as the found file itself: seeds come from
+other projects' corpora. A longer run on Linux or WSL is `bash eng/fuzz/run-libfuzzer.sh <seed folder> <seconds>`.
 
 For an exact local reproduction, extract only those manifest archives below one directory and set
 `CELLWRIGHT_CORPUS_ROOT` to its absolute path. When the variable is present the tests fail on a

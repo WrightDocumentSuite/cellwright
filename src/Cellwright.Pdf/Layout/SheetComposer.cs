@@ -16,6 +16,7 @@ internal sealed partial class SheetComposer
     private SheetCommentPlan? _comments;
     private CellAppearances _appearances = null!;
     private ConditionalFormatEvaluator _conditional = null!;
+    private TableFormats _tables = null!;
 
     internal SheetComposer(PdfExportContext context, Worksheet sheet, int firstIndex)
     {
@@ -46,6 +47,8 @@ internal sealed partial class SheetComposer
 
         var grid = new GridMeasurer(_context, _sheet, plan);
         _appearances = grid.Appearances;
+
+        _tables = new TableFormats(_sheet);
 
         // One evaluator serves the whole sheet: its per-rule statistics are gathered once and
         // reused by every cell the rule covers, which a per-page evaluator would redo per page.

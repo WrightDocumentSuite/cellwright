@@ -143,19 +143,34 @@ public sealed class ChartRenderTests
     }
 
     [Fact]
-    public void AChartAcrossAPageBreakIsReportedNotHalfDrawn()
+    public void AChartAcrossAPageBreakIsDrawnInParts()
     {
         Workbook book = Workbook.Create();
         Worksheet sheet = book.Sheets.Add("Данные");
-        for (int i = 1; i <= 3; i++)
-            sheet[$"B{i}"] = i * 10d;
+        foreach ((string name, int row) in new[] { ("Left", 1), ("Right", 2) })
+        {
+            sheet[$"A{row}"] = name;
+            sheet[$"B{row}"] = row * 10d;
+        }
 
-        // Far off to the right: the anchor runs past what one page holds.
-        sheet.AddChart(ChartKind.Column, "A1:AZ40", "Данные!$B$1:$B$3");
+        // Fourteen columns: a page is nine and a bit of them wide, so the first bar is on the first
+        // page and the second on the next.
+        sheet.PrintArea = RangeRef.Parse("A5:N30");
+        sheet.AddChart(ChartKind.Column, "A6:N20", "Данные!$B$1:$B$2", "Данные!$A$1:$A$2");
 
         using Rendered rendered = Rendered.Of(book);
 
-        Assert.Contains(rendered.Diagnostics, warning => warning.Subject == "chart-split");
+        Assert.DoesNotContain(
+            rendered.Diagnostics,
+            warning => warning.Subject?.StartsWith("chart", StringComparison.Ordinal) == true);
+        Assert.Equal(2, rendered.PageCount);
+
+        // Each part is cut at the edge of its page, and a label off the page is not hidden in it.
+        Assert.Contains("Left", rendered.Text(0), StringComparison.Ordinal);
+        Assert.DoesNotContain("Right", rendered.Text(0), StringComparison.Ordinal);
+        Assert.Contains("Right", rendered.Text(1), StringComparison.Ordinal);
+        Assert.DoesNotContain("Left", rendered.Text(1), StringComparison.Ordinal);
+        Assert.All([0, 1], page => Assert.Contains("\nW\nn\n", rendered.Content(page), StringComparison.Ordinal));
     }
 
     [Fact]

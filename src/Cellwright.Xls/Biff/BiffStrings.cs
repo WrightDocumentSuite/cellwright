@@ -72,7 +72,7 @@ internal static class BiffStrings
         bool hasRuns = (flags & 0x08) != 0;
 
         int runCount = 0;
-        int farEastSize = 0;
+        long farEastSize = 0;
         if (hasRuns && offset + 2 <= body.Length)
         {
             runCount = BinaryPrimitives.ReadUInt16LittleEndian(body[offset..]);
@@ -81,7 +81,7 @@ internal static class BiffStrings
 
         if (hasFarEast && offset + 4 <= body.Length)
         {
-            farEastSize = (int)BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
+            farEastSize = BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
             offset += 4;
         }
 
@@ -93,9 +93,7 @@ internal static class BiffStrings
 
         // The formatting runs and the phonetic block trail the text. Neither has a place in the
         // model, so they are stepped over rather than parsed.
-        offset += runCount * 4;
-        offset += farEastSize;
-        offset = Math.Min(offset, body.Length);
+        offset = (int)Math.Min(offset + (runCount * 4L) + farEastSize, body.Length);
         return text;
     }
 
@@ -198,7 +196,7 @@ internal static class BiffStrings
             bool hasRuns = (flags & 0x08) != 0;
 
             int runCount = 0;
-            int farEastSize = 0;
+            long farEastSize = 0;
             if (hasRuns && _offset + 2 <= _body.Length)
             {
                 runCount = BinaryPrimitives.ReadUInt16LittleEndian(_body[_offset..]);
@@ -207,7 +205,7 @@ internal static class BiffStrings
 
             if (hasFarEast && _offset + 4 <= _body.Length)
             {
-                farEastSize = (int)BinaryPrimitives.ReadUInt32LittleEndian(_body[_offset..]);
+                farEastSize = BinaryPrimitives.ReadUInt32LittleEndian(_body[_offset..]);
                 _offset += 4;
             }
 
@@ -317,9 +315,9 @@ internal static class BiffStrings
             return true;
         }
 
-        private void Skip(int bytes)
+        private void Skip(long bytes)
         {
-            _offset = Math.Min(_offset + bytes, _body.Length);
+            _offset = (int)Math.Min(_offset + bytes, _body.Length);
             while (_offset >= _pieceEnd && _piece + 1 < _pieces.Count)
                 _pieceEnd += _pieces[++_piece];
         }

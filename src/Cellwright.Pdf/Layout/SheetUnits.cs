@@ -4,11 +4,8 @@ namespace Cellwright.Pdf.Layout;
 /// The units a spreadsheet measures itself in, turned into the points a page is measured in.
 /// </summary>
 /// <remarks>
-/// A column width is not a length: it is a count of digits in the workbook's standard font, and
-/// what that comes to in points depends on how wide that font draws a digit. The conversion is
-/// the one the file format documents (ISO/IEC 29500-1 §18.3.1.13) — pixels first, at 96 to the
-/// inch, then points at 72 — and it is why the same file prints a little differently under a
-/// different standard font, in Excel as much as here.
+/// What a column or a row comes to depends on the standard font of the workbook, see
+/// <see cref="PrintUnits"/>.
 /// </remarks>
 internal static class SheetUnits
 {
@@ -18,71 +15,15 @@ internal static class SheetUnits
     /// <summary>Pixels per inch at the resolution the format assumes for widths.</summary>
     public const double PixelsPerInch = 96;
 
-    /// <summary>The column width Excel gives a sheet that states none, in digits.</summary>
-    public const double DefaultColumnWidth = 8.43;
-
-    /// <summary>The row height Excel gives an 11-point standard font, in points.</summary>
-    public const double DefaultRowHeight = 15;
-
     /// <summary>English Metric Units in one point, which is what anything not a cell measures in.</summary>
     public const double EmuPerPoint = 12700;
-
-    /// <summary>
-    /// How wide the standard font draws a digit when nothing has measured it: the figure for the
-    /// eleven-point face Excel starts a workbook with.
-    /// </summary>
-    public const double NominalDigitPixels = 7;
 
     /// <summary>Points per pixel.</summary>
     public static double PointsPerPixel => PointsPerInch / PixelsPerInch;
 
-    /// <summary>
-    /// The width of a column, in points, from the digit count the file states.
-    /// </summary>
-    /// <param name="width">The width in digits of the standard font.</param>
-    /// <param name="maximumDigitWidth">How wide the standard font draws a digit, in pixels.</param>
-    public static double ColumnPoints(double width, double maximumDigitWidth)
-    {
-        double digit = Math.Max(1, maximumDigitWidth);
-
-        // The width the format stores already has the cell padding folded into it, and rounds to
-        // whole pixels: Truncate((width * digit + Truncate(128 / digit)) / 256 * 256) / digit.
-        double padding = Math.Truncate(128 / digit);
-        double pixels = Math.Truncate(((width * 256) + padding) / 256 * digit);
-        return pixels * PointsPerPixel;
-    }
-
-    /// <summary>
-    /// The width in digits a column has to state to be at least this many points wide — the
-    /// inverse of <see cref="ColumnPoints"/>, which is what auto-fitting needs.
-    /// </summary>
-    /// <param name="points">How wide the column has to come out, in points.</param>
-    /// <param name="maximumDigitWidth">How wide the standard font draws a digit, in pixels.</param>
-    /// <remarks>
-    /// The forward conversion truncates twice — once folding the padding in, once landing on whole
-    /// pixels — so inverting it algebraically can land a hundredth short, and a column a hundredth
-    /// short of its text is a column that cuts it. The analytic answer is therefore only the
-    /// starting point: it is nudged up until the forward conversion agrees, which takes a step or
-    /// two and makes the guarantee exact rather than approximate.
-    /// </remarks>
-    public static double ColumnWidth(double points, double maximumDigitWidth)
-    {
-        double digit = Math.Max(1, maximumDigitWidth);
-        double padding = Math.Truncate(128 / digit);
-        double pixels = points / PointsPerPixel;
-        double width = Math.Max(0, (pixels / digit) - (padding / 256));
-
-        width = Math.Round(width, 2, MidpointRounding.AwayFromZero);
-        while (width < SheetLimits.MaxColumnWidth && ColumnPoints(width, digit) < points)
-            width = Math.Round(width + 0.01, 2, MidpointRounding.AwayFromZero);
-
-        return Math.Min(width, SheetLimits.MaxColumnWidth);
-    }
-
-    /// <summary>How wide the standard font draws a digit, in pixels at 96 per inch.</summary>
-    /// <param name="digitWidthPoints">The width of a digit in points, from the font's metrics.</param>
-    public static double DigitPixels(double digitWidthPoints) =>
-        Math.Max(1, Math.Round(digitWidthPoints / PointsPerPixel, MidpointRounding.AwayFromZero));
+    /// <summary>The height of a row that holds a line this tall: rows end on whole pixels.</summary>
+    /// <param name="line">The height of the line, in points.</param>
+    public static double RowPoints(double line) => Math.Ceiling((line / PointsPerPixel) - 1e-6) * PointsPerPixel;
 
     /// <summary>Turns inches — the unit the print margins count in — into points.</summary>
     /// <param name="inches">The length in inches.</param>

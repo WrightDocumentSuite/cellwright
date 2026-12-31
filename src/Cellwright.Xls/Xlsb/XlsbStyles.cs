@@ -16,8 +16,14 @@ namespace Cellwright.Xls.Xlsb;
 /// </remarks>
 internal static class XlsbStyles
 {
+    /// <summary>Reads the part.</summary>
+    /// <param name="part">Its bytes.</param>
+    /// <param name="globals">Receives the fonts and the cell formats.</param>
+    /// <param name="pool">Receives the styles the cell formats come to.</param>
+    /// <param name="tableStyles">The table styles the file defines itself, by name.</param>
     /// <returns>Differential formats in <c>dxfId</c> order.</returns>
-    public static IReadOnlyList<DifferentialStyle> Read(byte[] part, XlsGlobals globals, StylePool pool)
+    public static IReadOnlyList<DifferentialStyle> Read(
+        byte[] part, XlsGlobals globals, StylePool pool, out IReadOnlyDictionary<string, TableStyle> tableStyles)
     {
         var formats = new Dictionary<int, string>();
         var fonts = new List<FontStyle>();
@@ -25,6 +31,8 @@ internal static class XlsbStyles
         var borders = new List<BorderStyle>();
         var cellFormats = new List<XlsbXf>();
         var differentialStyles = new List<DifferentialStyle>();
+        var ownTableStyles = new Dictionary<string, TableStyle>(StringComparer.OrdinalIgnoreCase);
+        tableStyles = ownTableStyles;
 
         var reader = new Biff12Reader(part);
         while (reader.Read())
@@ -58,6 +66,9 @@ internal static class XlsbStyles
                     // wrong conditional-formatting rule.
                     differentialStyles.Add(ReadDifferentialStyle(reader.Record, formats));
                     break;
+                case Biff12RecordType.BeginTableStyle:
+                    ReadTableStyle(reader, differentialStyles, ownTableStyles);
+                    break;
 
                 default:
                     break;
@@ -65,6 +76,8 @@ internal static class XlsbStyles
         }
 
         globals.Fonts.AddRange(fonts);
+        if (cellFormats.Count > 0)
+            pool.StartFrom(Build(cellFormats[0], Resolve(formats, cellFormats[0].Format), fonts, fills, borders));
 
         foreach (XlsbXf xf in cellFormats)
         {
@@ -78,7 +91,8 @@ internal static class XlsbStyles
     }
 
     /// <summary>One entry of the cell format table, before the tables it points into are joined.</summary>
-    private readonly record struct XlsbXf(int Format, int Font, int Fill, int Border, bool Locked, bool Hidden);
+    private readonly record struct XlsbXf(
+        int Format, int Font, int Fill, int Border, Alignment? Alignment, CellProtection? Protection);
 
     private static string Resolve(IReadOnlyDictionary<int, string> formats, int index) =>
         formats.TryGetValue(index, out string? custom) ? custom : BuiltinNumberFormats.GetCode(index) ?? "";
@@ -105,7 +119,7 @@ internal static class XlsbStyles
         byte underline = body[8];
         ExcelColor color = ReadColor(body[12..]);
 
-        int offset = 21;                                    // Past brtColor and bFontScheme.
+        int offset = 21;                                    // Past the colour and the scheme.
         string name = Biff12Values.ReadString(body, ref offset);
 
         return new FontStyle
@@ -130,6 +144,13 @@ internal static class XlsbStyles
                 _ => FontVerticalAlign.Baseline,
             },
             Color = color,
+            Family = body[9],
+            Scheme = body[20] switch
+            {
+                1 => FontScheme.Major,
+                2 => FontScheme.Minor,
+                _ => FontScheme.None,
+            },
         };
     }
 
@@ -139,16 +160,62 @@ internal static class XlsbStyles
             return FillStyle.None;
 
         uint pattern = BinaryPrimitives.ReadUInt32LittleEndian(body);
+        if (pattern == GradientPattern)
+            return ReadGradient(body) is GradientFill gradient ? FillStyle.Gradiented(gradient) : FillStyle.None;
+
         FillPattern mapped = MapPattern(pattern);
         return mapped == FillPattern.None
             ? FillStyle.None
             : FillStyle.Patterned(mapped, ReadColor(body[4..]), ReadColor(body[12..]));
     }
 
+    /// <summary>The number that stands in place of a pattern when the fill is a gradient.</summary>
+    private const uint GradientPattern = 40;
+
+    /// <summary>
+    /// A gradient follows the two pattern colours: its kind, the angle, the four sides of the inner rectangle,
+    /// then the count of the stops and the stops themselves, a colour and a position each.
+    /// </summary>
+    private static GradientFill? ReadGradient(ReadOnlySpan<byte> body)
+    {
+        const int StopsAt = 68;
+        const int StopSize = 16;
+        if (body.Length < StopsAt)
+            return null;
+
+        uint count = BinaryPrimitives.ReadUInt32LittleEndian(body[64..]);
+        if (count > (body.Length - StopsAt) / StopSize)
+            return null;
+
+        var stops = new GradientStop[count];
+        for (int index = 0; index < stops.Length; index++)
+        {
+            ReadOnlySpan<byte> stop = body.Slice(StopsAt + (index * StopSize), StopSize);
+            stops[index] = new GradientStop(ReadFinite(stop[8..]), ReadColor(stop));
+        }
+
+        return new GradientFill
+        {
+            Type = BinaryPrimitives.ReadUInt32LittleEndian(body[20..]) == 1 ? GradientFillType.Path : GradientFillType.Linear,
+            Degree = ReadFinite(body[24..]),
+            Left = ReadFinite(body[32..]),
+            Right = ReadFinite(body[40..]),
+            Top = ReadFinite(body[48..]),
+            Bottom = ReadFinite(body[56..]),
+            Stops = stops,
+        };
+    }
+
+    private static double ReadFinite(ReadOnlySpan<byte> body)
+    {
+        double value = BinaryPrimitives.ReadDoubleLittleEndian(body);
+        return double.IsFinite(value) ? value : 0;
+    }
+
     private static BorderStyle ReadBorder(ReadOnlySpan<byte> body)
     {
-        // Flags byte, then five edges of two bytes of style plus eight of colour.
-        if (body.Length < 2 + (5 * 10))
+        // One byte of flags, then five edges of two bytes of style plus eight of colour.
+        if (body.Length < 1 + (5 * 10))
             return BorderStyle.None;
 
         byte flags = body[0];
@@ -159,14 +226,14 @@ internal static class XlsbStyles
             Left = ReadEdge(body, 2),
             Right = ReadEdge(body, 3),
             Diagonal = ReadEdge(body, 4),
-            DiagonalUp = (flags & 0x01) != 0,
-            DiagonalDown = (flags & 0x02) != 0,
+            DiagonalDown = (flags & 0x01) != 0,
+            DiagonalUp = (flags & 0x02) != 0,
         };
     }
 
     private static BorderEdge ReadEdge(ReadOnlySpan<byte> body, int index)
     {
-        int offset = 2 + (index * 10);
+        int offset = 1 + (index * 10);
         return new BorderEdge(MapLine(body[offset]), ReadColor(body[(offset + 2)..]));
     }
 
@@ -180,9 +247,29 @@ internal static class XlsbStyles
             BinaryPrimitives.ReadUInt16LittleEndian(body[4..]),
             BinaryPrimitives.ReadUInt16LittleEndian(body[6..]),
             BinaryPrimitives.ReadUInt16LittleEndian(body[8..]),
-            (BinaryPrimitives.ReadUInt16LittleEndian(body[14..]) & 0x8000) == 0,
-            false);
+            ReadAlignment(body),
+            new CellProtection { Locked = (body[13] & 0x10) != 0, Hidden = (body[13] & 0x20) != 0 });
     }
+
+    /// <summary>
+    /// The rotation and the indent have a byte each; everything else is packed into the bits after them, in
+    /// other places than the .xls record has it, but with the same numbers for the same alignments.
+    /// </summary>
+    private static Alignment ReadAlignment(ReadOnlySpan<byte> body) => new()
+    {
+        TextRotation = XlsXfRecord.MapRotation(body[10]),
+        Indent = body[11],
+        Horizontal = XlsXfRecord.MapHorizontal(body[12] & 0x07),
+        Vertical = XlsXfRecord.MapVertical((body[12] >> 3) & 0x07),
+        WrapText = (body[12] & 0x40) != 0,
+        ShrinkToFit = (body[13] & 0x01) != 0,
+        ReadingOrder = ((body[13] >> 2) & 0x03) switch
+        {
+            1 => ReadingOrder.LeftToRight,
+            2 => ReadingOrder.RightToLeft,
+            _ => ReadingOrder.Context,
+        },
+    };
 
     private static CellStyle Build(
         in XlsbXf xf, string numberFormat,
@@ -192,7 +279,36 @@ internal static class XlsbStyles
             Font = (uint)xf.Font < (uint)fonts.Count ? fonts[xf.Font] : FontStyle.Default,
             Fill = (uint)xf.Fill < (uint)fills.Count ? fills[xf.Fill] : FillStyle.None,
             Border = (uint)xf.Border < (uint)borders.Count ? borders[xf.Border] : BorderStyle.None,
+            Alignment = xf.Alignment ?? Alignment.Default,
+            Protection = xf.Protection ?? CellProtection.Default,
         };
+
+    /// <summary>
+    /// Reads one table style: a <c>BrtBeginTableStyle</c> with its name and a <c>BrtTableStyleElement</c> for
+    /// each part, which numbers the part, the size of a stripe and the differential format.
+    /// </summary>
+    private static void ReadTableStyle(
+        Biff12Reader reader, List<DifferentialStyle> formats, Dictionary<string, TableStyle> styles)
+    {
+        // Two bytes of flags and a count of the parts stand before the name.
+        int offset = Math.Min(6, reader.Record.Length);
+        string? name = Biff12Values.ReadNullableString(reader.Record, ref offset);
+        List<(int, int, int)> parts = [];
+        while (reader.Read() && reader.RecordType != Biff12RecordType.EndTableStyle)
+        {
+            ReadOnlySpan<byte> body = reader.Record;
+            if (reader.RecordType == Biff12RecordType.TableStyleElement && body.Length >= 12)
+            {
+                parts.Add((
+                    BinaryPrimitives.ReadInt32LittleEndian(body),
+                    BinaryPrimitives.ReadInt32LittleEndian(body[4..]),
+                    BinaryPrimitives.ReadInt32LittleEndian(body[8..])));
+            }
+        }
+
+        if (!string.IsNullOrEmpty(name))
+            styles.TryAdd(name, TableStyle.From(parts, formats));
+    }
 
     /// <summary>
     /// Reads a <c>BrtDXF</c> (MS-XLSB 2.4.359). Its <c>XFProps</c> array is deliberately
@@ -254,6 +370,12 @@ internal static class XlsbStyles
                 case 0x000A: // diagonal border
                     border = (border ?? BorderStyle.None) with { Diagonal = ReadPropertyBorder(data) };
                     break;
+                case 0x000B: // the line between the columns of a table part
+                    style = style with { InnerVertical = ReadPropertyBorder(data) };
+                    break;
+                case 0x000C: // and the one between its rows
+                    style = style with { InnerHorizontal = ReadPropertyBorder(data) };
+                    break;
                 case 0x000D when data.Length >= 1:
                     border = (border ?? BorderStyle.None) with { DiagonalUp = data[0] != 0 };
                     break;
@@ -313,7 +435,7 @@ internal static class XlsbStyles
         {
             1 => ExcelColor.FromIndexed(index),
             2 => ExcelColor.FromArgb((uint)((body[7] << 24) | (body[4] << 16) | (body[5] << 8) | body[6])),
-            3 => ExcelColor.FromTheme(SwapDarkAndLight(index), tint),
+            3 => ExcelColor.FromTheme(index, tint),
             _ => ExcelColor.Auto,
         };
     }
@@ -353,10 +475,10 @@ internal static class XlsbStyles
         int type = packedType >> 1;
         int index = body[1];
 
-        // The tint is a fraction of the full range, which the format spends a signed short on:
-        // its extremes are complete lightening and complete darkening.
+        // The tint is a fraction of the full range, which the format spends a signed short on: its extremes
+        // are complete lightening and complete darkening. Excel counts it in 32767ths either way.
         short rawTint = BinaryPrimitives.ReadInt16LittleEndian(body[2..]);
-        double tint = rawTint < 0 ? rawTint / 32768.0 : rawTint / 32767.0;
+        double tint = Math.Max(rawTint / 32767.0, -1);
 
         return type switch
         {
@@ -367,23 +489,12 @@ internal static class XlsbStyles
             2 when validRgb => ExcelColor.FromArgb(
                 (uint)((body[7] << 24) | (body[4] << 16) | (body[5] << 8) | body[6])),
 
-            // The theme numbers its slots as the scheme states them, dark before light; a style
-            // names the same slots with the first two pairs swapped, which is what the model
-            // holds, so the pair has to be exchanged on the way in.
-            3 => ExcelColor.FromTheme(SwapDarkAndLight(index), tint),
+            // The slots are numbered the way a style names them, light before dark, the same as in
+            // the XML formats. The colour stored beside the number shows it: slot 1 comes with black.
+            3 => ExcelColor.FromTheme(index, tint),
             _ => ExcelColor.Auto,
         };
     }
-
-    /// <summary>Exchanges dk1 with lt1 and dk2 with lt2, leaving the rest of the slots alone.</summary>
-    private static int SwapDarkAndLight(int index) => index switch
-    {
-        0 => 1,
-        1 => 0,
-        2 => 3,
-        3 => 2,
-        _ => index,
-    };
 
     private static FillPattern MapPattern(uint pattern) => pattern switch
     {

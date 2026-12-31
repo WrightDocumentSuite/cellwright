@@ -102,7 +102,7 @@ internal static class VbaDirectory
             if (id == ProjectVersion)
                 size = 6;
 
-            if (size < 0 || position + 6 + size > dir.Length)
+            if (size < 0 || size > dir.Length - position - 6)
                 break;
 
             ReadOnlySpan<byte> body = dir.Slice(position + 6, size);

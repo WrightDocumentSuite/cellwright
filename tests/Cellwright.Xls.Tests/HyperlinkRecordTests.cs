@@ -110,6 +110,46 @@ public sealed class HyperlinkRecordTests
         return workbook.Sheets.Add("Sheet1");
     }
 
+    /// <summary>Every length in the record may lie: a link then loses its target, and the reader goes on.</summary>
+    [Theory]
+    [InlineData(0x7FFFFFFFu)]
+    [InlineData(0x80000000u)]
+    [InlineData(0x40000001u)]
+    public void ALengthThatLiesDoesNotStopTheReader(uint length)
+    {
+        // A composite moniker of the three kinds that Build has no use for.
+        var parts = new List<byte>(Build(flags: 0x0001 | 0x0008 | 0x0010, display: "shown", target: null));
+        parts.AddRange([0x09, 3, 0, 0, 0, 0, 0, 0, 0xC0, 0, 0, 0, 0, 0, 0, 0x46]);
+        AppendUInt32(parts, 3);
+        parts.AddRange([0x03, 3, 0, 0, 0, 0, 0, 0, 0xC0, 0, 0, 0, 0, 0, 0, 0x46, 0, 0]);
+        AppendUInt32(parts, 6);
+        parts.AddRange("a.xls\0"u8);
+        parts.AddRange(new byte[24]);
+        AppendUInt32(parts, 0);
+        parts.AddRange([0x04, 3, 0, 0, 0, 0, 0, 0, 0xC0, 0, 0, 0, 0, 0, 0, 0x46]);
+        AppendUInt32(parts, 2);
+        parts.AddRange("!\0"u8);
+        AppendUInt32(parts, 3);
+        parts.AddRange("B2\0"u8);
+        parts.AddRange([0x05, 3, 0, 0, 0, 0, 0, 0, 0xC0, 0, 0, 0, 0, 0, 0, 0x46]);
+        AppendUInt32(parts, 1);
+        AppendHyperlinkString(parts, "Data!A1");
+        byte[] composite = [.. parts];
+        Assert.Equal("a.xls!B2../", ReadOne(composite).Target);
+
+        byte[] address = Build(flags: 0x0001 | 0x0002 | 0x0010, display: "shown", target: "https://example.com/");
+        foreach (byte[] record in new[] { composite, address })
+        {
+            for (int at = 0; at + 4 <= record.Length; at++)
+            {
+                byte[] copy = [.. record];
+                BinaryPrimitives.WriteUInt32LittleEndian(copy.AsSpan(at), length);
+                var sink = new WorksheetContentSink(NewSheet(), styleMap: [], relationships: [], preserveMarkup: false, _ => { });
+                HyperlinkRecord.Read(copy, sink, _ => { });
+            }
+        }
+    }
+
     private static Hyperlink ReadOne(byte[] record)
     {
         Worksheet sheet = NewSheet();

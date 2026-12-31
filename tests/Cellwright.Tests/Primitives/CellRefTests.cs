@@ -65,4 +65,22 @@ public sealed class CellRefTests
         Assert.False(new CellRef(0, 1).IsValid);
         Assert.False(new CellRef(1, SheetLimits.MaxColumn + 1).IsValid);
     }
+
+    /// <summary>
+    /// An interpolated string takes <see langword="false"/> for a buffer that is too small and tries
+    /// a larger one, without end. The first two assertions fail before the last one could hang.
+    /// </summary>
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, SheetLimits.MaxColumn + 1)]
+    [InlineData(1, -5)]
+    public void AnAddressWithoutANameFormatsAsAnEmptyText(int row, int column)
+    {
+        var cell = new CellRef(row, column);
+        Assert.True(cell.TryFormat(new char[CellRef.MaxTextLength], out int characters, default, null));
+        Assert.True(cell.TryFormat(new byte[CellRef.MaxTextLength], out int bytes, default, null));
+        Assert.Equal(0, characters + bytes);
+        Assert.Equal("", cell.ToString());
+        Assert.Equal("cell .", $"cell {cell}.");
+    }
 }

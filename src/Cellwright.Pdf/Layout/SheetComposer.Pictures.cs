@@ -43,9 +43,8 @@ internal sealed partial class SheetComposer
     }
 
     /// <summary>
-    /// The charts of the sheet, drawn where their anchors put them. A chart is drawn on the
-    /// page that holds the whole of it; one pinned across a page break has no half worth
-    /// showing — half a plot reads as the plot — and is reported instead.
+    /// The charts of the sheet, drawn where their anchors put them. One across a page break shows a part
+    /// on every page it reaches, as in Excel: the sheets put together make the whole of it.
     /// </summary>
     private void Charts(ComposedPage page, Axis across, Axis down)
     {
@@ -58,15 +57,6 @@ internal sealed partial class SheetComposer
             if (Frame(chart.Anchor, across, down) is not { } frame)
                 continue;
 
-            if (frame.Clip is not null)
-            {
-                _context.Diagnostics.Add(
-                    PdfExportWarningKind.LayoutApproximated,
-                    "A chart pinned across a page break is not drawn; move it or widen the page.",
-                    "chart-split");
-                continue;
-            }
-
             if (chart.Kind == ChartKind.Unknown || chart.Series.Count == 0)
             {
                 _context.Diagnostics.Add(
@@ -77,7 +67,12 @@ internal sealed partial class SheetComposer
             }
 
             renderer ??= new Charts.ChartRenderer(_context, _appearances);
-            renderer.Draw(page, chart, frame.X, frame.Y, frame.Width, frame.Height);
+            List<PageItem> parts = [];
+            renderer.Draw(parts, chart, frame.X, frame.Y, frame.Width, frame.Height);
+            if (frame.Clip is { } clip)
+                page.Items.Add(CutItem.Of(parts, clip));
+            else
+                page.Items.AddRange(parts);
         }
     }
 

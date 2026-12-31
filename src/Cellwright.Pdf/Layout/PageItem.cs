@@ -196,6 +196,44 @@ internal sealed class PolygonItem : PageItem
     public required PdfColor Color { get; init; }
 }
 
+/// <summary>Several items cut at the edges of one rectangle: the part of a chart that falls on this page.</summary>
+internal sealed class CutItem : PageItem
+{
+    /// <summary>What is drawn, in order.</summary>
+    public required IReadOnlyList<PageItem> Items { get; init; }
+
+    /// <summary>The rectangle beyond which none of it is drawn.</summary>
+    public required (double Left, double Top, double Right, double Bottom) Clip { get; init; }
+
+    /// <summary>
+    /// Cuts items at the edges of a rectangle. Those that lie outside are left out, so that a search does
+    /// not find text the page does not show.
+    /// </summary>
+    /// <param name="items">The items of a chart.</param>
+    /// <param name="clip">The rectangle.</param>
+    public static CutItem Of(IEnumerable<PageItem> items, (double Left, double Top, double Right, double Bottom) clip)
+    {
+        return new CutItem { Items = [.. items.Where(IsSeen)], Clip = clip };
+
+        bool IsSeen(PageItem item)
+        {
+            (double left, double top, double right, double bottom) = item switch
+            {
+                TextItem text => (text.X, text.Y, text.X + text.Width, text.Y + text.Height),
+                FillItem fill => (fill.X, fill.Y, fill.X + fill.Width, fill.Y + fill.Height),
+                StrokeItem line => (
+                    Math.Min(line.X, line.X2) - line.Thickness, Math.Min(line.Y, line.Y2) - line.Thickness,
+                    Math.Max(line.X, line.X2) + line.Thickness, Math.Max(line.Y, line.Y2) + line.Thickness),
+                PolygonItem shape => (
+                    shape.Points.Min(point => point.X), shape.Points.Min(point => point.Y),
+                    shape.Points.Max(point => point.X), shape.Points.Max(point => point.Y)),
+                _ => clip,
+            };
+            return right > clip.Left && left < clip.Right && bottom > clip.Top && top < clip.Bottom;
+        }
+    }
+}
+
 /// <summary>A clickable area over a cell that carries a hyperlink.</summary>
 internal sealed class LinkItem : PageItem
 {

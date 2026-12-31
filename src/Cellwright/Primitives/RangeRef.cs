@@ -42,6 +42,15 @@ public readonly record struct RangeRef : ISpanParsable<RangeRef>, ISpanFormattab
     /// <summary>Returns <see langword="true"/> when the reference covers exactly one cell.</summary>
     public bool IsSingleCell => Start == End;
 
+    /// <summary>Whether both corners lie inside the worksheet grid. A damaged file may state any numbers.</summary>
+    internal bool IsInsideGrid => Start.IsValid && End.IsValid;
+
+    /// <summary>
+    /// A column outside the grid has no name, so the range has no text either. That is no reason
+    /// to answer <see langword="false"/>, see <see cref="CellRef.TryFormat(Span{char}, out int, ReadOnlySpan{char}, IFormatProvider?)"/>.
+    /// </summary>
+    private bool HasText => SheetLimits.IsValidColumn(Start.Column) && SheetLimits.IsValidColumn(End.Column);
+
     /// <summary>Returns <see langword="true"/> when <paramref name="cell"/> lies inside the range.</summary>
     public bool Contains(CellRef cell) =>
         cell.Row >= Start.Row && cell.Row <= End.Row &&
@@ -113,7 +122,10 @@ public readonly record struct RangeRef : ISpanParsable<RangeRef>, ISpanFormattab
         return s is not null && TryParse(s.AsSpan(), provider, out result);
     }
 
-    /// <summary>Formats as <c>A1:C5</c>, or as <c>B2</c> for a single-cell range.</summary>
+    /// <summary>
+    /// Formats as <c>A1:C5</c>, or as <c>B2</c> for a single-cell range. A column outside the grid
+    /// gives an empty text.
+    /// </summary>
     public override string ToString()
     {
         Span<char> buffer = stackalloc char[MaxTextLength];
@@ -127,6 +139,8 @@ public readonly record struct RangeRef : ISpanParsable<RangeRef>, ISpanFormattab
     public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
     {
         charsWritten = 0;
+        if (!HasText)
+            return true;
         if (!Start.TryFormat(destination, out int startLength, format, provider))
             return false;
         if (IsSingleCell)
@@ -148,6 +162,8 @@ public readonly record struct RangeRef : ISpanParsable<RangeRef>, ISpanFormattab
     public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
     {
         bytesWritten = 0;
+        if (!HasText)
+            return true;
         if (!Start.TryFormat(utf8Destination, out int startLength, format, provider))
             return false;
         if (IsSingleCell)

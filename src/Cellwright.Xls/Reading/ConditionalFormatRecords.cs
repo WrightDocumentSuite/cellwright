@@ -324,7 +324,7 @@ internal sealed class ConditionalFormatCollector
         if (offset + 4 > body.Length)
             return DifferentialStyle.Empty;
 
-        int size = (int)BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
+        uint size = BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
         offset += 4;
 
         // Zero means no formatting at all, and then two reserved bytes stand in for the block.
@@ -334,7 +334,7 @@ internal sealed class ConditionalFormatCollector
             return DifferentialStyle.Empty;
         }
 
-        int end = Math.Min(offset + size, body.Length);
+        int end = (int)Math.Min((long)offset + size, body.Length);
         int cursor = offset;
         DifferentialStyle style = DifferentialFormat.Read(body[..end], ref cursor, _globals);
         offset = end;
@@ -570,19 +570,9 @@ internal sealed class ConditionalFormatCollector
         // slot 11. Validate before the uint-to-int conversion so hostile input cannot wrap to
         // a negative theme index and make ExcelColor.FromTheme throw.
         return index <= 10 && double.IsFinite(tint) && tint is >= -1 and <= 1
-            ? ExcelColor.FromTheme(SwapDarkAndLight((int)index), tint)
+            ? ExcelColor.FromTheme((int)index, tint)
             : ExcelColor.Auto;
     }
-
-    /// <summary>Exchanges the two dark/light theme pairs used in binary color structures.</summary>
-    private static int SwapDarkAndLight(int index) => index switch
-    {
-        0 => 1,
-        1 => 0,
-        2 => 3,
-        3 => 2,
-        _ => index,
-    };
 
     /// <summary>
     /// Names the icon set the way the modern format does, since the model speaks that. The

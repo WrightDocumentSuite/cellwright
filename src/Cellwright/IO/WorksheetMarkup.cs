@@ -50,6 +50,7 @@ internal sealed class WorksheetMarkup
     public string? SheetFormatProperties { get; set; }
 
     internal double? DefaultColumnWidth { get; set; }
+    internal double? DefaultRowHeight { get; set; }
     internal int? BaseColumnWidth { get; set; }
 
     /// <summary><c>sheetCalcPr</c> — what sits between the cells and the protection.</summary>

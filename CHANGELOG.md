@@ -6,6 +6,94 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 While the major version is zero, breaking changes may land in minor releases: the public surface
 is not frozen yet.
 
+## [0.5.5] - 2026-12-31
+
+### Added
+
+- **Tables print in their styles**: the sixty built into Excel and those of the file, with stripes, first and last column, header
+  and totals. They printed as plain cells. Empty rows of a table take paper now, as in Excel. See
+  [Tables](docs/pdf-export.md#tables).
+- `ExcelTable.ShowFirstColumn` and `ShowLastColumn`. Both were lost when a sheet with a table was changed and saved.
+
+### Changed
+
+- **Rows and lines in PDF export are as tall as in Excel.** Calibri 11 takes 15 points; it took 11, so
+  wrapped text and sheets without set heights came out a quarter shorter than Excel prints them. Text stands
+  where Excel puts it in the cell, and a row without a height is never lower than a line of the workbook's
+  font. Page breaks fall elsewhere than before, and `AutoFitRows` follows the same rules. See
+  [Line and row height](docs/pdf-export.md#line-and-row-height).
+- **The grid prints as large as in Excel.** Excel makes columns up to 7 % wider on paper than on the screen, and rows
+  3 % lower. A column without a width was 44 points; under Calibri 11 it is 51.6 now, as Excel prints it. The default
+  width a sheet states is used. A table may take more pages across than before, where Excel's does. See [Units](docs/pdf-export.md#units).
+- **Numbers without a format are rounded to their column**, as in Excel: `1.23E+12` where it printed `########`, `0.33`
+  for 1/3 in a narrow column. No more than eleven digits print. Any fraction such as 1/3 printed as hash marks in
+  all but very wide columns. See [What prints](docs/pdf-export.md#what-prints).
+- **Borders are as thick as Excel prints them**, twice as before for most kinds, and dashes are as long. Where two cells state
+  different lines for the edge between them, the heavier or the darker one shows; it was the line of the cell drawn last.
+  See [Borders](docs/pdf-export.md#borders).
+- Shades of theme colors are the ones Excel shows. `WorkbookTheme.Resolve` was a step or two off in two of three.
+- A format of a rule that states some sides of a border keeps the other sides of the cell (`DifferentialStyle.ApplyTo`).
+- **Charts that cross a page break print**, a part on each page. They were left out with a `chart-split` warning,
+  which is gone.
+- Dates and times without an alignment go to the right, as the numbers they are. A date, `TRUE`, `FALSE` or an error value
+  too wide for its column prints as hash marks; it was cut, and read as another date.
+- An indent also moves text aligned to the right, and a step is as wide as in Excel.
+- **Bold and italic are imitated where the font has no such face**, as in Excel: bold SimSun, MS Gothic or Impact,
+  italic Tahoma, a bold `✓`. They printed as plain text. See
+  [Bold and italic without a face](docs/pdf-export.md#bold-and-italic-without-a-face).
+- Fonts are found by their names in Chinese, Japanese and Korean, such as 宋体 or ＭＳ Ｐゴシック, and so is every font
+  of a `.ttc` file. The text printed in Arial, and its Chinese characters in SimSun.
+- PDF export now requires Inkwright 0.3.3. When an application also uses `Quillwright.Pdf`, upgrade
+  that to 0.3.6 together with this package.
+- **An empty cell takes no paper unless it shows a fill or a border**, as in Excel. A column or a block that
+  was only made bold, centered or given a number format printed as blank pages.
+- A number in a cell with wrap stays whole and prints as `###` when the column is too narrow. It was split
+  into lines, and a low row showed only its first digits. `AutoFitColumns` makes room for it.
+- Headers and footers without a font of their own print in the standard font of the workbook, not in
+  Calibri 10. Row and column headings are as tall as a row.
+- Aptos, Aptos Narrow and Aptos Display, the fonts of new workbooks, are replaced with Calibri or Carlito
+  where they are not installed. They were replaced with Arial, which is wider.
+- In a loaded workbook `CellStyle.Default` means Calibri 11 whatever the file starts from, and
+  `StyleId.Default` the default format of the file.
+
+### Fixed
+
+- **`.xls`: conditional formats written by Cellwright work in Excel.** A rule with a bold, italic or colored font made the
+  text of the cell invisible, a rule with a fill painted it white, and a rule with a line in the automatic color
+  made Excel refuse the file. Fills of Excel's own presets are read; they were lost. Save files with such rules again.
+- **`.xls`: theme colors are written as the colors they stand for.** They became automatic: a header in white on an accent
+  came out black on black.
+- `.xls`: diagonal lines are read, and go the way they should in both directions.
+- **`.xlsb`: ordinary text is no longer white.** The colors of the theme for text and background were taken for one another, also in color
+  scales and data bars of `.xls`. A file converted to `.xlsx` kept its text white.
+- **`.xlsb`: borders, alignment, wrap, rotation, indent, protection and gradients of cells are read.** They were left out without a
+  warning. Tables keep their style; each of them got `TableStyleMedium2`.
+- **The frame of a merged cell prints on all four sides.** The right and the bottom line were missing.
+- **Rows of a new workbook keep their height in Excel on a scaled screen.** At 125 % Excel opened rows of 30 points
+  as 24. It does so when a sheet has no view (`sheetViews`), and Cellwright wrote none if there was nothing to say in it.
+- **Default column widths and row heights of `.xls` and `.xlsb` are read**, and written to `.xlsx` and `.xls`. A sheet
+  that relied on them came back with the columns of an empty sheet. Pictures in `.xls` files are placed by the
+  same widths, and a width set in an `.xls` file is marked as set by hand, so Excel keeps it.
+- **Saving a loaded workbook keeps the font of cells that have no style.** They wear the default format of
+  the file, and it was replaced with Calibri 11: a book that starts from Arial 10 or Aptos Narrow came back,
+  and printed, with another font and other column widths. This held for `.xlsx`, `.xlsb` and `.xls`. See
+  [The default format of a file](docs/styles.md#the-default-format-of-a-file).
+- An `.xls` file whose table of strings is cut short opens with a `TruncatedSst` warning and empty cells for the
+  lost text. It stopped with `NullReferenceException`.
+- **A `CellRef` or `RangeRef` outside the grid in an interpolated string no longer hangs the program.**
+  `$"{default(CellRef)}"` ran without end; it gives an empty text now, as `ToString()` does. A small damaged `.xls`
+  or `.xlsb` file could hang the reader this way.
+- Merged ranges, hyperlinks, validation and conditional formatting of `.xls` and `.xlsb` that lie outside the sheet are
+  dropped, with a `BadMerge` or `BrokenHyperlink` warning for the first two. They were saved with an empty address.
+- Frozen panes, hidden grid lines and the zoom of `.xlsb` sheets are read. They were ignored.
+- A window that is split but not frozen in an `.xls` file no longer opens as a frozen one. The position of the split was taken for a
+  number of frozen rows, thousands of them, and the saved sheet could not be scrolled.
+- Cells past the last column of a damaged `.xls` file are left out, as numbers there already were. A text or a formula
+  stopped the reader with `ArgumentOutOfRangeException`.
+- A damaged `.xls` or encrypted file with a length or an offset that is far too large is read as far as possible or
+  refused with `XlsFormatException`. In a dozen places (strings, links, conditional formatting, names, document
+  properties, encryption headers, macros) it was `ArgumentOutOfRangeException`.
+
 ## [0.5.4] - 2026-12-31
 
 ### Changed
@@ -814,7 +902,8 @@ silence. The main ones as of this release:
 
 The full lists are in [docs/](docs/).
 
-[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.4...HEAD
+[Unreleased]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.5...HEAD
+[0.5.5]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/WrightDocumentSuite/cellwright/compare/v0.5.1...v0.5.2

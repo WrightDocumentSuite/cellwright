@@ -16,25 +16,26 @@ internal sealed class CellMeasurer
     /// <summary>Room left between a cell's edge and its text, each side, as the painter leaves it.</summary>
     public const double Padding = 2;
 
-    /// <summary>How far one step of indent moves the text in.</summary>
-    public const double IndentStep = 9;
-
-    /// <summary>Room left above and below a line, which is what keeps rows off each other's glyphs.</summary>
-    private const double RowPadding = 2;
+    /// <summary>Room turned text leaves at its ends together, in ems.</summary>
+    private const double TurnedPadding = 0.35;
 
     private readonly PdfExportContext _context;
     private readonly Worksheet _sheet;
 
+    private readonly TableFormats _tables;
     private readonly ConditionalFormatEvaluator? _conditional;
+    private readonly Dictionary<int, double> _lines = [];
 
     internal CellMeasurer(
         PdfExportContext context,
         Worksheet sheet,
         CellAppearances appearances,
+        TableFormats tables,
         ConditionalFormatEvaluator? conditional = null)
     {
         _context = context;
         _sheet = sheet;
+        _tables = tables;
         _conditional = conditional;
         Appearances = appearances;
     }
@@ -43,8 +44,8 @@ internal sealed class CellMeasurer
     public CellAppearances Appearances { get; }
 
     /// <summary>
-    /// The style a cell is measured in: the one it states, with whatever conditional formatting
-    /// matched laid over it.
+    /// The style a cell is measured in: the one it states, with the style of its table laid under it and
+    /// whatever conditional formatting matched laid over it.
     /// </summary>
     /// <param name="row">Row number, 1-based.</param>
     /// <param name="column">Column number, 1-based.</param>
@@ -55,17 +56,48 @@ internal sealed class CellMeasurer
     /// </remarks>
     public CellStyle StyleOf(int row, int column)
     {
-        CellStyle stated = _sheet.Workbook.GetStyle(new StyleId(_sheet.StyleIndexes.Get(row, column)));
+        CellStyle stated = _tables.StyleOf(row, column);
         return _conditional is { HasRules: true } evaluator
             ? evaluator.Overlay(stated, evaluator.Of(new CellRef(row, column)))
             : stated;
     }
 
-    /// <summary>The text a cell shows, formatted the way the page will print it.</summary>
+    /// <summary>The text a cell shows when its column is wide enough, formatted the way the page will print it.</summary>
     /// <param name="value">The cell's value.</param>
     /// <param name="style">The style it wears.</param>
-    public string TextOf(in CellValue value, CellStyle style) =>
-        NumberFormatRenderer.Format(value, style.NumberFormat, _context.Culture, _context.Source.DateSystem);
+    /// <param name="beside">
+    /// What stands round a number that has no format of its own, or <see langword="null"/> when the text is
+    /// anything else.
+    /// </param>
+    private string TextOf(in CellValue value, CellStyle style, out string? beside)
+    {
+        string? asked = null;
+        string text = NumberFormatRenderer.FormatToFit(
+            value, style.NumberFormat, _context.Culture, _context.Source.DateSystem, MostPlaces) ?? "#####";
+        beside = asked;
+        return text;
+
+        int MostPlaces(string around)
+        {
+            asked = around;
+            return GeneralNumber.MostPlaces;
+        }
+    }
+
+    /// <summary>How many digits a cell has room for beside a text.</summary>
+    /// <param name="appearance">How the cell is drawn.</param>
+    /// <param name="width">How wide the cell is.</param>
+    /// <param name="beside">The text.</param>
+    /// <remarks>
+    /// Excel does not take the indent off, so an indented number may be rounded for more room than it has,
+    /// and then prints as hashes. A number of one digit is always tried.
+    /// </remarks>
+    public static int PlacesBeside(TextAppearance appearance, double width, string beside)
+    {
+        double room = width - appearance.NumberSlack - (beside.Length == 0 ? 0 : appearance.Measure(beside));
+        int places = (int)Math.Clamp(Math.Floor((room / appearance.DigitWidth) + 1e-6), 0, GeneralNumber.MostPlaces);
+        return beside.Length == 0 ? Math.Max(1, places) : places;
+    }
 
     /// <summary>
     /// How tall a cell needs its row to be, given the room its column gives the text.
@@ -75,64 +107,68 @@ internal sealed class CellMeasurer
     /// <param name="column">Column number, 1-based.</param>
     /// <param name="columnWidth">How wide the column is, in points.</param>
     /// <remarks>
-    /// Only wrapped, unturned text can need more than a line: everything else is drawn on one,
+    /// Only wrapped or turned text can need more than a line: everything else is drawn on one,
     /// whether or not it fits, and a cell that overflows spills sideways rather than downwards.
+    /// Excel measures a row on the screen, so every line in it comes to whole pixels.
     /// </remarks>
     public double HeightNeeded(in CellValue value, int row, int column, double columnWidth)
     {
         CellStyle style = StyleOf(row, column);
         TextAppearance appearance = Appearances.Of(style.Font);
+        double one = SheetUnits.RowPoints(appearance.LineHeight);
+        int degrees = style.Alignment.TextRotation;
+        RichText? rich = _sheet.Cell(row, column).RichText is { IsFormatted: true } runs ? runs : null;
 
-        if (style.Alignment.TextRotation != 0)
+        // Every cell wants room for one line of its own font, and most of them are asked no more: what
+        // they say need not be worked out.
+        if (degrees == 0 && !style.Alignment.WrapText && rich is null)
+            return one;
+
+        string text = TextOf(value, style, out _);
+        if (text.Length == 0)
+            return one;
+
+        if (degrees == Alignment.StackedRotation)
+            return Letters.Of(text).Count() * one;
+
+        if (degrees != 0)
         {
-            int degrees = style.Alignment.TextRotation;
-            if (degrees is (>= 1 and < 90) or (> 90 and < 180))
-            {
-                string rotatedText = TextOf(value, style);
-                if (rotatedText.Length > 0)
-                {
-                    double angleDeg = degrees <= 90 ? degrees : degrees - 90;
-                    double rad = angleDeg * Math.PI / 180.0;
-                    double w = appearance.Measure(rotatedText);
-                    double h = appearance.LineHeight;
-                    double projectedHeight = (w * Math.Sin(rad)) + (h * Math.Cos(rad));
-                    return projectedHeight + RowPadding;
-                }
-            }
-
-            return appearance.LineHeight + RowPadding;
+            // The ends of the text keep off the edges by about a third of its size.
+            double angle = (degrees <= 90 ? degrees : degrees - 90) * Math.PI / 180;
+            double length = appearance.Measure(text) + (TurnedPadding * appearance.LineSize);
+            return Math.Max(one, SheetUnits.RowPoints(
+                (length * Math.Sin(angle)) + (appearance.LineHeight * Math.Cos(angle))));
         }
 
-        string text = TextOf(value, style);
-        if (text.Length == 0)
-            return appearance.LineHeight + RowPadding;
-
-        double room = Room(columnWidth, style.Alignment);
-        if (_sheet.Cell(row, column).RichText is { IsFormatted: true } rich &&
-            string.Equals(text, rich.Text, StringComparison.Ordinal))
+        double room = Appearances.Units.TextRoom(columnWidth, style.Alignment);
+        if (rich is not null && string.Equals(text, rich.Text, StringComparison.Ordinal))
         {
             List<(double Width, double LineHeight)> richLines =
                 CellPlacer.MeasureRichLines(rich, style.Font, Appearances, style.Alignment, room);
-            if (!style.Alignment.WrapText)
-            {
-                double maxLineHeight = appearance.LineHeight;
-                foreach ((_, double lineHeight) in richLines)
-                    maxLineHeight = Math.Max(maxLineHeight, lineHeight);
-                return maxLineHeight + RowPadding;
-            }
-
-            double totalHeight = 0;
-            foreach ((_, double lineHeight) in richLines)
-                totalHeight += lineHeight;
-            return totalHeight + RowPadding;
+            return Math.Max(one, richLines.Sum(line => SheetUnits.RowPoints(line.LineHeight)));
         }
 
-        // Every cell wants room for one line of its own font, wrapped or not.
-        if (!style.Alignment.WrapText)
-            return appearance.LineHeight + RowPadding;
+        return style.Alignment.WrapText && (!CellContent.HasToFit(value) || text.Contains('\n'))
+            ? CellPlacer.CountWrappedLines(text, appearance, room, style.Alignment) * one
+            : one;
+    }
 
-        int lines = CellPlacer.CountWrappedLines(text, appearance, room, style.Alignment);
-        return (lines * appearance.LineHeight) + RowPadding;
+    /// <summary>How tall a row has to be for one line in the font of a style.</summary>
+    /// <param name="style">The number of the style.</param>
+    /// <remarks>
+    /// Excel leaves this room for every cell of the row, also for an empty one that only has a
+    /// style. Rules of conditional formatting are not asked: they cannot change the size of a font.
+    /// </remarks>
+    public double LineOf(int style)
+    {
+        if (!_lines.TryGetValue(style, out double height))
+        {
+            FontStyle font = _sheet.Workbook.GetStyle(new StyleId(style)).Font;
+            height = SheetUnits.RowPoints(Appearances.Of(font).LineHeight);
+            _lines[style] = height;
+        }
+
+        return height;
     }
 
     /// <summary>
@@ -152,7 +188,7 @@ internal sealed class CellMeasurer
         CellStyle style = StyleOf(row, column);
         TextAppearance appearance = Appearances.Of(style.Font);
 
-        string text = TextOf(value, style);
+        string text = TextOf(value, style, out string? beside);
         if (text.Length == 0)
             return 0;
 
@@ -192,16 +228,16 @@ internal sealed class CellMeasurer
             double widestRich = 0;
             foreach ((double width, _) in richLines)
                 widestRich = Math.Max(widestRich, width);
-            return widestRich + (2 * Padding) + (style.Alignment.Indent * IndentStep);
+            return widestRich + (2 * Padding) + Appearances.Units.IndentOf(style.Alignment);
         }
 
         // Without wrap a line break in the text does not end the line.
-        return appearance.Measure(text) + (2 * Padding) + (style.Alignment.Indent * IndentStep);
-    }
+        double needed = appearance.Measure(text);
 
-    /// <summary>How much of a column's width the text may actually use.</summary>
-    /// <param name="columnWidth">How wide the column is, in points.</param>
-    /// <param name="alignment">The cell's alignment, whose indent eats into the room.</param>
-    public static double Room(double columnWidth, Alignment alignment) =>
-        Math.Max(1, columnWidth - (2 * Padding) - (alignment.Indent * IndentStep));
+        // A number without a format is rounded to the digits there is room for, and its decimal point counts as one.
+        if (beside is not null)
+            needed = Math.Max(needed, appearance.Measure(beside) + ((text.Length - beside.Length) * appearance.DigitWidth));
+
+        return needed + (2 * Padding) + Appearances.Units.IndentOf(style.Alignment);
+    }
 }

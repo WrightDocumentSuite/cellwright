@@ -23,6 +23,13 @@ public sealed class Worksheet
     private List<RangeRef>? _filteredAreas;
 
     internal double? DefaultColumnWidth { get; set; }
+
+    /// <summary>
+    /// The height of every row that states none, when the sheet insists on one. Excel does not go by
+    /// the default height of a file without <c>customHeight</c>: it measures the rows itself.
+    /// </summary>
+    internal double? DefaultRowHeight { get; set; }
+
     internal int? BaseColumnWidth { get; set; }
     internal HashSet<int>? ImportedHiddenRows { get; set; }
 

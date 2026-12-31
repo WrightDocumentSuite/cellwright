@@ -84,11 +84,11 @@ public sealed class Cf12FeatureTests
     }
 
     [Theory]
-    [InlineData(0, 1)]
-    [InlineData(1, 0)]
-    [InlineData(2, 3)]
-    [InlineData(3, 2)]
-    public void AColorScaleKeepsThemeSlotsAndTints(int binaryTheme, int modelTheme)
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void AColorScaleKeepsThemeSlotsAndTints(int theme)
     {
         byte[] parameters = new byte[76];
         parameters[3] = 2;                  // Two interpolation/control points.
@@ -99,15 +99,15 @@ public sealed class Cf12FeatureTests
         parameters[cursor] = 0x03;          // CFVO maximum, with an empty formula.
         cursor += 3 + 8;
 
-        WriteThemeColor(parameters.AsSpan(cursor + 8), binaryTheme, tint: -0.25);
+        WriteThemeColor(parameters.AsSpan(cursor + 8), theme, tint: -0.25);
         cursor += 24;                       // numDomain plus CFColor.
-        WriteThemeColor(parameters.AsSpan(cursor + 8), binaryTheme, tint: 0.5);
+        WriteThemeColor(parameters.AsSpan(cursor + 8), theme, tint: 0.5);
 
         ConditionalFormatRule rule = ReadRule(0x03, parameters);
 
         Assert.NotNull(rule.ColorScale);
         Assert.Equal(
-            [ExcelColor.FromTheme(modelTheme, -0.25), ExcelColor.FromTheme(modelTheme, 0.5)],
+            [ExcelColor.FromTheme(theme, -0.25), ExcelColor.FromTheme(theme, 0.5)],
             rule.ColorScale!.Colors);
     }
 

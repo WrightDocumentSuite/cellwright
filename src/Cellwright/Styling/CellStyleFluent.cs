@@ -10,7 +10,7 @@ public static class CellStyleFluent
     /// <summary>Extension members for building styles immutably.</summary>
     extension(CellStyle style)
     {
-        /// <summary>Whether the style differs from the workbook default.</summary>
+        /// <summary>Whether the style is the plain one: Calibri 11, nothing else set.</summary>
         public bool IsDefault => style == CellStyle.Default;
 
         /// <summary>Returns the style with bold toggled.</summary>

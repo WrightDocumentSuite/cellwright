@@ -29,6 +29,8 @@ internal static class TablePart
         bool totalsRow = false;
         bool rowStripes = false;
         bool columnStripes = false;
+        bool firstColumn = false;
+        bool lastColumn = false;
         bool filtered = false;
         bool hasFilter = false;
         int id = 0;
@@ -80,6 +82,8 @@ internal static class TablePart
                     styleName = xml.GetAttribute("name");
                     rowStripes = xml.GetAttribute("showRowStripes") is "1" or "true";
                     columnStripes = xml.GetAttribute("showColumnStripes") is "1" or "true";
+                    firstColumn = xml.GetAttribute("showFirstColumn") is "1" or "true";
+                    lastColumn = xml.GetAttribute("showLastColumn") is "1" or "true";
                     break;
 
                 default:
@@ -101,6 +105,8 @@ internal static class TablePart
             StyleName = styleName,
             ShowRowStripes = rowStripes,
             ShowColumnStripes = columnStripes,
+            ShowFirstColumn = firstColumn,
+            ShowLastColumn = lastColumn,
             DisplayName = displayName,
             Id = id,
             FilterIsActive = filtered,
@@ -170,7 +176,11 @@ internal static class TablePart
         {
             xml.WriteRaw("<tableStyleInfo name=\""u8);
             xml.WriteAttributeText(style);
-            xml.WriteRaw("\" showFirstColumn=\"0\" showLastColumn=\"0\" showRowStripes=\""u8);
+            xml.WriteRaw("\" showFirstColumn=\""u8);
+            xml.WriteRaw(table.ShowFirstColumn ? "1"u8 : "0"u8);
+            xml.WriteRaw("\" showLastColumn=\""u8);
+            xml.WriteRaw(table.ShowLastColumn ? "1"u8 : "0"u8);
+            xml.WriteRaw("\" showRowStripes=\""u8);
             xml.WriteRaw(table.ShowRowStripes ? "1"u8 : "0"u8);
             xml.WriteRaw("\" showColumnStripes=\""u8);
             xml.WriteRaw(table.ShowColumnStripes ? "1"u8 : "0"u8);

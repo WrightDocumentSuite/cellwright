@@ -14,13 +14,24 @@ internal static class PrintSettingsWriter
 
     /// <summary>
     /// Writes the part of the settings that belongs to the sheet globals: what is printed
-    /// besides the cells, the outline defaults, and the manual page breaks.
+    /// besides the cells, the height of rows that state none, the outline defaults, and the manual
+    /// page breaks.
     /// </summary>
-    public static void WriteGlobals(BiffWriter writer, PageSetup setup)
+    public static void WriteGlobals(BiffWriter writer, Worksheet sheet)
     {
+        PageSetup setup = sheet.PageSetup;
         WriteFlag(writer, BiffRecordType.PrintRowCol, setup.PrintHeadings);
         WriteFlag(writer, BiffRecordType.PrintGrid, setup.PrintGridLines);
         WriteFlag(writer, BiffRecordType.GridSet, true);
+
+        // Said only when the sheet insists on a height; otherwise Excel goes by the standard font.
+        if (sheet.DefaultRowHeight is double height)
+        {
+            int start = writer.BeginRecord(BiffRecordType.DefaultRowHeight);
+            writer.AppendUInt16(0x0001);
+            writer.AppendUInt16((int)Math.Round(height * 20));
+            writer.EndRecord(start);
+        }
 
         int flags = 0x04C1;             // Summary rows below, summary columns right, styles applied.
         if (!setup.AutoPageBreaks)

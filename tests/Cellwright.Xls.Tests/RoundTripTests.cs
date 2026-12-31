@@ -1,4 +1,5 @@
 using System.Text;
+using Cellwright.Styles;
 using ExcelDataReader;
 using Xunit;
 
@@ -145,6 +146,61 @@ public sealed class RoundTripTests
         Assert.Equal(number, read.ToSerialNumber(), tolerance: 1e-9);
     }
 
+    [Theory]
+    [InlineData(true, false, 0x8000)]
+    [InlineData(false, true, 0x4000)]
+    [InlineData(true, true, 0xC000)]
+    public async Task ADiagonalKeepsItsDirection(bool up, bool down, int bits)
+    {
+        var border = new BorderStyle
+        {
+            Diagonal = new BorderEdge(BorderLineStyle.Dashed, ExcelColor.FromRgb(0xFF, 0, 0)),
+            DiagonalUp = up,
+            DiagonalDown = down,
+        };
+        Workbook original = Workbook.Create();
+        CellStyle style = CellStyle.Default with
+        {
+            Border = border,
+            Alignment = new Alignment { ReadingOrder = ReadingOrder.LeftToRight, Indent = 2 },
+        };
+        original.Sheets.Add("S").Cell("A1").SetValue(1).SetStyle(style);
+        using var stream = new MemoryStream();
+        await XlsWorkbook.SaveAsync(original, stream, options: null, TestContext.Current.CancellationToken);
+
+        // The directions have a word to themselves; in the byte of the indent they once spoilt the reading order.
+        byte[] format = XlsFileBytes.RecordsOf(stream.ToArray()).Last(static record => record.Type == 0xE0).Data;
+        Assert.Equal(bits, XlsFileBytes.U16(format, 12) & 0xC000);
+        Assert.Equal(0x42, format[8]);
+
+        CellStyle read = (await RoundTripAsync(original)).Sheets[0].Cell("A1").StyleValue;
+        Assert.Equal(border, read.Border);
+        Assert.Equal(style.Alignment, read.Alignment);
+    }
+
+    /// <summary>
+    /// The palette is all the format has, so a slot of the theme is written as the colour it stands for. White
+    /// text on an accent used to come out as automatic on automatic, which is black on black.
+    /// </summary>
+    [Fact]
+    public async Task ThemeColoursAreWrittenAsTheColoursTheyStandFor()
+    {
+        Workbook original = Workbook.Create();
+        original.Sheets.Add("S").Cell("A1").SetValue("x").SetStyle(CellStyle.Default with
+        {
+            Font = FontStyle.Default with { Color = ExcelColor.FromTheme(0) },
+            Fill = FillStyle.Solid(ExcelColor.FromTheme(4)),
+            Border = new BorderStyle { Left = new BorderEdge(BorderLineStyle.Thin, ExcelColor.FromTheme(5, -0.25)), Right = BorderEdge.Thin },
+        });
+
+        CellStyle read = (await RoundTripAsync(original)).Sheets[0].Cell("A1").StyleValue;
+
+        Assert.Equal(ExcelColor.FromRgb(0xFF, 0xFF, 0xFF), read.Font.Color);
+        Assert.Equal(original.Theme.Resolve(ExcelColor.FromTheme(4)), read.Fill.Color);
+        Assert.Equal(original.Theme.Resolve(ExcelColor.FromTheme(5, -0.25)), read.Border.Left.Color);
+        Assert.Equal(BorderEdge.Thin, read.Border.Right);
+    }
+
     [Fact]
     public async Task StylesSurviveTheirOwnTable()
     {
@@ -174,6 +230,52 @@ public sealed class RoundTripTests
         Assert.Equal(0xFFFFC000u, style.Fill.Color.Argb);
     }
 
+    /// <summary>
+    /// Cells without a format of their own wear the default one of the file, and Excel measures the
+    /// columns with the first font of it.
+    /// </summary>
+    [Fact]
+    public async Task ADefaultFormatOtherThanCalibriSurvives()
+    {
+        Workbook original = Workbook.Create();
+        original.StylePool.StartFrom(CellStyle.Default with { Font = FontStyle.Default with { Name = "Arial", Size = 10 } });
+        Worksheet sheet = original.Sheets.Add("S");
+        sheet["A1"] = CellValue.Text("plain");
+
+        Workbook reloaded = await RoundTripAsync(original);
+
+        foreach (CellStyle style in (CellStyle[])
+            [reloaded.GetStyle(default), reloaded.Sheets[0].Cell("A1").StyleValue, reloaded.Sheets[0].Cell("C9").StyleValue])
+        {
+            Assert.Equal(("Arial", 10), (style.Font.Name, style.Font.Size));
+        }
+
+        Assert.Equal(StyleId.Default, reloaded.Sheets[0].Cell("A1").Style);
+    }
+
+    /// <summary>
+    /// The same record says where a window is split, in twentieths of a point. Taken for frozen rows it
+    /// left a sheet that cannot be scrolled.
+    /// </summary>
+    [Fact]
+    public async Task ASplitWindowIsNotFrozen()
+    {
+        const int Window2 = 0x023E;
+        Workbook book = Workbook.Create();
+        Worksheet sheet = book.Sheets.Add("Data");
+        sheet["A1"] = "text";
+        sheet.FrozenRows = 3000;
+        using var saved = new MemoryStream();
+        await XlsWorkbook.SaveAsync(book, saved, options: null, TestContext.Current.CancellationToken);
+        List<(int Type, byte[] Data)> records = XlsFileBytes.RecordsOf(saved.ToArray());
+        records.Single(record => record.Type == Window2).Data[0] &= 0xF7;
+
+        using var split = new MemoryStream(await XlsFileBytes.FileOfAsync(records));
+        Workbook read = await XlsWorkbook.LoadAsync(split, options: null, TestContext.Current.CancellationToken);
+
+        Assert.Equal((0, 0), (read.Sheets[0].FrozenRows, read.Sheets[0].FrozenColumns));
+    }
+
     [Fact]
     public async Task MergedRangesAndFrozenPanesSurvive()
     {
@@ -192,6 +294,46 @@ public sealed class RoundTripTests
         Assert.Equal(1, read.FrozenRows);
         Assert.Equal(2, read.FrozenColumns);
         Assert.False(read.ShowGridLines);
+    }
+
+    /// <summary>
+    /// A sheet states the size of the columns and rows that have none of their own, and one saved in
+    /// the other format would shrink to the columns of an empty sheet without them.
+    /// </summary>
+    [Fact]
+    public async Task TheSizeOfColumnsAndRowsThatStateNoneSurvives()
+    {
+        CancellationToken cancel = TestContext.Current.CancellationToken;
+        Workbook original = Workbook.Create();
+        Worksheet wide = original.Sheets.Add("Wide");
+        wide.DefaultColumnWidth = 15.6640625;
+        wide.DefaultRowHeight = 30;
+        original.Sheets.Add("Counted").BaseColumnWidth = 12;
+        original.Sheets.Add("Plain");
+        foreach (Worksheet sheet in original.Sheets)
+        {
+            sheet["A1"] = "a";
+            sheet.Column("B").SetStyle(CellStyle.Default with { NumberFormat = "0.00" });
+        }
+
+        Workbook old = await RoundTripAsync(original);
+        using var stream = new MemoryStream();
+        await old.SaveAsync(stream, new SaveOptions { LeaveOpen = true }, cancel);
+        stream.Position = 0;
+        Workbook modern = await Workbook.LoadAsync(stream, new LoadOptions(), cancel);
+
+        foreach (Workbook book in new[] { old, modern })
+        {
+            Assert.Equal(
+                [(15.6640625, null, 30.0), (null, 12, null), ((double?)null, (int?)null, (double?)null)],
+                book.Sheets.Select(sheet => (sheet.DefaultColumnWidth, sheet.BaseColumnWidth, sheet.DefaultRowHeight)));
+
+            // This format has a width in every record of a column, so one with only a style gets that of
+            // the others: 105, 96 and 64 pixels, seven to the digit.
+            Assert.Equal([15.6640625, 96 / 7.0, 64 / 7.0], book.Sheets.Select(sheet => sheet.Column("B").Width!.Value), Close);
+        }
+
+        static bool Close(double expected, double actual) => Math.Abs(expected - actual) < 0.004;
     }
 
     /// <summary>

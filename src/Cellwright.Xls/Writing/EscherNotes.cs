@@ -365,19 +365,15 @@ internal static class EscherDrawingWriter
     }
 
     /// <summary>
-    /// How wide a column is in EMU: characters to pixels the way Excel rounds them, then pixels
+    /// How wide a column is in EMU: digits to pixels the way Excel rounds them, then pixels
     /// to EMU. The same arithmetic the reader runs the other way.
     /// </summary>
-    private static long ColumnWidthEmu(Worksheet sheet, int column)
-    {
-        double characters = sheet.ColumnTable.GetValueOrDefault(column).Width ?? 8.43;
-        double pixels = Math.Round((characters * 7.0) + 5.0);
-        return (long)(pixels * Emu.PerPixel);
-    }
+    private static long ColumnWidthEmu(Worksheet sheet, int column) =>
+        (long)ColumnWidths.UsualPixels(sheet, column) * Emu.PerPixel;
 
     private static long RowHeightEmu(Worksheet sheet, int row)
     {
-        double points = sheet.RowTable.GetValueOrDefault(row).Height ?? 15.0;
+        double points = sheet.RowTable.GetValueOrDefault(row).Height ?? sheet.DefaultRowHeight ?? 15.0;
         return (long)Math.Round(points * Emu.PerPoint);
     }
 

@@ -104,6 +104,16 @@ internal sealed class XlsbSheetParser(
                     ReadArrayFormula(sink, body);
                     break;
 
+                case Biff12RecordType.BeginWsView:
+                    ReadView(sink, body);
+                    break;
+                case Biff12RecordType.Pane:
+                    ReadPane(sink, body);
+                    break;
+
+                case Biff12RecordType.WsFmtInfo:
+                    ReadDefaultSizes(sink.Sheet, body);
+                    break;
                 case Biff12RecordType.ColInfo:
                     ReadColumns(sink, body);
                     break;
@@ -158,6 +168,38 @@ internal sealed class XlsbSheetParser(
         }
 
         Finish(sink);
+    }
+
+    /// <summary>
+    /// How the window shows the sheet (MS-XLSB 2.4.303). The flags and the zoom matter, the position
+    /// of the cursor and the zoom of the other views do not.
+    /// </summary>
+    private static void ReadView(WorksheetContentSink sink, ReadOnlySpan<byte> body)
+    {
+        if (body.Length < 20)
+            return;
+
+        if ((BinaryPrimitives.ReadUInt16LittleEndian(body) & 0x0004) == 0)
+            sink.OnGridLinesHidden();
+
+        int percent = BinaryPrimitives.ReadUInt16LittleEndian(body[18..]);
+        if (percent is >= 10 and <= 400)
+            sink.OnZoomScale(percent);
+    }
+
+    /// <summary>
+    /// The split of the window (MS-XLSB 2.4.723): two numbers, the first cell behind it, the active
+    /// pane, the flags. The numbers count columns and rows only where the panes are frozen.
+    /// </summary>
+    private static void ReadPane(WorksheetContentSink sink, ReadOnlySpan<byte> body)
+    {
+        if (body.Length < 29 || (body[28] & 0x01) == 0)
+            return;
+
+        double columns = BinaryPrimitives.ReadDoubleLittleEndian(body);
+        double rows = BinaryPrimitives.ReadDoubleLittleEndian(body[8..]);
+        if (columns is >= 0 and < SheetLimits.MaxColumn && rows is >= 0 and < SheetLimits.MaxRow)
+            sink.OnFrozenPane((int)rows, (int)columns);
     }
 
     private void ReadRow(WorksheetContentSink sink, ReadOnlySpan<byte> body)
@@ -352,6 +394,27 @@ internal sealed class XlsbSheetParser(
         sink.OnFormulaGroup(new FormulaGroup(FormulaGroupKind.Array, range.Start, range, text), sharedIndex: null);
         if (_isDynamic)
             sink.Sheet.TakeAsDynamic(range.Start);
+    }
+
+    /// <summary>
+    /// The size of the columns and rows that state none (BrtWsFmtInfo): a width, or all ones for
+    /// none, the count of digits that goes for it then, and a height with the flag that insists on it.
+    /// </summary>
+    private static void ReadDefaultSizes(Worksheet sheet, ReadOnlySpan<byte> body)
+    {
+        if (body.Length < 12)
+            return;
+
+        uint width = BinaryPrimitives.ReadUInt32LittleEndian(body);
+        if (width <= SheetLimits.MaxColumnWidth * 256)
+            sheet.DefaultColumnWidth = width / 256.0;
+
+        int digits = BinaryPrimitives.ReadUInt16LittleEndian(body[4..]);
+        if (digits <= SheetLimits.MaxColumnWidth)
+            sheet.BaseColumnWidth = digits;
+
+        if ((body[8] & 0x01) != 0)
+            sheet.DefaultRowHeight = Math.Min(BinaryPrimitives.ReadUInt16LittleEndian(body[6..]) / 20.0, SheetLimits.MaxRowHeight);
     }
 
     private void ReadColumns(WorksheetContentSink sink, ReadOnlySpan<byte> body)

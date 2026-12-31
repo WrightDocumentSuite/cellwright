@@ -157,7 +157,7 @@ internal static class OoxmlEncryption
         // The verifier that follows the header is 72 bytes: a salt, sixteen encrypted random
         // bytes, and their SHA-1 padded out to two cipher blocks.
         int headerSize = (int)BinaryPrimitives.ReadUInt32LittleEndian(info);
-        if (headerSize < 32 || 4 + headerSize + 72 > info.Length)
+        if (headerSize < 32 || headerSize > info.Length - (4 + 72))
             throw new XlsFormatException("The encryption header does not fit the stream that carries it.");
 
         ReadOnlySpan<byte> header = info.Slice(4, headerSize);

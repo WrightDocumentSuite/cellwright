@@ -1,6 +1,7 @@
 using Cellwright.Pdf.Layout;
 using Cellwright.Styles;
 using Inkwright;
+using Inkwright.Content;
 using Inkwright.Fonts;
 
 namespace Cellwright.Pdf.Render;
@@ -8,6 +9,12 @@ namespace Cellwright.Pdf.Render;
 /// <summary>Drawing text: the glyphs themselves and the rules through and under them.</summary>
 internal sealed partial class ItemPainter
 {
+    /// <summary>The width of the line that imitates a bold face, by the size of the text. It is Excel's.</summary>
+    private const double Thickening = 1.0 / 35;
+
+    /// <summary>How far an imitated italic leans to the right for each point up. It is Excel's.</summary>
+    private const double Slant = 1.0 / 3;
+
     private void PaintText(TextItem item)
     {
         if (item.Text.Length == 0)
@@ -46,26 +53,41 @@ internal sealed partial class ItemPainter
             return;
 
         int mcid = BeginTag(item.Tag);
-        _canvas.Save()
-               .BeginText()
-               .FillColor(appearance.Color)
-               .Font(pieces[0].Font, appearance.Size)
-               .TextMatrix(PdfMatrix.Translation(x, _geometry.ToPdfY(baseline) + appearance.Rise));
+        (double left, double bottom) = (x, _geometry.ToPdfY(baseline) + appearance.Rise);
+        _canvas.Save().BeginText().FillColor(appearance.Color);
 
-        // Each piece goes on where the one before it ended, so only the font changes between them.
+        (bool Bold, bool Italic) drawn = default;
         for (int i = 0; i < pieces.Count; i++)
         {
-            if (i > 0)
-                _canvas.Font(pieces[i].Font, appearance.Size);
+            _canvas.Font(pieces[i].Font, appearance.Size);
+            (bool Bold, bool Italic) imitated = appearance.Face.Imitate(pieces[i].Font);
+
+            // Each piece goes on where the one before it ended, so its place is stated only when the
+            // slant changes.
+            if (i == 0 || imitated.Italic != drawn.Italic)
+                _canvas.TextMatrix(new PdfMatrix(1, 0, imitated.Italic ? Slant : 0, 1, left, bottom));
+            if (imitated.Bold != drawn.Bold)
+                Thicken(appearance, imitated.Bold);
 
             _glyphs.Note(pieces[i]);
             _canvas.ShowText(pieces[i].Text);
+            left += pieces[i].Font.Measure(pieces[i].Text, appearance.Size);
+            drawn = imitated;
         }
 
         _canvas.EndText().Restore();
         EndTag(item.Tag, mcid);
 
         Decorate(item, x, baseline);
+    }
+
+    /// <summary>Makes the letters that follow bold by drawing a line along their outlines, or stops it.</summary>
+    private void Thicken(TextAppearance appearance, bool bold)
+    {
+        if (bold)
+            _canvas.StrokeColor(appearance.Color).LineWidth(appearance.Size * Thickening).LineJoin(PdfLineJoin.Round);
+
+        _canvas.TextRenderMode(bold ? PdfTextRenderMode.FillStroke : PdfTextRenderMode.Fill);
     }
 
     /// <summary>

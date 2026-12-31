@@ -22,6 +22,9 @@ internal sealed class StyleTable
 
     private const int FirstPaletteIndex = 8;
 
+    /// <summary>The slot of the colour of text on a window, which is what an automatic colour comes to.</summary>
+    public const int WindowText = 64;
+
     /// <summary>The format ids a workbook may define for itself.</summary>
     private const int FirstCustomFormatId = 164;
 
@@ -34,9 +37,9 @@ internal sealed class StyleTable
     private readonly List<uint> _palette = [];
     private readonly Dictionary<uint, int> _paletteIndexes = [];
 
-    private StyleTable()
-    {
-    }
+    private readonly WorkbookTheme _theme;
+
+    private StyleTable(WorkbookTheme theme) => _theme = theme;
 
     /// <summary>The XF index each style-pool entry maps to.</summary>
     public IReadOnlyDictionary<int, int> XfByStyle => _xfByStyle;
@@ -48,13 +51,15 @@ internal sealed class StyleTable
     public IReadOnlyList<uint> Palette => _palette;
 
     /// <summary>Builds the tables from every style the workbook has interned.</summary>
-    public static StyleTable Build(StylePool pool, Action<WorkbookWarning> warn)
+    public static StyleTable Build(StylePool pool, WorkbookTheme theme, Action<WorkbookWarning> warn)
     {
-        var table = new StyleTable();
+        var table = new StyleTable(theme);
 
         // The default font is always index 0, and index 4 is skipped: the format reserves it
         // for reasons long since lost, and Excel expects the gap.
-        table._fonts.Add(FontStyle.Default);
+        FontStyle standard = pool.Styles[0].Font;
+        _ = table.InternColor(standard.Color);
+        table._fonts.Add(standard);
 
         // The style XFs come first and are not addressable by a cell, so they are filled with
         // the default and never looked up again.
@@ -93,11 +98,11 @@ internal sealed class StyleTable
             Style = style,
             ForegroundColor = InternColor(style.Fill.Color),
             BackgroundColor = InternColor(style.Fill.BackgroundColor),
-            LeftColor = InternColor(style.Border.Left.Color),
-            RightColor = InternColor(style.Border.Right.Color),
-            TopColor = InternColor(style.Border.Top.Color),
-            BottomColor = InternColor(style.Border.Bottom.Color),
-            DiagonalColor = InternColor(style.Border.Diagonal.Color),
+            LeftColor = EdgeColor(style.Border.Left),
+            RightColor = EdgeColor(style.Border.Right),
+            TopColor = EdgeColor(style.Border.Top),
+            BottomColor = EdgeColor(style.Border.Bottom),
+            DiagonalColor = EdgeColor(style.Border.Diagonal),
         };
 
         // Past the format's own limit a cell has to point somewhere; the default is the only
@@ -165,11 +170,20 @@ internal sealed class StyleTable
     /// </remarks>
     public int ColorIndex(ExcelColor color) => InternColor(color);
 
+    /// <summary>The slot of a line's colour, or 0 for a side without a line.</summary>
+    /// <remarks>
+    /// The seven bits of a line have no room for the "automatic" of a font. Any number that names no slot
+    /// makes Excel refuse the whole file as damaged.
+    /// </remarks>
+    public int EdgeColor(BorderEdge edge) =>
+        edge.Line == BorderLineStyle.None ? 0 : ClampSlot(InternColor(edge.Color), WindowText);
+
     private int InternColor(ExcelColor color)
     {
-        // The theme is an xlsx idea; the old format has no way to express one, so a themed
-        // colour falls back to automatic rather than to a wrong literal.
-        if (color.IsAuto || color.IsThemed)
+        // The theme is an xlsx idea and the old format has no way to name one of its slots, so what is
+        // written is the colour the slot stands for, as Excel does when it saves such a workbook.
+        color = _theme.Resolve(color);
+        if (color.IsAuto)
             return 0x7FFF;
 
         uint argb = color.Argb | 0xFF000000u;
@@ -289,7 +303,7 @@ internal sealed class StyleTable
 
         writer.AppendByte(EncodeAlignment(style.Alignment));
         writer.AppendByte(EncodeRotation(style.Alignment.TextRotation));
-        writer.AppendByte(EncodeIndentation(style.Alignment, style.Border));
+        writer.AppendByte(EncodeIndentation(style.Alignment));
         writer.AppendByte(0x00);                                  // No attribute is inherited.
 
         writer.AppendUInt16(EncodeBorderStyles(style.Border));
@@ -335,15 +349,11 @@ internal sealed class StyleTable
         _ => 0,
     };
 
-    private static byte EncodeIndentation(Alignment alignment, BorderStyle border)
+    private static byte EncodeIndentation(Alignment alignment)
     {
         int value = Math.Clamp(alignment.Indent, 0, 15);
         if (alignment.ShrinkToFit)
             value |= 0x10;
-        if (border.DiagonalDown)
-            value |= 0x20;
-        if (border.DiagonalUp)
-            value |= 0x40;
         value |= (int)alignment.ReadingOrder << 6;
         return (byte)value;
     }
@@ -357,9 +367,9 @@ internal sealed class StyleTable
     private static ushort EncodeBorderColors1(in XfEntry entry, BorderStyle border)
     {
         int value = (entry.LeftColor & 0x7F) | ((entry.RightColor & 0x7F) << 7);
-        if (border.DiagonalUp)
-            value |= 0x4000;
         if (border.DiagonalDown)
+            value |= 0x4000;
+        if (border.DiagonalUp)
             value |= 0x8000;
         return (ushort)value;
     }
@@ -378,7 +388,7 @@ internal sealed class StyleTable
     {
         // A fill with no explicit colours still needs the pair Excel expects for a solid block:
         // slot 64 is the window foreground and 65 the background.
-        int foreground = fill.Pattern == FillPattern.None ? 64 : ClampSlot(entry.ForegroundColor, 64);
+        int foreground = fill.Pattern == FillPattern.None ? WindowText : ClampSlot(entry.ForegroundColor, WindowText);
         int background = fill.Pattern == FillPattern.None ? 65 : ClampSlot(entry.BackgroundColor, 65);
         return (ushort)((foreground & 0x7F) | ((background & 0x7F) << 7));
     }
@@ -453,11 +463,6 @@ internal sealed class StyleTable
             Style = CellStyle.Default,
             ForegroundColor = 0x7FFF,
             BackgroundColor = 0x7FFF,
-            LeftColor = 0x7FFF,
-            RightColor = 0x7FFF,
-            TopColor = 0x7FFF,
-            BottomColor = 0x7FFF,
-            DiagonalColor = 0x7FFF,
         };
 
         public CellStyle Style { get; init; }

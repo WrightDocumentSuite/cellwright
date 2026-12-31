@@ -7,18 +7,20 @@ namespace Cellwright.Pdf.Layout;
 /// What a cell shows and how: the text a number format renders, the colour that format may
 /// override, and which way the text lines up in the cell.
 /// </summary>
-/// <param name="Text">The characters the cell shows, empty when it shows nothing.</param>
+/// <param name="Text">
+/// The characters the cell shows: none when it shows nothing, and <see langword="null"/> when it is filled
+/// with hashes, for a number that does not fit or a date no calendar has.
+/// </param>
 /// <param name="Alignment">Where the text sits across the cell, already resolved from General.</param>
 /// <param name="Color">The colour to draw it in, which a format section may have overridden.</param>
-/// <param name="IsNumeric">
-/// Whether the value is one that has to fit: a number too wide for its column prints as hashes,
-/// where text too wide spills or is clipped.
+/// <param name="HasToFit">
+/// Whether a value too wide for its column prints as hashes, where text spills or is clipped.
 /// </param>
 internal readonly record struct CellText(
-    string Text, HorizontalAlignment Alignment, PdfColor Color, bool IsNumeric)
+    string? Text, HorizontalAlignment Alignment, PdfColor Color, bool HasToFit)
 {
     /// <summary>Whether the cell shows nothing at all.</summary>
-    public bool IsEmpty => Text.Length == 0;
+    public bool IsEmpty => Text is { Length: 0 };
 }
 
 /// <summary>Turns a cell's value and style into the text the page shows.</summary>
@@ -46,23 +48,35 @@ internal static class CellContent
     /// <param name="value">The cell's value.</param>
     /// <param name="style">The cell's style.</param>
     /// <param name="fallback">The colour the font would draw in.</param>
-    public static CellText Of(PdfExportContext context, in CellValue value, CellStyle style, PdfColor fallback)
+    /// <param name="placesBeside">
+    /// How many digits the cell has room for beside a text, for a number without a format of its own.
+    /// </param>
+    public static CellText Of(
+        PdfExportContext context, in CellValue value, CellStyle style, PdfColor fallback, Func<string, int> placesBeside)
     {
         ArgumentNullException.ThrowIfNull(style);
 
         if (value.IsBlank)
-            return new CellText("", HorizontalAlignment.General, fallback, IsNumeric: false);
+            return new CellText("", HorizontalAlignment.General, fallback, HasToFit: false);
 
-        string text = NumberFormatRenderer.Format(
-            value, style.NumberFormat, context.Culture, context.Source.DateSystem);
+        string? text = NumberFormatRenderer.FormatToFit(
+            value, style.NumberFormat, context.Culture, context.Source.DateSystem, placesBeside);
 
-        bool numeric = value.IsNumber;
-        PdfColor color = SectionColor(style.NumberFormat, value, numeric) is { } named
+        PdfColor color = SectionColor(style.NumberFormat, value, context.Source.DateSystem) is { } named
             ? PdfColor.FromRgb(named)
             : fallback;
 
-        return new CellText(text, Resolve(style.Alignment.Horizontal, value), color, numeric);
+        return new CellText(text, Resolve(style.Alignment.Horizontal, value), color, HasToFit(value));
     }
+
+    /// <summary>
+    /// Whether a value is shown whole or not at all, which is everything but text. It is not broken into
+    /// lines either: a low row would show its first digits, and that is another number.
+    /// </summary>
+    /// <param name="value">The cell's value.</param>
+    public static bool HasToFit(in CellValue value) => !value.IsBlank && !value.IsText;
+
+    private static bool IsNumeric(in CellValue value) => value.IsNumber || value.IsDateTime || value.IsTimeSpan;
 
     /// <summary>
     /// Where the text sits when the style leaves it to the value: numbers and dates to the
@@ -73,7 +87,7 @@ internal static class CellContent
         if (stated != HorizontalAlignment.General)
             return stated;
 
-        if (value.IsNumber)
+        if (IsNumeric(value))
             return HorizontalAlignment.Right;
 
         return value.IsBoolean || value.IsError ? HorizontalAlignment.Center : HorizontalAlignment.Left;
@@ -83,13 +97,15 @@ internal static class CellContent
     /// The colour the section that rendered this value names, if it names one. The sections are
     /// picked the same way the renderer picks them, so the colour belongs to the text on show.
     /// </summary>
-    private static uint? SectionColor(string code, in CellValue value, bool numeric)
+    private static uint? SectionColor(string code, in CellValue value, ExcelDateSystem dateSystem)
     {
         if (code.Length == 0 || code.IndexOf('[') < 0)
             return null;
 
         string[] sections = code.Split(';');
-        int index = numeric ? NumericSection(sections.Length, value.GetNumber()) : Math.Min(3, sections.Length - 1);
+        int index = IsNumeric(value)
+            ? NumericSection(sections.Length, value.ToSerialNumber(dateSystem))
+            : Math.Min(3, sections.Length - 1);
         if (index < 0 || index >= sections.Length)
             return null;
 

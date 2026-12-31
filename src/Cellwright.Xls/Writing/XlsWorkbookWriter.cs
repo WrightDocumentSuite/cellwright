@@ -21,7 +21,7 @@ internal static class XlsWorkbookWriter
         if (workbook.Sheets.Count == 0)
             throw new InvalidOperationException("A workbook must have at least one sheet to be written.");
 
-        StyleTable styles = StyleTable.Build(workbook.StylePool, Warn);
+        StyleTable styles = StyleTable.Build(workbook.StylePool, workbook.Theme, Warn);
         var context = new XlsWriteContext(workbook, Warn)
         {
             XfByStyle = styles.XfByStyle,

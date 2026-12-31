@@ -251,7 +251,7 @@ public sealed class XlsxSheetWriter : IAsyncDisposable
         _xml.WriteRaw(">"u8);
         WriteSheetProperties(options);
         WriteSheetView(options);
-        RawXml.Write(_xml, options.Markup?.SheetFormatProperties);
+        RawXml.Write(_xml, options.FormatProperties);
         WriteColumns(options);
         _xml.WriteRaw("<sheetData>"u8);
     }
@@ -297,6 +297,10 @@ public sealed class XlsxSheetWriter : IAsyncDisposable
     /// Writes the single sheet view we model: frozen panes, grid lines and zoom, with the
     /// selection and tab state of the source file replayed after the pane.
     /// </summary>
+    /// <summary>
+    /// Writes the view of the sheet, which stands even when there is nothing to say in it: Excel on a
+    /// screen scaled to 125 % takes the stated heights of the rows of a sheet without one a fifth lower.
+    /// </summary>
     private void WriteSheetView(SheetOptions options)
     {
         WorksheetMarkup? markup = options.Markup;
@@ -304,8 +308,6 @@ public sealed class XlsxSheetWriter : IAsyncDisposable
         int columns = options.FrozenColumns;
         bool hasPane = rows > 0 || columns > 0;
         bool hasChildren = hasPane || !string.IsNullOrEmpty(markup?.SheetViewChildren);
-        if (!hasChildren && options.ShowGridLines && options.ZoomScale == 100 && markup?.SheetViewAttributes is null)
-            return;
 
         _xml.WriteRaw("<sheetViews><sheetView"u8);
         if (!options.ShowGridLines)

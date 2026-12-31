@@ -16,9 +16,6 @@ internal sealed partial class CellPlacer
     /// </remarks>
     private const double Padding = CellMeasurer.Padding;
 
-    /// <summary>How far one indent step moves the text, in points — three digits of the font.</summary>
-    private const double IndentStep = CellMeasurer.IndentStep;
-
     /// <summary>Draws the text of every cell on the page.</summary>
     public void Text()
     {
@@ -28,7 +25,7 @@ internal sealed partial class CellPlacer
             {
                 int row = _rows.Lines[r];
                 int column = _columns.Lines[c];
-                if (_covered.Contains((row, column)))
+                if (_covered.ContainsKey((row, column)))
                     continue;
 
                 (double x, double y, double width, double height) = Box(c, r, row, column);
@@ -37,12 +34,15 @@ internal sealed partial class CellPlacer
                 {
                     CellStyle style = StyleOf(row, column);
                     TextAppearance appearance = _grid.Appearances.Of(style.Font);
-                    CellText text = CellContent.Of(_context, value, style, appearance.Color);
+
+                    // An icon sits at the left edge, and the text starts after it rather than under it.
+                    double icon = IconRoom(row, column, height);
+                    var box = new CellBox(x + icon, y, width - icon, height, row, c);
+                    bool isLimited = style.Alignment is { TextRotation: 0, ShrinkToFit: false };
+                    CellText text = CellContent.Of(_context, value, style, appearance.Color, beside =>
+                        isLimited ? CellMeasurer.PlacesBeside(appearance, box.Width, beside) : GeneralNumber.MostPlaces);
                     if (!text.IsEmpty)
                     {
-                        // An icon sits at the left edge, and the text starts after it rather than under it.
-                        double icon = IconRoom(row, column, height);
-                        var box = new CellBox(x + icon, y, width - icon, height, row, c);
                         RichText? rich = _sheet.Cell(row, column).RichText;
                         if (rich is { IsFormatted: true } &&
                             style.Alignment.TextRotation == 0 &&
@@ -85,21 +85,29 @@ internal sealed partial class CellPlacer
     private void Draw(CellText text, CellStyle style, TextAppearance appearance, CellBox cell, TagRef? tag)
     {
         Alignment alignment = style.Alignment;
-        double room = CellMeasurer.Room(cell.Width, alignment);
+        double room = _grid.Units.TextRoom(cell.Width, alignment);
 
-        if (alignment.TextRotation != 0)
+        // Excel does not show a number wrong when it does not fit: it fills the cell with hashes,
+        // which is a reader's cue that the column has to be widened.
+        if (text.Text is not { } content)
         {
-            Turned(text, alignment, appearance, cell, tag);
+            Hashes(alignment, appearance, cell, tag);
             return;
         }
 
-        string shown = Visual(text.Text, alignment);
+        if (alignment.TextRotation != 0)
+        {
+            Turned(content, text.Alignment, alignment, appearance, cell, tag);
+            return;
+        }
+
+        string shown = Visual(content, alignment);
         double measured = appearance.Measure(shown);
 
         // A line break in the cell starts a new line however much room there is.
-        if (alignment.WrapText && (measured > room || text.Text.Contains('\n')))
+        if (alignment.WrapText && ((measured > room && !text.HasToFit) || content.Contains('\n')))
         {
-            Wrapped(text, alignment, appearance, cell, room, tag);
+            Wrapped(content, text.Alignment, alignment, appearance, cell, room, tag);
             return;
         }
 
@@ -109,11 +117,14 @@ internal sealed partial class CellPlacer
             measured = appearance.Measure(shown);
         }
 
-        // A number that does not fit its column is not shown wrong: Excel fills the cell with
-        // hashes instead, which is a reader's cue that the column has to be widened.
-        if (text.IsNumeric && measured > room + 0.01)
+        if (text.HasToFit)
         {
-            Hashes(appearance, cell, room, tag);
+            // A single digit is let through however narrow the column is, as in Excel.
+            double least = _grid.Units.IndentOf(alignment) + appearance.NumberSlack;
+            if (measured > cell.Width - least + 0.01 && shown.Length > 1)
+                Hashes(alignment, appearance, cell, tag);
+            else
+                Place(text.Alignment, alignment, appearance, shown, measured, cell, cell.X, cell.Right, tag);
             return;
         }
 
@@ -133,13 +144,7 @@ internal sealed partial class CellPlacer
         double reachRight,
         TagRef? tag)
     {
-        double x = horizontal switch
-        {
-            HorizontalAlignment.Right => cell.Right - Padding - measured,
-            HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous =>
-                cell.X + ((cell.Width - measured) / 2),
-            _ => cell.X + Padding + (alignment.Indent * IndentStep),
-        };
+        double x = Start(horizontal, alignment, cell, measured);
 
         bool clipped = x < reachLeft - 0.01 || x + measured > reachRight + 0.01;
         if (clipped)
@@ -154,17 +159,45 @@ internal sealed partial class CellPlacer
                 return;
         }
 
+        double top = _grid.Appearances.Down(
+            alignment.Vertical, cell.Y, cell.Height, appearance.LineHeight, appearance.Line);
+
         _page.Items.Add(new TextItem
         {
             X = x,
-            Y = Down(alignment.Vertical, cell.Y, cell.Height, appearance.LineHeight),
+            Y = top,
             Text = shown,
             Appearance = appearance,
             Width = measured,
             Height = appearance.LineHeight,
-            Clip = clipped ? (reachLeft, cell.Y, reachRight, cell.Bottom) : null,
+            Clip = clipped || CutBy(cell, top, appearance.Line) ? (reachLeft, cell.Y, reachRight, cell.Bottom) : null,
             Tag = tag,
         });
+    }
+
+    /// <summary>Where a line starts across its cell.</summary>
+    /// <param name="horizontal">The side it is aligned to.</param>
+    /// <param name="alignment">The alignment of the cell, for its indent.</param>
+    /// <param name="cell">The cell.</param>
+    /// <param name="width">How wide the line is.</param>
+    /// <remarks>
+    /// A line that takes the padding too, as a number in a column just wide enough does, is moved back into
+    /// the cell. A longer one keeps its place and is cut or runs over.
+    /// </remarks>
+    private double Start(HorizontalAlignment horizontal, Alignment alignment, CellBox cell, double width)
+    {
+        double indent = _grid.Units.IndentOf(alignment);
+        double spare = cell.Width - width;
+        double side = Math.Min(Padding, Math.Max(0, spare - indent) / 2);
+        if (spare < indent)
+            side = Padding;
+
+        return horizontal switch
+        {
+            HorizontalAlignment.Right => cell.Right - side - indent - width,
+            HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous => cell.X + (spare / 2),
+            _ => cell.X + side + indent,
+        };
     }
 
     /// <summary>
@@ -229,7 +262,7 @@ internal sealed partial class CellPlacer
         for (; i >= 0 && i < _columns.Count; i += step)
         {
             int column = _columns.Lines[i];
-            if (!_sheet.Values.Get(cell.Row, column).IsBlank || _covered.Contains((cell.Row, column)))
+            if (!_sheet.Values.Get(cell.Row, column).IsBlank || _covered.ContainsKey((cell.Row, column)))
                 return room;
 
             room += _columns.Size[i];
@@ -241,32 +274,19 @@ internal sealed partial class CellPlacer
             : room + Math.Max(0, _columns.Near[0]);
     }
 
-    /// <summary>Where the top of a line box sits down its cell.</summary>
-    private static double Down(VerticalAlignment alignment, double y, double height, double line) => alignment switch
-    {
-        VerticalAlignment.Top => y + Padding,
-        VerticalAlignment.Center => y + ((height - line) / 2),
-        VerticalAlignment.Justify or VerticalAlignment.Distributed => y + Padding,
-        _ => y + height - Padding - line,
-    };
+    /// <summary>
+    /// Whether an edge of the cell cuts a line. A line has more air than this around its letters, so
+    /// one that is a point over needs no clip.
+    /// </summary>
+    private static bool CutBy(CellBox cell, double top, LineBox line) =>
+        top < cell.Y - 1 || top + line.Height > cell.Bottom + 1;
 
     /// <summary>Fills a cell with hashes, as Excel does with a number too wide for its column.</summary>
-    private void Hashes(TextAppearance appearance, CellBox cell, double room, TagRef? tag)
+    private void Hashes(Alignment alignment, TextAppearance appearance, CellBox cell, TagRef? tag)
     {
         double one = Math.Max(0.1, appearance.Measure("#"));
-        int count = Math.Max(1, (int)(room / one));
-        string hashes = new('#', count);
-
-        _page.Items.Add(new TextItem
-        {
-            X = cell.X + Padding,
-            Y = Down(VerticalAlignment.Bottom, cell.Y, cell.Height, appearance.LineHeight),
-            Text = hashes,
-            Appearance = appearance,
-            Width = one * count,
-            Height = appearance.LineHeight,
-            Tag = tag,
-        });
+        int count = Math.Max(1, (int)((cell.Width - appearance.NumberSlack) / one));
+        Place(HorizontalAlignment.Center, alignment, appearance, new string('#', count), one * count, cell, cell.X, cell.Right, tag);
     }
 
     /// <summary>The same appearance at the size that makes the text fit.</summary>
@@ -276,8 +296,7 @@ internal sealed partial class CellPlacer
         return appearance with
         {
             Size = appearance.Size * scale,
-            Ascent = appearance.Ascent * scale,
-            Descent = appearance.Descent * scale,
+            LineSize = appearance.LineSize * scale,
         };
     }
 
@@ -296,7 +315,7 @@ internal sealed partial class CellPlacer
     private readonly record struct RichSegment(string Text, TextAppearance Appearance);
 
     private readonly record struct RichLine(
-        List<RichSegment> Segments, double Width, double Ascent, double LineHeight);
+        List<RichSegment> Segments, double Width, LineBox Box);
 
     /// <summary>
     /// Draws a cell whose text carries per-run character formatting (<see cref="Cell.RichText"/>).
@@ -308,7 +327,7 @@ internal sealed partial class CellPlacer
         RichText rich, HorizontalAlignment horizontal, CellStyle style, CellBox cell, TagRef? tag)
     {
         Alignment alignment = style.Alignment;
-        double room = CellMeasurer.Room(cell.Width, alignment);
+        double room = _grid.Units.TextRoom(cell.Width, alignment);
         List<RichLine> lines = BuildRichLines(rich, style.Font, _grid.Appearances, alignment, room);
         if (lines.Count == 0)
             return;
@@ -320,32 +339,19 @@ internal sealed partial class CellPlacer
                 line = ShrinkRichLine(line, room);
 
             (double reachLeft, double reachRight) = Reach(cell, alignment, horizontal, line.Width);
-            double x = horizontal switch
-            {
-                HorizontalAlignment.Right => cell.Right - Padding - line.Width,
-                HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous =>
-                    cell.X + ((cell.Width - line.Width) / 2),
-                _ => cell.X + Padding + (alignment.Indent * IndentStep),
-            };
-            double top = Down(alignment.Vertical, cell.Y, cell.Height, line.LineHeight);
+            double x = Start(horizontal, alignment, cell, line.Width);
+            double top = _grid.Appearances.Down(alignment.Vertical, cell.Y, cell.Height, line.Box.Height, line.Box);
             PlaceRichLine(line, x, top, cell, reachLeft, reachRight, tag);
             return;
         }
 
         lines = Fitting(
-            lines, line => line.LineHeight, line => line.Segments.Count == 0, alignment.Vertical, cell, out double totalHeight);
-        double cursorTop = Down(alignment.Vertical, cell.Y, cell.Height, totalHeight);
+            lines, line => line.Box, line => line.Segments.Count == 0, alignment.Vertical, cell, out double cursorTop);
         foreach (RichLine line in lines)
         {
-            double x = horizontal switch
-            {
-                HorizontalAlignment.Right => cell.Right - Padding - line.Width,
-                HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous =>
-                    cell.X + ((cell.Width - line.Width) / 2),
-                _ => cell.X + Padding + (alignment.Indent * IndentStep),
-            };
+            double x = Start(horizontal, alignment, cell, line.Width);
             PlaceRichLine(line, x, cursorTop, cell, cell.X, cell.Right, tag);
-            cursorTop += line.LineHeight;
+            cursorTop += line.Box.Height;
         }
     }
 
@@ -358,7 +364,7 @@ internal sealed partial class CellPlacer
         double reachRight,
         TagRef? tag)
     {
-        bool cut = lineTop < cell.Y - 0.01 || lineTop + line.LineHeight > cell.Bottom + 0.01;
+        bool cut = CutBy(cell, lineTop, line.Box);
         double cursorX = startX;
         foreach (RichSegment segment in line.Segments)
         {
@@ -382,7 +388,7 @@ internal sealed partial class CellPlacer
             _page.Items.Add(new TextItem
             {
                 X = segX,
-                Y = lineTop + (line.Ascent - segment.Appearance.Ascent),
+                Y = lineTop + (line.Box.Ascent - segment.Appearance.Ascent),
                 Text = shown,
                 Appearance = segment.Appearance,
                 Width = segWidth,
@@ -397,18 +403,16 @@ internal sealed partial class CellPlacer
     {
         var shrunk = new List<RichSegment>(line.Segments.Count);
         double width = 0;
-        double ascent = 0;
-        double lineHeight = 0;
+        var box = default(LineBox);
         foreach (RichSegment seg in line.Segments)
         {
             TextAppearance scaled = Shrunk(seg.Appearance, room, line.Width);
             shrunk.Add(new RichSegment(seg.Text, scaled));
             width += scaled.Measure(seg.Text);
-            ascent = Math.Max(ascent, scaled.Ascent);
-            lineHeight = Math.Max(lineHeight, scaled.LineHeight);
+            box = LineBox.Around(box, scaled.Line);
         }
 
-        return new RichLine(shrunk, width, ascent, lineHeight);
+        return new RichLine(shrunk, width, box);
     }
 
     internal static List<(double Width, double LineHeight)> MeasureRichLines(
@@ -417,7 +421,7 @@ internal sealed partial class CellPlacer
         List<RichLine> lines = BuildRichLines(rich, defaultFont, appearances, alignment, room);
         var metrics = new List<(double Width, double LineHeight)>(lines.Count);
         foreach (RichLine line in lines)
-            metrics.Add((line.Width, line.LineHeight));
+            metrics.Add((line.Width, line.Box.Height));
         return metrics;
     }
 
@@ -563,18 +567,16 @@ internal sealed partial class CellPlacer
     private static RichLine ToRichLine(List<RichSegment> segments, TextAppearance fallback)
     {
         if (segments.Count == 0)
-            return new RichLine(segments, 0, fallback.Ascent, fallback.LineHeight);
+            return new RichLine(segments, 0, fallback.Line);
 
         double width = 0;
-        double ascent = 0;
-        double lineHeight = 0;
+        var box = default(LineBox);
         foreach (RichSegment seg in segments)
         {
             width += seg.Appearance.Measure(seg.Text);
-            ascent = Math.Max(ascent, seg.Appearance.Ascent);
-            lineHeight = Math.Max(lineHeight, seg.Appearance.LineHeight);
+            box = LineBox.Around(box, seg.Appearance.Line);
         }
 
-        return new RichLine(segments, width, ascent, lineHeight);
+        return new RichLine(segments, width, box);
     }
 }

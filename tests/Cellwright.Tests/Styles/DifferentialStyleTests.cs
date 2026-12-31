@@ -123,4 +123,18 @@ public sealed class DifferentialStyleTests
         Assert.Equal(3, result.Alignment.Indent);
         Assert.Equal(Base.Protection, result.Protection);
     }
+
+    /// <summary>A format that states one side of the border leaves the others to the cell, as Excel does.</summary>
+    [Fact]
+    public void AFormatReplacesOnlyTheSidesItStates()
+    {
+        BorderEdge red = new(BorderLineStyle.Thin, ExcelColor.FromRgb(0xFF, 0, 0));
+        CellStyle framed = Base with { Border = BorderStyle.All(BorderEdge.Thin) with { Diagonal = BorderEdge.Thin, DiagonalUp = true } };
+
+        BorderStyle left = new DifferentialStyle { Border = new BorderStyle { Left = red } }.ApplyTo(framed).Border;
+        Assert.Equal(framed.Border with { Left = red }, left);
+
+        BorderStyle crossed = new DifferentialStyle { Border = new BorderStyle { Diagonal = red, DiagonalDown = true } }.ApplyTo(framed).Border;
+        Assert.Equal(framed.Border with { Diagonal = red, DiagonalUp = false, DiagonalDown = true }, crossed);
+    }
 }

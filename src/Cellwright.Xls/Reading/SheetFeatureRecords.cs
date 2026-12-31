@@ -118,9 +118,9 @@ internal static class HyperlinkRecord
         if (offset + 4 > body.Length)
             return null;
 
-        int length = (int)BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
+        uint declared = BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
         offset += 4;
-        length = Math.Min(length, Math.Max(0, body.Length - offset));
+        int length = (int)Math.Min(declared, body.Length - offset);
 
         string url = ReadNulTerminated(body.Slice(offset, length));
         offset += length;
@@ -191,7 +191,7 @@ internal static class HyperlinkRecord
 
         int length = (int)BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
         offset += 4;
-        if (length < 0 || offset + length > body.Length)
+        if (length < 0 || length > body.Length - offset)
             return null;
 
         ReadOnlySpan<byte> counted = body.Slice(offset, length);
@@ -212,10 +212,10 @@ internal static class HyperlinkRecord
             return null;
 
         int upLevels = BinaryPrimitives.ReadUInt16LittleEndian(body[offset..]);
-        int ansiLength = (int)BinaryPrimitives.ReadUInt32LittleEndian(body[(offset + 2)..]);
+        uint declared = BinaryPrimitives.ReadUInt32LittleEndian(body[(offset + 2)..]);
         offset += 6;
 
-        ansiLength = Math.Min(ansiLength, Math.Max(0, body.Length - offset));
+        int ansiLength = (int)Math.Min(declared, body.Length - offset);
         string shortPath = Encoding.Latin1.GetString(body.Slice(offset, ansiLength)).TrimEnd('\0');
         offset += ansiLength;
 
@@ -255,8 +255,8 @@ internal static class HyperlinkRecord
         if (offset + 4 > body.Length)
             return "";
 
-        int characters = (int)BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
-        int byteCount = Math.Min(Math.Max(characters, 0) * 2, Math.Max(0, body.Length - offset - 4));
+        uint characters = BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
+        int byteCount = (int)Math.Min(characters * 2L, body.Length - offset - 4);
         offset += 4;
         string text = ReadNulTerminated(body.Slice(offset, byteCount));
         offset += byteCount;
@@ -405,13 +405,15 @@ internal static class DataValidationRecord
         var ranges = new List<RangeRef>(count);
         for (int i = 0; i < count && offset + 8 <= body.Length; i++)
         {
-            ranges.Add(new RangeRef(
+            var range = new RangeRef(
                 new CellRef(
                     BinaryPrimitives.ReadUInt16LittleEndian(body[offset..]) + 1,
                     BinaryPrimitives.ReadUInt16LittleEndian(body[(offset + 4)..]) + 1),
                 new CellRef(
                     BinaryPrimitives.ReadUInt16LittleEndian(body[(offset + 2)..]) + 1,
-                    BinaryPrimitives.ReadUInt16LittleEndian(body[(offset + 6)..]) + 1)));
+                    BinaryPrimitives.ReadUInt16LittleEndian(body[(offset + 6)..]) + 1));
+            if (range.IsInsideGrid)
+                ranges.Add(range);
             offset += 8;
         }
 

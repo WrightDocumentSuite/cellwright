@@ -67,8 +67,9 @@ public sealed class PictureAndTaggingTests
         (double width, double height) = Painted(rendered);
 
         // The far corner sits at the top-left of C4, so the picture covers columns A and B and
-        // rows 2 and 3: two default columns across and two default rows down.
-        Assert.InRange(width, 80, 100);
+        // rows 2 and 3: two default columns across and two default rows down. Excel makes that
+        // 103.2 by 29.04 under Calibri; the range leaves room for the font of another machine.
+        Assert.InRange(width, 96, 110);
         Assert.InRange(height, 25, 35);
     }
 

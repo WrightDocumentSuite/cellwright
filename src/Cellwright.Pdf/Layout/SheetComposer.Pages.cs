@@ -77,7 +77,7 @@ internal sealed partial class SheetComposer
     }
 
     private static double ColumnHeadingBandHeight(GridMeasurer grid) =>
-        Math.Max(SheetUnits.DefaultRowHeight, grid.Appearances.Standard.LineHeight + 4.0);
+        grid.Units.StandardRowHeight * grid.Units.RowStretch;
 
     /// <summary>How much room the repeated titles take on every page of a band.</summary>
     private static double Titles(int[] titles, GridMeasurer grid, bool horizontal)

@@ -12,8 +12,15 @@ namespace Cellwright.Pdf.Layout;
 /// </remarks>
 internal sealed partial class SheetComposer
 {
-    /// <summary>The font Excel gives a header that names none.</summary>
-    private static FontStyle HeaderFont => FontStyle.Default with { Size = 10 };
+    /// <summary>The font Excel gives a header that names none: the one the workbook starts from.</summary>
+    private FontStyle HeaderFont
+    {
+        get
+        {
+            FontStyle standard = _context.Source.GetStyle(default).Font;
+            return FontStyle.Default with { Name = standard.Name, Size = standard.Size };
+        }
+    }
 
     /// <summary>Draws the header and the footer of every page, now that the numbers are known.</summary>
     private void Furnish(List<ComposedPage> pages)
@@ -85,14 +92,14 @@ internal sealed partial class SheetComposer
     {
         var appearances = new List<TextAppearance>(pieces.Count);
         double width = 0;
-        double tallest = 0;
+        var line = default(LineBox);
 
         foreach (HeaderPiece piece in pieces)
         {
             TextAppearance appearance = _appearances.Of(piece.Font);
             appearances.Add(appearance);
             width += appearance.Measure(piece.Text);
-            tallest = Math.Max(tallest, appearance.LineHeight);
+            line = LineBox.Around(line, appearance.Line);
         }
 
         double x = section switch
@@ -103,10 +110,10 @@ internal sealed partial class SheetComposer
         };
 
         // The header sits its own distance below the top of the paper; the footer that distance
-        // above the bottom, with its own height taken off so it stays on the page.
-        double y = footer
-            ? _geometry.Height - _geometry.FooterDistance - tallest
-            : _geometry.HeaderDistance;
+        // above the bottom. Pieces of different sizes stand on one baseline.
+        double baseline = footer
+            ? _geometry.Height - _geometry.FooterDistance - line.Rest
+            : _geometry.HeaderDistance + line.Ascent;
 
         for (int i = 0; i < pieces.Count; i++)
         {
@@ -114,7 +121,7 @@ internal sealed partial class SheetComposer
             page.Furniture.Add(new TextItem
             {
                 X = x,
-                Y = y,
+                Y = baseline - appearances[i].Ascent,
                 Text = pieces[i].Text,
                 Appearance = appearances[i],
                 Width = measured,

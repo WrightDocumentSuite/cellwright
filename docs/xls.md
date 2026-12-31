@@ -239,7 +239,7 @@ is written as the last value with a warning. Calculate the workbook first, so th
 | Values | RK/Number, LabelSst with shared string table (including rich-text formatting runs), BoolErr, Blank; dates as numbers with their format |
 | Formulas | [As Excel stores them](#how-formulas-are-stored), with 3-D references, array constants and array formulas |
 | Names | Those of the workbook and of its sheets, print areas and titles, the range of a filter |
-| Styles | Font, Format, XF, Style, 56-slot palette with color quantization |
+| Styles | Font, Format, XF, Style, 56-slot palette with color quantization. Theme colors are written as the colors they stand for |
 | Sheet | ColInfo, Row, MergeCells, Window2/Pane/Scl, HLink, Protect |
 | Print | WsBool, Setup, margins, headers/footers (including even and first page), breaks |
 | Data validation | DVal + DV: types, operators, messages, lists — both by reference and literal enumeration |
@@ -346,10 +346,15 @@ broken. Codes specific to the binary format:
 - **Threaded comments** were introduced after the `.xls` format and are not written. Each affected
   sheet raises `ThreadedCommentsNotWritten`; convert the messages to classic comments before export
   when their review text must survive.
+- **Colors come from the palette.** Excel 2007 and later also keep the exact colors and gradients of a cell in
+  records of their own (`XFExt`), which are not read: a cell in an accent of the theme gets the nearest of the 56 colors
+  of the palette, and a gradient becomes one of its colors.
 - **Conditional formatting is partially written.** Classic `CondFmt`/`CF` records know exactly two
   condition kinds: cell comparison with one or two formulas, and a formula that is true or false on
   its own. Both are written, together with differential format (font, color, borders, number format)
-  in the `DXFN` block.
+  in the `DXFN` block. The block is written byte for byte as Excel does it, because reading it back does not show
+  what Excel makes of it: a font height left at zero hides the text, a fill in the foreground of the pattern
+  shows white, and a line in a color number that names no slot makes Excel refuse the file.
 
   Text rules and rules about blank and error cells have no record of their own, but each is exactly
   equivalent to a formula — and that is what Excel itself puts in the `formula` attribute of the

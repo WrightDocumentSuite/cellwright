@@ -166,7 +166,10 @@ public sealed partial class XlsxReader
         if (int.TryParse(xml.GetAttribute("zoomScale"), NumberStyles.None, CultureInfo.InvariantCulture, out int zoom))
             capture.Sink.OnZoomScale(zoom);
 
-        capture.Markup.SheetViewAttributes = RawXml.ReadAttributes(xml, "showGridLines", "zoomScale");
+        // The first window of the workbook is what every sheet is written with, and not worth keeping.
+        capture.Markup.SheetViewAttributes = xml.GetAttribute("workbookViewId") == "0"
+            ? RawXml.ReadAttributes(xml, "showGridLines", "zoomScale", "workbookViewId")
+            : RawXml.ReadAttributes(xml, "showGridLines", "zoomScale");
         if (xml.IsEmptyElement)
             return;
 
@@ -599,6 +602,10 @@ public sealed partial class XlsxReader
                     if (int.TryParse(xml.GetAttribute("baseColWidth"), NumberStyles.None, CultureInfo.InvariantCulture, out int chars)
                         && chars <= SheetLimits.MaxColumnWidth)
                         Markup.BaseColumnWidth = chars;
+                    if (xml.GetAttribute("customHeight") is "1" or "true"
+                        && double.TryParse(xml.GetAttribute("defaultRowHeight"), CultureInfo.InvariantCulture, out double height)
+                        && height is >= 0 and <= SheetLimits.MaxRowHeight)
+                        Markup.DefaultRowHeight = height;
                     Markup.SheetFormatProperties = await xml.ReadOuterXmlAsync().ConfigureAwait(false);
                     return;
 

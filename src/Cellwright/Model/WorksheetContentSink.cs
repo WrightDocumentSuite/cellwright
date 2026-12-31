@@ -71,6 +71,17 @@ internal sealed class WorksheetContentSink(
             return;
         }
 
+        AddHyperlink(range, target, location, tooltip, display);
+    }
+
+    private void AddHyperlink(RangeRef range, string? target, string? location, string? tooltip, string? display)
+    {
+        if (!range.IsInsideGrid)
+        {
+            warn(new WorkbookWarning("BrokenHyperlink", $"A hyperlink of '{sheet.Name}' lies outside the sheet and was dropped."));
+            return;
+        }
+
         sheet.Hyperlinks.Add(Hyperlink.Load(range, target, location, tooltip, display));
     }
 
@@ -83,12 +94,13 @@ internal sealed class WorksheetContentSink(
         if (target is null && location is null)
             return;
 
-        sheet.Hyperlinks.Add(Hyperlink.Load(range, target, location, tooltip, display));
+        AddHyperlink(range, target, location, tooltip, display);
     }
 
     public void OnMarkup(WorksheetMarkup markup)
     {
         sheet.DefaultColumnWidth = markup.DefaultColumnWidth;
+        sheet.DefaultRowHeight = markup.DefaultRowHeight;
         sheet.BaseColumnWidth = markup.BaseColumnWidth;
         if (preserveMarkup)
             sheet.Markup = markup;
@@ -116,7 +128,7 @@ internal sealed class WorksheetContentSink(
         if (rawStyleIndex == 0)
             return;
         if ((uint)rawStyleIndex < (uint)styleMap.Length)
-            sheet.StyleIndexes.Set(cell.Row, cell.Column, styleMap[rawStyleIndex]);
+            SetStyle(cell, styleMap[rawStyleIndex], isEmpty: value.IsBlank && formula is null);
         else
             warn(new WorkbookWarning("BadStyleIndex", $"Style index {rawStyleIndex} is out of range.", cell));
     }
@@ -138,8 +150,15 @@ internal sealed class WorksheetContentSink(
             sheet.Values.Set(cell.Row, cell.Column, value);
         if (formula is not null)
             sheet.Formulas.Set(cell.Row, cell.Column, formula);
-        if (style != StyleId.Default)
-            sheet.StyleIndexes.Set(cell.Row, cell.Column, style.Index);
+        SetStyle(cell, style.Index, isEmpty: value.IsBlank && formula is null);
+    }
+
+    private void SetStyle(CellRef cell, int index, bool isEmpty)
+    {
+        if (index == 0 && isEmpty)
+            index = sheet.Workbook.StylePool.StatedDefaultIndex;
+        if (index != 0)
+            sheet.StyleIndexes.Set(cell.Row, cell.Column, index);
     }
 
     private void Account(in CellValue value, string? formula)
@@ -191,6 +210,12 @@ internal sealed class WorksheetContentSink(
 
     public void OnMerge(RangeRef range)
     {
+        if (!range.IsInsideGrid)
+        {
+            warn(new WorkbookWarning("BadMerge", $"A merged range of '{sheet.Name}' lies outside the sheet and was dropped."));
+            return;
+        }
+
         try
         {
             sheet.Merge(range);

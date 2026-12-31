@@ -53,10 +53,31 @@ into diagnostics, not a failed export.
 ## Units
 
 Column width in the file is not a length but a count of digits in the book’s standard font, so its
-size in points depends on how wide that font draws a digit. The conversion is documented by the
-format (ISO/IEC 29500-1 §18.3.1.13): pixels at 96 dpi first, then points at 72. The same file under
-a different standard font prints slightly differently — and Excel behaves the same way. Page margins
+size in points depends on how wide that font draws a digit. The format documents the first half of the
+conversion (ISO/IEC 29500-1 §18.3.1.13), from digits to the pixels of a screen at 96 dpi. The same file
+under a different standard font prints slightly differently — and Excel behaves the same way. Page margins
 are stored in inches; paper size by code.
+
+**Paper is not the screen.** Excel stretches the whole grid when it prints. A digit of Calibri 11 has 7 whole
+pixels on the screen, 5.25 points, and 47 dots of a 600 dpi printer on paper, 5.64 points; columns grow by the
+same 7 %, or a number that just fits on the screen would not fit in print. Rows shrink by the same rule:
+
+| Standard font | Column without a width | Row without a height |
+| --- | --- | --- |
+| Calibri 11 | 64 pixels, 48 pt on the screen, **51.6 pt** in print | 15 pt on the screen, **14.5 pt** in print |
+| Arial 10 | 64 pixels, 48 pt on the screen, **50.5 pt** in print | 12.75 pt on the screen, **12.4 pt** in print |
+
+This is measured, not documented: eighteen fonts, on paper and on the screen. Heights and widths in the file,
+in `Column.Width`, `Row.Height` and AutoFit are those of the screen. Drawings follow the grid only where they are
+anchored to two cells; the others keep their size.
+
+**A column without a width** takes the default of its sheet (`defaultColWidth`). If the sheet states none, it has
+room for 8 digits (`baseColWidth`) and the sides of the cell, made up to a multiple of 8 pixels.
+
+The standard font is the one of the workbook, not always Calibri 11: books made by older versions of
+Excel start from Arial 10, new ones from Aptos Narrow. If neither that font nor a close one is installed,
+a digit counts as half an em. The digits of the font that happens to stand in for it are often wider, and a
+table then no longer fits its page.
 
 All paper codes listed in §18.3.1.63 are supported: from Letter and Ledger (17×11 — Tabloid on its
 side, not the same thing) through A2, Japanese envelopes, and rotated sizes. A code not in the list
@@ -71,8 +92,8 @@ so lookup follows a chain, and each step past the requested family is recorded i
 
 1. files registered by the caller (`PdfExportOptions.FontFiles`),
 2. fonts installed on the system,
-3. a table of metrically or visually close faces — Carlito for Calibri, Liberation Serif for Times
-   New Roman, and so on,
+3. a table of metrically or visually close faces — Carlito for Calibri, Calibri for Aptos Narrow,
+   Liberation Serif for Times New Roman, and so on,
 4. `PdfExportOptions.FallbackFontFamily`,
 5. one of fourteen fonts any reader carries — chosen from what the name suggests.
 
@@ -81,6 +102,17 @@ var options = new PdfExportOptions();
 options.FontFiles["Calibri"] = "/srv/fonts/Carlito-Regular.ttf";
 options.FontFiles["Calibri Bold"] = "/srv/fonts/Carlito-Bold.ttf";
 ```
+
+A font is found by its name in any language: 宋体 is SimSun, ＭＳ Ｐゴシック is MS PGothic. All fonts of a `.ttc`
+file are found when it is installed; one registered in `FontFiles` gives its first font.
+
+### Bold and italic without a face
+
+SimSun, MS Gothic and Gulim have no bold face, and Tahoma has no italic one. Excel imitates what is missing,
+and so does the export: bold letters get a line of their own colour along the outline, 1/35 of the size
+wide, and italic ones lean by a third. These are the figures Excel writes into its own PDF files. A piece
+drawn with [another font](#characters-the-font-lacks), such as an emoji in bold Calibri, is treated the same way.
+To have a real face used instead, register it under a name such as `Tahoma Italic` in `FontFiles`.
 
 ### Characters the font lacks
 
@@ -139,8 +171,8 @@ so rows must be measured after columns are settled. `AutoFit()` does that in the
 
 What does not participate in width fitting, and why:
 
-- **Wrapped cell.** It sets its row height, not column width: fitting the column to it would undo the
-  wrap the author asked for.
+- **Wrapped text.** It sets its row height, not column width: fitting the column to it would undo the
+  wrap the author asked for. A number never wraps, so it counts even in a cell with wrap.
 - **Merged cell.** Its text belongs to a rectangle, not one column. It never participates in width
   fitting. Row fitting also ignores it by default, matching Excel; set `IncludeMergedCells` to
   measure its text against the combined visible width of the merged range.
@@ -149,7 +181,8 @@ What does not participate in width fitting, and why:
 
 `AutoFitRows` differs from what printing measures: printing only raises a row with no declared height
 — Excel already measured it and the author saw that number — while an explicit call sets height for
-every row it measured. Calling AutoFit means asking to change them.
+every row it measured. Calling AutoFit means asking to change them. The heights follow the rules under
+[Line and row height](#line-and-row-height): no row gets lower than one line of the standard font.
 
 For a horizontal merge, merged-cell fitting sets the one row to the measured height. If a merge
 spans several rows, their combined existing height is kept when it already fits; otherwise the
@@ -174,10 +207,10 @@ point markers), radar spider-web polygons, pie, and doughnut. Points come from `
 `strCache` caches carried by the file; a series without caches is read from live cells through a
 reference. Series colors are book theme accents, in rotation.
 
-A chart is drawn on the page where it fits whole; one straddling a break is not drawn at all and
-goes into diagnostics (`chart-split`) — half a chart reads as a chart. Axis titles, line styles,
-rotated labels, and the rest of the richness of §21.2 are not reproduced: data is drawn, not
-decoration.
+A chart that crosses a page break goes on where it was cut, on every page it reaches, as Excel prints it.
+Each page has its own part and nothing hidden beside it, so a search finds a label only where it can be seen.
+Axis titles, line styles, rotated labels, and the rest of the richness of §21.2 are not reproduced: data is
+drawn, not decoration.
 
 ## Conditional formatting
 
@@ -224,7 +257,7 @@ that sets only fill does not prevent a later rule from setting the font. `StopIf
 Differential format replaces fill entirely, not blended: it names a solid color, so the cell’s own
 pattern or gradient steps aside for the rule — as in Excel.
 Border edges participate independently, so a higher-priority left edge and a lower-priority right
-edge both appear. The current border model has no per-edge presence bit: `None` is treated as an
+edge both appear, and a side no rule states keeps the line of the cell. The current border model has no per-edge presence bit: `None` is treated as an
 unspecified edge while rules are combined and therefore cannot explicitly clear one edge.
 
 What is drawn, not just computed:
@@ -258,17 +291,30 @@ per rendered cell.
 
 ## What prints
 
+**Cells.** Without a print area a sheet prints from A1 to the last cell that holds something or shows a
+fill or a border, and to the last merge, picture or chart. An empty cell that is only bold, centered,
+unlocked or has a number format takes no paper, as in Excel. Such cells are common — a column formatted in
+advance reaches far below the data — and `UsedRange` does count them.
+
 **Values.** Each passes through the same number-format renderer as `TEXT`: sections, dates,
 fractions, percents, conditions. Culture comes from `PdfExportOptions.Culture` — invariant by default
 so the document looks the same on any machine. Formulas print their cached value; calculating the
 book before print is the caller’s job (`book.Calculate()`).
 
-**Alignment.** Horizontal — left, right, center, and `General`, which looks at type: numbers right,
-text left, logical and error centered. Vertical — top, middle, bottom. Indent shifts text from the
-edge, as in Excel.
+**Alignment.** Horizontal — left, right, center, and `General`, which looks at type: numbers, dates and
+times right, text left, logical and error centered. Vertical — top, middle, bottom. An indent keeps the text off
+the side it is aligned to, by three spaces of the standard font a step: 7.6 points under Calibri 11.
 
-**Width and overflow.** A number wider than its column prints as hash marks — a hint to widen the
-column, not an error. Text behaves differently: without wrap it spills into neighboring **empty**
+**Numbers in no format of their own** are rounded to the column, as in Excel. 1/3 prints as `0.33` in a narrow
+column and as `0.333333333` in a wide one; 1234567890123 as `1E+12`, `1.23E+12` or `1.23457E+12`. The number of
+places is what counts: each digit, point, `E` or sign of the exponent takes the width of a digit, and there are
+never more than eleven of them. The minus and the text of a format such as `General" kg"` come on top. CSV and
+Markdown have no columns to round to and keep 15 digits.
+
+**Width and overflow.** A value that cannot be rounded prints as hash marks when its column is too narrow — a hint
+to widen the column, not an error. That goes for numbers in a format with a fixed number of places, dates,
+times, `TRUE` and `FALSE` and error values: half a date would be read as another date. It holds with `wrapText`
+too: a number is never split into lines. Text behaves differently: without wrap it spills into neighboring **empty**
 cells (right for left align, left for right, both ways for center) and clips at the first neighbor
 that has content. What the reader will not see is not drawn at all: clipping does not hide glyphs
 behind a clip path but omits them, otherwise search would find text not on the page.
@@ -289,12 +335,73 @@ counts from the start as well, but prints one line more and cuts it at the edge 
 the first line can be cut or missing. The first line always prints here, cut only if the row is lower
 than that one line; empty lines before it give way, unless the text is aligned to the top.
 
+### Tables
+
+A table prints in its style: one of the sixty of Excel or one the file defines. A cell looks as it does in Excel:
+
+- **The parts of a style** go over each other property by property. The corner cells are the strongest, then the header
+  and the totals row, the first and the last column, the row stripes, the column stripes, the whole table.
+- **Stripes** count the rows that are shown, so filtered rows do not upset them.
+- **The cell goes first.** Its own fill and its own lines replace those of the table; bold and italic come
+  from either.
+- **The color of the text** is taken from the table only if the cell has the one of the Normal style, and has it stated the
+  same way. In a workbook whose Normal style has the text color of the theme, a cell with plain black stays
+  black in a dark header. That looks like an error and is what Excel does.
+- **Rules** of conditional formatting go over both.
+- **Every row of a table takes paper**, empty ones too, and so with a table that has no style. A table made longer than
+  its data in advance prints empty pages, as it does from Excel.
+
+`AutoFitColumns` measures the text as the style shows it, that is a header in bold.
+
+### Borders
+
+Two cells share the edge between them and may state different lines for it. One line is drawn:
+
+- the heavier one: double, thick, medium, medium dashed, medium dash-dot, slanted, medium dash-dot-dot, thin,
+  dashed, dotted, dash-dot, dash-dot-dot, hair;
+- of two of a kind the darker one.
+
+It does not matter which of the cells states the line, nor whether it comes from the cell, a table or a rule.
+
+Lines are as thick as Excel prints them, and scale with the page: a hair line 0.12 points, thin and the dashed kinds
+0.96, medium 1.92, thick 2.88, a double one two lines of 0.96 with as much between them.
+
+Only cells of the page take part. A line that the last row above a page break states below itself is not drawn again on top
+of the next page, and a line of a cell outside the print area is not drawn at all.
+
+### Line and row height
+
+A row without a height of its own is as tall as its tallest cell, and a line is as tall as its font says:
+15 points for Calibri 11, not 11. On paper [the grid is stretched](#units), and those 15 points take 14.5. The
+rules were measured on what Excel 16 prints:
+
+- **A line** takes the ascent and descent of the font (`OS/2` `usWinAscent` and `usWinDescent`), or those
+  of `hhea` with its line gap when that is more, plus about a point. Rows end on whole pixels, that is on
+  0.75 points.
+- **An empty row** is as tall as a line of the standard font, and no row that grows by its content is lower
+  than that.
+- **A cell with no text** still counts if its style has a larger font. A merged cell counts with one line and
+  does not grow the row by wrapping, as in Excel.
+- **A height in the file** wins. The default height of a sheet counts only when it is marked as set by hand
+  (`customHeight` in `sheetFormatPr`): Excel writes that number into every file and measures anew anyway.
+- **Baselines.** Text of several sizes in one row stands on one line when it is aligned to the bottom.
+
+Excel rounds to the pixels of the screen it runs on. The same workbook prints with rows of 15 points on a
+machine at 100 % and 14.4 points at 125 %. Cellwright always counts as at 100 %, so a page can hold a row or
+two less or more than a print from another machine. The same goes for columns: ten without a width of their
+own fit a Letter page at 125 %, nine at 100 %. Before comparing page counts, look at the zoom of the screen and at the
+default printer. With a Letter printer Excel shrinks A4 sheets to that paper.
+
 **Rotation.** Quarter turns (90° and 180° in Excel's `TextRotation` encoding) and arbitrary diagonal
 angles (1°–89° anticlockwise and 91°–179° clockwise) are drawn with an exact rotation matrix around the
 cell's text box. Rotation 255 is letters stacked vertically, each under the previous.
 
 **Merges.** A merged cell draws once over its whole area, even if its empty tail extends past the
 used range.
+
+The frame of a merge is made of what the cells along it state, each for its own stretch: that is how Excel saves a
+frame, and the first cell alone has only the left and the top line. Lines that would run through the merge are not
+drawn.
 
 **Decoration.** Row and column headings (`PrintHeadings`), cell fill, grid (`PrintGridLines`), and cell
 borders — in that order so nothing paints over what came before. Pattern fill currently draws as the
@@ -317,7 +424,8 @@ outside it, in their own field.
 reach back: in `small&20BIG` only `BIG` prints at twenty points. Separate headers for the first page
 and for even pages — by flags `DifferentFirstPage` and `DifferentOddEven`; empty text with the flag
 set means a page without that header, not “use the usual one”. Each sheet counts its own pages: `&P`
-shows the number within the sheet, as in Excel.
+shows the number within the sheet, as in Excel. Text without a font or a size of its own is set in the
+standard font of the workbook, and pieces of different sizes share a baseline.
 
 **Pictures and charts.** JPEG and PNG embed without recompression. A picture anchored to two cells stretches to
 the actual grid; anchored to one keeps its size; anchored to nothing sits where it was placed on the
@@ -326,7 +434,7 @@ first and last strip the edge is the paper itself, so a picture wider than its c
 clipped. Hidden pictures are not drawn; formats that cannot embed go into diagnostics. Embedded
 charts (`Column`, `Bar`, `Line`, `Pie`, `Doughnut`, `Area`, `Scatter`, `Bubble`, `Radar`, and
 combined Cartesian charts) are drawn into their anchor rectangles from cached or live worksheet
-cells.
+cells, and cut at page breaks in the same way.
 
 **Links.** The click area is an annotation, not a mark in the content stream, so page scale and
 centering are baked into its rectangle: the area stays over its cell at any `Scale` and
@@ -396,8 +504,7 @@ something that looks right but is not. Diagnostics for the same issue speak once
 draft mode give one warning, not three.
 
 - **Pivot tables.** In the book they round-trip through the file as-is, but print cannot draw them.
-- **Chart straddling a page break** (`chart-split`) is not drawn: half a chart reads as a chart.
-  Kinds the renderer does not know (`chart-Unknown`) are skipped with diagnostics.
+- **Charts of a kind the renderer does not know** (`chart-Unknown`) are skipped.
 - **Classic notes** (`comment`) and **threaded comments with replies** (`threaded-comments`) in the
   default print-like mode; set `IncludeComments` for interactive annotations.
 - **Pattern fills** (`pattern-fill`) draw as the pattern’s solid color.
@@ -410,6 +517,15 @@ draft mode give one warning, not three.
 - **Link to an unprinted sheet or unresolved name** (`internal-link`): when the target sheet is hidden
   or excluded by `SheetSelection`, the link has no destination page in the PDF.
 - **Unknown paper code** (`paper-<code>`) prints on A4.
+
+Not reported in diagnostics, because nothing on the page is wrong by itself:
+
+- **Text that runs past the last printed column** ends at the edge of that page. Excel goes on with it on the
+  next one.
+- **The format of a whole row or column** shows only in cells the file states. Excel continues a fill or a line of
+  such a row through the cells that are not stated, up to the last column in use.
+- **`* ` in a number format**, which repeats a character to the width of the cell, draws nothing. An amount in an
+  accounting format has its currency sign beside the number, not at the edge of the cell.
 
 ## Cost
 
@@ -443,8 +559,9 @@ can repeat at another scale without measuring again.
 
 ```
 SheetPlan      what prints: print area, hidden rows/cols out, repeating headers
-GridMeasurer   digits → points, auto row heights with wrap
-CellPlacer     value → text, alignment, spill, clip, rotation
+PrintUnits     digits of the standard font → points on paper
+GridMeasurer   column widths, auto row heights with wrap
+CellPlacer     value → text that fits, alignment, spill, clip, rotation
 SheetComposer  grid → page strips, scale, headers/footers
 PageRenderer   page elements → content stream operators
 ```

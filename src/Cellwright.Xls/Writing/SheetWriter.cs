@@ -24,10 +24,7 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
 
     private const int MaxColumn = XlsGrid.Columns;
 
-    /// <summary>Excel's default column width in characters, which the model does not carry.</summary>
-    private const double DefaultColumnWidth = 8.43;
-
-    /// <summary>Excel's default row height in points.</summary>
+    /// <summary>The height a row is given that states none, in points. Excel measures such a row itself.</summary>
     private const double DefaultRowHeight = 12.75;
 
     private readonly PtgEncoder _encoder = new(context);
@@ -50,7 +47,7 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
         WriteCalculationSettings(writer);
 
         List<int> rows = OccupiedRows();
-        PrintSettingsWriter.WriteGlobals(writer, sheet.PageSetup);
+        PrintSettingsWriter.WriteGlobals(writer, sheet);
         PrintSettingsWriter.WritePageSetup(writer, sheet.PageSetup);
         WriteProtection(writer);
         WriteColumns(writer);
@@ -58,6 +55,9 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
         WriteCellTable(writer, rows);
         WriteNotes(writer);
         WriteWindow(writer);
+        if (sheet.DefaultColumnWidth is double width)
+            WriteUInt16Record(writer, BiffRecordType.DxGCol, Units(width));
+
         WriteMerges(writer);
         WriteConditionalFormats(writer);
         WriteHyperlinks(writer);
@@ -205,6 +205,9 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
 
     private void WriteColumns(BiffWriter writer)
     {
+        if (sheet.BaseColumnWidth is int digits)
+            WriteUInt16Record(writer, BiffRecordType.DefColWidth, digits);
+
         if (sheet.ColumnTable.Count == 0)
             return;
 
@@ -219,12 +222,14 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
             int start = writer.BeginRecord(BiffRecordType.ColInfo);
             writer.AppendUInt16(first - 1);
             writer.AppendUInt16(Math.Min(last, MaxColumn) - 1);
-            writer.AppendUInt16((int)Math.Round((properties.Width ?? DefaultColumnWidth) * 256));
+            writer.AppendUInt16(Units(properties.Width ?? ColumnWidths.Default(sheet, ColumnWidths.UsualDigit)));
             writer.AppendUInt16(context.XfFor(properties.Style.Index));
 
             int flags = 0;
             if (properties.Hidden)
                 flags |= 0x0001;
+            if (properties.Width is not null)
+                flags |= 0x0002;        // Without it Excel gives the column the default width of the sheet.
             if (properties.BestFit)
                 flags |= 0x0004;
             flags |= (properties.OutlineLevel & 0x07) << 8;
@@ -235,6 +240,9 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
             writer.EndRecord(start);
         }
     }
+
+    /// <summary>A width in the 256ths of a digit this format counts in.</summary>
+    private static int Units(double width) => (int)Math.Round(width * 256);
 
     /// <summary>Groups the styled columns into runs sharing identical settings.</summary>
     private IEnumerable<int[]> ColumnRuns()
@@ -294,7 +302,9 @@ internal sealed class SheetWriter(XlsWriteContext context, Worksheet sheet, int 
         writer.AppendUInt16(row - 1);
         writer.AppendUInt16(Math.Max(first - 1, 0));
         writer.AppendUInt16(last);                                // Exclusive.
-        writer.AppendUInt16(properties.Height is { } height
+
+        // The high bit has Excel measure the row itself, unless the sheet insists on a height for all.
+        writer.AppendUInt16((properties.Height ?? sheet.DefaultRowHeight) is { } height
             ? (int)Math.Round(height * 20)
             : (int)Math.Round(DefaultRowHeight * 20) | 0x8000);
         writer.AppendUInt32(0);                                   // Reserved.

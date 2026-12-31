@@ -27,6 +27,9 @@ does not store a million entries. Adjacent identical columns merge into one `<co
 write, so `sheet.Columns(1, 100).SetWidth(9)` is one element in the file, not a hundred. Width is
 capped at 255 characters: Excel refuses to open a file with more.
 
+A column without a width of its own gets that of its sheet, which `.xlsx`, `.xlsb` and `.xls` all can state. It is
+kept through a copy of the sheet and through a change of format, but has no property here.
+
 AutoFit from here is impossible: only a font knows how wide text is. AutoFit therefore lives in
 `Cellwright.Pdf` — `sheet.AutoFit()`, see [pdf-export.md](pdf-export.md#autofit).
 
@@ -210,8 +213,14 @@ sheet.Tables.Add(new ExcelTable
     Columns = ["Code", "Name"],
     StyleName = "TableStyleLight9",
     ShowRowStripes = true,
+    ShowFirstColumn = true,                  // the first column in the bold of the style
 });
 ```
+
+`StyleName` is one of the styles built into Excel, `TableStyleLight1` to `21`, `TableStyleMedium1` to `28` and
+`TableStyleDark1` to `11`, or a style of the file. `ShowFirstColumn`, `ShowLastColumn`, `ShowRowStripes` and
+`ShowColumnStripes` are the check boxes Excel has for it. The style shows in Excel and in
+[PDF export](pdf-export.md#tables); `CellStyle` does not know of it, and neither does `StyleValue` of a cell.
 
 Column names come from the header row; empty header cells become `Column2`, `Column3`, and so on,
 as in Excel. Table filter state and calculated-column formulas are not modeled: an untouched table

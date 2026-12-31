@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Text;
 using Cellwright.Xls.Biff;
 using Xunit;
@@ -72,6 +73,25 @@ public sealed class BiffPrimitiveTests
         int offset = 0;
         Assert.Equal("Hello", BiffStrings.ReadUnicodeString(writer.Written.Span, ref offset));
         Assert.Equal(writer.Length, offset);
+    }
+
+    /// <summary>The size of the phonetic block behind a string moved the reader back in front of the record.</summary>
+    [Theory]
+    [InlineData(0x7FFFFFFFu)]
+    [InlineData(0x80000000u)]
+    [InlineData(0xFFFFFFFFu)]
+    public void APhoneticBlockLongerThanTheRecordEndsIt(uint size)
+    {
+        byte[] body = [1, 0, 0x04, 0, 0, 0, 0, (byte)'a', 1, 0, 0, (byte)'b'];
+        BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(3), size);
+
+        int offset = 0;
+        Assert.Equal("a", BiffStrings.ReadUnicodeString(body, ref offset));
+        Assert.Equal(body.Length, offset);
+
+        var cursor = new BiffStrings.SplitStringCursor(body, [], offset: 0);
+        Assert.Equal("a", cursor.ReadNext());
+        Assert.False(cursor.HasMore);
     }
 
     [Fact]

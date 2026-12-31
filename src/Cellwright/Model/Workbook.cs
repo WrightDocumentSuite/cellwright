@@ -84,6 +84,16 @@ public sealed class Workbook
     /// </summary>
     internal IReadOnlyList<DifferentialStyle> LoadedDifferentialStyles { get; set; } = [];
 
+    /// <summary>The table styles the loaded file defines itself, by name.</summary>
+    internal IReadOnlyDictionary<string, Styles.TableStyle> LoadedTableStyles { get; set; } =
+        new Dictionary<string, Styles.TableStyle>();
+
+    /// <summary>
+    /// The formats behind the named cell styles of the loaded file, Normal first, by the position a
+    /// <see cref="CellStyle.StyleXfId"/> names them with. Empty when the workbook was not loaded from one.
+    /// </summary>
+    internal IReadOnlyList<CellStyle> LoadedStyleFormats { get; set; } = [];
+
     /// <summary>
     /// The workbooks this one links to, with the cell values cached at the last refresh
     /// (§18.14). Formulas like <c>[1]Sheet1!A1</c> answer from these caches; position in the

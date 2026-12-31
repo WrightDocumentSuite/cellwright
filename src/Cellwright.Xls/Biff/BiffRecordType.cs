@@ -56,6 +56,7 @@ internal static class BiffRecordType
     public const ushort ColInfo = 0x007D;
     public const ushort DefaultRowHeight = 0x0225;
     public const ushort DefColWidth = 0x0055;
+    public const ushort DxGCol = 0x0099;
     public const ushort Window2 = 0x023E;
     public const ushort Pane = 0x0041;
     public const ushort Scl = 0x00A0;

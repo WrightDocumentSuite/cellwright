@@ -103,20 +103,25 @@ concrete ARGB.
 
 ```csharp
 ExcelColor themed = ExcelColor.FromTheme(4, tint: -0.25);
-ExcelColor actual = book.Theme.Resolve(themed);   // #FF3B6091
+ExcelColor actual = book.Theme.Resolve(themed);   // #FF366092
 ```
 
 Two pitfalls, both in the spec, not the implementation:
 
 - **Slot order is not the order the theme declares.** The scheme opens with two dark colors and two
   light ones, but styles refer to them with swapped pairs: index 0 is light background, index 1 is
-  dark text. The model keeps style numbering (§18.8.3); the theme reader and `BrtColor` reader swap
-  pairs on input.
+  dark text. The model keeps style numbering (§18.8.3), and the theme reader swaps the pairs on input.
+  `.xlsb` and `.xls` files use the numbering of styles as well: the RGB value they keep beside slot 1 is
+  black. Swapping there too, as versions up to 0.5.4 did, made ordinary text white.
 - **Tint is arithmetic on HSL luminance** (§18.8.3), not RGB mixing with white. Negative tint
-  compresses luminance toward zero; positive tint walks a fraction of the remaining path to one.
+  compresses luminance toward zero; positive tint walks a fraction of the remaining path to one. Excel does it in
+  whole numbers on a scale of 240, as the color dialogs of Windows do, and so does `Resolve`: the result is the
+  color Excel shows, to the last step of every channel. Exact arithmetic is a step or two away in two colors of
+  three.
 
-A file without a theme and a workbook created here use the Office scheme Excel opens for a new
-document.
+A file without a theme and a workbook created here use the Office scheme of 2007. No theme part is written for a
+new workbook, and Excel then takes the scheme of its own version, which has other accents since 2013 and again since
+2023. State a color with `FromRgb` where it has to be the same everywhere.
 
 The binary format now resolves colors too: `BrtColor` with type 1 resolves through the BIFF8
 palette; with type 3 — to a theme slot with tint. Previously both read as "automatic".
@@ -149,8 +154,8 @@ palette; with type 3 — to a theme slot with tint. Previously both read as "aut
 - **Anchors**: separate comparison with NPOI shapes on a named fixture. A byte-perfect picture in
   the wrong place is still an error, and store comparison does not see position.
 - **Theme colors**: 119 corpus packages, 1,428 slots against NPOI `ThemesTable`, no mismatches. Tint
-  is checked separately — on grays from the Excel palette, with tint values as Excel writes them and
-  results as the user sees them.
+  is checked separately — on the 48 shades of the Excel color menu, with tint values as Excel writes them and
+  results as the user sees them; the formula was fitted to 1,350 colors read out of Excel.
 - **Cross-format oracle**: picture count and position were added to `.xlsb` twin comparison.
 - **Round-trip**: a picture added through the API survives save and read; all three anchor kinds
   return unchanged; the assembled package passes the OpenXml validator; a workbook without pictures

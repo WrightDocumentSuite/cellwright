@@ -117,7 +117,7 @@ internal static class PropertySetStream
                 continue;
 
             int offset = (int)BinaryPrimitives.ReadUInt32LittleEndian(section[(entry + 4)..]);
-            if (offset < 0 || offset + 6 > section.Length)
+            if (offset < 0 || offset > section.Length - 6)
                 break;
 
             // The code page is written as a signed 16-bit value, so anything above 32767
@@ -185,7 +185,7 @@ internal static class PropertySetStream
 
         // A Unicode string counts characters where a code-page string counts bytes.
         int bytes = encoding.Equals(Encoding.Unicode) ? size * 2 : size;
-        if (bytes < 0 || 4 + bytes > body.Length)
+        if (bytes < 0 || bytes > body.Length - 4)
             return null;
 
         string text = encoding.GetString(body.Slice(4, bytes));
@@ -233,7 +233,7 @@ internal static class PropertySetStream
             offset += 8;
 
             int bytes = unicode ? length * 2 : length;
-            if (bytes < 0 || offset + bytes > body.Length)
+            if (bytes < 0 || bytes > body.Length - offset)
                 return;
 
             string name = encoding.GetString(body.Slice(offset, bytes));

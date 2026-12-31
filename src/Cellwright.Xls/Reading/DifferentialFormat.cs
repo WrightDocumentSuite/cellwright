@@ -174,8 +174,9 @@ internal static class DifferentialFormat
             : new BorderEdge(BorderLineStyle.None, ExcelColor.Auto);
 
     /// <summary>
-    /// Reads the fill. A rule that paints a cell uses a solid pattern, and it is the pattern's
-    /// foreground that shows; the model keeps that one color and nothing else.
+    /// Reads the fill. A rule paints with the background of its pattern, where a cell paints with the
+    /// foreground, and Excel's own presets state that colour alone and no pattern. The foreground is what
+    /// files of versions up to 0.5.4 state; the model keeps one color and nothing else.
     /// </summary>
     private static ExcelColor ReadFill(ReadOnlySpan<byte> body, ref int offset, uint flags, XlsGlobals? globals)
     {
@@ -190,7 +191,8 @@ internal static class DifferentialFormat
         offset += 4;
 
         int pattern = (patternField >> 10) & 0x3F;
-        if (pattern == 0)
+        bool patternApplies = (flags & 0x00010000) == 0;
+        if (patternApplies && pattern == 0)
             return ExcelColor.Auto;
 
         bool foregroundApplies = (flags & 0x00020000) == 0;
@@ -198,10 +200,10 @@ internal static class DifferentialFormat
         int foreground = colorField & 0x7F;
         int background = (colorField >> 7) & 0x7F;
 
-        if (foregroundApplies && foreground is not (0 or 64 or 65 or 0x7F))
-            return Resolve(globals, foreground);
         if (backgroundApplies && background is not (0 or 64 or 65 or 0x7F))
             return Resolve(globals, background);
+        if (foregroundApplies && foreground is not (0 or 64 or 65 or 0x7F))
+            return Resolve(globals, foreground);
 
         return ExcelColor.Auto;
     }

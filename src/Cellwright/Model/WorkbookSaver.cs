@@ -1,4 +1,6 @@
 using System.Buffers;
+using System.Globalization;
+using System.Text;
 using Cellwright.IO;
 using Cellwright.Streaming;
 
@@ -293,6 +295,29 @@ internal static class WorkbookSaver
             attributes.Exists(attribute => attribute.Key == name);
     }
 
+    /// <summary>
+    /// The default sizes of a sheet whose file had no element for them to be kept as: one from a binary
+    /// workbook, or a copy. Without them its columns would shrink to those of an empty sheet.
+    /// </summary>
+    private static string? DefaultSizes(Worksheet sheet)
+    {
+        if (sheet.DefaultColumnWidth is null && sheet.DefaultRowHeight is null && sheet.BaseColumnWidth is null)
+            return null;
+
+        var element = new StringBuilder("<sheetFormatPr");
+        if (sheet.BaseColumnWidth is int digits)
+            element.Append(CultureInfo.InvariantCulture, $" baseColWidth=\"{digits}\"");
+        if (sheet.DefaultColumnWidth is double width)
+            element.Append(CultureInfo.InvariantCulture, $" defaultColWidth=\"{width}\"");
+
+        // The height is required, and counts only where the sheet insists on it.
+        element.Append(CultureInfo.InvariantCulture, $" defaultRowHeight=\"{sheet.DefaultRowHeight ?? 15}\"");
+        if (sheet.DefaultRowHeight is not null)
+            element.Append(" customHeight=\"1\"");
+
+        return element.Append("/>").ToString();
+    }
+
     private static SheetPlan PlanSheet(
         Worksheet sheet, XlsxWriter writer, Action<WorkbookWarning> warn, ref int nextDrawingIndex)
     {
@@ -345,6 +370,7 @@ internal static class WorkbookSaver
             SheetId = sheet.SourceSheetId,
             Relationships = relationships.Count > 0 ? relationships : null,
             Markup = sheet.Markup,
+            FormatProperties = sheet.Markup?.SheetFormatProperties ?? DefaultSizes(sheet),
             CommentsChanged = Regenerates(sheet),
             LegacyDrawingRelationshipId = legacyDrawingId,
             TablesChanged = sheet.Tables.IsModified,

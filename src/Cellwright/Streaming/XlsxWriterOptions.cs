@@ -141,6 +141,9 @@ public sealed record SheetOptions
     /// <summary>Content of the source worksheet part that the model does not represent.</summary>
     internal WorksheetMarkup? Markup { get; init; }
 
+    /// <summary>The <c>sheetFormatPr</c> element, which states the size of columns and rows that state none.</summary>
+    internal string? FormatProperties { get; init; }
+
     /// <summary>
     /// Whether the sheet's notes came from the model rather than a loaded file. When they did
     /// not, the preserved <c>legacyDrawing</c> element and its VML are replayed untouched.

@@ -34,26 +34,49 @@ internal static class NumberFormatRenderer
     /// <param name="dateSystem">Date system for turning serial numbers into dates.</param>
     public static string Format(
         in CellValue value, string code, CultureInfo culture, ExcelDateSystem dateSystem = ExcelDateSystem.Date1900) =>
-        FormatCore(value, code, culture, dateSystem, forText: false) ?? "#####";
+        FormatCore(value, code, culture, dateSystem, forText: false, placesBeside: null) ?? "#####";
+
+    /// <summary>
+    /// Formats a value for a cell of some width, or returns <see langword="null"/> where Excel fills the cell
+    /// with hashes: a date no calendar has, or a number that cannot be rounded to the room there is.
+    /// </summary>
+    /// <param name="value">Value to render; blank renders as an empty string.</param>
+    /// <param name="code">Format code.</param>
+    /// <param name="culture">Culture for separators and month names.</param>
+    /// <param name="dateSystem">Date system for turning serial numbers into dates.</param>
+    /// <param name="placesBeside">
+    /// How many digits fit into the cell beside a text, which is the sign and what the format puts round
+    /// <c>General</c>. No other format looks at the width.
+    /// </param>
+    internal static string? FormatToFit(
+        in CellValue value, string code, CultureInfo culture, ExcelDateSystem dateSystem, Func<string, int> placesBeside) =>
+        FormatCore(value, code, culture, dateSystem, forText: false, placesBeside);
 
     /// <summary>
     /// TEXT uses a fixed General width. An unmatched pair of conditions and a date no calendar has
     /// return #VALUE!.
     /// </summary>
     internal static string? FormatForText(in CellValue value, string code, CultureInfo culture, ExcelDateSystem dateSystem) =>
-        FormatCore(value, code, culture, dateSystem, forText: true);
+        FormatCore(value, code, culture, dateSystem, forText: true, static _ => GeneralNumber.MostPlaces);
 
     private static string? FormatCore(
-        in CellValue value, string code, CultureInfo culture, ExcelDateSystem dateSystem, bool forText)
+        in CellValue value,
+        string code,
+        CultureInfo culture,
+        ExcelDateSystem dateSystem,
+        bool forText,
+        Func<string, int>? placesBeside)
     {
         // TEXT with an empty format has nothing to show of a number but that it is below zero.
         if (forText && code.Length == 0 && (value.IsNumber || value.IsDateTime || value.IsTimeSpan))
             return value.ToSerialNumber(dateSystem) < 0 ? culture.NumberFormat.NegativeSign : "";
 
         if (string.IsNullOrEmpty(code) || code.Equals(GeneralName, StringComparison.OrdinalIgnoreCase))
-            return forText && (value.IsNumber || value.IsDateTime || value.IsTimeSpan)
-                ? GeneralText(value.ToSerialNumber(dateSystem), culture)
-                : General(value, culture);
+        {
+            return value.IsNumber || (forText && (value.IsDateTime || value.IsTimeSpan))
+                ? General(value.ToSerialNumber(dateSystem), "", "", culture, forText, placesBeside)
+                : value.ToString();
+        }
 
         List<string> sections = Split(code);
         if (forText && sections.Exists(HasTwoLocales))
@@ -96,7 +119,7 @@ internal static class NumberFormatRenderer
         int general = IndexOf(section, GeneralName);
         return general < 0
             ? Render(section, number, culture, dateSystem, ownSign, forText)
-            : RenderGeneral(section, general, number, culture, forText);
+            : RenderGeneral(section, general, number, culture, forText, placesBeside);
     }
 
     private static bool MixesTextAndDigits(string section) =>
@@ -135,7 +158,8 @@ internal static class NumberFormatRenderer
     /// may follow it and a colour or brackets go round it. The minus comes before all of them.
     /// Nothing else in the section may show the number a second time.
     /// </summary>
-    private static string? RenderGeneral(string section, int position, double number, CultureInfo culture, bool forText)
+    private static string? RenderGeneral(
+        string section, int position, double number, CultureInfo culture, bool forText, Func<string, int>? placesBeside)
     {
         string before = section[..position];
         string behind = section[(position + GeneralName.Length)..];
@@ -148,9 +172,22 @@ internal static class NumberFormatRenderer
             }
         }
 
+        return General(number, before, behind, culture, forText, placesBeside);
+    }
+
+    /// <summary>A number as it is, between what stands before and behind it.</summary>
+    private static string? General(
+        double number, string before, string behind, CultureInfo culture, bool forText, Func<string, int>? placesBeside)
+    {
         double magnitude = Math.Abs(number);
-        string digits = forText ? GeneralText(magnitude, culture) : FifteenDigits.Of(magnitude).ToString("G15", culture);
-        return (number < 0 ? culture.NumberFormat.NegativeSign : "") + RenderText($"{before}@{behind}", digits, forText);
+        string sign = number < 0 ? culture.NumberFormat.NegativeSign : "";
+        string? digits = placesBeside is null
+            ? FifteenDigits.Of(magnitude).ToString("G15", culture)
+            : GeneralNumber.Fit(magnitude, placesBeside(sign + Around("")), culture);
+        return digits is null ? null : sign + Around(digits);
+
+        string Around(string text) =>
+            before.Length + behind.Length == 0 ? text : RenderText($"{before}@{behind}", text, forText);
     }
 
     /// <summary>Where a section has a word or a sign outside its literals and brackets, or −1.</summary>
@@ -178,27 +215,6 @@ internal static class NumberFormatRenderer
 
         return -1;
     }
-
-    // TEXT with General uses up to eleven places including the decimal point.
-    // Prefer scientific notation if it preserves more digits of a small number.
-    private static string GeneralText(double value, CultureInfo culture)
-    {
-        double magnitude = Math.Abs(value);
-        if (magnitude == 0)
-            return "0";
-        if (magnitude >= 1e11 || (magnitude < 1e-4 && Math.Round(magnitude, 9) != magnitude))
-            return value.ToString("0.#####E+00", culture);
-        int decimals = Math.Clamp(9 - (int)Math.Floor(Math.Log10(magnitude)), 0, 9);
-        return value.ToString(decimals == 0 ? "0" : "0." + new string('#', decimals), culture);
-    }
-
-    /// <summary>What Excel shows for a value with no format of its own.</summary>
-    private static string General(in CellValue value, CultureInfo culture) => value.Kind switch
-    {
-        CellValueKind.Blank => "",
-        CellValueKind.Number => FifteenDigits.Of(value.GetNumber()).ToString("G15", culture),
-        _ => value.ToString(),
-    };
 
     /// <summary>Splits on the section separator, ignoring semicolons inside literals and brackets.</summary>
     private static List<string> Split(string code)

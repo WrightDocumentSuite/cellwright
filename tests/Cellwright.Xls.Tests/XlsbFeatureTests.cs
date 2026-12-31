@@ -465,7 +465,7 @@ public sealed class XlsbFeatureTests
         byte[] theme =
         [
             (3 << 1) | 1,                  // fValidRGB and theme color kind.
-            4,                             // accent1; the dark/light swap does not affect it.
+            4,                             // accent1.
             0x00, 0x80,                    // Int16.MinValue in little-endian order.
             0, 0, 0, 0,
         ];
@@ -490,6 +490,76 @@ public sealed class XlsbFeatureTests
         Assert.Equal("A1:C5", table.Range.ToString());
         Assert.Equal(["Region", "Quarter", "Amount"], table.Columns);
         Assert.True(table.HasHeaderRow);
+    }
+
+    /// <summary>
+    /// The view of a sheet (MS-XLSB 2.4.303) and its panes (2.4.723). A window that is only split
+    /// has the same record, with a position in place of a count.
+    /// </summary>
+    [Theory]
+    [InlineData(1, 1, 2, 3)]
+    [InlineData(0, 3000, 1500, 0)]
+    public void TheViewOfASheetIsRead(int flags, double columns, double rows, int frozenRows)
+    {
+        byte[] view = new byte[30];
+        view[0] = 0xD8;                     // Headings, zeros, outline symbols, no grid lines.
+        view[18] = 70;                      // The zoom.
+        byte[] pane = [.. BitConverter.GetBytes(columns), .. BitConverter.GetBytes(rows + flags), .. new byte[12], (byte)flags];
+
+        Worksheet sheet = Read(new Biff12Builder()
+            .Record(Biff12Records.BeginWsView, view)
+            .Record(Biff12Records.Pane, pane)
+            .ToArray());
+
+        Assert.False(sheet.ShowGridLines);
+        Assert.Equal(70, sheet.ZoomScale);
+        Assert.Equal((frozenRows, flags), (sheet.FrozenRows, sheet.FrozenColumns));
+    }
+
+    /// <summary>The size of columns and rows that state none (BrtWsFmtInfo), as Excel writes it.</summary>
+    [Theory]
+    [InlineData("ffffffff0800200100000000", null, 8, null)]
+    [InlineData("aa0f00000800200100000000", 15.6640625, 8, null)]
+    [InlineData("001e00000c00950101000000", 30.0, 12, 20.25)]
+    [InlineData("ff00ff00ffffffff01000000", null, null, 409.5)]
+    public void TheDefaultSizesOfASheetAreRead(string record, double? width, int? digits, double? height)
+    {
+        Worksheet sheet = Read(new Biff12Builder().Record(Biff12Records.WsFmtInfo, Convert.FromHexString(record)).ToArray());
+
+        Assert.Equal((width, digits, height), (sheet.DefaultColumnWidth, sheet.BaseColumnWidth, sheet.DefaultRowHeight));
+    }
+
+    /// <summary>A damaged file may state any numbers, and a range of them has no address to save.</summary>
+    [Fact]
+    public void RangesOutsideTheSheetAreDropped()
+    {
+        byte[] far = new Biff12Builder.Body().Range(0, 1, 0xC000, 0xC001).ToArray();
+        byte[] near = new Biff12Builder.Body().Range(0, 1, 0, 1).ToArray();
+        byte[] ranges = [.. new Biff12Builder.Body().Int32(2).ToArray(), .. far, .. near];
+        var warnings = new List<WorkbookWarning>();
+        Worksheet sheet = Read(
+            new Biff12Builder()
+                .Record(Biff12Records.MergeCell, far)
+                .Record(Biff12Records.MergeCell, far)
+                .Record(Biff12Records.MergeCell, near)
+                .Record(Biff12Records.BeginConditionalFormatting, [1, 0, 0, 0, 0, 0, 0, 0, .. ranges])
+                .Record(Biff12Records.BeginCFRule, CellIsBetween(low: 10, high: 20))
+                .Record(Biff12Records.EndCFRule)
+                .Record(Biff12Records.EndConditionalFormatting)
+                .Record(Biff12Records.HLink, new Biff12Builder.Body()
+                    .Range(0, 1, 0xC000, 0xC001).NoText().Text("Data!A1").Text("").Text("").ToArray())
+                .Record(Biff12Records.DVal, [0, 0, 0, 0, .. ranges, .. new byte[40]])
+                .ToArray(),
+            warnings.Add);
+        XlsbTablePart.Read(TablePart(firstColumn: int.MinValue), sheet, new Dictionary<uint, ExcelTable>());
+
+        RangeRef kept = RangeRef.Parse("A1:B2");
+        Assert.Equal([kept], sheet.MergedRanges);
+        Assert.Equal([kept], Assert.Single(sheet.ConditionalFormats).Ranges);
+        Assert.Equal([kept], Assert.Single(sheet.Validations).Ranges);
+        Assert.Empty(sheet.Hyperlinks);
+        Assert.Empty(sheet.Tables);
+        Assert.Equal(["BadMerge", "BadMerge", "BrokenHyperlink"], warnings.Select(warning => warning.Code).Order());
     }
 
     /// <summary>
@@ -656,10 +726,10 @@ public sealed class XlsbFeatureTests
     }
 
     /// <summary>A table part holding one three-column table (MS-XLSB 2.4.100 and 2.4.101).</summary>
-    private static byte[] TablePart()
+    private static byte[] TablePart(int firstColumn = 0)
     {
         var list = new Biff12Builder.Body()
-            .Range(0, 4, 0, 2)              // rfxList: A1:C5.
+            .Range(0, 4, firstColumn, 2)    // rfxList: A1:C5.
             .UInt32(0)                      // lt: LTRANGE.
             .UInt32(7)                      // idList.
             .UInt32(1)                      // crwHeader.
@@ -719,6 +789,12 @@ internal static class Biff12Records
 {
     public const int BeginSheetData = 145;
     public const int EndSheetData = 146;
+    public const int DVal = 64;
+    public const int BeginWsView = 137;
+    public const int Pane = 151;
+    public const int WsFmtInfo = 485;
+    public const int MergeCell = 176;
+    public const int HLink = 494;
     public const int BeginConditionalFormatting = 461;
     public const int EndConditionalFormatting = 462;
     public const int BeginCFRule = 463;

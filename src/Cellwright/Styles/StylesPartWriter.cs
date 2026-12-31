@@ -16,7 +16,9 @@ internal static class StylesPartWriter
         StylesMarkup? markup = null,
         IReadOnlyList<DifferentialStyle>? differentialStyles = null)
     {
-        var fonts = new Dictionary<FontStyle, int> { [FontStyle.Default] = 0 };
+        // The first font is the one Excel measures columns and rows with.
+        FontStyle standard = styles.Count > 0 ? styles[0].Font : FontStyle.Default;
+        var fonts = new Dictionary<FontStyle, int> { [standard] = 0 };
         var fills = new Dictionary<FillStyle, int> { [FillStyle.None] = 0 };
         var borders = new Dictionary<BorderStyle, int> { [BorderStyle.None] = 0 };
         var customFormats = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -34,7 +36,7 @@ internal static class StylesPartWriter
         // The masters of cellStyleXfs share the component tables with the cell formats: they
         // are parsed at load exactly so that the ids they reference stay true after the tables
         // are rebuilt.
-        IReadOnlyList<CellStyle> masters = markup?.StyleFormats ?? [CellStyle.Default];
+        IReadOnlyList<CellStyle> masters = markup?.StyleFormats ?? [CellStyle.Default with { Font = standard }];
         var masterFormatIds = new int[masters.Count];
         for (int i = 0; i < masters.Count; i++)
         {

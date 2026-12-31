@@ -106,6 +106,12 @@ internal sealed partial class ItemPainter
             case PolygonItem polygon:
                 PaintPolygon(polygon);
                 break;
+            case CutItem cut:
+                Clip(cut.Clip);
+                foreach (PageItem part in cut.Items)
+                    Draw(part);
+                _canvas.Restore();
+                break;
             case LinkItem link:
                 PaintLink(link);
                 break;
@@ -144,9 +150,9 @@ internal sealed partial class ItemPainter
 
         if (stroke.Style == BorderLineStyle.Double)
         {
-            // Two thin lines a point apart, straddling the place the single line would go.
-            (double dx, double dy) = Normal(stroke.X, y1, stroke.X2, y2, 1);
-            _canvas.LineWidth(0.4);
+            // Two lines with as much between them, straddling the place the single line would go.
+            (double dx, double dy) = Normal(stroke.X, y1, stroke.X2, y2, stroke.Thickness * 2 / 3);
+            _canvas.LineWidth(stroke.Thickness / 3);
             Segment(stroke.X + dx, y1 + dy, stroke.X2 + dx, y2 + dy);
             Segment(stroke.X - dx, y1 - dy, stroke.X2 - dx, y2 - dy);
         }
@@ -171,16 +177,26 @@ internal sealed partial class ItemPainter
     }
 
     /// <summary>The dash pattern a border style draws with, or nothing for a solid line.</summary>
-    private static double[] Dash(BorderLineStyle style, double thickness) => style switch
+    /// <remarks>
+    /// The lengths are the ones Excel prints. A medium line has the dashes of a thin one and is only twice as
+    /// thick. The slanted ends of <c>slantDashDot</c> are drawn straight.
+    /// </remarks>
+    private static double[] Dash(BorderLineStyle style, double thickness)
     {
-        BorderLineStyle.Dotted => [thickness, thickness * 2],
-        BorderLineStyle.Dashed or BorderLineStyle.MediumDashed => [thickness * 3, thickness * 2],
-        BorderLineStyle.DashDot or BorderLineStyle.MediumDashDot or BorderLineStyle.SlantDashDot =>
-            [thickness * 3, thickness * 2, thickness, thickness * 2],
-        BorderLineStyle.DashDotDot or BorderLineStyle.MediumDashDotDot =>
-            [thickness * 3, thickness * 2, thickness, thickness * 2, thickness, thickness * 2],
-        _ => [],
-    };
+        double unit = style is BorderLineStyle.MediumDashed or BorderLineStyle.MediumDashDot
+            or BorderLineStyle.MediumDashDotDot or BorderLineStyle.SlantDashDot ? thickness / 2 : thickness;
+        double dot = 3 * unit;
+        double dash = 9 * unit;
+        return style switch
+        {
+            BorderLineStyle.Dotted => [unit / 2, unit / 2],
+            BorderLineStyle.Dashed => [dot, unit],
+            BorderLineStyle.MediumDashed => [dash, dot],
+            BorderLineStyle.DashDot or BorderLineStyle.MediumDashDot or BorderLineStyle.SlantDashDot => [dash, dot, dot, dot],
+            BorderLineStyle.DashDotDot or BorderLineStyle.MediumDashDotDot => [dash, dot, dot, dot, dot, dot],
+            _ => [],
+        };
+    }
 
     private void PaintImage(ImageItem item)
     {

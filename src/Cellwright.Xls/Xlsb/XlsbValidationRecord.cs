@@ -85,13 +85,15 @@ internal static class XlsbValidationRecord
         var ranges = new List<RangeRef>(Math.Min(count, 64));
         for (int i = 0; i < count && offset + 16 <= body.Length; i++)
         {
-            ranges.Add(new RangeRef(
+            var range = new RangeRef(
                 new CellRef(
                     (int)BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]) + 1,
                     (int)BinaryPrimitives.ReadUInt32LittleEndian(body[(offset + 8)..]) + 1),
                 new CellRef(
                     (int)BinaryPrimitives.ReadUInt32LittleEndian(body[(offset + 4)..]) + 1,
-                    (int)BinaryPrimitives.ReadUInt32LittleEndian(body[(offset + 12)..]) + 1)));
+                    (int)BinaryPrimitives.ReadUInt32LittleEndian(body[(offset + 12)..]) + 1));
+            if (range.IsInsideGrid)
+                ranges.Add(range);
             offset += 16;
         }
 

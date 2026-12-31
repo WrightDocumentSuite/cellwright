@@ -33,6 +33,7 @@ internal sealed class SheetParser(
     /// <summary>The pending formula, waiting for the String record that may follow it.</summary>
     private CellRef _pendingStringCell;
     private bool _hasPendingString;
+    private bool _isFrozen;
 
     /// <summary>
     /// Formulas that several cells share, by the cell that states them. It is the first of the
@@ -79,9 +80,6 @@ internal sealed class SheetParser(
     public void Parse(WorksheetContentSink sink)
     {
         Worksheet sheet = sink.Sheet;
-        int frozenRows = 0;
-        int frozenColumns = 0;
-        bool hasFrozenPane = false;
         bool isBiff5 = globals.Version < BiffVersion.Biff8;
         if (isBiff5)
             decoder.Books = _links;
@@ -94,8 +92,6 @@ internal sealed class SheetParser(
             {
                 case BiffRecordType.Eof:
                     Finish(sink);
-                    if (hasFrozenPane)
-                        sink.OnFrozenPane(frozenRows, frozenColumns);
                     return;
 
                 case BiffRecordType.Bof:
@@ -113,8 +109,6 @@ internal sealed class SheetParser(
                         "MissingEof",
                         $"The substream of '{sheet.Name}' has no end marker; it was taken to end where the next one begins."));
                     Finish(sink);
-                    if (hasFrozenPane)
-                        sink.OnFrozenPane(frozenRows, frozenColumns);
                     return;
 
                 case BiffRecordType.Row:
@@ -181,8 +175,9 @@ internal sealed class SheetParser(
                     ReadColumnInfo(sink, body);
                     break;
 
-                // DefColWidth and DefaultRowHeight state the sheet-wide defaults, which the
-                // model does not carry: a row or column keeps a size only when it has its own.
+                case BiffRecordType.DefColWidth or BiffRecordType.DxGCol or BiffRecordType.DefaultRowHeight:
+                    ReadDefaultSize(sink.Sheet, reader.RecordType, body);
+                    break;
 
                 case BiffRecordType.MergeCells:
                     ReadMergeCells(sink, body);
@@ -197,7 +192,7 @@ internal sealed class SheetParser(
                     break;
 
                 case BiffRecordType.Pane:
-                    ReadPane(body, ref frozenRows, ref frozenColumns, ref hasFrozenPane);
+                    ReadPane(sink, body);
                     break;
 
                 case BiffRecordType.HLink:
@@ -309,8 +304,6 @@ internal sealed class SheetParser(
         }
 
         Finish(sink);
-        if (hasFrozenPane)
-            sink.OnFrozenPane(frozenRows, frozenColumns);
     }
 
     /// <summary>
@@ -469,6 +462,9 @@ internal sealed class SheetParser(
         int xf = BinaryPrimitives.ReadUInt16LittleEndian(body[4..]);
         int index = (int)BinaryPrimitives.ReadUInt32LittleEndian(body[6..]);
         CellRef cell = ReadCellRef(body);
+        if (!cell.IsValid)
+            return;
+
         CellValue textValue = MakeText(globals.StringAt(index), cell, sink, accountText: false);
         SetCell(sink, cell, textValue, xf);
         if (globals.RichStringAt(index) is { IsFormatted: true } rich &&
@@ -511,6 +507,9 @@ internal sealed class SheetParser(
             ? BiffStrings.ReadUnicodeString(body, ref cursor, loadBudget)
             : BiffStrings.ReadByteString(body, ref cursor, globals.Encoding, lengthBytes: 2);
         CellRef cell = ReadCellRef(body);
+        if (!cell.IsValid)
+            return;
+
         CellValue textValue = MakeText(text, cell, sink);
         SetCell(sink, cell, textValue, xf);
 
@@ -546,7 +545,13 @@ internal sealed class SheetParser(
         if (body.Length < 22)
             return;
 
+        // The text of the result and a shared formula come later and are put into the sheet by
+        // address, so a cell the sheet does not have must not get that far.
         CellRef cell = ReadCellRef(body);
+        _hasPendingString = false;
+        if (!cell.IsValid)
+            return;
+
         int xf = BinaryPrimitives.ReadUInt16LittleEndian(body[4..]);
         bool needsString = BiffValues.TryReadCachedValue(body[6..14], out CellValue value);
 
@@ -669,6 +674,30 @@ internal sealed class SheetParser(
         }
     }
 
+    /// <summary>
+    /// The size of the columns and rows that state none: a count of digits, the width that overrides
+    /// it, and a height, which counts only where the sheet insists on it.
+    /// </summary>
+    private static void ReadDefaultSize(Worksheet sheet, ushort type, ReadOnlySpan<byte> body)
+    {
+        if (body.Length < 2)
+            return;
+
+        int value = BinaryPrimitives.ReadUInt16LittleEndian(body);
+        switch (type)
+        {
+            case BiffRecordType.DefColWidth when value <= SheetLimits.MaxColumnWidth:
+                sheet.BaseColumnWidth = value;
+                break;
+            case BiffRecordType.DxGCol when value <= SheetLimits.MaxColumnWidth * 256:
+                sheet.DefaultColumnWidth = value / 256.0;
+                break;
+            case BiffRecordType.DefaultRowHeight when (value & 0x0001) != 0 && body.Length >= 4:
+                sheet.DefaultRowHeight = Math.Min(BinaryPrimitives.ReadUInt16LittleEndian(body[2..]) / 20.0, SheetLimits.MaxRowHeight);
+                break;
+        }
+    }
+
     private void ReadColumnInfo(WorksheetContentSink sink, ReadOnlySpan<byte> body)
     {
         if (body.Length < 10)
@@ -722,7 +751,7 @@ internal sealed class SheetParser(
         }
     }
 
-    private static void ReadWindow2(WorksheetContentSink sink, ReadOnlySpan<byte> body)
+    private void ReadWindow2(WorksheetContentSink sink, ReadOnlySpan<byte> body)
     {
         if (body.Length < 2)
             return;
@@ -730,6 +759,7 @@ internal sealed class SheetParser(
         ushort flags = BinaryPrimitives.ReadUInt16LittleEndian(body);
         if ((flags & 0x0002) == 0)
             sink.OnGridLinesHidden();
+        _isFrozen = (flags & 0x0008) != 0;
     }
 
     private static void ReadZoom(WorksheetContentSink sink, ReadOnlySpan<byte> body)
@@ -747,15 +777,18 @@ internal sealed class SheetParser(
             sink.OnZoomScale(percent);
     }
 
-    private static void ReadPane(
-        ReadOnlySpan<byte> body, ref int frozenRows, ref int frozenColumns, ref bool hasFrozenPane)
+    /// <summary>
+    /// The record of the window, which comes first, says what the numbers are: rows and columns that
+    /// stay in place, or where a window is merely split, in twentieths of a point.
+    /// </summary>
+    private void ReadPane(WorksheetContentSink sink, ReadOnlySpan<byte> body)
     {
-        if (body.Length < 4)
-            return;
-
-        frozenColumns = BinaryPrimitives.ReadUInt16LittleEndian(body);
-        frozenRows = BinaryPrimitives.ReadUInt16LittleEndian(body[2..]);
-        hasFrozenPane = frozenRows > 0 || frozenColumns > 0;
+        if (_isFrozen && body.Length >= 4)
+        {
+            sink.OnFrozenPane(
+                rows: BinaryPrimitives.ReadUInt16LittleEndian(body[2..]),
+                columns: BinaryPrimitives.ReadUInt16LittleEndian(body));
+        }
     }
 
     private static void ReadSheetExt(WorksheetContentSink sink, ReadOnlySpan<byte> body)
@@ -788,9 +821,7 @@ internal sealed class SheetParser(
 
     private void SetCell(WorksheetContentSink sink, CellRef cell, in CellValue value, int xfIndex, string? formula = null)
     {
-        if (!SheetLimits.IsValidRow(cell.Row) || !SheetLimits.IsValidColumn(cell.Column))
-            return;
-
-        sink.OnPooledCell(cell, value, globals.StyleOf(xfIndex), formula);
+        if (cell.IsValid)
+            sink.OnPooledCell(cell, value, globals.StyleOf(xfIndex), formula);
     }
 }

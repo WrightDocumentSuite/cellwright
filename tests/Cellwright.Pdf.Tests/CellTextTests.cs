@@ -85,7 +85,7 @@ public sealed class CellTextTests
                 Workbook book = Workbook.Create();
                 Worksheet sheet = Sheet(book);
                 Write(sheet, text, rich, Alignment.Default with { WrapText = true, Vertical = vertical });
-                sheet.Row(1).SetHeight(height * FontStyle.Default.Size);
+                sheet.Row(1).SetHeight(height * 15);
 
                 using Rendered rendered = Rendered.Of(book);
 
@@ -94,6 +94,31 @@ public sealed class CellTextTests
                     Assert.Contains("\nW\nn\n", rendered.Content(), StringComparison.Ordinal);
             }
         }
+    }
+
+    /// <summary>
+    /// A number too wide for its column is hashes also where text wraps. Broken into lines, a low row
+    /// showed the first digits of it, and nothing said that there were more.
+    /// </summary>
+    [Fact]
+    public void ANumberDoesNotWrap()
+    {
+        Workbook book = Workbook.Create();
+        Worksheet sheet = Sheet(book);
+        sheet["A1"] = 958123456789;
+        sheet.Cell("A1").SetStyle(Wrapped.NumberFormat("0"));
+        sheet["A2"] = "below";
+        sheet.Column("A").SetWidth(6);
+
+        using (Rendered rendered = Rendered.Of(book))
+        {
+            Assert.Matches("^#+$", rendered.Lines()[0]);
+            Assert.Equal(15, rendered.Find("#")!.Value.Y - rendered.Find("b")!.Value.Y, 1.6);
+        }
+
+        sheet.AutoFitColumns();
+        using Rendered fitted = Rendered.Of(book);
+        Assert.Equal(["958123456789", "below"], fitted.Lines());
     }
 
     /// <summary>An empty line at the start goes before the text does, as it goes over the edge in Excel.</summary>
@@ -109,7 +134,7 @@ public sealed class CellTextTests
             Workbook book = Workbook.Create();
             Worksheet sheet = Sheet(book);
             Write(sheet, "\none\ntwo", rich, Alignment.Default with { WrapText = true, Vertical = vertical });
-            sheet.Row(1).SetHeight(height * FontStyle.Default.Size);
+            sheet.Row(1).SetHeight(height * 15);
 
             using Rendered rendered = Rendered.Of(book);
 

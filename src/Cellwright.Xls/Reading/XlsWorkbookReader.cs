@@ -232,10 +232,10 @@ internal static class XlsWorkbookReader
     private static int? NearestStart(List<int> starts, int declared)
     {
         int? best = null;
-        int bestDistance = int.MaxValue;
+        long bestDistance = long.MaxValue;
         foreach (int start in starts)
         {
-            int distance = Math.Abs(start - declared);
+            long distance = Math.Abs((long)start - declared);
             if (distance >= bestDistance)
                 continue;
 

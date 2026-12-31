@@ -30,56 +30,56 @@ internal sealed partial class ChartRenderer
     private PdfColor SeriesColor(int index) =>
         _context.ColorOf(ExcelColor.FromTheme(4 + (index % 6)), PdfColor.Rgb(0.3f, 0.5f, 0.7f));
 
-    /// <summary>Draws a chart into a rectangle, appending to the page's items.</summary>
-    public void Draw(ComposedPage page, Chart chart, double x, double y, double width, double height)
+    /// <summary>Draws a chart into a rectangle, adding what it consists of to a list.</summary>
+    public void Draw(List<PageItem> items, Chart chart, double x, double y, double width, double height)
     {
         List<SeriesData> series = Materialize(chart);
 
-        double top = DrawTitleIfPresent(page, chart.Title, x, y + Padding, width);
+        double top = DrawTitleIfPresent(items, chart.Title, x, y + Padding, width);
         double bottom = y + height - Padding;
         if (series.Count > 1 || chart.Kind is ChartKind.Pie or ChartKind.Doughnut)
-            bottom -= DrawLegend(page, chart, series, x, bottom, width);
+            bottom -= DrawLegend(items, chart, series, x, bottom, width);
 
         var plot = new Rect(x + Padding, top, x + width - Padding, bottom);
         if (plot.Width <= 10 || plot.Height <= 10 || series.Count == 0)
             return;
 
-        DrawPlotByKind(page, chart.Kind, series, plot);
+        DrawPlotByKind(items, chart.Kind, series, plot);
     }
 
-    private void DrawPlotByKind(ComposedPage page, ChartKind kind, List<SeriesData> series, Rect plot)
+    private void DrawPlotByKind(List<PageItem> items, ChartKind kind, List<SeriesData> series, Rect plot)
     {
         if (HasMixedCartesianKinds(kind, series))
         {
-            DrawCombinedCartesian(page, series, plot);
+            DrawCombinedCartesian(items, series, plot);
             return;
         }
 
         switch (kind)
         {
             case ChartKind.Pie or ChartKind.Doughnut:
-                DrawPie(page, series[0], plot, kind == ChartKind.Doughnut);
+                DrawPie(items, series[0], plot, kind == ChartKind.Doughnut);
                 break;
             case ChartKind.Bar:
-                DrawBars(page, series, plot, horizontal: true);
+                DrawBars(items, series, plot, horizontal: true);
                 break;
             case ChartKind.Line:
-                DrawLines(page, series, plot, filled: false);
+                DrawLines(items, series, plot, filled: false);
                 break;
             case ChartKind.Area:
-                DrawLines(page, series, plot, filled: true);
+                DrawLines(items, series, plot, filled: true);
                 break;
             case ChartKind.Scatter:
-                DrawScatter(page, series, plot);
+                DrawScatter(items, series, plot);
                 break;
             case ChartKind.Bubble:
-                DrawBubble(page, series, plot);
+                DrawBubble(items, series, plot);
                 break;
             case ChartKind.Radar:
-                DrawRadar(page, series, plot);
+                DrawRadar(items, series, plot);
                 break;
             default:
-                DrawBars(page, series, plot, horizontal: false);
+                DrawBars(items, series, plot, horizontal: false);
                 break;
         }
     }
@@ -92,13 +92,13 @@ internal sealed partial class ChartRenderer
     private static bool IsCartesianKind(ChartKind kind) =>
         kind is ChartKind.Column or ChartKind.Line or ChartKind.Area or ChartKind.Scatter or ChartKind.Bubble;
 
-    private double DrawTitleIfPresent(ComposedPage page, string? title, double x, double top, double width)
+    private double DrawTitleIfPresent(List<PageItem> items, string? title, double x, double top, double width)
     {
         if (title is not { Length: > 0 })
             return top;
 
         double measured = _title.Measure(title);
-        page.Items.Add(new TextItem
+        items.Add(new TextItem
         {
             X = x + ((width - measured) / 2),
             Y = top,
@@ -182,7 +182,7 @@ internal sealed partial class ChartRenderer
         public double Height => Bottom - Top;
     }
 
-    private double DrawLegend(ComposedPage page, Chart chart, List<SeriesData> series, double x, double bottom, double width)
+    private double DrawLegend(List<PageItem> items, Chart chart, List<SeriesData> series, double x, double bottom, double width)
     {
         List<(string Text, PdfColor Color)> entries = BuildLegendEntries(chart.Kind, series);
         double rowHeight = Math.Max(_label.LineHeight, LegendSwatch) + 2;
@@ -195,7 +195,7 @@ internal sealed partial class ChartRenderer
             if (cursor + entryWidth > x + width - Padding)
                 break;
 
-            page.Items.Add(new FillItem
+            items.Add(new FillItem
             {
                 X = cursor,
                 Y = top + ((rowHeight - LegendSwatch) / 2),
@@ -204,7 +204,7 @@ internal sealed partial class ChartRenderer
                 Color = color,
             });
 
-            page.Items.Add(new TextItem
+            items.Add(new TextItem
             {
                 X = cursor + LegendSwatch + 3,
                 Y = top + ((rowHeight - _label.LineHeight) / 2),

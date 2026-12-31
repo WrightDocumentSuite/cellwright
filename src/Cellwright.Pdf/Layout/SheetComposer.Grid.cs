@@ -37,11 +37,12 @@ internal sealed partial class SheetComposer
             Tags = _tags,
             Comments = _comments,
             PageReach = _geometry.ContentWidth / (page.Scale > 0 ? page.Scale : 1),
+            Tables = _tables,
             Conditional = _conditional,
         };
 
         bool hasConditionalFormats = _conditional.HasRules;
-        bool drawStyles = hasConditionalFormats ||
+        bool drawStyles = hasConditionalFormats || _tables.Any ||
             AnyOccupiedOnPage(_sheet.StyleIndexes, columnSlots, rowSlots);
         bool drawText = hasConditionalFormats || _tags is not null || _comments is not null ||
             AnyOccupiedOnPage(_sheet.Values, columnSlots, rowSlots);
@@ -225,7 +226,8 @@ internal sealed partial class SheetComposer
             string label = rows.Lines[r].ToString(System.Globalization.CultureInfo.InvariantCulture);
             double textWidth = appearance.Measure(label);
             double textX = (headingWidth - textWidth) / 2;
-            double textY = y + ((h - appearance.LineHeight) / 2);
+            double textY = grid.Appearances.Down(
+                VerticalAlignment.Bottom, y, h, appearance.LineHeight, appearance.Line);
 
             page.Items.Add(new TextItem
             {

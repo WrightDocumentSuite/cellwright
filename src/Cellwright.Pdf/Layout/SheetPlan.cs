@@ -1,3 +1,5 @@
+using Cellwright.Styles;
+
 namespace Cellwright.Pdf.Layout;
 
 /// <summary>
@@ -41,7 +43,7 @@ internal sealed class SheetPlan
     /// <param name="sheet">The sheet to plan.</param>
     public static SheetPlan? For(PdfExportContext context, Worksheet sheet)
     {
-        RangeRef? printed = sheet.PrintArea ?? Used(sheet);
+        RangeRef? printed = sheet.PrintArea ?? Used(context, sheet);
         if (printed is not { } area)
             return null;
 
@@ -67,8 +69,8 @@ internal sealed class SheetPlan
     }
 
     /// <summary>
-    /// What a sheet prints when it names no print area: the cells it uses, the merges anchored
-    /// among them and the cells its pictures hang from.
+    /// What a sheet prints when it names no print area: the cells that show something, the merges
+    /// anchored among them and the cells its pictures hang from.
     /// </summary>
     /// <remarks>
     /// A merge across three columns whose last two hold nothing still occupies them, and a
@@ -76,15 +78,15 @@ internal sealed class SheetPlan
     /// outside the grid, and a heading would be squeezed into one narrow column while a picture
     /// vanished.
     /// </remarks>
-    private static RangeRef? Used(Worksheet sheet)
+    private static RangeRef? Used(PdfExportContext context, Worksheet sheet)
     {
         int firstRow = int.MaxValue;
         int firstColumn = int.MaxValue;
         int lastRow = 0;
         int lastColumn = 0;
 
-        if (sheet.UsedRange is { } used)
-            Cover(used, ref firstRow, ref firstColumn, ref lastRow, ref lastColumn);
+        if (Shown(sheet) is { } shown)
+            Cover(shown, ref firstRow, ref firstColumn, ref lastRow, ref lastColumn);
 
         foreach (RangeRef merge in sheet.MergedRanges)
             Cover(merge, ref firstRow, ref firstColumn, ref lastRow, ref lastColumn);
@@ -96,7 +98,7 @@ internal sealed class SheetPlan
 
             RangeRef hung = picture.Anchor.Kind switch
             {
-                PictureAnchorKind.Absolute => Floating(sheet, picture.Anchor),
+                PictureAnchorKind.Absolute => Floating(context, sheet, picture.Anchor),
                 PictureAnchorKind.TwoCell => new RangeRef(picture.Anchor.From, picture.Anchor.To),
                 _ => new RangeRef(picture.Anchor.From, picture.Anchor.From),
             };
@@ -110,7 +112,7 @@ internal sealed class SheetPlan
         {
             RangeRef hung = chart.Anchor.Kind switch
             {
-                PictureAnchorKind.Absolute => Floating(sheet, chart.Anchor),
+                PictureAnchorKind.Absolute => Floating(context, sheet, chart.Anchor),
                 PictureAnchorKind.TwoCell => new RangeRef(chart.Anchor.From, chart.Anchor.To),
                 _ => new RangeRef(chart.Anchor.From, chart.Anchor.From),
             };
@@ -121,6 +123,63 @@ internal sealed class SheetPlan
         return lastRow == 0
             ? null
             : new RangeRef(new CellRef(firstRow, firstColumn), new CellRef(lastRow, lastColumn));
+    }
+
+    /// <summary>
+    /// The cells from A1 to the last one that holds something, shows a fill or a border, or is in a table.
+    /// </summary>
+    /// <remarks>
+    /// An empty cell that is only bold, centred, unlocked or has a number format takes no paper in
+    /// Excel, and such cells are common: a whole column formatted in advance reaches far below the data.
+    /// Counting them, as the used range of the sheet does, printed blank pages after the last row and
+    /// next to the last column. A table is printed to its last row though, whether the rows hold anything and
+    /// whether the table has a style or not.
+    /// </remarks>
+    private static RangeRef? Shown(Worksheet sheet)
+    {
+        int lastRow = 0;
+        int lastColumn = 0;
+
+        foreach ((int row, int column, _) in sheet.Values.EnumerateOccupied())
+            Reach(row, column);
+
+        foreach ((int row, int column, _) in sheet.Formulas.EnumerateOccupied())
+            Reach(row, column);
+
+        foreach (ExcelTable table in sheet.Tables)
+            Reach(table.Range.End.Row, table.Range.End.Column);
+
+        StylePool styles = sheet.Workbook.StylePool;
+        var visible = new Dictionary<int, bool>();
+
+        foreach ((int row, int column, int style) in sheet.StyleIndexes.EnumerateOccupied())
+        {
+            if (row <= lastRow && column <= lastColumn)
+                continue;
+
+            if (!visible.TryGetValue(style, out bool shows))
+                visible[style] = shows = ShowsInAnEmptyCell(styles.Styles[style]);
+
+            if (shows)
+                Reach(row, column);
+        }
+
+        return lastRow == 0 ? null : new RangeRef(new CellRef(1, 1), new CellRef(lastRow, lastColumn));
+
+        void Reach(int row, int column)
+        {
+            lastRow = Math.Max(lastRow, row);
+            lastColumn = Math.Max(lastColumn, column);
+        }
+    }
+
+    private static bool ShowsInAnEmptyCell(CellStyle style)
+    {
+        BorderStyle border = style.Border;
+        return !style.Fill.IsEmpty || Drawn(border.Left) || Drawn(border.Right) || Drawn(border.Top) || Drawn(border.Bottom)
+            || (Drawn(border.Diagonal) && (border.DiagonalUp || border.DiagonalDown));
+
+        static bool Drawn(BorderEdge edge) => edge.Line != BorderLineStyle.None;
     }
 
     /// <summary>The cells an absolutely placed picture reaches.</summary>
@@ -135,24 +194,19 @@ internal sealed class SheetPlan
     /// from the corner of the sheet, so the corner has to be the corner of the printed grid too,
     /// or everything drawn from it lands a few columns out.
     /// </para>
-    /// <para>
-    /// The sizes are measured with the nominal digit of the standard font rather than the one the
-    /// render goes on to use. The answer only says which cells are planned, and it takes a whole
-    /// column of error to change that.
-    /// </para>
     /// </remarks>
-    private static RangeRef Floating(Worksheet sheet, PictureAnchor anchor)
+    private static RangeRef Floating(PdfExportContext context, Worksheet sheet, PictureAnchor anchor)
     {
+        PrintUnits units = new CellAppearances(context).Units;
         int lastColumn = Reaches(
             (anchor.Position.X + anchor.Extent.Width) / SheetUnits.EmuPerPoint,
             SheetLimits.MaxColumn,
-            column => SheetUnits.ColumnPoints(
-                sheet.Column(column).Width ?? SheetUnits.DefaultColumnWidth, SheetUnits.NominalDigitPixels));
+            column => units.WidthOf(sheet, column));
 
         int lastRow = Reaches(
             (anchor.Position.Y + anchor.Extent.Height) / SheetUnits.EmuPerPoint,
             SheetLimits.MaxRow,
-            row => sheet.Row(row).Height ?? SheetUnits.DefaultRowHeight);
+            row => units.HeightOf(sheet, row));
 
         return new RangeRef(new CellRef(1, 1), new CellRef(lastRow, lastColumn));
     }

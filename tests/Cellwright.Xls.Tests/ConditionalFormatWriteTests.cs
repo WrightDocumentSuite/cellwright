@@ -1,4 +1,6 @@
+using System.Buffers.Binary;
 using Cellwright.Styles;
+using Cellwright.Xls.Reading;
 using Xunit;
 
 namespace Cellwright.Xls.Tests;
@@ -263,5 +265,80 @@ public sealed class ConditionalFormatWriteTests
 
         Assert.Empty(read.ConditionalFormats);
         Assert.DoesNotContain(warnings, w => w.Code == "ConditionalFormatsNotWritten");
+    }
+
+    /// <summary>
+    /// What a rule leaves alone has to be said the way Excel says it. These are the records it writes for the
+    /// same rules. A height of zero in the font hides the text of the cell, and a line in a colour that is not
+    /// there makes Excel refuse the file, and reading the record back shows neither.
+    /// </summary>
+    [Theory]
+    [InlineData("bold", "ffff3f840280", "ffffffff00000000bc02ffffff000000ffffffff00000000feffffff010000000100000000000000010000000000000000000000 0100")]
+    [InlineData("italic", "ffff3f840280", "ffffffff02000000ffffffffff000000ffffffff00000000fdffffff010000000100000001000000010000000000000000000000 0100")]
+    [InlineData("strike", "ffff3f840280", "ffffffff80000000ffffffffff000000ffffffff000000007fffffff010000000100000001000000010000000000000000000000 0100")]
+    [InlineData("underline", "ffff3f840280", "ffffffff00000000ffffffff01000000ffffffff00000000fbffffff010000000000000001000000010000000000000000000000 0100")]
+    [InlineData("hair", "ffdf3f900280", "0070000000200000")]
+    [InlineData("frame", "ffc33f900280", "1111402040200000")]
+    public async Task ARuleIsWrittenInTheBytesOfExcel(string kind, string flags, string block)
+    {
+        DifferentialStyle style = kind switch
+        {
+            "bold" => new() { Bold = true },
+            "italic" => new() { Italic = true },
+            "strike" => new() { Strikethrough = true },
+            "underline" => new() { Underline = true },
+            "hair" => new() { Border = new BorderStyle { Bottom = new BorderEdge(BorderLineStyle.Hair, default) } },
+            _ => new() { Border = BorderStyle.All(BorderEdge.Thin) },
+        };
+
+        byte[] rule = await RuleOfAsync(style);
+
+        // Between the flags and a font there are 64 bytes for its name, which Excel does not clean.
+        string name = block.Length > 16 ? new string('0', 128) : "";
+        Assert.Equal("020002000000" + flags + name + block.Replace(" ", "", StringComparison.Ordinal) + "1d01", Convert.ToHexStringLower(rule));
+    }
+
+    /// <summary>The background of the pattern is what Excel paints with, and a palette slot is where it looks for it.</summary>
+    [Fact]
+    public async Task TheFillOfARuleIsTheBackgroundOfItsPattern()
+    {
+        byte[] rule = await RuleOfAsync(new DifferentialStyle { FillColor = ExcelColor.FromRgb(0xFF, 0xC7, 0xCE) });
+
+        uint flags = BinaryPrimitives.ReadUInt32LittleEndian(rule.AsSpan(6));
+        int colours = XlsFileBytes.U16(rule, rule.Length - 4);
+        Assert.Equal(0x20000u, flags & 0x70000);        // The pattern and the background are stated, the foreground is not.
+        Assert.Equal(64, colours & 0x7F);
+        Assert.InRange(colours >> 7, 8, 63);
+    }
+
+    /// <summary>The forms a file can state a fill in, with the colours in slots 10 (red) and 13 (yellow).</summary>
+    [Theory]
+    [InlineData(0x30000u, 0, 64, 13, 13)]               // Excel's own presets: a background and no pattern.
+    [InlineData(0x00000u, 1, 10, 13, 13)]
+    [InlineData(0x20000u, 1, 64, 13, 13)]
+    [InlineData(0x00000u, 17, 10, 13, 13)]
+    [InlineData(0x40000u, 1, 10, 127, 10)]              // Cellwright up to 0.5.4.
+    [InlineData(0x20000u, 0, 64, 13, null)]             // Stated to have no pattern.
+    public void TheFillOfARuleIsReadHoweverItIsStated(uint unused, int pattern, int foreground, int background, int? expected)
+    {
+        var body = new byte[10];
+        BinaryPrimitives.WriteUInt32LittleEndian(body, 0x20000000 | unused);
+        BinaryPrimitives.WriteUInt16LittleEndian(body.AsSpan(6), (ushort)(pattern << 10));
+        BinaryPrimitives.WriteUInt16LittleEndian(body.AsSpan(8), (ushort)(foreground | (background << 7)));
+        int offset = 0;
+
+        DifferentialStyle style = DifferentialFormat.Read(body, ref offset, globals: null);
+
+        Assert.Equal(expected is int slot ? ExcelColor.FromIndexed(slot) : ExcelColor.Auto, style.FillColor);
+        Assert.Equal(body.Length, offset);
+    }
+
+    private static async Task<byte[]> RuleOfAsync(DifferentialStyle style)
+    {
+        Workbook book = Workbook.Create();
+        Build(book).ConditionalFormats.Add(ConditionalFormatRule.Expression("A1", "TRUE", style));
+        using var stream = new MemoryStream();
+        await XlsWorkbook.SaveAsync(book, stream, options: null, TestContext.Current.CancellationToken);
+        return Assert.Single(XlsFileBytes.RecordsOf(stream.ToArray()), static record => record.Type == 0x1B1).Data;
     }
 }

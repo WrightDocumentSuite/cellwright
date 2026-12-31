@@ -26,7 +26,7 @@ internal sealed class XlsDecryptor : IRecordDecryptor
     private readonly byte[] _key;
     private readonly byte[] _xorPad;
     private readonly int _keyBytes;
-    private readonly byte[] _buffer = new byte[BiffReader.MaxRecordSize];
+    private byte[] _buffer = new byte[BiffReader.MaxRecordSize];
 
     private XlsDecryptor(Scheme scheme, byte[] key, byte[] xorPad, int keyBytes = 0)
     {
@@ -161,8 +161,7 @@ internal sealed class XlsDecryptor : IRecordDecryptor
         }
 
         int headerSize = (int)BinaryPrimitives.ReadUInt32LittleEndian(header[4..]);
-        int verifierOffset = 8 + headerSize;
-        if (headerSize < 32 || verifierOffset + 40 > header.Length)
+        if (headerSize < 32 || headerSize > header.Length - (8 + 40))
         {
             failure = "The CryptoAPI encryption header does not fit the record.";
             return false;
@@ -173,7 +172,7 @@ internal sealed class XlsDecryptor : IRecordDecryptor
         // A key size of zero means the provider's default, which for RC4 is 40 bits.
         int keyBytes = keyBits == 0 ? 5 : Math.Clamp(keyBits / 8, 5, 16);
 
-        ReadOnlySpan<byte> verifierBlock = header[verifierOffset..];
+        ReadOnlySpan<byte> verifierBlock = header[(8 + headerSize)..];
         int saltSize = (int)BinaryPrimitives.ReadUInt32LittleEndian(verifierBlock);
         if (saltSize != 16 || verifierBlock.Length < 4 + 16 + 16 + 4 + 20)
         {
@@ -219,6 +218,10 @@ internal sealed class XlsDecryptor : IRecordDecryptor
         // has a key, so those records are never encrypted (MS-XLS 2.2.10).
         if (IsPlain(recordType))
             return stream.AsMemory(offset, size);
+
+        // The format allows no record longer than the buffer, but the size field does.
+        if (size > _buffer.Length)
+            _buffer = new byte[size];
 
         Span<byte> destination = _buffer.AsSpan(0, size);
         stream.AsSpan(offset, size).CopyTo(destination);

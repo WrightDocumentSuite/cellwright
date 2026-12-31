@@ -76,6 +76,72 @@ public sealed class FontFallbackTests : IDisposable
         Assert.All(starts.Zip(starts.Skip(1)), pair => Assert.Equal(0.6 * FontStyle.Default.Size, pair.Second - pair.First, 2));
     }
 
+    /// <summary>What Excel writes for SimSun in bold: the outline drawn as well, 1/35 of the size wide.</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void AFontWithoutABoldOrItalicFaceIsMadeToLookIt(bool bold, bool italic)
+    {
+        Workbook book = Book("Plain", "Body");
+        book.Sheets[0].Cell("A1").SetStyle(CellStyle.Default with
+        {
+            Font = FontStyle.Default with { Name = "Body", Size = 14, Bold = bold, Italic = italic },
+        });
+
+        using Rendered rendered = Rendered.Of(book, _options);
+
+        Assert.Equal(bold, rendered.Content().Contains("0.4 w", StringComparison.Ordinal));
+        Assert.Equal(bold, rendered.Content().Contains("2 Tr", StringComparison.Ordinal));
+        Assert.Equal(italic, rendered.Content().Contains("1 0 0.333333 1 ", StringComparison.Ordinal));
+        Assert.Equal("Plain", rendered.Text().Trim());
+    }
+
+    [Theory]
+    [InlineData("Body Bold", true, false)]
+    [InlineData("Body Italic", false, true)]
+    [InlineData("Body Bold Italic", true, true)]
+    public void AFontThatHasTheFaceIsDrawnAsItIs(string face, bool bold, bool italic)
+    {
+        _fonts.Install(_options, face, Latin);
+        Workbook book = Book("Plain", "Body");
+        book.Sheets[0].Cell("A1").SetStyle(CellStyle.Default with
+        {
+            Font = FontStyle.Default with { Name = "Body", Bold = bold, Italic = italic },
+        });
+
+        using Rendered rendered = Rendered.Of(book, _options);
+
+        Assert.DoesNotContain("Tr", rendered.Content(), StringComparison.Ordinal);
+        Assert.DoesNotContain("0.3333", rendered.Content(), StringComparison.Ordinal);
+    }
+
+    /// <summary>The emoji font has one face, so in bold italic text the emoji alone is imitated.</summary>
+    [Fact]
+    public void OnlyThePiecesThatNeedItAreImitated()
+    {
+        _fonts.Install(_options, "Body Bold Italic", Latin);
+        Workbook book = Book(Done, "Body");
+        book.Sheets[0].Cell("A1").SetStyle(CellStyle.Default with
+        {
+            Font = FontStyle.Default with { Name = "Body", Bold = true, Italic = true },
+        });
+
+        using Rendered rendered = Rendered.Of(book, _options);
+
+        string[] drawing = [.. rendered.Content().Split('\n').Where(line => line.Contains("Tr", StringComparison.Ordinal) || line.Contains("Tm", StringComparison.Ordinal))];
+        Assert.Equal(5, drawing.Length);
+        Assert.StartsWith("1 0 0 1 ", drawing[0], StringComparison.Ordinal);
+        Assert.StartsWith("1 0 0.333333 1 ", drawing[1], StringComparison.Ordinal);
+        Assert.StartsWith("2 Tr", drawing[2], StringComparison.Ordinal);
+        Assert.StartsWith("1 0 0 1 ", drawing[3], StringComparison.Ordinal);
+        Assert.StartsWith("0 Tr", drawing[4], StringComparison.Ordinal);
+
+        double[] starts = [.. rendered.Letters().Select(letter => letter.Origin.X)];
+        Assert.All(starts.Zip(starts.Skip(1)), pair => Assert.Equal(0.6 * FontStyle.Default.Size, pair.Second - pair.First, 2));
+    }
+
     [Fact]
     public void HeadersAndChartsTakeThemFromTheSameFont()
     {

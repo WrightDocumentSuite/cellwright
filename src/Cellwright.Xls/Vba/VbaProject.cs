@@ -301,7 +301,7 @@ public sealed class VbaProject
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (container.TryReadPath([.. root, ModuleStorage, entry.StreamName]) is not { } stream ||
-                entry.SourceOffset >= stream.Length)
+                (uint)entry.SourceOffset >= (uint)stream.Length)
             {
                 continue;
             }

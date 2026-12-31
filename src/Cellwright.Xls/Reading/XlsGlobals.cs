@@ -170,6 +170,9 @@ internal sealed class XlsGlobals
         return (uint)slot < (uint)Palette.Count ? ExcelColor.FromArgb(Palette[slot]) : ExcelColor.FromIndexed(index);
     }
 
+    /// <summary>The XF index of a cell that has no format of its own.</summary>
+    public const int DefaultCellFormat = 15;
+
     /// <summary>Resolves an XF index to a style handle, falling back to the default.</summary>
     public StyleId StyleOf(int xfIndex) =>
         (uint)xfIndex < (uint)CellFormats.Count ? CellFormats[xfIndex] : StyleId.Default;

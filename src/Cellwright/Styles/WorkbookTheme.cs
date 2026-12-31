@@ -20,6 +20,9 @@ public sealed class WorkbookTheme
     /// <summary>Number of slots a scheme has.</summary>
     public const int SlotCount = 12;
 
+    /// <summary>The scale hue, saturation and luminance are counted on.</summary>
+    private const int HslScale = 240;
+
     private readonly ExcelColor[] _slots;
 
     private WorkbookTheme(ExcelColor[] slots) => _slots = slots;
@@ -63,19 +66,28 @@ public sealed class WorkbookTheme
     /// moves the luminance of the colour in HSL space, towards white when positive and towards
     /// black when negative, leaving hue and saturation alone.
     /// </summary>
+    /// <remarks>
+    /// The result is the colour Excel shows, to the last step of every channel. It counts in whole numbers on
+    /// the scale of 240 that the colour dialogs of Windows use, and exact arithmetic comes out a step or two
+    /// away in two tinted colours of three.
+    /// </remarks>
     public static uint ApplyTint(uint argb, double tint)
     {
         if (tint == 0)
             return argb;
 
         tint = Math.Clamp(tint, -1, 1);
-        (double hue, double saturation, double luminance) = ToHsl(argb);
+        (int hue, int saturation, int luminance) = ToHsl(argb);
 
-        // Negative shrinks the luminance towards black; positive moves what is left of the way
-        // to white. Both are the spec's formulas with the maximum taken as one rather than 255.
-        luminance = tint < 0 ? luminance * (1 + tint) : (luminance * (1 - tint)) + tint;
+        // The two halves of the standard's formula lose their fractions one by one.
+        luminance = tint < 0
+            ? Whole(luminance * (1 + tint))
+            : Whole(luminance * (1 - tint)) + HslScale - Whole(HslScale * (1 - tint));
 
-        return (argb & 0xFF000000u) | FromHsl(hue, saturation, Math.Clamp(luminance, 0, 1));
+        return (argb & 0xFF000000u) | FromHsl(hue, saturation, luminance);
+
+        // A tint is stored in steps of 1/32767, so -0.8 is stored as a little less than that.
+        static int Whole(double value) => (int)(value + 0.005);
     }
 
     /// <summary>
@@ -156,60 +168,60 @@ public sealed class WorkbookTheme
         _ => null,
     };
 
-    private static (double Hue, double Saturation, double Luminance) ToHsl(uint argb)
+    private static (int Hue, int Saturation, int Luminance) ToHsl(uint argb)
     {
-        double red = ((argb >> 16) & 0xFF) / 255.0;
-        double green = ((argb >> 8) & 0xFF) / 255.0;
-        double blue = (argb & 0xFF) / 255.0;
+        int red = (int)((argb >> 16) & 0xFF);
+        int green = (int)((argb >> 8) & 0xFF);
+        int blue = (int)(argb & 0xFF);
 
-        double max = Math.Max(red, Math.Max(green, blue));
-        double min = Math.Min(red, Math.Min(green, blue));
-        double luminance = (max + min) / 2;
-        if (max == min)
+        int max = Math.Max(red, Math.Max(green, blue));
+        int min = Math.Min(red, Math.Min(green, blue));
+        int sum = max + min;
+        int delta = max - min;
+        int luminance = ((sum * HslScale) + 255) / 510;
+        if (delta == 0)
             return (0, 0, luminance);
 
-        double delta = max - min;
-        double saturation = luminance > 0.5 ? delta / (2 - max - min) : delta / (max + min);
-        double hue;
-        if (max == red)
-            hue = ((green - blue) / delta) + (green < blue ? 6 : 0);
-        else if (max == green)
-            hue = ((blue - red) / delta) + 2;
-        else
-            hue = ((red - green) / delta) + 4;
+        int span = luminance <= HslScale / 2 ? sum : 510 - sum;
+        int saturation = ((delta * HslScale) + (span / 2)) / span;
 
-        return (hue / 6, saturation, luminance);
+        int fromRed = Distance(red);
+        int fromGreen = Distance(green);
+        int fromBlue = Distance(blue);
+        int hue = max == red ? fromBlue - fromGreen
+            : max == green ? (HslScale / 3) + fromRed - fromBlue
+            : (HslScale * 2 / 3) + fromGreen - fromRed;
+        return ((hue + HslScale) % HslScale, saturation, luminance);
+
+        int Distance(int channel) => (((max - channel) * (HslScale / 6)) + (delta / 2)) / delta;
     }
 
-    private static uint FromHsl(double hue, double saturation, double luminance)
+    private static uint FromHsl(int hue, int saturation, int luminance)
     {
         if (saturation == 0)
         {
-            byte grey = Channel(luminance);
-            return (uint)((grey << 16) | (grey << 8) | grey);
+            uint grey = Channel(luminance);
+            return (grey << 16) | (grey << 8) | grey;
         }
 
-        double q = luminance < 0.5 ? luminance * (1 + saturation) : luminance + saturation - (luminance * saturation);
-        double p = (2 * luminance) - q;
-        return (uint)((Channel(Component(p, q, hue + (1.0 / 3))) << 16)
-            | (Channel(Component(p, q, hue)) << 8)
-            | Channel(Component(p, q, hue - (1.0 / 3))));
+        int high = luminance <= HslScale / 2
+            ? ((luminance * (HslScale + saturation)) + (HslScale / 2)) / HslScale
+            : luminance + saturation - (((luminance * saturation) + (HslScale / 2)) / HslScale);
+        int low = (2 * luminance) - high;
+        return (Channel(Component(low, high, hue + (HslScale / 3))) << 16)
+            | (Channel(Component(low, high, hue)) << 8)
+            | Channel(Component(low, high, hue + (HslScale * 2 / 3)));
     }
 
-    private static double Component(double p, double q, double t)
+    private static int Component(int low, int high, int hue)
     {
-        if (t < 0)
-            t += 1;
-        if (t > 1)
-            t -= 1;
-        if (t < 1.0 / 6)
-            return p + ((q - p) * 6 * t);
-        if (t < 1.0 / 2)
-            return q;
-        if (t < 2.0 / 3)
-            return p + ((q - p) * ((2.0 / 3) - t) * 6);
-        return p;
+        const int Sixth = HslScale / 6;
+        hue %= HslScale;
+        return hue < Sixth ? low + ((((high - low) * hue) + (Sixth / 2)) / Sixth)
+            : hue < HslScale / 2 ? high
+            : hue < HslScale * 2 / 3 ? low + ((((high - low) * ((HslScale * 2 / 3) - hue)) + (Sixth / 2)) / Sixth)
+            : low;
     }
 
-    private static byte Channel(double value) => (byte)Math.Clamp(Math.Round(value * 255), 0, 255);
+    private static uint Channel(int value) => (uint)Math.Clamp(((value * 255) + (HslScale / 2)) / HslScale, 0, 255);
 }

@@ -4,9 +4,9 @@
     "net10.0": {
       "Inkwright": {
         "type": "Direct",
-        "requested": "[0.3.2, 0.3.2]",
-        "resolved": "0.3.2",
-        "contentHash": "gY6z4rg1r64qj0SKusDaenYIXOBdZl+BXJW/I2V/iIH2oTcjlKW5vYgbjheg1RfdqYoJ4SKJqOE6mkVGITtH/w==",
+        "requested": "[0.3.3, 0.3.3]",
+        "resolved": "0.3.3",
+        "contentHash": "pPVIsWd3LylzUz/yvMMCi/aPu+ZR/sSMlMMoizfwvYUy7r/V0ufEzpYyeM+Hw8gaH81i8QUmCd2DZUQD9/Io9A==",
         "dependencies": {
           "System.Security.Cryptography.Pkcs": "10.0.16"
         }

@@ -56,7 +56,7 @@ public readonly record struct CellRef(int Row, int Column) :
         return s is not null && TryParse(s.AsSpan(), provider, out result);
     }
 
-    /// <summary>Formats the reference as A1 text, e.g. <c>AB12</c>.</summary>
+    /// <summary>Formats the reference as A1 text, e.g. <c>AB12</c>. A column outside the grid gives an empty text.</summary>
     public override string ToString()
     {
         Span<char> buffer = stackalloc char[MaxTextLength];
@@ -70,6 +70,10 @@ public readonly record struct CellRef(int Row, int Column) :
     public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
     {
         charsWritten = 0;
+        // A column outside the grid has no name. false would mean that the buffer is too small, and an
+        // interpolated string answers that with a larger buffer, for ever.
+        if (!SheetLimits.IsValidColumn(Column))
+            return true;
         if (!ColumnName.TryFormat(Column, destination, out int letters))
             return false;
         if (!Row.TryFormat(destination[letters..], out int digits, default, System.Globalization.CultureInfo.InvariantCulture))
@@ -82,6 +86,8 @@ public readonly record struct CellRef(int Row, int Column) :
     public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
     {
         bytesWritten = 0;
+        if (!SheetLimits.IsValidColumn(Column))
+            return true;
         if (!ColumnName.TryFormatUtf8(Column, utf8Destination, out int letters))
             return false;
         if (!Row.TryFormat(utf8Destination[letters..], out int digits, default, System.Globalization.CultureInfo.InvariantCulture))

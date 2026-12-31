@@ -21,7 +21,7 @@ internal sealed partial class CellPlacer
     private readonly PageSlots _columns;
     private readonly PageSlots _rows;
     private readonly Dictionary<(int Row, int Column), RangeRef> _merges = [];
-    private readonly HashSet<(int Row, int Column)> _covered = [];
+    private readonly Dictionary<(int Row, int Column), RangeRef> _covered = [];
     private readonly Dictionary<(int Row, int Column), ConditionalAppearance> _conditionalByCell = [];
 
     internal CellPlacer(
@@ -70,7 +70,7 @@ internal sealed partial class CellPlacer
 
     /// <summary>
     /// Notes the cells a merge swallows — the ones it covers other than the corner it is anchored
-    /// to, which is the only one that draws anything.
+    /// to, which is the only one that shows anything but the frame.
     /// </summary>
     /// <remarks>
     /// Only the cells on this page are noted. A merge is a rectangle of any size a sheet allows,
@@ -93,18 +93,20 @@ internal sealed partial class CellPlacer
                     continue;
 
                 if (row != merge.Start.Row || column != merge.Start.Column)
-                    _covered.Add((row, column));
+                    _covered[(row, column)] = merge;
             }
         }
     }
 
-    /// <summary>The style of one cell, which every pass needs and none should look up twice.</summary>
+    /// <summary>How the styles of the sheet's tables show its cells.</summary>
+    public required TableFormats Tables { get; init; }
+
     /// <summary>How the sheet's conditional formatting paints its cells.</summary>
     public ConditionalFormatEvaluator? Conditional { get; init; }
 
     /// <summary>
-    /// The style a cell is actually drawn in: the one it states, with whatever conditional
-    /// formatting matched laid over it.
+    /// The style a cell is actually drawn in: the one it states, with the style of its table laid
+    /// under it and whatever conditional formatting matched laid over it.
     /// </summary>
     /// <remarks>
     /// One place, because every pass has to agree. A rule that changes the number format changes
@@ -114,7 +116,7 @@ internal sealed partial class CellPlacer
     /// </remarks>
     private CellStyle StyleOf(int row, int column)
     {
-        CellStyle stated = _sheet.Workbook.GetStyle(new StyleId(_sheet.StyleIndexes.Get(row, column)));
+        CellStyle stated = Tables.StyleOf(row, column);
         return Conditional is { HasRules: true } evaluator
             ? evaluator.Overlay(stated, ConditionalOf(row, column))
             : stated;
@@ -151,7 +153,7 @@ internal sealed partial class CellPlacer
             {
                 int row = _rows.Lines[r];
                 int column = _columns.Lines[c];
-                if (_covered.Contains((row, column)))
+                if (_covered.ContainsKey((row, column)))
                     continue;
 
                 ConditionalAppearance conditional = ConditionalOf(row, column);

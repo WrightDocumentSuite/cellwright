@@ -21,27 +21,24 @@ internal sealed partial class CellPlacer
 
     /// <summary>Draws text that wraps, one line per line box, top to bottom.</summary>
     private void Wrapped(
-        CellText text, Alignment alignment, TextAppearance appearance, CellBox cell, double room, TagRef? tag)
+        string text,
+        HorizontalAlignment horizontal,
+        Alignment alignment,
+        TextAppearance appearance,
+        CellBox cell,
+        double room,
+        TagRef? tag)
     {
         List<string> lines = Fitting(
-            Break(text.Text, appearance, room, alignment), _ => appearance.LineHeight, line => line.Length == 0,
-            alignment.Vertical, cell, out double total);
-        double top = Down(alignment.Vertical, cell.Y, cell.Height, total);
+            Break(text, appearance, room, alignment), _ => appearance.Line, line => line.Length == 0,
+            alignment.Vertical, cell, out double top);
 
         foreach (string line in lines)
         {
             double measured = appearance.Measure(line);
-            double x = text.Alignment switch
-            {
-                HorizontalAlignment.Right => cell.Right - Padding - measured,
-                HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous =>
-                    cell.X + ((cell.Width - measured) / 2),
-                _ => cell.X + Padding + (alignment.Indent * IndentStep),
-            };
-
             _page.Items.Add(new TextItem
             {
-                X = x,
+                X = Start(horizontal, alignment, cell, measured),
                 Y = top,
                 Text = line,
                 Appearance = appearance,
@@ -59,33 +56,36 @@ internal sealed partial class CellPlacer
     /// The lines of a text that are drawn. The cell does not grow for its text, and what does not fit
     /// is left out from the end, so a low row shows how its text begins however it is aligned. Excel
     /// counts from the start too, but takes one line more and cuts it at the edge, which leaves halves
-    /// of lines. The first line is always drawn, and the clip cuts it if the row is lower still.
+    /// of lines. The first line is always drawn, and the clip cuts it if the row is lower still. A line
+    /// fits when its letters do: the air around them may go over the edge.
     /// </summary>
     /// <param name="lines">All lines of the text.</param>
-    /// <param name="height">How tall a line is.</param>
+    /// <param name="box">The room a line takes.</param>
     /// <param name="empty">Whether a line shows nothing.</param>
-    /// <param name="vertical">Where the cell puts its text; text in the middle needs no padding.</param>
+    /// <param name="vertical">Where the cell puts its text.</param>
     /// <param name="cell">The cell.</param>
-    /// <param name="total">How tall the lines that are drawn are together.</param>
-    private static List<T> Fitting<T>(
-        List<T> lines, Func<T, double> height, Func<T, bool> empty, VerticalAlignment vertical, CellBox cell, out double total)
+    /// <param name="top">Where the first of the lines that are drawn starts.</param>
+    private List<T> Fitting<T>(
+        List<T> lines, Func<T, LineBox> box, Func<T, bool> empty, VerticalAlignment vertical, CellBox cell, out double top)
     {
-        double room = cell.Height - (vertical == VerticalAlignment.Center ? 0 : Padding) + 0.01;
-        double left = lines.Sum(height);
+        double room = cell.Height + 0.01;
+        LineBox last = box(lines[^1]);
+        double left = lines.Sum(line => box(line).Height) - last.Height + last.Least(vertical);
         int from = 0;
 
         // An empty line at the start is what the edge cuts off first, unless the text hangs from the top.
         while (vertical is VerticalAlignment.Bottom or VerticalAlignment.Center &&
             left > room && from < lines.Count - 1 && empty(lines[from]))
         {
-            left -= height(lines[from++]);
+            left -= box(lines[from++]).Height;
         }
 
         int to = from;
-        total = 0;
-        while (to < lines.Count && (to == from || total + height(lines[to]) <= room))
-            total += height(lines[to++]);
+        double total = 0;
+        while (to < lines.Count && (to == from || total + box(lines[to]).Least(vertical) <= room))
+            total += box(lines[to++]).Height;
 
+        top = _grid.Appearances.Down(vertical, cell.Y, cell.Height, total, box(lines[to - 1]));
         return lines.GetRange(from, to - from);
     }
 
@@ -148,13 +148,19 @@ internal sealed partial class CellPlacer
     /// the visual top-left of the strip they occupy, which is what the painter's one matrix
     /// carries them onto.
     /// </summary>
-    private void Turned(CellText text, Alignment alignment, TextAppearance appearance, CellBox cell, TagRef? tag)
+    private void Turned(
+        string text,
+        HorizontalAlignment horizontal,
+        Alignment alignment,
+        TextAppearance appearance,
+        CellBox cell,
+        TagRef? tag)
     {
-        string shown = Visual(text.Text, alignment);
+        string shown = Visual(text, alignment);
 
         if (alignment.TextRotation == Alignment.StackedRotation)
         {
-            Stacked(shown, appearance, cell, tag);
+            Stacked(shown, alignment.Vertical, appearance, cell, tag);
             return;
         }
 
@@ -172,7 +178,7 @@ internal sealed partial class CellPlacer
 
         if (rotation == 0)
         {
-            Place(text.Alignment, alignment, appearance, shown, appearance.Measure(shown), cell, cell.X, cell.Right, tag);
+            Place(horizontal, alignment, appearance, shown, appearance.Measure(shown), cell, cell.X, cell.Right, tag);
             return;
         }
 
@@ -204,15 +210,14 @@ internal sealed partial class CellPlacer
     /// Draws text stacked: upright letters one under another, which is what a rotation of 255
     /// means. Each letter is its own line, so nothing has to be turned at all.
     /// </summary>
-    private void Stacked(string text, TextAppearance appearance, CellBox cell, TagRef? tag)
+    private void Stacked(
+        string text, VerticalAlignment vertical, TextAppearance appearance, CellBox cell, TagRef? tag)
     {
-        double top = cell.Y + Padding;
+        List<string> letters = Fitting(
+            [.. Letters.Of(text)], _ => appearance.Line, _ => false, vertical, cell, out double top);
 
-        foreach (string letter in Letters.Of(text))
+        foreach (string letter in letters)
         {
-            if (top + appearance.LineHeight > cell.Bottom)
-                break;
-
             double measured = appearance.Measure(letter);
 
             _page.Items.Add(new TextItem
@@ -223,6 +228,7 @@ internal sealed partial class CellPlacer
                 Appearance = appearance,
                 Width = measured,
                 Height = appearance.LineHeight,
+                Clip = CutBy(cell, top, appearance.Line) ? (cell.X, cell.Y, cell.Right, cell.Bottom) : null,
                 Tag = tag,
             });
 

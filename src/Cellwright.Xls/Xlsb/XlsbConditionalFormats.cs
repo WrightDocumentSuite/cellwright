@@ -442,13 +442,15 @@ internal sealed class XlsbConditionalFormats(PtgDecoder decoder)
         for (int i = 0; i < count && 4 + ((i + 1) * 16) <= body.Length; i++)
         {
             ReadOnlySpan<byte> entry = body.Slice(4 + (i * 16), 16);
-            ranges.Add(new RangeRef(
+            var range = new RangeRef(
                 new CellRef(
                     (int)BinaryPrimitives.ReadUInt32LittleEndian(entry) + 1,
                     (int)BinaryPrimitives.ReadUInt32LittleEndian(entry[8..]) + 1),
                 new CellRef(
                     (int)BinaryPrimitives.ReadUInt32LittleEndian(entry[4..]) + 1,
-                    (int)BinaryPrimitives.ReadUInt32LittleEndian(entry[12..]) + 1)));
+                    (int)BinaryPrimitives.ReadUInt32LittleEndian(entry[12..]) + 1));
+            if (range.IsInsideGrid)
+                ranges.Add(range);
         }
 
         return ranges;

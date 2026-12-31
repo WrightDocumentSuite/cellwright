@@ -1,6 +1,7 @@
 using Cellwright.IO;
 using Cellwright.Model;
 using Cellwright.Streaming;
+using Cellwright.Styles;
 using Cellwright.Xls.Formulas;
 using Cellwright.Xls.Reading;
 
@@ -52,7 +53,9 @@ internal static class XlsbWorkbookReader
             differentialStyles = XlsbStyles.Read(
                 await package.ReadPartBytesAsync(styles, cancellationToken).ConfigureAwait(false),
                 globals,
-                workbook.StylePool);
+                workbook.StylePool,
+                out IReadOnlyDictionary<string, TableStyle> tableStyles);
+            workbook.LoadedTableStyles = tableStyles;
         }
         workbook.LoadedDifferentialStyles = differentialStyles;
 

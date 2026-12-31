@@ -7,10 +7,8 @@ namespace Cellwright.Pdf.Layout;
 /// How wide every printed column is and how tall every printed row, in points.
 /// </summary>
 /// <remarks>
-/// The widths come from the workbook's standard font: a column width is a count of digits, so
-/// what it comes to on paper depends on how wide that font draws a digit. The heights come from
-/// the file when it states them — Excel has already measured those — and from the tallest font
-/// in the row when it does not.
+/// Both come from the file when it states them, and from the workbook's standard font when it does not,
+/// see <see cref="PrintUnits"/>; what the cells of a row need beyond that is added by <see cref="GrowRow"/>.
 /// </remarks>
 internal sealed class GridMeasurer
 {
@@ -30,26 +28,26 @@ internal sealed class GridMeasurer
         _plan = plan;
 
         Appearances = new CellAppearances(context);
-        double digit = SheetUnits.DigitPixels(Appearances.Standard.DigitWidth);
-
         _widths = new double[plan.Columns.Length];
         for (int i = 0; i < plan.Columns.Length; i++)
         {
-            double width = sheet.Column(plan.Columns[i]).Width ?? SheetUnits.DefaultColumnWidth;
-            _widths[i] = SheetUnits.ColumnPoints(width, digit);
+            _widths[i] = Units.WidthOf(sheet, plan.Columns[i]);
             _columnAt[plan.Columns[i]] = i;
         }
 
         _heights = new double[plan.Rows.Length];
         for (int i = 0; i < plan.Rows.Length; i++)
         {
-            _heights[i] = sheet.Row(plan.Rows[i]).Height ?? SheetUnits.DefaultRowHeight;
+            _heights[i] = Units.HeightOf(sheet, plan.Rows[i]);
             _rowAt[plan.Rows[i]] = i;
         }
     }
 
     /// <summary>The appearances the sheet's cells are drawn in.</summary>
     public CellAppearances Appearances { get; }
+
+    /// <summary>What the widths and heights of the sheet come to on paper.</summary>
+    public PrintUnits Units => Appearances.Units;
 
     /// <summary>How wide the printed column at a position is, in points.</summary>
     /// <param name="index">The position among the printed columns.</param>
@@ -61,7 +59,7 @@ internal sealed class GridMeasurer
 
     /// <summary>Raises a row's height, which is what an auto-sized wrapped cell does to it.</summary>
     /// <param name="index">The position among the printed rows.</param>
-    /// <param name="height">The height it needs, in points.</param>
+    /// <param name="height">The height it needs in print, in points.</param>
     public void GrowRow(int index, double height)
     {
         if (height <= _heights[index])
@@ -105,9 +103,13 @@ internal sealed class GridMeasurer
         return prefix[index >= 0 ? index : Math.Min(~index, lines.Length)];
     }
 
-    /// <summary>Whether a row states its own height, which auto-sizing must not override.</summary>
+    /// <summary>
+    /// Whether the height of a row is stated, by the row or by the sheet for all rows, which
+    /// auto-sizing must not override.
+    /// </summary>
     /// <param name="index">The position among the printed rows.</param>
-    public bool RowHeightIsStated(int index) => _sheet.Row(_plan.Rows[index]).Height is not null;
+    public bool RowHeightIsStated(int index) =>
+        _sheet.DefaultRowHeight is not null || _sheet.Row(_plan.Rows[index]).Height is not null;
 
     /// <summary>Where a printed row sits among them, or -1 when it is not printed.</summary>
     /// <param name="row">The row number, 1-based.</param>
@@ -162,10 +164,28 @@ internal sealed class CellAppearances
         // The standard font is what a column width counts digits of: the one the default style
         // names, which is the style every cell inherits from.
         Standard = Of(context.Source.GetStyle(default).Font);
+        Units = new PrintUnits(Standard);
     }
 
     /// <summary>The appearance of the workbook's standard font.</summary>
     public TextAppearance Standard { get; }
+
+    /// <summary>What widths and heights stated in a file come to under that font.</summary>
+    public PrintUnits Units { get; }
+
+    /// <summary>Where the first line of a text starts, for the text to sit where its cell puts it.</summary>
+    /// <param name="vertical">Where the cell puts its text.</param>
+    /// <param name="y">The top of the cell.</param>
+    /// <param name="height">How tall the cell is.</param>
+    /// <param name="total">How tall the lines are together.</param>
+    /// <param name="last">The last line, which is the one that rests on the bottom of the cell.</param>
+    public double Down(VerticalAlignment vertical, double y, double height, double total, LineBox last) => vertical switch
+    {
+        // The standard font keeps smaller text up, so a row of cells in several sizes has one baseline.
+        VerticalAlignment.Bottom => y + height - Math.Max(last.Rest, Standard.Line.Rest) + last.Descent - total,
+        VerticalAlignment.Center => y + ((height - total) / 2),
+        _ => y,
+    };
 
     /// <summary>The appearance a font style draws in.</summary>
     /// <param name="font">The font a cell's style names.</param>
@@ -200,8 +220,7 @@ internal sealed class CellAppearances
             Face = face,
             Size = drawn,
             Color = _context.ColorOf(font.Color, Inkwright.PdfColor.Black),
-            Ascent = face.Font.Ascent * size / 1000,
-            Descent = -face.Font.Descent * size / 1000,
+            LineSize = size,
             Underline = font.Underline,
             Strikethrough = font.Strikethrough,
             Rise = rise,

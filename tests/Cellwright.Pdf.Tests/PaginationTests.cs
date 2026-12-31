@@ -1,3 +1,4 @@
+using Cellwright.Styles;
 using Xunit;
 
 namespace Cellwright.Pdf.Tests;
@@ -41,6 +42,51 @@ public sealed class PaginationTests
         Assert.True(rendered.PageCount >= 2, "twenty columns fitted one page");
         Assert.Contains("r1c1", rendered.Text(0), StringComparison.Ordinal);
         Assert.Contains("r1c20", rendered.Text(rendered.PageCount - 1), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Counted on what Excel 16 prints of a sheet with a word in A1 and one more cell far away. An empty
+    /// cell takes paper there only if there is something to see in it.
+    /// </summary>
+    [Theory]
+    [InlineData("bold", 1)]
+    [InlineData("format", 1)]
+    [InlineData("centred", 1)]
+    [InlineData("unlocked", 1)]
+    [InlineData("cleared", 1)]
+    [InlineData("diagonal without a direction", 1)]
+    [InlineData("filled", 4)]
+    [InlineData("bordered", 4)]
+    [InlineData("diagonal", 4)]
+    [InlineData("a space", 4)]
+    [InlineData("a hidden number", 4)]
+    [InlineData("an empty formula", 4)]
+    public void OnlyCellsThatShowSomethingTakePaper(string what, int pages)
+    {
+        Workbook book = Grid(rows: 1, columns: 1);
+        Cell far = book.Sheets[0].Cell("N80");
+        CellStyle plain = CellStyle.Default;
+        var line = new BorderStyle { Diagonal = BorderEdge.Thin };
+
+        switch (what)
+        {
+            case "bold": far.SetStyle(plain with { Font = plain.Font with { Bold = true } }); break;
+            case "format": far.SetStyle(plain with { NumberFormat = "0.00" }); break;
+            case "centred": far.SetStyle(plain with { Alignment = plain.Alignment with { Horizontal = HorizontalAlignment.Center } }); break;
+            case "unlocked": far.SetStyle(plain with { Protection = plain.Protection with { Locked = false } }); break;
+            case "cleared": far.SetValue(5); far.SetValue(CellValue.Blank); break;
+            case "diagonal without a direction": far.SetStyle(plain with { Border = line }); break;
+            case "filled": far.SetStyle(plain with { Fill = FillStyle.Solid(ExcelColor.FromRgb(255, 255, 255)) }); break;
+            case "bordered": far.SetStyle(plain with { Border = new BorderStyle { Left = BorderEdge.Thin } }); break;
+            case "diagonal": far.SetStyle(plain with { Border = line with { DiagonalUp = true } }); break;
+            case "a space": far.SetValue(CellValue.Text(" ")); break;
+            case "a hidden number": far.SetValue(5); far.SetStyle(plain with { NumberFormat = ";;;" }); break;
+            case "an empty formula": far.SetFormula("\"\""); break;
+        }
+
+        using Rendered rendered = Rendered.Of(book);
+
+        Assert.Equal(pages, rendered.PageCount);
     }
 
     [Fact]
