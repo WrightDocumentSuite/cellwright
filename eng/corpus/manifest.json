@@ -108,7 +108,8 @@
     "agile_AES128_SHA1_CBC_pwd_password.xlsx"
   ],
   "allowedSkippedTests": [
-    "Cellwright.Pdf.Tests.ExportBasicsTests.InstalledTimesNewRomanFacesKeepTheirExcelMetricsWithoutSubstitution"
+    "Cellwright.Pdf.Tests.ExportBasicsTests.InstalledTimesNewRomanFacesKeepTheirExcelMetricsWithoutSubstitution",
+    "Cellwright.Pdf.Tests.FontFallbackTests.TheFontsOfWindowsNeedNoOptions"
   ],
   "minimumResultsByFile": {
     "Cellwright.Tests.trx": 640,
